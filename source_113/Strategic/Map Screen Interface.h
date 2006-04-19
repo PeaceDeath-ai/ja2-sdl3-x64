@@ -48,7 +48,7 @@ typedef struct FASTHELPREGION {
 #define MAP_SCREEN_FONT BLOCKFONT2
 
 // characterlist regions
-#define     Y_START               146
+#define     Y_START               135	//146
 #define			MAP_START_KEYRING_Y   107
 #define     Y_SIZE                GetFontHeight(MAP_SCREEN_FONT)
 
