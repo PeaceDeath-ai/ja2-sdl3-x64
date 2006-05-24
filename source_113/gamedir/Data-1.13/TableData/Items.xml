@@ -5931,7 +5931,7 @@
 		<ubGraphicNum>38</ubGraphicNum>
 		<ubWeight>35</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>6710</usPrice>
+		<usPrice>1500</usPrice>
 		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-3</bRepairEase>
@@ -15662,7 +15662,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>135</uiIndex>
-		<szItemName>HE Grenade</szItemName>
+		<szItemName>Frag Grenade</szItemName>
 		<szLongItemName>Frag Grenade</szLongItemName>
 		<szItemDesc>This standard army issued fragmentation grenade is packed with TNT and has a pull-ring, pressure-released firing trigger.</szItemDesc>
 		<szBRName>Frag Grenade</szBRName>
@@ -32610,7 +32610,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>210</ubGraphicNum>
 		<ubWeight>3</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>10</usPrice>
 		<ubCoolness>1</ubCoolness>
 		<bReliability>0</bReliability>
@@ -33306,7 +33306,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>213</ubGraphicNum>
 		<ubWeight>3</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>150</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
@@ -33422,7 +33422,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>214</ubGraphicNum>
 		<ubWeight>3</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>30</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
@@ -33538,7 +33538,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>215</ubGraphicNum>
 		<ubWeight>3</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>20</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
@@ -33654,7 +33654,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>216</ubGraphicNum>
 		<ubWeight>3</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>30</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
@@ -33886,7 +33886,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>217</ubGraphicNum>
 		<ubWeight>3</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>150</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
@@ -40372,7 +40372,7 @@
 		<uiIndex>348</uiIndex>
 		<szItemName>SL8</szItemName>
 		<szLongItemName>HK SL8</szLongItemName>
-		<szItemDesc>The civilian brother of the G-36, this .223 (5.56mm) sporting rifle features a heavier, more accurate barrel, lightened trigger pull, adjustable cheek piece and butt plate.</szItemDesc>
+		<szItemDesc>The civilian brother of the G36, this sporting rifle features a heavier, more accurate barrel, and a lightened trigger pull.</szItemDesc>
 		<szBRName>HK SL8</szBRName>
 		<szBRDesc>With its rifle-style grip and rail system, some call this the ugly cousin of the G36. We still think its beautiful, and so will you after unloading a few rounds into your target of choice. Pick up this popular sporting rifle now at our exclusive low price!</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -40439,7 +40439,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>208</DefaultAttachment>
+		<DefaultAttachment>0</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -42584,7 +42584,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>326</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>14</usPrice>
@@ -42700,7 +42700,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>327</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>27</usPrice>
@@ -42816,7 +42816,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>328</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>41</usPrice>
@@ -42932,7 +42932,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>329</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>95</usPrice>
@@ -43512,7 +43512,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>334</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>27</usPrice>
@@ -43628,7 +43628,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>335</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>54</usPrice>
@@ -43744,7 +43744,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>336</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>81</usPrice>
@@ -43860,7 +43860,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>337</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>189</usPrice>
@@ -44440,7 +44440,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>330</ubGraphicNum>
 		<ubWeight>7</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -44556,7 +44556,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>331</ubGraphicNum>
 		<ubWeight>7</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>90</usPrice>
@@ -44672,7 +44672,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>332</ubGraphicNum>
 		<ubWeight>7</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>135</usPrice>
@@ -44788,7 +44788,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>333</ubGraphicNum>
 		<ubWeight>7</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>315</usPrice>
@@ -45716,7 +45716,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>325</ubGraphicNum>
 		<ubWeight>13</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>90</usPrice>
@@ -45832,7 +45832,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>322</ubGraphicNum>
 		<ubWeight>13</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>180</usPrice>
@@ -45948,7 +45948,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>324</ubGraphicNum>
 		<ubWeight>13</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>270</usPrice>
@@ -46064,7 +46064,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>323</ubGraphicNum>
 		<ubWeight>13</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>630</usPrice>
@@ -50124,7 +50124,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>339</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>90</usPrice>
@@ -50240,7 +50240,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>338</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>135</usPrice>
@@ -50356,7 +50356,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>340</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>315</usPrice>
@@ -51052,7 +51052,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>342</ubGraphicNum>
 		<ubWeight>17</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>300</usPrice>
@@ -51168,7 +51168,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>341</ubGraphicNum>
 		<ubWeight>17</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>450</usPrice>
@@ -51283,8 +51283,8 @@
 		<ubClassIndex>131</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicType>2</ubGraphicType>
+		<ubGraphicNum>66</ubGraphicNum>
 		<ubWeight>17</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>1050</usPrice>
@@ -51748,7 +51748,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>344</ubGraphicNum>
 		<ubWeight>33</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>600</usPrice>
@@ -51864,7 +51864,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>343</ubGraphicNum>
 		<ubWeight>33</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>900</usPrice>
@@ -51980,7 +51980,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>345</ubGraphicNum>
 		<ubWeight>33</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>2100</usPrice>
@@ -52444,7 +52444,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>347</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>23</usPrice>
@@ -52560,7 +52560,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>346</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>34</usPrice>
@@ -52676,7 +52676,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>348</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>79</usPrice>
@@ -54068,7 +54068,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>350</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>90</usPrice>
@@ -54184,7 +54184,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>349</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>135</usPrice>
@@ -54300,7 +54300,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>351</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>315</usPrice>
@@ -54764,7 +54764,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>353</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>450</usPrice>
@@ -54880,7 +54880,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>352</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>675</usPrice>
@@ -54996,7 +54996,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>354</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1575</usPrice>
@@ -62536,7 +62536,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>362</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>32</usPrice>
@@ -69496,7 +69496,7 @@
 		<ubCursor>4</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>186</ubGraphicNum>
+		<ubGraphicNum>321</ubGraphicNum>
 		<ubWeight>12</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>300</usPrice>
@@ -69614,7 +69614,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>187</ubGraphicNum>
 		<ubWeight>11</ubWeight>
-		<ubPerPocket>1</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>150</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>2</bReliability>
@@ -69730,7 +69730,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>151</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1250</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
@@ -70068,7 +70068,7 @@
 		<uiIndex>604</uiIndex>
 		<szItemName>Agram 2000</szItemName>
 		<szLongItemName>Agram 2000</szLongItemName>
-		<szItemDesc>The Agram 2000 has the high marks and futuristic stlying necessary to make it popular not only with Eastern Block police forces, but their mafia counterparts as well.</szItemDesc>
+		<szItemDesc>The Agram 2000 has high marks and stlying that make it popular not only with Eastern Block police forces, but their mafia counterparts as well.</szItemDesc>
 		<szBRName>Agram 2000</szBRName>
 		<szBRDesc>This 9mm submachine gun is one of the sportiest we have to offer!</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -70078,7 +70078,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>150</ubGraphicNum>
 		<ubWeight>18</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1230</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
@@ -70184,7 +70184,7 @@
 		<uiIndex>605</uiIndex>
 		<szItemName>AICW</szItemName>
 		<szLongItemName>AICW</szLongItemName>
-		<szItemDesc>Fresh from testing, Australia's Advanced Infantry Combat Weapon (AICW), is the lightest combined assault rifle/multi-shot grenade launcher concept out there.</szItemDesc>
+		<szItemDesc>Fresh from testing, Australia's Advanced Infantry Combat Weapon, is the lightest assault rifle/multi-shot grenade launcher concept out there.</szItemDesc>
 		<szBRName>AICW</szBRName>
 		<szBRDesc>The Aussies have solved the weight and bulk problems associated with merging an assault rifle caliber firearm with a multi-shot grenade launcher. While the hi-tech Metal Storm based launcher is compact, it still fires a big 40mm round. The AUG carbine is no compromise either.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -72164,11 +72164,11 @@
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>78</ubGraphicNum>
+		<ubGraphicNum>220</ubGraphicNum>
 		<ubWeight>10</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>640</usPrice>
-		<ubCoolness>2</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
@@ -72187,8 +72187,8 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
-		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_NewInventory>0</BR_NewInventory>
+		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>43</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -72280,7 +72280,7 @@
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>220</ubGraphicNum>
+		<ubGraphicNum>78</ubGraphicNum>
 		<ubWeight>10</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>580</usPrice>
@@ -73432,7 +73432,7 @@
 		<uiIndex>633</uiIndex>
 		<szItemName>M4A1</szItemName>
 		<szLongItemName>Colt M4A1</szLongItemName>
-		<szItemDesc>As the mini version of the M16, this weapon is small but deadly. Used by many armed forces and law enforcement organizations because of its size and stopping power.</szItemDesc>
+		<szItemDesc>As the mini version of the M16, this weapon is small but deadly. Used by many armed forces and law enforcement organizations.</szItemDesc>
 		<szBRName>Colt M4A1</szBRName>
 		<szBRDesc>Small, light and deadly, the M4A1 is extremely effective in close quarter battles.  If you like the M16, you'll love the M4.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -74128,7 +74128,7 @@
 		<uiIndex>639</uiIndex>
 		<szItemName>DSR-1</szItemName>
 		<szLongItemName>DSR-1</szLongItemName>
-		<szItemDesc>Used by only the most elite counter-terror units, the DSR-1 is the future of pinpoint accuracy. This gun can shoot 5mm groups at 100 yards. Don't fear the reaper, baby.</szItemDesc>
+		<szItemDesc>Used by only the most elite counter-terror units, the DSR-1 is the future of pinpoint accuracy. This gun can shoot 5mm groups at 100 yards.</szItemDesc>
 		<szBRName>DSR-1</szBRName>
 		<szBRDesc>With a free floating barrel, muzzle break, aluminum hand guards, and a bitchin' futuristic design, it's one of the coolest damn things we've ever seen. Oh, and did we mention that it sports accuracy once thought impossible to attain with conventional firearms?</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -75288,7 +75288,7 @@
 		<uiIndex>649</uiIndex>
 		<szItemName>FN MAG</szItemName>
 		<szLongItemName>FN MAG</szLongItemName>
-		<szItemDesc>The FN MAG was developed in the early 50s and became one of the most used MGs in the world. It is very reliable and will work even in the worst conditions.</szItemDesc>
+		<szItemDesc>The FN MAG was developed in the early 50s, and is still widely used today. It is very reliable and will work even in the worst conditions.</szItemDesc>
 		<szBRName>FN MAG</szBRName>
 		<szBRDesc>Nail your enemies to the walls with the FN MAG. With a fire rate of 950 rounds per minute, you can draw a deadly line of fire everywhere you need it.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -75520,7 +75520,7 @@
 		<uiIndex>651</uiIndex>
 		<szItemName>SCAR-H</szItemName>
 		<szLongItemName>FN SCAR-H</szLongItemName>
-		<szItemDesc>The SCAR is FN's promising new offering into the military armament scene. The "H" stands for "Heavy", and refers to this version firing the 7.62mm NATO round.</szItemDesc>
+		<szItemDesc>The SCAR is FN's newest offering into the military armament scene. The "H" stands for "Heavy", and refers to this version firing the 7.62mm NATO round.</szItemDesc>
 		<szBRName>FN SCAR-H</szBRName>
 		<szBRDesc>US SOCOM issued a solicitation for the procurement of SOF Combat Assault Rifles (SCAR) on October 15th, 2003, and this is what FN came up with. Widely customizable and extremely durable; if ever a gun had promise, the SCAR does.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -76100,7 +76100,7 @@
 		<uiIndex>656</uiIndex>
 		<szItemName>MAR</szItemName>
 		<szLongItemName>Galil MAR</szLongItemName>
-		<szItemDesc>The latest iteration of the Galil, this 5.56mm Assault Rifle is so short it is practically an SMG, great for urban combat, but much less suited to larger open areas. </szItemDesc>
+		<szItemDesc>The latest iteration of the Galil, this version is so short it is practically an SMG; great for urban combat, but much less suited to larger open areas. </szItemDesc>
 		<szBRName>Galil MAR</szBRName>
 		<szBRDesc>The latest iteration of the Galil, this 5.56mm Assault Rifle is so short it is practically an SMG, great for urban combat, but much less suited to larger open areas. </szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -76796,7 +76796,7 @@
 		<uiIndex>662</uiIndex>
 		<szItemName>HK 416</szItemName>
 		<szLongItemName>HK 416</szLongItemName>
-		<szItemDesc>The HK416 packages the robust G36 piston mechanism into a quick upgrade for AR-15 pattern arms. Combine the best features of the G36 and the M4 with Hecker &amp; Koch's HK416.</szItemDesc>
+		<szItemDesc>Combine the best features of the G36 and the M4 with Hecker &amp; Koch's HK416.</szItemDesc>
 		<szBRName>HK 416</szBRName>
 		<szBRDesc>After fixing England's SA80, now Heckler &amp; Koch want to improve America's M4. The HK416 is available in both an upgrade kit for M4s or as a complete weapon with a HK made lower receiver.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -78487,7 +78487,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>208</DefaultAttachment>
+		<DefaultAttachment>1007</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -79000,7 +79000,7 @@
 		<uiIndex>681</uiIndex>
 		<szItemName>Jati-Matic</szItemName>
 		<szLongItemName>Jati-Matic GG-95 PDW</szLongItemName>
-		<szItemDesc>This Finnish SMG from the 80's may be remembered from movies such as Cobra and Red Dawn. Nowadays they can be found in the back closets of various criminal organizations.</szItemDesc>
+		<szItemDesc>This Finnish SMG from the 80's may be remembered from movies such as Cobra and Red Dawn.</szItemDesc>
 		<szBRName>Jati-Matic GG-95 PDW</szBRName>
 		<szBRDesc>The Jati-Matic is sleek and easily concealed. Just squeeze the trigger harder for full auto!</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -79580,7 +79580,7 @@
 		<uiIndex>686</uiIndex>
 		<szItemName>Surf Zone</szItemName>
 		<szLongItemName>Metal Storm Surf Zone</szLongItemName>
-		<szItemDesc>Wet or dry, Metal Storm's Surf Zone SMG will not jam. With the Surf Zone, have machinegun firepower in an easy to handle package. Just be sure to have someone good with electronics around to fix it.</szItemDesc>
+		<szItemDesc>Wet or dry, Metal Storm's Surf Zone SMG will not jam. Just be sure to have someone good with electronics around to fix it.</szItemDesc>
 		<szBRName>Metal Storm Surf Zone</szBRName>
 		<szBRDesc>Metal Storm's obscene rate of fire is always an attention grabber. Featherweight reliable mass firepower sells it. It makes sense that the Surf Zone is secured by an electronic fingerprint lock.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -79822,7 +79822,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>105</ubGraphicNum>
 		<ubWeight>16</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1230</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
@@ -80160,7 +80160,7 @@
 		<uiIndex>691</uiIndex>
 		<szItemName>Micro Galil</szItemName>
 		<szLongItemName>Micro Galil</szLongItemName>
-		<szItemDesc>Known throughout the middle east as the MAR Tactical, the Micro Galil is IMI's latest and most compact entry in the Galil family of assault weapons. This is the updated version - the hand guard no longer becomes hot while firing.</szItemDesc>
+		<szItemDesc>Known throughout the middle east as the MAR Tactical, the Micro Galil is IMI's latest and most compact entry in the Galil family of assault weapons.</szItemDesc>
 		<szBRName>Micro Galil</szBRName>
 		<szBRDesc>A redesigned version of Galil MAR, with a completely new, thicker and much better protecting hand guard, a coal-fibre folding stock instead of a steel one, and an extra standard rail.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -81342,7 +81342,7 @@
 		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>1</TwoHanded>
+		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<BigGunList>1</BigGunList>
@@ -83534,7 +83534,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>152</ubGraphicNum>
 		<ubWeight>13</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1010</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
@@ -84519,7 +84519,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>208</DefaultAttachment>
+		<DefaultAttachment>1007</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -84568,7 +84568,7 @@
 		<uiIndex>729</uiIndex>
 		<szItemName>SSG-P1</szItemName>
 		<szLongItemName>Steyr SSG-P1</szLongItemName>
-		<szItemDesc>Whether you're hunting deer or other snipers, the SSG-P1 is a solid bet. It has a reputation for remaining accurate at distances well beyond 400 meters.</szItemDesc>
+		<szItemDesc>Whether you're hunting deer or other snipers, the SSG-P1 is a solid bet.</szItemDesc>
 		<szBRName>Steyr SSG-P1</szBRName>
 		<szBRDesc>Cousin Lester took this gun out shooting for the elk hunt last year...then he took it out when his daughter came home pregnant. He bagged both bucks at over 600 yards.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -84694,7 +84694,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>99</ubGraphicNum>
 		<ubWeight>13</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1290</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
@@ -85390,7 +85390,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>229</ubGraphicNum>
 		<ubWeight>15</ubWeight>
-		<ubPerPocket>1</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>660</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
@@ -85960,9 +85960,9 @@
 		<uiIndex>741</uiIndex>
 		<szItemName>USAS-12</szItemName>
 		<szLongItemName>USAS-12</szLongItemName>
-		<szItemDesc>or box magazines of 5.56mm NATO.</szItemDesc>
+		<szItemDesc>Capable of fully automatic fire, the USAS-12 is designed to provide sustained firepower in close combat scenarios.</szItemDesc>
 		<szBRName>USAS-12</szBRName>
-		<szBRDesc>Ultimax can be modified to accept 5.56 C-Mags.</szBRDesc>
+		<szBRDesc>Capable of fully automatic fire, the USAS-12 is designed to provide sustained firepower in close combat scenarios.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>741</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -86540,7 +86540,7 @@
 		<uiIndex>746</uiIndex>
 		<szItemName>WA 2000</szItemName>
 		<szLongItemName>Walther WA 2000</szLongItemName>
-		<szItemDesc>Now back in stock!  The WA 2000 is no longer in production, but we were able to locate a few, and they're on sale for the low, low price of only $6240! Get yours now while supplies last!</szItemDesc>
+		<szItemDesc>Sometimes considered the Ferrari of sniper rifles, the WA 2000 combines high accuracy with great stopping power.  Too bad they're no longer in production.</szItemDesc>
 		<szBRName>Walther WA 2000</szBRName>
 		<szBRDesc>Now back in stock!  The WA 2000 is no longer in production, but we were able to locate a few, and they're on sale for the low, low price of only $6240! Get yours now while supplies last!</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -86656,7 +86656,7 @@
 		<uiIndex>747</uiIndex>
 		<szItemName>94 Trapper</szItemName>
 		<szLongItemName>Winchester 94 Trapper</szLongItemName>
-		<szItemDesc>Winchester Rifles have been knocking rustlers and varmints out of the saddle for more than a century. This trusty lever-action rifle lets you continue the tradition.</szItemDesc>
+		<szItemDesc>Winchester Rifles have been knocking rustlers and varmints out of the saddle for more than a century.</szItemDesc>
 		<szBRName>Winchester 94 Trapper</szBRName>
 		<szBRDesc>Through range wars and gunfights the Winchester rifle has always been a solid choice.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -87238,7 +87238,7 @@
 		<szLongItemName>XM-8 Sharpshooter</szLongItemName>
 		<szItemDesc>A variant of the famed Finnish assault rifle, this model features a polymer body and is chambered for a 5.56mm round.</szItemDesc>
 		<szBRName>XM-8 Sharpshooter</szBRName>
-		<szBRDesc>The Sharpshooter version of the XM-8 is the Next Gen DMR, features a much longer, match grade, long-twist barrel for accuracy over longer ranges.</szBRDesc>
+		<szBRDesc>The Sharpshooter version of the XM-8 is the Next Gen DMR, featuring a much longer, match grade, long-twist barrel for accuracy over longer ranges.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>752</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -87584,7 +87584,7 @@
 		<uiIndex>755</uiIndex>
 		<szItemName>G36E</szItemName>
 		<szLongItemName>HK G36</szLongItemName>
-		<szItemDesc>The G36 is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  This non-export model comes standard with a built-in reflex scope.</szItemDesc>
+		<szItemDesc>The G36 is a conventional gas operated, selective fire rifle.  This non-export model comes standard with a built-in reflex scope.</szItemDesc>
 		<szBRName>HK G36</szBRName>
 		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  This non-export model comes standard with a built-in reflex scope.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -93036,7 +93036,7 @@
 		<uiIndex>802</uiIndex>
 		<szItemName>Dyn. Pants</szItemName>
 		<szLongItemName>Dyneema Leggings</szLongItemName>
-		<szItemDesc>Produced under license by several companies, Dyneema fabric is 40% stronger than Kevlar.</szItemDesc>
+		<szItemDesc>Produced under license by several companies, Dyneema fabric is 40 percent stronger than Kevlar.</szItemDesc>
 		<szBRName>Dyneema Leggings</szBRName>
 		<szBRDesc>Some wearers describe Dyneema fabric leggings as uncomfortable; however, stopping a bullet with one's unprotected groin would be considerably less enjoyable.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -93268,7 +93268,7 @@
 		<uiIndex>804</uiIndex>
 		<szItemName>EOD Helmet</szItemName>
 		<szLongItemName>EOD Helmet</szLongItemName>
-		<szItemDesc>Currently in service throughout the world with Bomb Disposal Teams, the EOD Bomb Disposal Suit is a state-of-the-art garment specifically designed to give the highest level of protection with the maximum comfort and flexibility to the user. This helmet comes with it's own build in radio system.</szItemDesc>
+		<szItemDesc>Currently in service throughout the world with Bomb Disposal Teams, the EOD Bomb Disposal Suit is a state-of-the-art garment specifically designed to give the highest level of protection with the maximum comfort and flexibility to the user.</szItemDesc>
 		<szBRName>EOD Helmet</szBRName>
 		<szBRDesc>The EOD helmet is a state-of-the-art garment specifically designed to give the highest level of protection with the maximum comfort and flexibility to the user.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -93616,9 +93616,9 @@
 		<uiIndex>807</uiIndex>
 		<szItemName>Ghillie Helmet</szItemName>
 		<szLongItemName>Ghillie Hood</szLongItemName>
-		<szItemDesc>Either as a companion to the Ghillie suit or on its own, the Ghillie Hood camouflages your most important piece of equipment: your head. The base Ghillie Hood is made from the same super-durable, breathable athletic mesh as the rest of the Ghillie system and it provides complete face camouflage.</szItemDesc>
+		<szItemDesc>Either as a companion to the Ghillie suit or on its own, the Ghillie Hood camouflages your most important piece of equipment: your head. </szItemDesc>
 		<szBRName>Ghillie Hood</szBRName>
-		<szBRDesc>The finishing touch for your ghillie suit. Also usefull to keep the sun out of your eyes and as musquito net.</szBRDesc>
+		<szBRDesc>The finishing touch for your ghillie suit. Also usefull to keep the sun out of your eyes and as mesquito net.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>63</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -93848,7 +93848,7 @@
 		<uiIndex>809</uiIndex>
 		<szItemName>Ghillie Suit</szItemName>
 		<szLongItemName>Ghillie Suit</szLongItemName>
-		<szItemDesc>High Quality Jute Thread is sewn directly on to a Military BDU 4 pocket coat. The sewn on Jute thread covers the entire jacket in the front and the back, and has an attached hood. This design allows you to stay cooler, allowing the wind to pass through, and also allows for better hearing.</szItemDesc>
+		<szItemDesc>High Quality Jute Thread is sewn directly on to a Military BDU 4 pocket coat. The sewn on Jute thread covers the entire jacket in the front and the back, and has an attached hood. </szItemDesc>
 		<szBRName>Ghillie Suit</szBRName>
 		<szBRDesc>Whether you are spying on that cute looking girl next door, or sneaking up to that perfect spot overlooking an enemy base, this vest will make sure nobody sees you.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -93964,7 +93964,7 @@
 		<uiIndex>810</uiIndex>
 		<szItemName>Tw. Helmet</szItemName>
 		<szLongItemName>Twaron Helmet</szLongItemName>
-		<szItemDesc>The most demanding ballistic requirements can be met by a helmet made from a specially formed Twaron laminate. Its low weight makes it much more comfortable to wear than the traditional steel helmet. Although the ballistic limit for aramid helmets in the 1980s was approximately 550 m/s, the German Bundeswehr raised its requirements to over 600 m/s in the early 1990s.</szItemDesc>
+		<szItemDesc>The most demanding ballistic requirements can be met by a helmet made from a specially formed Twaron laminate. Its low weight makes it much more comfortable to wear than the traditional steel helmet. </szItemDesc>
 		<szBRName>Twaron Helmet</szBRName>
 		<szBRDesc>One of the best helmets money can buy!  Contact us if you want them in blue for that genuine "UN-look".</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -104878,7 +104878,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>143</ubGraphicNum>
 		<ubWeight>13</ubWeight>
-		<ubPerPocket>1</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>550</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
@@ -104992,9 +104992,9 @@
 		<ubCursor>20</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>160</ubGraphicNum>
+		<ubGraphicNum>257</ubGraphicNum>
 		<ubWeight>15</ubWeight>
-		<ubPerPocket>1</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>750</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>1</bReliability>
@@ -111836,9 +111836,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>167</ubGraphicNum>
+		<ubGraphicNum>315</ubGraphicNum>
 		<ubWeight>14</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>2400</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
@@ -111952,9 +111952,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>316</ubGraphicNum>
 		<ubWeight>14</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>7200</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112068,7 +112068,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>313</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>1200</usPrice>
@@ -112184,9 +112184,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>168</ubGraphicNum>
+		<ubGraphicNum>317</ubGraphicNum>
 		<ubWeight>14</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>600</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112300,9 +112300,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>169</ubGraphicNum>
+		<ubGraphicNum>318</ubGraphicNum>
 		<ubWeight>14</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1200</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112416,9 +112416,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>319</ubGraphicNum>
 		<ubWeight>14</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1440</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112532,7 +112532,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>314</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>2000</usPrice>
@@ -112648,9 +112648,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>358</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>1600</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112764,9 +112764,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>355</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>4800</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112880,9 +112880,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>359</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>400</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
@@ -112996,9 +112996,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>360</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>800</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
@@ -113112,9 +113112,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>356</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>960</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
@@ -113924,9 +113924,9 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>320</ubGraphicNum>
 		<ubWeight>14</ubWeight>
-		<ubPerPocket>4</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>12000</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
