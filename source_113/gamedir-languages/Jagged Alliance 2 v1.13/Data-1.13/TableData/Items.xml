@@ -21823,7 +21823,7 @@
 		<ubGraphicNum>96</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>400</usPrice>
+		<usPrice>200</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>4</bRepairEase>
@@ -21939,7 +21939,7 @@
 		<ubGraphicNum>116</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>1900</usPrice>
+		<usPrice>950</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>2</bRepairEase>
@@ -22055,7 +22055,7 @@
 		<ubGraphicNum>117</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2400</usPrice>
+		<usPrice>1200</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>1</bRepairEase>
@@ -22171,7 +22171,7 @@
 		<ubGraphicNum>118</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>3000</usPrice>
+		<usPrice>1500</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>3</bRepairEase>
