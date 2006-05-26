@@ -21823,7 +21823,7 @@
 		<ubGraphicNum>96</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>400</usPrice>
+		<usPrice>200</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>4</bRepairEase>
@@ -21939,7 +21939,7 @@
 		<ubGraphicNum>116</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>1900</usPrice>
+		<usPrice>950</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>2</bRepairEase>
@@ -22055,7 +22055,7 @@
 		<ubGraphicNum>117</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2400</usPrice>
+		<usPrice>1200</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>1</bRepairEase>
@@ -22171,7 +22171,7 @@
 		<ubGraphicNum>118</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>3000</usPrice>
+		<usPrice>1500</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>3</bRepairEase>
@@ -40024,7 +40024,7 @@
 		<uiIndex>345</uiIndex>
 		<szItemName>UZI</szItemName>
 		<szLongItemName>UZI</szLongItemName>
-		<szItemDesc>Since its introduction in 1948, the Uzi has supplanted the Thompson as the household word in SMG's.</szItemDesc>
+		<szItemDesc>The most well-known SMG in the world, and not without good reason.</szItemDesc>
 		<szBRName>UZI</szBRName>
 		<szBRDesc>Since its introduction in 1948, the Uzi has supplanted the Thompson as the household word in SMG's.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -40140,7 +40140,7 @@
 		<uiIndex>346</uiIndex>
 		<szItemName>Colt SMG</szItemName>
 		<szLongItemName>Colt 9mm SMG</szLongItemName>
-		<szItemDesc>The most well-known SMG in the world, and not without good reason.</szItemDesc>
+		<szItemDesc>Built off of the M16A2, this SMG has been employed by the USMC, DEA and other military and law enforcement agencies.</szItemDesc>
 		<szBRName>Colt 9mm SMG</szBRName>
 		<szBRDesc>This light, manageably sized SMG cranks out 9mm rounds at 900 RPM.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -55684,9 +55684,9 @@
 		<uiIndex>480</uiIndex>
 		<szItemName>7.62mm NATO Box HP C</szItemName>
 		<szLongItemName>7.62mm NATO Box, HP Cold</szLongItemName>
-		<szItemDesc>One box of cold loaded 7.62mm NATO, quieter by 40% than standard FMJ ammo.</szItemDesc>
+		<szItemDesc>250 rounds of 7.62mm NATO cold loaded hollow point ammo for muted stopping power</szItemDesc>
 		<szBRName>7.62mm NATO Box HP Cold</szBRName>
-		<szBRDesc>Maximum carnage, minium audibility and penetration power.</szBRDesc>
+		<szBRDesc>Quietly shoot them down without shooting through them.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>177</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -55800,9 +55800,9 @@
 		<uiIndex>481</uiIndex>
 		<szItemName>7.62mm NATO Box C</szItemName>
 		<szLongItemName>7.62mm NATO Box, Cold</szLongItemName>
-		<szItemDesc>If 250 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
+		<szItemDesc>One box of cold loaded 7.62mm NATO, quieter by 40% than standard FMJ ammo.</szItemDesc>
 		<szBRName>7.62mm NATO Box Cold</szBRName>
-		<szBRDesc>250 rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
+		<szBRDesc>Maximum carnage, minium audibility and penetration power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>178</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -56034,7 +56034,7 @@
 		<szLongItemName>7.62mm WP Drum</szLongItemName>
 		<szItemDesc>When its time to end the fire fight, snap in a drum of hard hitting 7.62mm WP.</szItemDesc>
 		<szBRName>7.62mm WP Drum</szBRName>
-		<szBRDesc>Quietly shoot them down without shooting through them.</szBRDesc>
+		<szBRDesc>This long-serving heavy cartridge comes in convenient drums.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>187</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -56148,7 +56148,7 @@
 		<uiIndex>484</uiIndex>
 		<szItemName>7.62mm WP Drum T</szItemName>
 		<szLongItemName>7.62mm WP Drum, Tracer</szLongItemName>
-		<szItemDesc>This long-serving heavy cartridge comes in convenient drums.</szItemDesc>
+		<szItemDesc>Put bursts from your PKM on target with this 100-round drum of tracers.</szItemDesc>
 		<szBRName>7.62mm WP Drum Tracer</szBRName>
 		<szBRDesc>Tracer ammunition helps anyone walk fire onto targets with deadly precision.</szBRDesc>
 		<usItemClass>1024</usItemClass>
@@ -56844,7 +56844,7 @@
 		<uiIndex>490</uiIndex>
 		<szItemName>7.62mm TK Mag HP</szItemName>
 		<szLongItemName>7.62mm Tokarev Pistol Mag, HP</szLongItemName>
-		<szItemDesc>50 rounds of 5.7mm AET will pass through your P90 and your targets armor with equal ease.</szItemDesc>
+		<szItemDesc>8 rounds of 7.62x25mm hollow point.</szItemDesc>
 		<szBRName>7.62mm TK Mag HP</szBRName>
 		<szBRDesc>Though a diminutive bullet, the 7.62mm Tokarev HP doesn't lack stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
@@ -62646,7 +62646,7 @@
 		<szLongItemName>7.62mm Subsonic Mag</szLongItemName>
 		<szItemDesc>This 7.62 ammo is designed especially for silenced sniper rifles.</szItemDesc>
 		<szBRName>7.62mm Subsonic Mag</szBRName>
-		<szBRDesc>Open up with a shower of buckshot and attackers will dissolve before your eyes.</szBRDesc>
+		<szBRDesc>Designed so snipers punch through helmets, not the sound barrier.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>261</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -62876,7 +62876,7 @@
 		<uiIndex>542</uiIndex>
 		<szItemName>5.45mm Pistol Mag</szItemName>
 		<szLongItemName>5.45mm PSM Magazine</szLongItemName>
-		<szItemDesc>Chamber these 12ga buckshot shells and proclaim with impunity: "This is my boomstick!" </szItemDesc>
+		<szItemDesc>This 5.45mm clip fits the diminutive PSM pistol.</szItemDesc>
 		<szBRName>5.45mm Pistol Mag</szBRName>
 		<szBRDesc>8 round magazine of 5.45x18mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
@@ -70532,7 +70532,7 @@
 		<uiIndex>608</uiIndex>
 		<szItemName>AK-104</szItemName>
 		<szLongItemName>AK-104</szLongItemName>
-		<szItemDesc>Built off of the M16A2, this SMG has been employed by the USMC, DEA and other military and law enforcement agencies.</szItemDesc>
+		<szItemDesc>From the AK-100 line of clones, the AK-104 carbine is chambered for 7.62 WP.</szItemDesc>
 		<szBRName>AK-104</szBRName>
 		<szBRDesc>Exported from Izhevsk straight to the regional/sectarian conflict of your choice.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -71694,7 +71694,7 @@
 		<szLongItemName>AI AWM</szLongItemName>
 		<szItemDesc>This rifle will give you delusions of divinity on the battlefield. If you're looking for a sniper system that redefines the term "HEADSHOT!", then look no further.</szItemDesc>
 		<szBRName>AI AWM</szBRName>
-		<szBRDesc>The H&amp;K line of rifles got their design and license from the CETME model, which speaks volumes about its performance.</szBRDesc>
+		<szBRDesc>Designed for extreme range in Arctic environments, the AWM is the last word in any long range engagement - and we do mean any. Firing the incredibly powerful .338 Lapua, this rifle's remarkable performance is rivaled only by it's remarkable pricetag.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>618</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -72504,7 +72504,7 @@
 		<uiIndex>625</uiIndex>
 		<szItemName>M501</szItemName>
 		<szLongItemName>Beretta M501</szLongItemName>
-		<szItemDesc>Also known as the 2-07, this Bizon SMG is chambered to accept 7.62 Tokarev box magazines.</szItemDesc>
+		<szItemDesc>A solid Italian sniper rifle from the 80's, this gun has aged like a fine wine. Just pull the trigger and say "Ciao."</szItemDesc>
 		<szBRName>Beretta M501</szBRName>
 		<szBRDesc>An Italian military exclusive, cousin Lester had to do a few favors so we could carry this exquisite piece of sniping hardware. Order now and we'll throw in some photos of Lester's trip. (Warning: Photos contain adult content. Must be 21 or older)</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -72620,7 +72620,7 @@
 		<uiIndex>626</uiIndex>
 		<szItemName>Bizon</szItemName>
 		<szLongItemName>Bizon PP-27</szLongItemName>
-		<szItemDesc>Simple and reliable (if heavy) the A6's firepower was favored by American paratroopers during WW2.</szItemDesc>
+		<szItemDesc>Also known as the 2-07, this Bizon SMG is chambered to accept 7.62 Tokarev box magazines.</szItemDesc>
 		<szBRName>Bizon PP-27</szBRName>
 		<szBRDesc>Variety is the spice of life, try out the SMG in its 7.62 Tk variant.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -81204,7 +81204,7 @@
 		<uiIndex>700</uiIndex>
 		<szItemName>PKM</szItemName>
 		<szLongItemName>PKM</szLongItemName>
-		<szItemDesc>Smoother than fine vodka, the Pp-93 is a favorite among Russian police and security forces.</szItemDesc>
+		<szItemDesc>The PKM is the Russian eqvivalent of the US M60.  It's a universal MG that fires the heavy Russian 7.62x54mm round instead of the 7.62x39mm WP.</szItemDesc>
 		<szBRName>PKM</szBRName>
 		<szBRDesc>Around since the 1960s, the PKM is one of the most famous Russian MGs and is used all over the world.  Now you have the chance to show your enemies that old school Soviet weapons are still superior!</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -81320,7 +81320,7 @@
 		<uiIndex>701</uiIndex>
 		<szItemName>PP-93</szItemName>
 		<szLongItemName>PP-93</szLongItemName>
-		<szItemDesc>A true machine-pistol, the Pp-93 offers compact concealability in a slim, stamped metal package.</szItemDesc>
+		<szItemDesc>Smoother than fine vodka, the Pp-93 is a favorite among Russian police and security forces.</szItemDesc>
 		<szBRName>PP-93</szBRName>
 		<szBRDesc>A true machine-pistol, the Pp-93 offers compact concealability in a slim, stamped metal package.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -83640,7 +83640,7 @@
 		<uiIndex>721</uiIndex>
 		<szItemName>Sphinx 3000</szItemName>
 		<szLongItemName>Sphinx 3000</szLongItemName>
-		<szItemDesc>This Swiss-made 9mm handgun is the chosen sidearm of several of the world's elite forces, among them Britain's SAS and the FBI's Hostage Rescue Team.</szItemDesc>
+		<szItemDesc>Like anything Swiss-made, it's finely crafted, dependable, and expensive.</szItemDesc>
 		<szBRName>Sphinx 3000</szBRName>
 		<szBRDesc>The Sphinx 3000 is more than suitable for competitive match shooting or service applications.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -86888,7 +86888,7 @@
 		<uiIndex>749</uiIndex>
 		<szItemName>XM-8 Auto</szItemName>
 		<szLongItemName>XM-8 Automatic</szLongItemName>
-		<szItemDesc>The XM-8 is HK's response to the USA's call for a new standard Army rifle. The BLC version is the standard, and offers a versatile array of options.</szItemDesc>
+		<szItemDesc>This 5.56 assault platform fills a variety of roles. Ever wanted to serve someone a lead salad? Point at enemy and pull trigger to taste.</szItemDesc>
 		<szBRName>XM-8 Automatic</szBRName>
 		<szBRDesc>Originally commissioned by the U.S. military, HK is now producing this 5.56 multi-role weapon for the highest bidder. Lucky you.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -87004,7 +87004,7 @@
 		<uiIndex>750</uiIndex>
 		<szItemName>XM-8</szItemName>
 		<szLongItemName>XM-8 Baseline Carbine</szLongItemName>
-		<szItemDesc>Originally constructed on the AK's internal works, this hardy weapon can stand up to tons of abuse.</szItemDesc>
+		<szItemDesc>The XM-8 is HK's response to the USA's call for a new standard Army rifle. The BLC version is the standard, and offers a versatile array of options.</szItemDesc>
 		<szBRName>XM-8 Baseline Carbine</szBRName>
 		<szBRDesc>The new XM-8 family of weapons is spearheading the "next gen" infantry weapons movement, after the OICW contract went belly up.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -87120,7 +87120,7 @@
 		<uiIndex>751</uiIndex>
 		<szItemName>XM-8 Compact</szItemName>
 		<szLongItemName>XM-8 Compact Carbine</szLongItemName>
-		<szItemDesc>The Sharpshooter version of the XM-8 is the Next Gen DMR, featuring a much longer, match grade, long-twist barrel for accuracy over longer ranges.</szItemDesc>
+		<szItemDesc>The Compact is a shorty version of the XM-8, outfitted specifically for short range engagements, notably urban ops.</szItemDesc>
 		<szBRName>XM-8 Compact Carbine</szBRName>
 		<szBRDesc>The Compact is a shorty version of the XM-8, outfitted specifically for short range engagements, notably urban ops.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -87236,7 +87236,7 @@
 		<uiIndex>752</uiIndex>
 		<szItemName>XM-8 Sharpshooter</szItemName>
 		<szLongItemName>XM-8 Sharpshooter</szLongItemName>
-		<szItemDesc>A variant of the famed Finnish assault rifle, this model features a polymer body and is chambered for a 5.56mm round.</szItemDesc>
+		<szItemDesc>The Sharpshooter version of the XM-8 is the Next Gen DMR, featuring a much longer, match grade, long-twist barrel for accuracy over longer ranges.</szItemDesc>
 		<szBRName>XM-8 Sharpshooter</szBRName>
 		<szBRDesc>The Sharpshooter version of the XM-8 is the Next Gen DMR, featuring a much longer, match grade, long-twist barrel for accuracy over longer ranges.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -94080,9 +94080,9 @@
 		<uiIndex>811</uiIndex>
 		<szItemName>Tw. Pants</szItemName>
 		<szLongItemName>Twaron Leggings</szLongItemName>
-		<szItemDesc>Twaron Microfilament in bullet resistant vests makes protective clothing lighter, more flexible, and easier to wear.</szItemDesc>
+		<szItemDesc>These leg protectors are made from high tensile para-aramid fiber.</szItemDesc>
 		<szBRName>Twaron Leggings</szBRName>
-		<szBRDesc>The use of Twaron CT Microfilament in bullet resistant vests makes protective clothing lighter, more flexible, and easier to wear. In short, the most efficient protection system on the market today.</szBRDesc>
+		<szBRDesc>Protect your lower half from small arms fire and fragmentation damage with a pair of Twaron trousers. </szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>75</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -94196,9 +94196,9 @@
 		<uiIndex>812</uiIndex>
 		<szItemName>Tw. Vest</szItemName>
 		<szLongItemName>Twaron Vest</szLongItemName>
-		<szItemDesc>This Helmet has been treated with Compound-18 for added ballistic protection.</szItemDesc>
+		<szItemDesc>Twaron Microfilament in bullet resistant vests makes protective clothing lighter, more flexible, and easier to wear.</szItemDesc>
 		<szBRName>Twaron Vest</szBRName>
-		<szBRDesc>Catching a bullet high and inside ruins anyone's day. Prevent it with a C-18 treated helmet.</szBRDesc>
+		<szBRDesc>The use of Twaron CT Microfilament in bullet resistant vests makes protective clothing lighter, more flexible, and easier to wear. In short, the most efficient protection system on the market today.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>78</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -94312,9 +94312,9 @@
 		<uiIndex>813</uiIndex>
 		<szItemName>C-18 Dyn. Helmet</szItemName>
 		<szLongItemName>Treated Dyneema Helmet</szLongItemName>
-		<szItemDesc>These leg protectors are made from high tensile para-aramid fiber.</szItemDesc>
+		<szItemDesc>This Helmet has been treated with Compound-18 for added ballistic protection.</szItemDesc>
 		<szBRName>Treated Dyneema Helmet</szBRName>
-		<szBRDesc>Contrary to what you see in the movies, there really is no 'safe place' on the human body to get shot. These treated trousers are worth the investement.</szBRDesc>
+		<szBRDesc>Catching a bullet high and inside ruins anyone's day. Prevent it with a C-18 treated helmet.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>46</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -94430,7 +94430,7 @@
 		<szLongItemName>Treated Dyneema Leggings</szLongItemName>
 		<szItemDesc>The tensile strength of these Dyneema leggings has been improved by a treatment with Compound-18.</szItemDesc>
 		<szBRName>Treated Dyneema Leggings</szBRName>
-		<szBRDesc>This treated Dyneema vest prohibits painful penetrating trauma.</szBRDesc>
+		<szBRDesc>Contrary to what you see in the movies, there really is no 'safe place' on the human body to get shot. These treated trousers are worth the investement.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>49</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -94546,7 +94546,7 @@
 		<szLongItemName>Treated Dyneema Vest</szLongItemName>
 		<szItemDesc>Permeation with Compound-18 boosts this vest's capacity for resisting trauma from bullets, fragments and other battlefield detritus.</szItemDesc>
 		<szBRName>Treated Dyneema Vest</szBRName>
-		<szBRDesc>Not for sale through BR.</szBRDesc>
+		<szBRDesc>This treated Dyneema vest prohibits painful penetrating trauma.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>52</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -94660,7 +94660,7 @@
 		<uiIndex>816</uiIndex>
 		<szItemName>C-18 EOD Helmet</szItemName>
 		<szLongItemName>Treated EOD Helmet</szLongItemName>
-		<szItemDesc>A treated ballistic helmet, because your head is worth it.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Treated EOD Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -94776,7 +94776,7 @@
 		<uiIndex>817</uiIndex>
 		<szItemName>C-18 EOD Pants</szItemName>
 		<szLongItemName>Treated EOD Leggings</szLongItemName>
-		<szItemDesc>Treatment with C-18 has augmented these leggings' ability to stop career ending knee and hip wounds.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Treated EOD Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -94892,7 +94892,7 @@
 		<uiIndex>818</uiIndex>
 		<szItemName>C-18 EOD Vest</szItemName>
 		<szLongItemName>Treated EOD Vest</szLongItemName>
-		<szItemDesc>The aramid fibers in this vest have been significantly strengthened by the addition of Compound-18. </szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Treated EOD Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -95008,7 +95008,7 @@
 		<uiIndex>819</uiIndex>
 		<szItemName>C-18 SWAT Helmet</szItemName>
 		<szLongItemName>Treated SWAT Helmet</szLongItemName>
-		<szItemDesc>Coating with Crepitus goo makes this item the ultimate in protective head gear.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Treated SWAT Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -95124,7 +95124,7 @@
 		<uiIndex>820</uiIndex>
 		<szItemName>C-18 SWAT Pants</szItemName>
 		<szLongItemName>Treated SWAT Leggings</szLongItemName>
-		<szItemDesc>Complete saturation with crepitus fluid bolsters the defensive capability of these bonded armor leggings.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Treated SWAT Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -95240,9 +95240,9 @@
 		<uiIndex>821</uiIndex>
 		<szItemName>C-18 SWAT Vest</szItemName>
 		<szLongItemName>Treated SWAT Vest</szLongItemName>
-		<szItemDesc>Looking at a pile of alien amniotic fluid, my first thought wouldn't have been "Hey, I wonder if smearing this on my body armor will improve its performance?" There are rewards for creativity and improvisation after all.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Treated SWAT Vest</szBRName>
-		<szBRDesc>A treated ballistic helmet, because your head is worth it.</szBRDesc>
+		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>70</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -95356,9 +95356,9 @@
 		<uiIndex>822</uiIndex>
 		<szItemName>C-18 Tw. Helmet</szItemName>
 		<szLongItemName>Treated Twaron Helmet</szLongItemName>
-		<szItemDesc>0</szItemDesc>
+		<szItemDesc>A treated ballistic helmet, because your head is worth it.</szItemDesc>
 		<szBRName>Treated Twaron Helmet</szBRName>
-		<szBRDesc>Treatment with C-18 has augmented these leggings' ability to stop career ending knee and hip wounds.</szBRDesc>
+		<szBRDesc>A treated ballistic helmet, because your head is worth it.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>73</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -95472,9 +95472,9 @@
 		<uiIndex>823</uiIndex>
 		<szItemName>C-18 Tw. Pants</szItemName>
 		<szLongItemName>Treated Twaron Leggings</szLongItemName>
-		<szItemDesc>0</szItemDesc>
+		<szItemDesc>Treatment with C-18 has augmented these leggings' ability to stop career ending knee and hip wounds.</szItemDesc>
 		<szBRName>Treated Twaron Leggings</szBRName>
-		<szBRDesc>C-18 has vastly improved the protective capacity of this armor.</szBRDesc>
+		<szBRDesc>Treatment with C-18 has augmented these leggings' ability to stop career ending knee and hip wounds.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>76</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -95588,9 +95588,9 @@
 		<uiIndex>824</uiIndex>
 		<szItemName>C-18 Tw. Vest</szItemName>
 		<szLongItemName>Treated Twaron Vest</szLongItemName>
-		<szItemDesc>0</szItemDesc>
+		<szItemDesc>The aramid fibers in this vest have been significantly strengthened by the addition of Compound-18. </szItemDesc>
 		<szBRName>Treated Twaron Vest</szBRName>
-		<szBRDesc>Coating with Crepitus goo makes this item the ultimate in protective head gear.</szBRDesc>
+		<szBRDesc>C-18 has vastly improved the protective capacity of this armor.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>79</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -95704,9 +95704,9 @@
 		<uiIndex>825</uiIndex>
 		<szItemName>C. Dyn. Helmet</szItemName>
 		<szLongItemName>Coated Dyneema Helmet</szLongItemName>
-		<szItemDesc>0</szItemDesc>
+		<szItemDesc>Coating with Crepitus goo makes this item the ultimate in protective head gear.</szItemDesc>
 		<szBRName>Coated Dyneema Helmet</szBRName>
-		<szBRDesc>Complete saturation with crepitus fluid bolsters the defensive capability of these bonded armor leggings.</szBRDesc>
+		<szBRDesc>Coating with Crepitus goo makes this item the ultimate in protective head gear.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -95820,9 +95820,9 @@
 		<uiIndex>826</uiIndex>
 		<szItemName>C. Dyn. Pants</szItemName>
 		<szLongItemName>Coated Dyneema Leggings</szLongItemName>
-		<szItemDesc>0</szItemDesc>
+		<szItemDesc>Complete saturation with crepitus fluid bolsters the defensive capability of these bonded armor leggings.</szItemDesc>
 		<szBRName>Coated Dyneema Leggings</szBRName>
-		<szBRDesc>Ballistic inserts, available seperately from Bobby Ray's, would be the perfect addition to this already formidable coated armor.</szBRDesc>
+		<szBRDesc>Complete saturation with crepitus fluid bolsters the defensive capability of these bonded armor leggings.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>50</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -95936,9 +95936,9 @@
 		<uiIndex>827</uiIndex>
 		<szItemName>C. Dyn. Vest</szItemName>
 		<szLongItemName>Coated Dyneema Vest</szLongItemName>
-		<szItemDesc>0</szItemDesc>
+		<szItemDesc>Looking at a pile of alien amniotic fluid, my first thought wouldn't have been "Hey, I wonder if smearing this on my body armor will improve its performance?" There are rewards for creativity and improvisation after all.</szItemDesc>
 		<szBRName>Coated Dyneema Vest</szBRName>
-		<szBRDesc>Not for sale through BR.</szBRDesc>
+		<szBRDesc>Ballistic inserts, available seperately from Bobby Ray's, would be the perfect addition to this already formidable coated armor.</szBRDesc>
 		<usItemClass>2048</usItemClass>
 		<ubClassIndex>53</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -96052,7 +96052,7 @@
 		<uiIndex>828</uiIndex>
 		<szItemName>C. EOD Helmet</szItemName>
 		<szLongItemName>Coated EOD Helmet</szLongItemName>
-		<szItemDesc>Keep your brains inside your skull where they belong with this coated helmet.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Coated EOD Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -96168,7 +96168,7 @@
 		<uiIndex>829</uiIndex>
 		<szItemName>C. EOD Pants</szItemName>
 		<szLongItemName>Coated EOD Leggings</szLongItemName>
-		<szItemDesc>Twaron leggings dipped in bug slime - yeah, I said it.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Coated EOD Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -96284,7 +96284,7 @@
 		<uiIndex>830</uiIndex>
 		<szItemName>C. EOD Vest</szItemName>
 		<szLongItemName>Coated EOD Vest</szLongItemName>
-		<szItemDesc>A liberal application of alien goo has strenghtened the protective properties of this vest.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Coated EOD Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -96400,7 +96400,7 @@
 		<uiIndex>831</uiIndex>
 		<szItemName>C. SWAT Helmet</szItemName>
 		<szLongItemName>Coated SWAT Helmet</szLongItemName>
-		<szItemDesc>An alternative to ceramic inserts that is cheaper and lighter, but also a bit less effective.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Coated SWAT Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -96516,7 +96516,7 @@
 		<uiIndex>832</uiIndex>
 		<szItemName>C. SWAT Pants</szItemName>
 		<szLongItemName>Coated SWAT Leggings</szLongItemName>
-		<szItemDesc>Not just for unruly kids with skateboards and spray cans, these kneepads will prevent unwanted damage to your, you guessed it, knees.</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Coated SWAT Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -96632,7 +96632,7 @@
 		<uiIndex>833</uiIndex>
 		<szItemName>C. SWAT Vest</szItemName>
 		<szLongItemName>Coated SWAT Vest</szLongItemName>
-		<szItemDesc>Index 839</szItemDesc>
+		<szItemDesc>0</szItemDesc>
 		<szBRName>Coated SWAT Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
@@ -113570,7 +113570,7 @@
 		<szLongItemName>Molotov Cocktail</szLongItemName>
 		<szItemDesc>Teach them the hard way that flammable and inflammable mean the same damn thing.</szItemDesc>
 		<szBRName>Molotov Cocktail</szBRName>
-		<szBRDesc>Teach them the hard way that flammable and inflammable mean the same damn thing.</szBRDesc>
+		<szBRDesc>Arguably one of Russia's most deadly exports, next to the Vodka itself, a bottle of alcohol with a cloth fuse is, like a good Vodka, simple and powerful. </szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>53</ubClassIndex>
 		<ubCursor>6</ubCursor>
@@ -113686,7 +113686,7 @@
 		<szLongItemName>VOG-25 40mm Grenade</szLongItemName>
 		<szItemDesc>This 40mm HE grenade will fit the GP-30 launcher on your Kalishnikov.</szItemDesc>
 		<szBRName>VOG-25 40mm Grenade</szBRName>
-		<szBRDesc>Arguably one of Russia's most deadly exports, next to the Vodka itself, a bottle of alcohol with a cloth fuse is, like a good Vodka, simple and powerful. </szBRDesc>
+		<szBRDesc>40mm HE shell for Russian grenade launchers.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>54</ubClassIndex>
 		<ubCursor>0</ubCursor>
