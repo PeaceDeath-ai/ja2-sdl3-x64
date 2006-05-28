@@ -48731,7 +48731,7 @@
 		<ubClassIndex>97</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>2</ubGraphicType>
+		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>380</ubGraphicNum>
 		<ubWeight>14</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
@@ -48847,7 +48847,7 @@
 		<ubClassIndex>98</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>2</ubGraphicType>
+		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>381</ubGraphicNum>
 		<ubWeight>14</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
@@ -48963,7 +48963,7 @@
 		<ubClassIndex>99</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>2</ubGraphicType>
+		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>382</ubGraphicNum>
 		<ubWeight>14</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
