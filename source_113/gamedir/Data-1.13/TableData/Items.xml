@@ -14744,7 +14744,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>289</ubGraphicNum>
+		<ubGraphicNum>409</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>90</usPrice>
@@ -17054,7 +17054,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>147</uiIndex>
-		<szItemName>40mm Frag</szItemName>
+		<szItemName>40mm HE</szItemName>
 		<szLongItemName>40mm HE Grenade</szLongItemName>
 		<szItemDesc>This fragmentation grenade when fired from the 40mm grenade launcher will ignite its encased TNT after a short delay.</szItemDesc>
 		<szBRName>40mm HE Grenade</szBRName>
@@ -55112,7 +55112,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>165</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1250</usPrice>
@@ -55228,7 +55228,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>164</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1875</usPrice>
@@ -55344,7 +55344,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>281</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>4375</usPrice>
@@ -55460,7 +55460,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>282</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>2500</usPrice>
@@ -55576,7 +55576,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>283</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>3750</usPrice>
@@ -55692,7 +55692,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>353</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1125</usPrice>
@@ -55808,7 +55808,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>352</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1688</usPrice>
@@ -55924,7 +55924,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>354</ubGraphicNum>
 		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>3938</usPrice>
@@ -56272,7 +56272,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>383</ubGraphicNum>
+		<ubGraphicNum>175</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>280</usPrice>
@@ -58476,7 +58476,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>421</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>6</usPrice>
@@ -58592,7 +58592,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>422</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>12</usPrice>
@@ -58708,7 +58708,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>423</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>9</usPrice>
@@ -58824,7 +58824,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>424</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>18</usPrice>
@@ -58940,7 +58940,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>425</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>15</usPrice>
@@ -59056,7 +59056,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>426</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>30</usPrice>
@@ -59404,7 +59404,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>427</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>14</usPrice>
@@ -59520,7 +59520,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>429</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>28</usPrice>
@@ -59636,7 +59636,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>428</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>42</usPrice>
@@ -59752,7 +59752,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>431</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>112</usPrice>
@@ -59868,7 +59868,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>430</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>98</usPrice>
@@ -59984,7 +59984,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>432</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>84</usPrice>
@@ -60100,7 +60100,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>408</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -60216,7 +60216,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>410</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>60</usPrice>
@@ -60332,7 +60332,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>412</ubGraphicNum>
 		<ubWeight>80</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1800</usPrice>
@@ -60448,7 +60448,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>413</ubGraphicNum>
 		<ubWeight>80</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>2400</usPrice>
@@ -60564,7 +60564,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>414</ubGraphicNum>
 		<ubWeight>8</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>250</usPrice>
@@ -61608,7 +61608,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>415</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>51</usPrice>
@@ -61724,7 +61724,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>416</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>101</usPrice>
@@ -61840,7 +61840,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>417</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>152</usPrice>
@@ -61956,7 +61956,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>419</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>404</usPrice>
@@ -62072,7 +62072,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>418</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>353</usPrice>
@@ -62188,7 +62188,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>420</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>303</usPrice>
@@ -62303,8 +62303,8 @@
 		<ubClassIndex>258</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicType>2</ubGraphicType>
+		<ubGraphicNum>67</ubGraphicNum>
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>5040</usPrice>
@@ -64160,7 +64160,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>290</ubGraphicNum>
+		<ubGraphicNum>411</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>120</usPrice>
@@ -71458,7 +71458,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>616</uiIndex>
-		<szItemName>Gyurza</szItemName>
+		<szItemName>AN-94</szItemName>
 		<szLongItemName>AN-94 "Abakan"</szLongItemName>
 		<szItemDesc>The new AN-94 Abakan design enables the gun to "pulse," firing a very fast two bullet burst before the recoil affects the user.</szItemDesc>
 		<szBRName>AN-94 "Abakan"</szBRName>
@@ -104878,7 +104878,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>143</ubGraphicNum>
 		<ubWeight>13</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
+		<ubPerPocket>1</ubPerPocket>
 		<usPrice>550</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
