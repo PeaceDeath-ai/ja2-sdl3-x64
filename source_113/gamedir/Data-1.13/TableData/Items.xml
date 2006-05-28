@@ -8238,10 +8238,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>71</uiIndex>
-		<szItemName>9mm Mag 15</szItemName>
-		<szLongItemName>9mm Pistol Magazine, 15</szLongItemName>
+		<szItemName>9x19mm Mag 15</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15</szLongItemName>
 		<szItemDesc>This magazine holds 15 rounds of 9mm ball ammunition. Although small, this ammo travels at rather high velocities, making it the preferred sidearm round to many military and law enforcement personnel.</szItemDesc>
-		<szBRName>9mm Mag 15</szBRName>
+		<szBRName>9x19mm Mag 15</szBRName>
 		<szBRDesc>These 15 rounds of fine quality 115 grain Fiocchi round tip ammunition are ideal for anyone looking for an economical means of personal defense.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>15</ubClassIndex>
@@ -8354,10 +8354,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>72</uiIndex>
-		<szItemName>9mm SMG Mag</szItemName>
-		<szLongItemName>9mm SMG Magazine</szLongItemName>
+		<szItemName>9x19mm SMG Mag</szItemName>
+		<szLongItemName>9x19mm SMG Mag</szLongItemName>
 		<szItemDesc>This sub-machine gun magazine contains 30 rounds of 9mm ammunition. As a jacketed round, it has a lesser tendency for barrel leading than its non-jacketed counterpart.</szItemDesc>
-		<szBRName>9mm SMG Mag</szBRName>
+		<szBRName>9x19mm SMG Mag</szBRName>
 		<szBRDesc>This SMG magazine contains 30 rounds of Fiocchi round tip ammunition. This round is a popular purchase among seasoned mercenaries and up-and-coming soldiers of fortune.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>26</ubClassIndex>
@@ -8470,10 +8470,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>73</uiIndex>
-		<szItemName>9mm Mag 15 AP</szItemName>
-		<szLongItemName>9mm Pistol Magazine, 15 AP</szLongItemName>
+		<szItemName>9x19mm Mag 15 AP</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 AP</szLongItemName>
 		<szItemDesc>This magazine contains 15 hardened steel rounds of 9mm ammunition. Even though this round easily cuts through light body armor, it doesn't cause as much damage as jacketed and regular hollow point versions.</szItemDesc>
-		<szBRName>9mm Mag 15 AP</szBRName>
+		<szBRName>9x19mm Mag 15 AP</szBRName>
 		<szBRDesc>They've got Kevlar? Have no fear with this magazine; it's brimming with 15 rounds of hardened steel. This low power pistol round is your best bet against Kevlar.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>17</ubClassIndex>
@@ -8586,10 +8586,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>74</uiIndex>
-		<szItemName>9mm SMG Mag AP</szItemName>
-		<szLongItemName>9mm SMG Magazine, AP</szLongItemName>
+		<szItemName>9x19mm SMG Mag AP</szItemName>
+		<szLongItemName>9x19mm SMG Mag, AP</szLongItemName>
 		<szItemDesc>These 30 hardened steel rounds are the best sub-machine gun armor-defeating ammunition.</szItemDesc>
-		<szBRName>9mm SMG Mag AP</szBRName>
+		<szBRName>9x19mm SMG Mag AP</szBRName>
 		<szBRDesc>We searched far and wide for this round; the Armor Piercing ability of the 30-round magazine makes it the bane of all unwelcome law enforcement personnel.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>28</ubClassIndex>
@@ -8702,10 +8702,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>75</uiIndex>
-		<szItemName>9mm Mag 15 HP</szItemName>
-		<szLongItemName>9mm Pistol Magazine, 15 HP</szLongItemName>
+		<szItemName>9x19mm Mag 15 HP</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 HP</szLongItemName>
 		<szItemDesc>This magazine contains 15 rounds of 9mm federal-135-grain hollow point ammo. While its armor piercing capabilities are questionable, its tendency to expand in tissue more than makes up for its weaknesses.</szItemDesc>
-		<szBRName>9mm Mag 15 HP</szBRName>
+		<szBRName>9x19mm Mag 15 HP</szBRName>
 		<szBRDesc>This 15-round magazine of COR-BON 9mm Jacketed Hollow Point ammunition is truly the top of the line. It's a definite deterrent against any unarmored assailant.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>16</ubClassIndex>
@@ -8818,10 +8818,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>76</uiIndex>
-		<szItemName>9mm SMG Mag HP</szItemName>
-		<szLongItemName>9mm SMG Magazine, HP</szLongItemName>
+		<szItemName>9x19mm SMG Mag HP</szItemName>
+		<szLongItemName>9x19mm SMG Mag, HP</szLongItemName>
 		<szItemDesc>This magazine holds 30 rounds of federal jacketed hollow point ammunition. It combines the wound characteristics of hollow point with the penetration abilities of standard ball ammunition.</szItemDesc>
-		<szBRName>9mm SMG Mag HP</szBRName>
+		<szBRName>9x19mm SMG Mag HP</szBRName>
 		<szBRDesc>This 30-round mag of 115 grain Jacketed Hollow Point ammunition is a special buy straight from COR-BON. We guarantee it will make your MP-5 the envy of any SWAT team.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>27</ubClassIndex>
@@ -10675,9 +10675,9 @@
 	<ITEM>
 		<uiIndex>92</uiIndex>
 		<szItemName>5.45mm Mag</szItemName>
-		<szLongItemName>5.45mm Magazine</szLongItemName>
+		<szLongItemName>5.45x39mm Magazine</szLongItemName>
 		<szItemDesc>This 30-round magazine holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szItemDesc>
-		<szBRName>5.45mm Mag</szBRName>
+		<szBRName>5.45x39mm Mag</szBRName>
 		<szBRDesc>One of our hottest commodities is this 30-round mag of 'acquired' Russian 5.45mm Armor Piercing ammunition. This round is guaranteed to make you the death of any party.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>103</ubClassIndex>
@@ -10791,9 +10791,9 @@
 	<ITEM>
 		<uiIndex>93</uiIndex>
 		<szItemName>5.45mm Mag HP</szItemName>
-		<szLongItemName>5.45mm Magazine, HP</szLongItemName>
+		<szLongItemName>5.45x39mm Mag, HP</szLongItemName>
 		<szItemDesc>This 30-round magazine contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szItemDesc>
-		<szBRName>5.45mm Mag HP</szBRName>
+		<szBRName>5.45x39mm Mag, HP</szBRName>
 		<szBRDesc>Need a quick sure-shot way to collect on a life insurance policy? These 30 rounds of 5.45mm Hollow Point ammunition will show you the money in no time at all.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>102</ubClassIndex>
@@ -10907,9 +10907,9 @@
 	<ITEM>
 		<uiIndex>94</uiIndex>
 		<szItemName>5.56mm Mag 30</szItemName>
-		<szLongItemName>5.56mm Magazine, 30</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30</szLongItemName>
 		<szItemDesc>These 30 rounds of NATO standard light armor piercing ammunition have the ability to tumble within its target to create a much larger wound than what is normally expected from a such small bullet.</szItemDesc>
-		<szBRName>5.56mm Mag 30</szBRName>
+		<szBRName>5.56x45mm Mag 30</szBRName>
 		<szBRDesc>This 30-round magazine is filled with our NATO standard 5.56mm. This round's steel penetrator makes it possible to beat all but the best in today's body armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>117</ubClassIndex>
@@ -11023,9 +11023,9 @@
 	<ITEM>
 		<uiIndex>95</uiIndex>
 		<szItemName>5.56mm Mag 30 HP</szItemName>
-		<szLongItemName>5.56mm Magazine, 30 HP</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 HP</szLongItemName>
 		<szItemDesc>This 30-round magazine of 5.56 Remington hollow point ammo is a variation of the civilian .223 hunting round. Like the .223, it is designed to maximize nerve shock and blood loss.</szItemDesc>
-		<szBRName>5.56mm Mag 30 HP</szBRName>
+		<szBRName>5.56x45mm Mag 30 HP</szBRName>
 		<szBRDesc>This is the economical choice for target shooting, hunting, or stopping potential long-range muggings. These 30 rounds of 50 grain .223 JHP can save your life and your pocket book.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>116</ubClassIndex>
@@ -11138,10 +11138,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>96</uiIndex>
-		<szItemName>7.62mm WP 10</szItemName>
-		<szLongItemName>7.62mm WP Magazine, 10</szLongItemName>
+		<szItemName>7.62x39mm 10</szItemName>
+		<szLongItemName>7.62x39mm Mag, 10</szLongItemName>
 		<szItemDesc>This 10-round magazine of 7.62 Warsaw Pact issued AP ammunition is noted for its ability to defeat almost all forms of body armor and cause significant damage to unwilling recipients.</szItemDesc>
-		<szBRName>7.62mm WP 10</szBRName>
+		<szBRName>7.62x39mm 10</szBRName>
 		<szBRDesc>Packaged especially for the aspiring sharpshooter, these 10 rounds of Chinese 7.62mm Armor Piercing ammo is sure to provide you with the 'One Shot, One Kill' that'll make headlines the world over.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>181</ubClassIndex>
@@ -11254,10 +11254,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>97</uiIndex>
-		<szItemName>7.62mm WP 30</szItemName>
-		<szLongItemName>7.62mm WP Magazine, 30</szLongItemName>
+		<szItemName>7.62x39mm 30</szItemName>
+		<szLongItemName>7.62x39mm Mag, 30</szLongItemName>
 		<szItemDesc>These 30 rounds of Warsaw Pact issued 7.62mm anti-personnel AP ammo tend to maintain their shape on impact. Shape retention may increase its ability to defeat light body armor but it also reduces injury severity.</szItemDesc>
-		<szBRName>7.62mm WP 30</szBRName>
+		<szBRName>7.62x39mm 30</szBRName>
 		<szBRDesc>Looking for the perfect gift for the terrorist who has it all? Try a magazine of our surplus 7.62mm Warsaw Pact AP. It's the gift to end all gift giving.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>184</ubClassIndex>
@@ -11370,10 +11370,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>98</uiIndex>
-		<szItemName>7.62mm WP Mag 10 HP</szItemName>
-		<szLongItemName>7.62mm WP Magazine, 10 HP</szLongItemName>
+		<szItemName>7.62x39mm Mag 10 HP</szItemName>
+		<szLongItemName>7.62x39mm Mag, 10 HP</szLongItemName>
 		<szItemDesc>These 10 rounds of 7.62 Warsaw Pact jacketed hollow point ammunition won't penetrate body armor as well as its armor piercing counterpart, but it makes up for it by making larger wound cavities.</szItemDesc>
-		<szBRName>7.62mm WP Mag 10 HP</szBRName>
+		<szBRName>7.62x39mm Mag 10 HP</szBRName>
 		<szBRDesc>When killing them is simply not enough. A small 10-round box of 7.62mm Hollow Point is a great way to send the point home in true brain splattering style.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>180</ubClassIndex>
@@ -11486,10 +11486,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>99</uiIndex>
-		<szItemName>7.62mm WP Mag 30 HP</szItemName>
-		<szLongItemName>7.62mm WP Magazine, 30 HP</szLongItemName>
+		<szItemName>7.62x39mm Mag 30 HP</szItemName>
+		<szLongItemName>7.62x39mm Mag, 30 HP</szLongItemName>
 		<szItemDesc>This magazine contains 30 rounds of 7.62 Warsaw Pact hollow point ammo. Although use of this round against light armored opponents can sway a battle in your favor, it's less effective against heavy armor.</szItemDesc>
-		<szBRName>7.62mm WP Mag 30 HP</szBRName>
+		<szBRName>7.62x39mm Mag 30 HP</szBRName>
 		<szBRDesc>Ever get the urge to turn a person into a bloody sausage with legs? We recommend reaching for 30 rounds of our 7.62mm Hollow Point ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>183</ubClassIndex>
@@ -11602,11 +11602,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>100</uiIndex>
-		<szItemName>7.62mm NATO 5</szItemName>
-		<szLongItemName>7.62mm NATO Magazine, 5</szLongItemName>
-		<szItemDesc>These 5 loose rounds of 7.62mm NATO armor piercing ammo have the ability to defeat body armor at long ranges, making it the ideal sniping round.</szItemDesc>
-		<szBRName>7.62mm NATO 5</szBRName>
-		<szBRDesc>This Armor Piercing 7.62mm NATO ammunition offers an ideal combination of range, penetration and damage that professional snipers demand.</szBRDesc>
+		<szItemName>7.62x51mm 5</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5</szLongItemName>
+		<szItemDesc>These 5 loose rounds of 7.62x51mm armor piercing ammo have the ability to defeat body armor at long ranges, making it the ideal sniping round.</szItemDesc>
+		<szBRName>7.62x51mm 5</szBRName>
+		<szBRDesc>This Armor Piercing 7.62x51mm ammunition offers an ideal combination of range, penetration and damage that professional snipers demand.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>141</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -11718,10 +11718,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>101</uiIndex>
-		<szItemName>7.62mm NATO 20</szItemName>
-		<szLongItemName>7.62mm NATO Magazine, 20</szLongItemName>
+		<szItemName>7.62x51mm 20</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20</szLongItemName>
 		<szItemDesc>This mag contains 20 rounds of NATO standard 7.62mm AP ammo. This round has gained favorable attention from armed forces worldwide due to its ability to penetrate a steel helmet at extreme ranges.</szItemDesc>
-		<szBRName>7.62mm NATO 20</szBRName>
+		<szBRName>7.62x51mm 20</szBRName>
 		<szBRDesc>This 7.62mm 20-round magazine is simply brimming with death, especially when it's filled with a surplus of Full Metal Jacketed rounds. This magazine makes armor more or less moot.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>157</ubClassIndex>
@@ -11834,10 +11834,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>102</uiIndex>
-		<szItemName>7.62mm NATO 5 HP</szItemName>
-		<szLongItemName>7.62mm NATO Magazine, 5 HP</szLongItemName>
+		<szItemName>7.62x51mm 5 HP</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 HP</szLongItemName>
 		<szItemDesc>What these 5 rounds of civilian .308 Winchester hunting ammunition lack in armor piercing abilities, is compensated for with their ability to cause severe injuries in unarmored opponents.</szItemDesc>
-		<szBRName>7.62mm NATO 5 HP</szBRName>
+		<szBRName>7.62x51mm 5 HP</szBRName>
 		<szBRDesc>Take advantage of our limited time offer on a price-reduced 5-round sampler box of .308 Winchester Hollow Point ammunition. Whether you're out hunting or sniping, this round will be your one-shot stopper.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>140</ubClassIndex>
@@ -11950,11 +11950,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>103</uiIndex>
-		<szItemName>7.62mm NATO 20 HP</szItemName>
-		<szLongItemName>7.62mm NATO Magazine, 20 HP</szLongItemName>
+		<szItemName>7.62x51mm 20 HP</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 HP</szLongItemName>
 		<szItemDesc>This high capacity magazine holds 20 rounds of .308 Winchester ammunition, the civilian variant of the 7.62 NATO round. It is best suited for hunting unarmored targets.</szItemDesc>
-		<szBRName>7.62mm NATO 20 HP</szBRName>
-		<szBRDesc>If power is what you demand, more power is what you'll get with these 20 rounds of Cor-Bon Tactical .308 Winchester ammunition, the civilian variant of the 7.62mm NATO round. It's more than enough power to put any problem 6-feet under.</szBRDesc>
+		<szBRName>7.62x51mm 20 HP</szBRName>
+		<szBRDesc>If power is what you demand, more power is what you'll get with these 20 rounds of Cor-Bon Tactical .308 Winchester ammunition, the civilian variant of the 7.62x51mm round. It's more than enough power to put any problem 6-feet under.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>156</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -12067,9 +12067,9 @@
 	<ITEM>
 		<uiIndex>104</uiIndex>
 		<szItemName>4.7mm Mag 45</szItemName>
-		<szLongItemName>4.7mm Magazine, 45</szLongItemName>
+		<szLongItemName>4.7x33mm Mag, 45</szLongItemName>
 		<szItemDesc>This 50-round magazine contains 4.7mm caseless ammunition. This round possesses wound and range capabilites that are comparable to the 5.56mm NATO round, but is 40 per cent lighter.</szItemDesc>
-		<szBRName>4.7mm Mag 45</szBRName>
+		<szBRName>4.7x33mm Mag 45</szBRName>
 		<szBRDesc>Recovered crates from a classified German warehouse have supplied us with these 50-round magazines. They come complete with a full load of the legandary 4.7mm caseless ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>190</ubClassIndex>
@@ -12183,9 +12183,9 @@
 	<ITEM>
 		<uiIndex>105</uiIndex>
 		<szItemName>5.7mm Mag 50</szItemName>
-		<szLongItemName>5.7mm Magazine, 50</szLongItemName>
+		<szLongItemName>5.7x28mm Mag, 50</szLongItemName>
 		<szItemDesc>This magazine contains 50 rounds of 5.7mm ammunition. This polymer pistol round performs remarkably well against both armored and unarmored opponents.</szItemDesc>
-		<szBRName>5.7mm Mag 50</szBRName>
+		<szBRName>5.7x28mm Mag 50</szBRName>
 		<szBRDesc>Do you loathe it when your opponents wear body armor? Say hasta la vista to every form of body armor that might stand between your target and Judgement Day with our 50-round magazine of 5.7mm pistol ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>195</ubClassIndex>
@@ -12299,9 +12299,9 @@
 	<ITEM>
 		<uiIndex>106</uiIndex>
 		<szItemName>5.7mm Mag 50 HP</szItemName>
-		<szLongItemName>5.7mm Magazine, 50 HP</szLongItemName>
+		<szLongItemName>5.7x28mm Mag, 50 HP</szLongItemName>
 		<szItemDesc>These 50 rounds of 5.7mm hollow point ammunition have enhanced injury inflicting capabilities over the basic 5.7 and have retained most of its armor piercing capabilities.</szItemDesc>
-		<szBRName>5.7mm Mag 50 HP</szBRName>
+		<szBRName>5.7x28mm Mag 50 HP</szBRName>
 		<szBRDesc>Get the job done right the first time. You're kill-rate will be the best around if you use this 50-round magazine of 5.7mm Hollow Point ammunition. Your victim's chance at survival: roughly zero per cent, give or take a few points.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>194</ubClassIndex>
@@ -13575,7 +13575,7 @@
 	<ITEM>
 		<uiIndex>117</uiIndex>
 		<szItemName>9mm Hvy Mag</szItemName>
-		<szLongItemName>9mm Heavy Magazine</szLongItemName>
+		<szLongItemName>9x39mm Magazine</szLongItemName>
 		<szItemDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured specifically for the VAL silent sniper.</szItemDesc>
 		<szBRName>9mm Hvy Mag</szBRName>
 		<szBRDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured specifically for the VAL silent sniper.</szBRDesc>
@@ -13690,10 +13690,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>118</uiIndex>
-		<szItemName>9mm Lrg Mag</szItemName>
-		<szLongItemName>9mm Large Magazine</szLongItemName>
+		<szItemName>9x19mm Lrg Mag</szItemName>
+		<szLongItemName>9x19mm Large Mag</szLongItemName>
 		<szItemDesc>9mm bullets for a Calico model. A 50-pack for when you know it's gonna be a long night.</szItemDesc>
-		<szBRName>9mm Lrg Mag</szBRName>
+		<szBRName>9x19mm Lrg Mag</szBRName>
 		<szBRDesc>9mm bullets for a Calico model. A 50-pack for when you know it's gonna be a long night.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>37</ubClassIndex>
@@ -13806,10 +13806,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>119</uiIndex>
-		<szItemName>9mm Lrg Mag AP</szItemName>
-		<szLongItemName>9mm Large Magazine, AP</szLongItemName>
+		<szItemName>9x19mm Lrg Mag AP</szItemName>
+		<szLongItemName>9x19mm Large Mag, AP</szLongItemName>
 		<szItemDesc>A 50 round magazine of 9mm AP. ammo for the Calico model.</szItemDesc>
-		<szBRName>9mm Lrg Mag AP</szBRName>
+		<szBRName>9x19mm Lrg Mag AP</szBRName>
 		<szBRDesc>A 50 round magazine of 9mm AP. ammo for the Calico model.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>39</ubClassIndex>
@@ -13922,10 +13922,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>120</uiIndex>
-		<szItemName>9mm Lrg Mag HP</szItemName>
-		<szLongItemName>9mm Large Magazine, HP</szLongItemName>
+		<szItemName>9x19mm Lrg Mag HP</szItemName>
+		<szLongItemName>9x19mm Large Mag, HP</szLongItemName>
 		<szItemDesc>A 50 round magazine of 9mm HP. ammo for the Calico model.</szItemDesc>
-		<szBRName>9mm Lrg Mag HP</szBRName>
+		<szBRName>9x19mm Lrg Mag HP</szBRName>
 		<szBRDesc>A 50 round magazine of 9mm HP. ammo for the Calico model.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>38</ubClassIndex>
@@ -14039,9 +14039,9 @@
 	<ITEM>
 		<uiIndex>121</uiIndex>
 		<szItemName>5.45mm Drum</szItemName>
-		<szLongItemName>5.45mm Drum</szLongItemName>
+		<szLongItemName>5.45x39mm Drum</szLongItemName>
 		<szItemDesc>This 75-round drum holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szItemDesc>
-		<szBRName>5.45mm Drum</szBRName>
+		<szBRName>5.45x39mm Drum</szBRName>
 		<szBRDesc>This 75-round drum holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>106</ubClassIndex>
@@ -14155,9 +14155,9 @@
 	<ITEM>
 		<uiIndex>122</uiIndex>
 		<szItemName>5.45mm Drum HP</szItemName>
-		<szLongItemName>5.45mm Drum, HP</szLongItemName>
+		<szLongItemName>5.45x39mm Drum, HP</szLongItemName>
 		<szItemDesc>This 75-round drum contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szItemDesc>
-		<szBRName>5.45mm Drum HP</szBRName>
+		<szBRName>5.45x39mm Drum, HP</szBRName>
 		<szBRDesc>This 75-round drum contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>105</ubClassIndex>
@@ -14271,9 +14271,9 @@
 	<ITEM>
 		<uiIndex>123</uiIndex>
 		<szItemName>5.56mm Belt</szItemName>
-		<szLongItemName>5.56mm Belt</szLongItemName>
+		<szLongItemName>5.56x45mm Belt</szLongItemName>
 		<szItemDesc>These 200 rounds of NATO standard light armor piercing ammunition have the ability to tumble within its target to create a much larger wound than what is normally expected from a such small bullet.</szItemDesc>
-		<szBRName>5.56mm Belt</szBRName>
+		<szBRName>5.56x45mm Belt</szBRName>
 		<szBRDesc>These 200 rounds of NATO standard light armor piercing ammunition have the ability to tumble within its target to create a much larger wound than what is normally expected from a such small bullet.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>133</ubClassIndex>
@@ -14387,9 +14387,9 @@
 	<ITEM>
 		<uiIndex>124</uiIndex>
 		<szItemName>5.56mm Belt HP</szItemName>
-		<szLongItemName>5.56mm Belt, HP</szLongItemName>
+		<szLongItemName>5.56x45mm Belt, HP</szLongItemName>
 		<szItemDesc>This 200-round belt of 5.56 Remington hollow point ammo is a variation of the civilian .223 hunting round. Like the .223, it is designed to maximize nerve shock and blood loss.</szItemDesc>
-		<szBRName>5.56mm Belt HP</szBRName>
+		<szBRName>5.56x45mm Belt HP</szBRName>
 		<szBRDesc>This 200-round belt of 5.56 Remington hollow point ammo is a variation of the civilian .223 hunting round. Like the .223, it is designed to maximize nerve shock and blood loss.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>132</ubClassIndex>
@@ -14502,10 +14502,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>125</uiIndex>
-		<szItemName>7.62mm NATO Belt</szItemName>
-		<szLongItemName>7.62mm NATO Belt</szLongItemName>
+		<szItemName>7.62x51mm Belt</szItemName>
+		<szLongItemName>7.62x51mm Belt</szLongItemName>
 		<szItemDesc>This belt contains 100 rounds of NATO standard 7.62mm AP ammo. This round has gained favorable attention from armed forces worldwide due to its ability to penetrate a steel helmet at extreme ranges.</szItemDesc>
-		<szBRName>7.62mm NATO Belt</szBRName>
+		<szBRName>7.62x51mm Belt</szBRName>
 		<szBRDesc>This belt contains 100 rounds of NATO standard 7.62mm AP ammo. This round has gained favorable attention from armed forces worldwide due to its ability to penetrate a steel helmet at extreme ranges.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>165</ubClassIndex>
@@ -14618,10 +14618,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>126</uiIndex>
-		<szItemName>7.62mm NATO Belt HP</szItemName>
-		<szLongItemName>7.62mm NATO Belt, HP</szLongItemName>
+		<szItemName>7.62x51mm Belt HP</szItemName>
+		<szLongItemName>7.62x51mm Belt, HP</szLongItemName>
 		<szItemDesc>This heavy machine gun belt holds 100 rounds of .308 Winchester ammunition, the civilian variant of the 7.62 NATO round. It is best suited for hunting unarmored targets.</szItemDesc>
-		<szBRName>7.62mm NATO Belt HP</szBRName>
+		<szBRName>7.62x51mm Belt HP</szBRName>
 		<szBRDesc>This heavy machine gun belt holds 100 rounds of .308 Winchester ammunition, the civilian variant of the 7.62 NATO round. It is best suited for hunting unarmored targets.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>164</ubClassIndex>
@@ -14734,11 +14734,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>127</uiIndex>
-		<szItemName>7.62mm Russian 10</szItemName>
-		<szLongItemName>7.62mm Russian Mag, 10</szLongItemName>
-		<szItemDesc>10 rounds of long range penetrating power for the 7.62mm Russian chambered weapon in your collection. </szItemDesc>
-		<szBRName>7.62mm Russian 10</szBRName>
-		<szBRDesc>10 rounds of long range penetrating power for the 7.62mm Russian chambered weapon in your collection. </szBRDesc>
+		<szItemName>7.62x54R 10</szItemName>
+		<szLongItemName>7.62x54R Mag, 10</szLongItemName>
+		<szItemDesc>10 rounds of long range penetrating power for the 7.62x54R chambered weapon in your collection. </szItemDesc>
+		<szBRName>7.62x54R 10</szBRName>
+		<szBRDesc>10 rounds of long range penetrating power for the 7.62x54R chambered weapon in your collection. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>239</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -14966,11 +14966,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>129</uiIndex>
-		<szItemName>7.62mm TK SMG Mag</szItemName>
-		<szLongItemName>7.62mm Tokarev SMG Mag</szLongItemName>
-		<szItemDesc>Penetrating power isn't as important when you can shoot your target multiple times. 30-rounds of 7.62mm Tokarev will make sure they stay down.</szItemDesc>
-		<szBRName>7.62mm TK SMG Mag</szBRName>
-		<szBRDesc>Penetrating power isn't as important when you can shoot your target multiple times. 30-rounds of 7.62mm Tokarev will make sure they stay down.</szBRDesc>
+		<szItemName>7.62x25mm SMG Mag</szItemName>
+		<szLongItemName>7.62x25mm SMG Mag</szLongItemName>
+		<szItemDesc>Penetrating power isn't as important when you can shoot your target multiple times. 30-rounds of 7.62x25mm will make sure they stay down.</szItemDesc>
+		<szBRName>7.62x25mm SMG Mag</szBRName>
+		<szBRDesc>Penetrating power isn't as important when you can shoot your target multiple times. 30-rounds of 7.62x25mm will make sure they stay down.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>210</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -15082,10 +15082,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>130</uiIndex>
-		<szItemName>7.62mm TK SMG Mag HP</szItemName>
-		<szLongItemName>7.62mm Tokarev SMG Mag, HP</szLongItemName>
+		<szItemName>7.62x25mm SMG Mag HP</szItemName>
+		<szLongItemName>7.62x25mm SMG Mag, HP</szLongItemName>
 		<szItemDesc>Great for use on unarmored foes and common household pests.</szItemDesc>
-		<szBRName>7.62mm TK SMG Mag HP</szBRName>
+		<szBRName>7.62x25mm SMG Mag HP</szBRName>
 		<szBRDesc>Great for use on unarmored foes and common household pests.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>211</ubClassIndex>
@@ -32367,9 +32367,9 @@
 	<ITEM>
 		<uiIndex>279</uiIndex>
 		<szItemName>5.7mm Mag 20</szItemName>
-		<szLongItemName>5.7mm Magazine, 20</szLongItemName>
+		<szLongItemName>5.7x28mm Mag, 20</szLongItemName>
 		<szItemDesc>This magazine contains 20 rounds of 5.7mm ammunition. This polymer pistol round performs remarkably well against both armored and unarmored opponents.</szItemDesc>
-		<szBRName>5.7mm Mag 20</szBRName>
+		<szBRName>5.7x28mm Mag 20</szBRName>
 		<szBRDesc>5.7mm somersaults through flesh and bone leaving major wound cavities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>192</ubClassIndex>
@@ -32483,9 +32483,9 @@
 	<ITEM>
 		<uiIndex>280</uiIndex>
 		<szItemName>5.7mm Mag 20 HP</szItemName>
-		<szLongItemName>5.7mm Magazine, 20 HP</szLongItemName>
+		<szLongItemName>5.7x28mm Mag, 20 HP</szLongItemName>
 		<szItemDesc>These 20 rounds of 5.7mm hollow point ammunition have enhanced injury inflicting capabilities over the basic 5.7 and have retained most of its armor piercing capabilities.</szItemDesc>
-		<szBRName>5.7mm Mag 20 HP</szBRName>
+		<szBRName>5.7x28mm Mag 20 HP</szBRName>
 		<szBRDesc>These 20 rounds of 5.7mm hollow point ammunition have enhanced injury inflicting capabilities over the basic 5.7 and have retained most of its armor piercing capabilities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>191</ubClassIndex>
@@ -38051,16 +38051,16 @@
 	<ITEM>
 		<uiIndex>328</uiIndex>
 		<szItemName>5.56mm Mag 10</szItemName>
-		<szLongItemName>5.56mm Magazine, 10</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10</szLongItemName>
 		<szItemDesc>Call it 5.56 or .223, it still puts neat holes and ugly wound channels in the opposition.</szItemDesc>
-		<szBRName>5.56mm Mag 10</szBRName>
+		<szBRName>5.56x45mm Mag 10</szBRName>
 		<szBRDesc>Call it 5.56 or .223, it still puts neat holes and ugly wound channels in the opposition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>109</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>388</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>50</usPrice>
@@ -38167,16 +38167,16 @@
 	<ITEM>
 		<uiIndex>329</uiIndex>
 		<szItemName>5.56mm Mag 10 HP</szItemName>
-		<szLongItemName>5.56mm Magazine, 10 HP</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 HP</szLongItemName>
 		<szItemDesc>Banned for military use by conventions and agreements.  (We won't tell them if you won't.)</szItemDesc>
-		<szBRName>5.56mm Mag 10 HP</szBRName>
+		<szBRName>5.56x45mm Mag 10 HP</szBRName>
 		<szBRDesc>Banned for military use by conventions and agreements.  (We won't tell them if you won't.)</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>108</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>389</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>34</usPrice>
@@ -40721,7 +40721,7 @@
 		<szItemName>.38 S-Load G</szItemName>
 		<szLongItemName>.38 Speed Loader, Glaser</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.</szItemDesc>
-		<szBRName>.38 S-Load Glaser</szBRName>
+		<szBRName>.38 S&amp;W S-Load Glaser</szBRName>
 		<szBRDesc>Six rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>3</ubClassIndex>
@@ -40834,10 +40834,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>352</uiIndex>
-		<szItemName>9mm Mag 8</szItemName>
-		<szLongItemName>9mm Pistol Magazine, 8</szLongItemName>
+		<szItemName>9x19mm Mag 8</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8</szLongItemName>
 		<szItemDesc>9mm Parabellum, 9mm Luger, 9x19mm, or whatever you call it: it's the most common pistol caliber in the world.</szItemDesc>
-		<szBRName>9mm Mag 8</szBRName>
+		<szBRName>9x19mm Mag 8</szBRName>
 		<szBRDesc>9mm Parabellum, 9mm Luger, 9x19mm, or whatever you call it: it's the most common pistol caliber in the world.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>4</ubClassIndex>
@@ -40950,10 +40950,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>353</uiIndex>
-		<szItemName>9mm Mag 8 HP</szItemName>
-		<szLongItemName>9mm Pistol Magazine, 8 HP</szLongItemName>
+		<szItemName>9x19mm Mag 8 HP</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 HP</szLongItemName>
 		<szItemDesc>These 9mm hollow points provide more expansion and stopping power than regular ball ammo.</szItemDesc>
-		<szBRName>9mm Mag 8 HP</szBRName>
+		<szBRName>9x19mm Mag 8 HP</szBRName>
 		<szBRDesc>These 9mm hollow points provide more expansion and stopping power than regular ball ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>5</ubClassIndex>
@@ -41066,10 +41066,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>354</uiIndex>
-		<szItemName>9mm Mag 8 AP</szItemName>
-		<szLongItemName>9mm Pistol Magazine, 8 AP</szLongItemName>
+		<szItemName>9x19mm Mag 8 AP</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 AP</szLongItemName>
 		<szItemDesc>Punch holes in armored targets with impunity with these armor piercing bullets.</szItemDesc>
-		<szBRName>9mm Mag 8 AP</szBRName>
+		<szBRName>9x19mm Mag 8 AP</szBRName>
 		<szBRDesc>Punch holes in armored targets with impunity with these armor piercing bullets.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>6</ubClassIndex>
@@ -41182,10 +41182,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>355</uiIndex>
-		<szItemName>9mm Mag 8 AET</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 AET</szLongItemName>
+		<szItemName>9x19mm Mag 8 AET</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 AET</szLongItemName>
 		<szItemDesc>AET ammo has expansion and armor piercing capabilities for double the punch, but can make your weapon somewhat unreliable.</szItemDesc>
-		<szBRName>9mm Mag 8 AET</szBRName>
+		<szBRName>9x19mm Mag 8 AET</szBRName>
 		<szBRDesc>Your enemies hide behind Kevlar and ceramics? Your AP bullets punch through without being noticed? Here's the solution, the Advanced Energy Transfer ammo</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>7</ubClassIndex>
@@ -41298,10 +41298,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>356</uiIndex>
-		<szItemName>9mm Mag 8 G</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 Glaser</szLongItemName>
+		<szItemName>9x19mm Mag 8 G</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 Glaser</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.</szItemDesc>
-		<szBRName>9mm Mag 8 Glaser</szBRName>
+		<szBRName>9x19mm Mag 8 Glaser</szBRName>
 		<szBRDesc>Eight rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>8</ubClassIndex>
@@ -41414,10 +41414,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>357</uiIndex>
-		<szItemName>9mm Mag 8 T</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 Tracer</szLongItemName>
+		<szItemName>9x19mm Mag 8 T</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 9mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>9mm Mag 8 Tracer</szBRName>
+		<szBRName>9x19mm Mag 8 Tracer</szBRName>
 		<szBRDesc>Keeping track of ranging and shot placement has never been as fun or cost effective.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>9</ubClassIndex>
@@ -41530,10 +41530,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>358</uiIndex>
-		<szItemName>9mm Mag 8 M</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 Match</szLongItemName>
+		<szItemName>9x19mm Mag 8 M</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 Match</szLongItemName>
 		<szItemDesc>High quality ball ammunition to boost weapon range and performance.</szItemDesc>
-		<szBRName>9mm Mag 8 Match</szBRName>
+		<szBRName>9x19mm Mag 8 Match</szBRName>
 		<szBRDesc>Better range more than makes up for the increased cost of match grade ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>10</ubClassIndex>
@@ -41646,10 +41646,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>359</uiIndex>
-		<szItemName>9mm Mag 8 C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 Cold</szLongItemName>
+		<szItemName>9x19mm Mag 8 C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 Cold</szLongItemName>
 		<szItemDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Mag 8 Cold</szBRName>
+		<szBRName>9x19mm Mag 8 Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>11</ubClassIndex>
@@ -41762,10 +41762,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>360</uiIndex>
-		<szItemName>9mm Mag 8 HP C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 HP Cold</szLongItemName>
+		<szItemName>9x19mm Mag 8 HP C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 HP Cold</szLongItemName>
 		<szItemDesc>The hollow point bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Mag 8 HP Cold</szBRName>
+		<szBRName>9x19mm Mag 8 HP Cold</szBRName>
 		<szBRDesc>Enjoy expansion power and quieter firing with cold-loaded hollow point ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>12</ubClassIndex>
@@ -41878,10 +41878,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>361</uiIndex>
-		<szItemName>9mm Mag 8 AP C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 AP Cold</szLongItemName>
+		<szItemName>9x19mm Mag 8 AP C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 AP Cold</szLongItemName>
 		<szItemDesc>The armor piercing bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Mag 8 AP Cold</szBRName>
+		<szBRName>9x19mm Mag 8 AP Cold</szBRName>
 		<szBRDesc>The tactical benefits of quieter armor piercing bullets speak for themselves.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>13</ubClassIndex>
@@ -41994,10 +41994,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>362</uiIndex>
-		<szItemName>9mm Mag 8 G C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 8 Glaser Cold</szLongItemName>
+		<szItemName>9x19mm Mag 8 G C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 8 Glaser Cold</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.  These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>9mm Mag 8 Glaser Cold</szBRName>
+		<szBRName>9x19mm Mag 8 Glaser Cold</szBRName>
 		<szBRDesc>Eight rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>14</ubClassIndex>
@@ -42110,10 +42110,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>363</uiIndex>
-		<szItemName>9mm Mag 15 AET</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 AET</szLongItemName>
+		<szItemName>9x19mm Mag 15 AET</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 AET</szLongItemName>
 		<szItemDesc>AET ammo has expansion and armor piercing capabilities for double the punch, but can make your weapon somewhat unreliable.</szItemDesc>
-		<szBRName>9mm Mag 15 AET</szBRName>
+		<szBRName>9x19mm Mag 15 AET</szBRName>
 		<szBRDesc>When your hollow points fall off the enemies armor and the armor piercers do not deal enough damage, then it's time to pack these puppies.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>18</ubClassIndex>
@@ -42226,10 +42226,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>364</uiIndex>
-		<szItemName>9mm Mag 15 G</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 Glaser</szLongItemName>
+		<szItemName>9x19mm Mag 15 G</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 Glaser</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.</szItemDesc>
-		<szBRName>9mm Mag 15 Glaser</szBRName>
+		<szBRName>9x19mm Mag 15 Glaser</szBRName>
 		<szBRDesc>Fifteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>19</ubClassIndex>
@@ -42342,10 +42342,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>365</uiIndex>
-		<szItemName>9mm Mag 15 T</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 Tracer</szLongItemName>
+		<szItemName>9x19mm Mag 15 T</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 9mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>9mm Mag 15 Tracer</szBRName>
+		<szBRName>9x19mm Mag 15 Tracer</szBRName>
 		<szBRDesc>Keeping track of ranging and shot placement has never been as fun or cost effective.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>20</ubClassIndex>
@@ -42458,10 +42458,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>366</uiIndex>
-		<szItemName>9mm Mag 15 M</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 Match</szLongItemName>
+		<szItemName>9x19mm Mag 15 M</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 Match</szLongItemName>
 		<szItemDesc>High quality ball ammunition to boost weapon range and performance.</szItemDesc>
-		<szBRName>9mm Mag 15 Match</szBRName>
+		<szBRName>9x19mm Mag 15 Match</szBRName>
 		<szBRDesc>Better range more than makes up for the increased cost of match grade ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>21</ubClassIndex>
@@ -42574,10 +42574,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>367</uiIndex>
-		<szItemName>9mm Mag 15 C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 Cold</szLongItemName>
+		<szItemName>9x19mm Mag 15 C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 Cold</szLongItemName>
 		<szItemDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Mag 15 Cold</szBRName>
+		<szBRName>9x19mm Mag 15 Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>22</ubClassIndex>
@@ -42690,10 +42690,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>368</uiIndex>
-		<szItemName>9mm Mag 15 HP C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 HP Cold</szLongItemName>
+		<szItemName>9x19mm Mag 15 HP C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 HP Cold</szLongItemName>
 		<szItemDesc>The hollow point bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Mag 15 HP Cold</szBRName>
+		<szBRName>9x19mm Mag 15 HP Cold</szBRName>
 		<szBRDesc>Enjoy expansion power and quieter firing with cold-loaded hollow point ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>23</ubClassIndex>
@@ -42806,10 +42806,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>369</uiIndex>
-		<szItemName>9mm Mag 15 AP C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 AP Cold</szLongItemName>
+		<szItemName>9x19mm Mag 15 AP C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 AP Cold</szLongItemName>
 		<szItemDesc>The armor piercing bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Mag 15 AP Cold</szBRName>
+		<szBRName>9x19mm Mag 15 AP Cold</szBRName>
 		<szBRDesc>The tactical benefits of quieter armor piercing bullets speak for themselves.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>24</ubClassIndex>
@@ -42922,10 +42922,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>370</uiIndex>
-		<szItemName>9mm Mag 15 G C</szItemName>
-		<szLongItemName>9mm Pistol Mag, 15 Glaser Cold</szLongItemName>
+		<szItemName>9x19mm Mag 15 G C</szItemName>
+		<szLongItemName>9x19mm Pistol Mag, 15 Glaser Cold</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.  These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>9mm Mag 15 Glaser Cold</szBRName>
+		<szBRName>9x19mm Mag 15 Glaser Cold</szBRName>
 		<szBRDesc>Fifteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>25</ubClassIndex>
@@ -43038,10 +43038,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>371</uiIndex>
-		<szItemName>9mm SMG Mag AET</szItemName>
-		<szLongItemName>9mm SMG Mag, AET</szLongItemName>
+		<szItemName>9x19mm SMG Mag AET</szItemName>
+		<szLongItemName>9x19mm SMG Mag, AET</szLongItemName>
 		<szItemDesc>The pinnacle of terminal ballistics combines armor defeating capability with the punch of a hollow point bullet in one small deadly package.</szItemDesc>
-		<szBRName>9mm SMG Mag AET</szBRName>
+		<szBRName>9x19mm SMG Mag AET</szBRName>
 		<szBRDesc>The punch of a hollow point, with the penetration of an armor piercing round make this the ultimate CQB ammo for your 9mm subgun.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>29</ubClassIndex>
@@ -43154,10 +43154,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>372</uiIndex>
-		<szItemName>9mm SMG Mag G</szItemName>
-		<szLongItemName>9mm SMG Mag, Glaser</szLongItemName>
+		<szItemName>9x19mm SMG Mag G</szItemName>
+		<szLongItemName>9x19mm SMG Mag, Glaser</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.</szItemDesc>
-		<szBRName>9mm SMG Mag Glaser</szBRName>
+		<szBRName>9x19mm SMG Mag Glaser</szBRName>
 		<szBRDesc>If 30 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>30</ubClassIndex>
@@ -43270,10 +43270,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>373</uiIndex>
-		<szItemName>9mm SMG Mag T</szItemName>
-		<szLongItemName>9mm SMG Mag, Tracer</szLongItemName>
+		<szItemName>9x19mm SMG Mag T</szItemName>
+		<szLongItemName>9x19mm SMG Mag, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 9mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>9mm SMG Mag Tracer</szBRName>
+		<szBRName>9x19mm SMG Mag Tracer</szBRName>
 		<szBRDesc>More spraying, less praying. This ammo will put your burst-fire on target every time.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>31</ubClassIndex>
@@ -43386,10 +43386,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>374</uiIndex>
-		<szItemName>9mm SMG Mag M</szItemName>
-		<szLongItemName>9mm SMG Mag, Match</szLongItemName>
+		<szItemName>9x19mm SMG Mag M</szItemName>
+		<szLongItemName>9x19mm SMG Mag, Match</szLongItemName>
 		<szItemDesc>High quality ball ammunition to boost weapon range and performance.</szItemDesc>
-		<szBRName>9mm SMG Mag Match</szBRName>
+		<szBRName>9x19mm SMG Mag Match</szBRName>
 		<szBRDesc>A little extra range from your SMG never hurt anyone-- well almost anyone.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>32</ubClassIndex>
@@ -43502,10 +43502,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>375</uiIndex>
-		<szItemName>9mm SMG Mag C</szItemName>
-		<szLongItemName>9mm SMG Mag, Cold</szLongItemName>
+		<szItemName>9x19mm SMG Mag C</szItemName>
+		<szLongItemName>9x19mm SMG Mag, Cold</szLongItemName>
 		<szItemDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm SMG Mag Cold</szBRName>
+		<szBRName>9x19mm SMG Mag Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>33</ubClassIndex>
@@ -43618,10 +43618,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>376</uiIndex>
-		<szItemName>9mm SMG Mag HP C</szItemName>
-		<szLongItemName>9mm SMG Mag, HP Cold</szLongItemName>
+		<szItemName>9x19mm SMG Mag HP C</szItemName>
+		<szLongItemName>9x19mm SMG Mag, HP Cold</szLongItemName>
 		<szItemDesc>The hollow point bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm SMG Mag HP Cold</szBRName>
+		<szBRName>9x19mm SMG Mag HP Cold</szBRName>
 		<szBRDesc>This ammo packs a quiet but effective punch.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>34</ubClassIndex>
@@ -43734,10 +43734,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>377</uiIndex>
-		<szItemName>9mm SMG Mag AP C</szItemName>
-		<szLongItemName>9mm SMG Mag, AP Cold</szLongItemName>
+		<szItemName>9x19mm SMG Mag AP C</szItemName>
+		<szLongItemName>9x19mm SMG Mag, AP Cold</szLongItemName>
 		<szItemDesc>The armor piercing bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm SMG Mag AP Cold</szBRName>
+		<szBRName>9x19mm SMG Mag AP Cold</szBRName>
 		<szBRDesc>The perfect gift for the SWAT team pointman who has everything.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>35</ubClassIndex>
@@ -43850,10 +43850,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>378</uiIndex>
-		<szItemName>9mm SMG Mag G C</szItemName>
-		<szLongItemName>9mm SMG Mag, Glaser Cold</szLongItemName>
+		<szItemName>9x19mm SMG Mag G C</szItemName>
+		<szLongItemName>9x19mm SMG Mag, Glaser Cold</szLongItemName>
 		<szItemDesc>Glaser ammunition has double the impact of standard hollow point ammo.  Unfortunately, it also has twice as much difficulty penetrating armor.  These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>9mm SMG Mag Glaser Cold</szBRName>
+		<szBRName>9x19mm SMG Mag Glaser Cold</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>36</ubClassIndex>
@@ -43966,10 +43966,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>379</uiIndex>
-		<szItemName>9mm Lrg Mag AET</szItemName>
-		<szLongItemName>9mm Large Mag, AET</szLongItemName>
+		<szItemName>9x19mm Lrg Mag AET</szItemName>
+		<szLongItemName>9x19mm Large Mag, AET</szLongItemName>
 		<szItemDesc>AET ammo has expansion and armor piercing capabilities for double the punch, but can make your weapon somewhat unreliable.</szItemDesc>
-		<szBRName>9mm Lrg Mag AET</szBRName>
+		<szBRName>9x19mm Lrg Mag AET</szBRName>
 		<szBRDesc>Stopping-power will never be a concern again with this potent HP/AP combo. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>40</ubClassIndex>
@@ -44082,10 +44082,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>380</uiIndex>
-		<szItemName>9mm Lrg Mag G</szItemName>
-		<szLongItemName>9mm Large Mag, Glaser</szLongItemName>
+		<szItemName>9x19mm Lrg Mag G</szItemName>
+		<szLongItemName>9x19mm Large Mag, Glaser</szLongItemName>
 		<szItemDesc>If 50 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>9mm Lrg Mag Glaser</szBRName>
+		<szBRName>9x19mm Lrg Mag Glaser</szBRName>
 		<szBRDesc>Fifty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>41</ubClassIndex>
@@ -44198,10 +44198,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>381</uiIndex>
-		<szItemName>9mm Lrg Mag T</szItemName>
-		<szLongItemName>9mm Large Mag, Tracer</szLongItemName>
+		<szItemName>9x19mm Lrg Mag T</szItemName>
+		<szLongItemName>9x19mm Large Mag, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 9mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>9mm Lrg Mag Tracer</szBRName>
+		<szBRName>9x19mm Lrg Mag Tracer</szBRName>
 		<szBRDesc>Ideal for recon by fire or use as an improptu signal flare.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>42</ubClassIndex>
@@ -44314,10 +44314,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>382</uiIndex>
-		<szItemName>9mm Lrg Mag M</szItemName>
-		<szLongItemName>9mm Large Mag, Match</szLongItemName>
+		<szItemName>9x19mm Lrg Mag M</szItemName>
+		<szLongItemName>9x19mm Large Mag, Match</szLongItemName>
 		<szItemDesc>High quality ball ammunition to boost weapon range and performance.</szItemDesc>
-		<szBRName>9mm Lrg Mag Match</szBRName>
+		<szBRName>9x19mm Lrg Mag Match</szBRName>
 		<szBRDesc>Match grade ammo will truly help you "go the distance."</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>43</ubClassIndex>
@@ -44430,10 +44430,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>383</uiIndex>
-		<szItemName>9mm Lrg Mag C</szItemName>
-		<szLongItemName>9mm Large Mag, Cold</szLongItemName>
+		<szItemName>9x19mm Lrg Mag C</szItemName>
+		<szLongItemName>9x19mm Large Mag, Cold</szLongItemName>
 		<szItemDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Lrg Mag Cold</szBRName>
+		<szBRName>9x19mm Lrg Mag Cold</szBRName>
 		<szBRDesc>When absolute silence is of critical importance, use cold-load ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>44</ubClassIndex>
@@ -44546,10 +44546,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>384</uiIndex>
-		<szItemName>9mm Lrg Mag HP C</szItemName>
-		<szLongItemName>9mm Large Mag, HP Cold</szLongItemName>
+		<szItemName>9x19mm Lrg Mag HP C</szItemName>
+		<szLongItemName>9x19mm Large Mag, HP Cold</szLongItemName>
 		<szItemDesc>The hollow point bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Lrg Mag HP Cold</szBRName>
+		<szBRName>9x19mm Lrg Mag HP Cold</szBRName>
 		<szBRDesc>Say it quietly, firmly, and finally with this cold load HP ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>45</ubClassIndex>
@@ -44662,10 +44662,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>385</uiIndex>
-		<szItemName>9mm Lrg Mag AP C</szItemName>
-		<szLongItemName>9mm Large Mag, AP Cold</szLongItemName>
+		<szItemName>9x19mm Lrg Mag AP C</szItemName>
+		<szLongItemName>9x19mm Large Mag, AP Cold</szLongItemName>
 		<szItemDesc>The armor piercing bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm Lrg Mag AP Cold</szBRName>
+		<szBRName>9x19mm Lrg Mag AP Cold</szBRName>
 		<szBRDesc>Defeats armored targets with little noise and even less fuss.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>46</ubClassIndex>
@@ -44778,10 +44778,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>386</uiIndex>
-		<szItemName>9mm Lrg Mag G C</szItemName>
-		<szLongItemName>9mm Large Mag, Glaser Cold</szLongItemName>
+		<szItemName>9x19mm Lrg Mag G C</szItemName>
+		<szLongItemName>9x19mm Large Mag, Glaser Cold</szLongItemName>
 		<szItemDesc>If 50 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>9mm Lrg Mag Glaser Cold</szBRName>
+		<szBRName>9x19mm Lrg Mag Glaser Cold</szBRName>
 		<szBRDesc>Fifty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>47</ubClassIndex>
@@ -44894,10 +44894,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>387</uiIndex>
-		<szItemName>9mm C-Mag</szItemName>
-		<szLongItemName>9mm C-Mag</szLongItemName>
+		<szItemName>9x19mm C-Mag</szItemName>
+		<szLongItemName>9x19mm C-Mag</szLongItemName>
 		<szItemDesc>This Beta C-Mag magazine contains 100 rounds of 9mm ammunition. As a jacketed round, it has a lesser tendency for barrel leading than its non-jacketed counterpart.</szItemDesc>
-		<szBRName>9mm C-Mag</szBRName>
+		<szBRName>9x19mm C-Mag</szBRName>
 		<szBRDesc>This Beta C-Mag contains 100 rounds of Fiocchi round tip ammunition. This round is a popular purchase among seasoned mercenaries and up-and-coming soldiers of fortune.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>48</ubClassIndex>
@@ -45010,10 +45010,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>388</uiIndex>
-		<szItemName>9mm C-Mag HP</szItemName>
-		<szLongItemName>9mm C-Mag, HP</szLongItemName>
+		<szItemName>9x19mm C-Mag HP</szItemName>
+		<szLongItemName>9x19mm C-Mag, HP</szLongItemName>
 		<szItemDesc>This Beta C-Mag holds 100 rounds of federal jacketed hollow point ammunition. It combines the wound characteristics of hollow point with the penetration abilities of standard ball ammunition.</szItemDesc>
-		<szBRName>9mm C-Mag HP</szBRName>
+		<szBRName>9x19mm C-Mag HP</szBRName>
 		<szBRDesc>This 100-round Beta C-Mag of 115 grain Jacketed Hollow Point ammunition is a special buy straight from COR-BON. We guarantee it will make your MP-5 the envy of any SWAT team.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>49</ubClassIndex>
@@ -45126,10 +45126,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>389</uiIndex>
-		<szItemName>9mm C-Mag AP</szItemName>
-		<szLongItemName>9mm C-Mag, AP</szLongItemName>
+		<szItemName>9x19mm C-Mag AP</szItemName>
+		<szLongItemName>9x19mm C-Mag, AP</szLongItemName>
 		<szItemDesc>These 100 hardened steel rounds are the best sub-machine gun armor-defeating ammunition.</szItemDesc>
-		<szBRName>9mm C-Mag AP</szBRName>
+		<szBRName>9x19mm C-Mag AP</szBRName>
 		<szBRDesc>We searched far and wide for this round; the Armor Piercing ability of the 100-round Beta C-Mag makes it the bane of all unwelcome law enforcement personnel.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>50</ubClassIndex>
@@ -45242,10 +45242,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>390</uiIndex>
-		<szItemName>9mm C-Mag AET</szItemName>
-		<szLongItemName>9mm C-Mag, AET</szLongItemName>
+		<szItemName>9x19mm C-Mag AET</szItemName>
+		<szLongItemName>9x19mm C-Mag, AET</szLongItemName>
 		<szItemDesc>The pinnacle of terminal ballistics combines armor defeating capability with the punch of a hollow point bullet in one small deadly package.</szItemDesc>
-		<szBRName>9mm C-Mag AET</szBRName>
+		<szBRName>9x19mm C-Mag AET</szBRName>
 		<szBRDesc>Tear through organic and inorganic targets like wet newspaper with this clip full of Advanced Energy Transfer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>51</ubClassIndex>
@@ -45358,10 +45358,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>391</uiIndex>
-		<szItemName>9mm C-Mag G</szItemName>
-		<szLongItemName>9mm C-Mag, Glaser</szLongItemName>
+		<szItemName>9x19mm C-Mag G</szItemName>
+		<szLongItemName>9x19mm C-Mag, Glaser</szLongItemName>
 		<szItemDesc>If 100 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>9mm C-Mag Glaser</szBRName>
+		<szBRName>9x19mm C-Mag Glaser</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>52</ubClassIndex>
@@ -45474,10 +45474,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>392</uiIndex>
-		<szItemName>9mm C-Mag T</szItemName>
-		<szLongItemName>9mm C-Mag, Tracer</szLongItemName>
+		<szItemName>9x19mm C-Mag T</szItemName>
+		<szLongItemName>9x19mm C-Mag, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 9mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>9mm C-Mag Tracer</szBRName>
+		<szBRName>9x19mm C-Mag Tracer</szBRName>
 		<szBRDesc>Tear off a score of tracer rounds and contribute to the eerie surrealism of any battlefied.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>53</ubClassIndex>
@@ -45590,10 +45590,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>393</uiIndex>
-		<szItemName>9mm C-Mag M</szItemName>
-		<szLongItemName>9mm C-Mag, Match</szLongItemName>
+		<szItemName>9x19mm C-Mag M</szItemName>
+		<szLongItemName>9x19mm C-Mag, Match</szLongItemName>
 		<szItemDesc>High quality ball ammunition to boost weapon range and performance.</szItemDesc>
-		<szBRName>9mm C-Mag Match</szBRName>
+		<szBRName>9x19mm C-Mag Match</szBRName>
 		<szBRDesc>Let them know they're never out of range with this match grade ammo. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>54</ubClassIndex>
@@ -45706,10 +45706,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>394</uiIndex>
-		<szItemName>9mm C-Mag C</szItemName>
-		<szLongItemName>9mm C-Mag, Cold</szLongItemName>
+		<szItemName>9x19mm C-Mag C</szItemName>
+		<szLongItemName>9x19mm C-Mag, Cold</szLongItemName>
 		<szItemDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm C-Mag Cold</szBRName>
+		<szBRName>9x19mm C-Mag Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>55</ubClassIndex>
@@ -45822,10 +45822,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>395</uiIndex>
-		<szItemName>9mm C-Mag HP C</szItemName>
-		<szLongItemName>9mm C-Mag, HP Cold</szLongItemName>
+		<szItemName>9x19mm C-Mag HP C</szItemName>
+		<szLongItemName>9x19mm C-Mag, HP Cold</szLongItemName>
 		<szItemDesc>The hollow point bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm C-Mag HP Cold</szBRName>
+		<szBRName>9x19mm C-Mag HP Cold</szBRName>
 		<szBRDesc>Quietly pummel your target into a shapeless bloody mess.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>56</ubClassIndex>
@@ -45938,10 +45938,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>396</uiIndex>
-		<szItemName>9mm C-Mag AP C</szItemName>
-		<szLongItemName>9mm C-Mag, AP Cold</szLongItemName>
+		<szItemName>9x19mm C-Mag AP C</szItemName>
+		<szLongItemName>9x19mm C-Mag, AP Cold</szLongItemName>
 		<szItemDesc>The armor piercing bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szItemDesc>
-		<szBRName>9mm C-Mag AP Cold</szBRName>
+		<szBRName>9x19mm C-Mag AP Cold</szBRName>
 		<szBRDesc>A full complement of cold-loaded armor piercing rounds, with our compliments.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>57</ubClassIndex>
@@ -46054,10 +46054,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>397</uiIndex>
-		<szItemName>9mm C-Mag G C</szItemName>
-		<szLongItemName>9mm C-Mag, Glaser Cold</szLongItemName>
+		<szItemName>9x19mm C-Mag G C</szItemName>
+		<szLongItemName>9x19mm C-Mag, Glaser Cold</szLongItemName>
 		<szItemDesc>If 100 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>9mm C-Mag Glaser Cold</szBRName>
+		<szBRName>9x19mm C-Mag Glaser Cold</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>58</ubClassIndex>
@@ -49071,16 +49071,16 @@
 	<ITEM>
 		<uiIndex>423</uiIndex>
 		<szItemName>5.56mm Mag 10 G</szItemName>
-		<szLongItemName>5.56mm Mag, 10 Glaser</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 Glaser</szLongItemName>
 		<szItemDesc>If 10 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>5.56mm Mag 10 Glaser</szBRName>
+		<szBRName>5.56x45mm Mag 10 Glaser</szBRName>
 		<szBRDesc>Ten rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>110</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>390</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>117</usPrice>
@@ -49187,16 +49187,16 @@
 	<ITEM>
 		<uiIndex>424</uiIndex>
 		<szItemName>5.56mm Mag 10 T</szItemName>
-		<szLongItemName>5.56mm Mag, 10 Tracer</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 Tracer</szLongItemName>
 		<szItemDesc>These tracer rounds are indespensible for directing accurate bursts from your 5.56mm rifle.</szItemDesc>
-		<szBRName>5.56mm Mag 10 Tracer</szBRName>
+		<szBRName>5.56x45mm Mag 10 Tracer</szBRName>
 		<szBRDesc>Tracer rounds are good for "lighting up" any target.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>111</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>391</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>67</usPrice>
@@ -49303,16 +49303,16 @@
 	<ITEM>
 		<uiIndex>425</uiIndex>
 		<szItemName>5.56mm Mag 10 M</szItemName>
-		<szLongItemName>5.56mm Mag, 10 Match</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 Match</szLongItemName>
 		<szItemDesc>Match quality ammo adds range to your favorite 5.56 firearm.</szItemDesc>
-		<szBRName>5.56mm Mag 10 Match</szBRName>
+		<szBRName>5.56x45mm Mag 10 Match</szBRName>
 		<szBRDesc>Match grade ammo to boost the range of those critical shots.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>112</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>392</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>100</usPrice>
@@ -49419,16 +49419,16 @@
 	<ITEM>
 		<uiIndex>426</uiIndex>
 		<szItemName>5.56mm Mag 10 HP C</szItemName>
-		<szLongItemName>5.56mm Mag, 10 HP Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 HP Cold</szLongItemName>
 		<szItemDesc>Ten rounds of cold loaded hollow-point will aid you in quietly dispatching varmints on two legs or four.</szItemDesc>
-		<szBRName>5.56mm Mag 10 HP Cold</szBRName>
+		<szBRName>5.56x45mm Mag 10 HP Cold</szBRName>
 		<szBRDesc>Blow a hole in the opposition with half the fuss with these cold loaded HP rounds. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>113</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>394</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>30</usPrice>
@@ -49535,16 +49535,16 @@
 	<ITEM>
 		<uiIndex>427</uiIndex>
 		<szItemName>5.56mm Mag 10 C</szItemName>
-		<szLongItemName>5.56mm Mag, 10 Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 Cold</szLongItemName>
 		<szItemDesc>This 10-round magazine of ammunition will leave your enemies as cold as the rounds themselves, and is as silent as an Artic wind. </szItemDesc>
-		<szBRName>5.56mm Mag 10 Cold</szBRName>
+		<szBRName>5.56x45mm Mag 10 Cold</szBRName>
 		<szBRDesc>Riddle your target without disturbing the surrounding neighborhood with this cold loaded magazine.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>114</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>393</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -49651,16 +49651,16 @@
 	<ITEM>
 		<uiIndex>428</uiIndex>
 		<szItemName>5.56mm Mag 10 G C</szItemName>
-		<szLongItemName>5.56mm Mag, 10 Glaser Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 10 Glaser Cold</szLongItemName>
 		<szItemDesc>If 10 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>5.56mm Mag 10 Glaser Cold</szBRName>
+		<szBRName>5.56x45mm Mag 10 Glaser Cold</szBRName>
 		<szBRDesc>Ten rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>115</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>395</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>105</usPrice>
@@ -49767,9 +49767,9 @@
 	<ITEM>
 		<uiIndex>429</uiIndex>
 		<szItemName>5.56mm Mag 30 G</szItemName>
-		<szLongItemName>5.56mm Mag, 30 Glaser</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 Glaser</szLongItemName>
 		<szItemDesc>If 30 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>5.56mm Mag 30 Glaser</szBRName>
+		<szBRName>5.56x45mm Mag 30 Glaser</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>118</ubClassIndex>
@@ -49883,9 +49883,9 @@
 	<ITEM>
 		<uiIndex>430</uiIndex>
 		<szItemName>5.56mm Mag 30 T</szItemName>
-		<szLongItemName>5.56mm Mag, 30 Tracer</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 Tracer</szLongItemName>
 		<szItemDesc>Burst fire dosen't have to be a guessing game anymore with 30 rounds of tracer ammo.</szItemDesc>
-		<szBRName>5.56mm Mag 30 Tracer</szBRName>
+		<szBRName>5.56x45mm Mag 30 Tracer</szBRName>
 		<szBRDesc>Tracer ammo ensures putting those shots on target when it counts.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>119</ubClassIndex>
@@ -49999,9 +49999,9 @@
 	<ITEM>
 		<uiIndex>431</uiIndex>
 		<szItemName>5.56mm Mag 30 M</szItemName>
-		<szLongItemName>5.56mm Mag, 30 Match</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 Match</szLongItemName>
 		<szItemDesc>This match grade ammo will add extra range to your 5.56mm assault rifle.</szItemDesc>
-		<szBRName>5.56mm Mag 30 Match</szBRName>
+		<szBRName>5.56x45mm Mag 30 Match</szBRName>
 		<szBRDesc>Close only counts with horseshoes and hand-grenades, for an extra edge load up on match ammuntion.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>120</ubClassIndex>
@@ -50115,9 +50115,9 @@
 	<ITEM>
 		<uiIndex>432</uiIndex>
 		<szItemName>5.56mm Mag 30 HP C</szItemName>
-		<szLongItemName>5.56mm Mag, 30 HP Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 HP Cold</szLongItemName>
 		<szItemDesc>Added expansion in a quiet 30 round package.</szItemDesc>
-		<szBRName>5.56mm Mag 30 HP Cold</szBRName>
+		<szBRName>5.56x45mm Mag 30 HP Cold</szBRName>
 		<szBRDesc>Extra punch minus the noise with this 5.56mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>121</ubClassIndex>
@@ -50231,9 +50231,9 @@
 	<ITEM>
 		<uiIndex>433</uiIndex>
 		<szItemName>5.56mm Mag 30 C</szItemName>
-		<szLongItemName>5.56mm Mag, 30 Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 Cold</szLongItemName>
 		<szItemDesc>Pump em' full of holes without waking up the countryside. Cold loaded ammo is 40% quieter than standard ball rounds.</szItemDesc>
-		<szBRName>5.56mm Mag 30 Cold</szBRName>
+		<szBRName>5.56x45mm Mag 30 Cold</szBRName>
 		<szBRDesc>This 30-round magazine of ammunition will leave your enemies as cold as the rounds themselves, and is as silent as an Artic wind. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>122</ubClassIndex>
@@ -50347,9 +50347,9 @@
 	<ITEM>
 		<uiIndex>434</uiIndex>
 		<szItemName>5.56mm Mag 30 G C</szItemName>
-		<szLongItemName>5.56mm Mag, 30 Glaser Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Mag, 30 Glaser Cold</szLongItemName>
 		<szItemDesc>If 30 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>5.56mm Mag 30 Glaser Cold</szBRName>
+		<szBRName>5.56x45mm Mag 30 Glaser Cold</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>123</ubClassIndex>
@@ -50463,9 +50463,9 @@
 	<ITEM>
 		<uiIndex>435</uiIndex>
 		<szItemName>5.56mm C-Mag HP</szItemName>
-		<szLongItemName>5.56mm C-Mag, HP</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag, HP</szLongItemName>
 		<szItemDesc>This Beta-C magazine of 5.56 Remington hollow point ammo is a variation of the civilian .223 hunting round. Like the .223, it is designed to maximize nerve shock and blood loss.</szItemDesc>
-		<szBRName>5.56mm C-Mag HP</szBRName>
+		<szBRName>5.56x45mm C-Mag HP</szBRName>
 		<szBRDesc>This is the economical choice for target shooting, hunting, or stopping potential long-range muggings. These 100 rounds of 50 grain .223 JHP can save your life and your pocket book.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>124</ubClassIndex>
@@ -50579,9 +50579,9 @@
 	<ITEM>
 		<uiIndex>436</uiIndex>
 		<szItemName>5.56mm C-Mag</szItemName>
-		<szLongItemName>5.56mm C-Mag</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag</szLongItemName>
 		<szItemDesc>These 100 rounds of NATO standard light armor piercing ammunition have the ability to tumble within its target to create a much larger wound than what is normally expected from a such small bullet.</szItemDesc>
-		<szBRName>5.56mm C-Mag</szBRName>
+		<szBRName>5.56x45mm C-Mag</szBRName>
 		<szBRDesc>This 100-round Beta C-Mag is filled with our NATO standard 5.56mm. This round's steel penetrator makes it possible to beat all but the best in today's body armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>125</ubClassIndex>
@@ -50695,9 +50695,9 @@
 	<ITEM>
 		<uiIndex>437</uiIndex>
 		<szItemName>5.56mm C-Mag G</szItemName>
-		<szLongItemName>5.56mm C-Mag, Glaser</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag, Glaser</szLongItemName>
 		<szItemDesc>If 100 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>5.56mm C-Mag Glaser</szBRName>
+		<szBRName>5.56x45mm C-Mag Glaser</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>126</ubClassIndex>
@@ -50811,9 +50811,9 @@
 	<ITEM>
 		<uiIndex>438</uiIndex>
 		<szItemName>5.56mm C-Mag T</szItemName>
-		<szLongItemName>5.56mm C-Mag, Tracer</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag, Tracer</szLongItemName>
 		<szItemDesc>A C-Mag full of 5.56 tracer. Be your own fire-team in those crucial night-fights.</szItemDesc>
-		<szBRName>5.56mm C-Mag Tracer</szBRName>
+		<szBRName>5.56x45mm C-Mag Tracer</szBRName>
 		<szBRDesc>Light up the night OR day with this 100-round batch of deadly fireworks. These tracer rounds will ensure a more accurate burst that will certainly make you celebrate. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>127</ubClassIndex>
@@ -50927,9 +50927,9 @@
 	<ITEM>
 		<uiIndex>439</uiIndex>
 		<szItemName>5.56mm C-Mag M</szItemName>
-		<szLongItemName>5.56mm C-Mag, Match</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag, Match</szLongItemName>
 		<szItemDesc>Keeping enemy squads at a respectful distance is easy with the extended range match ammo provides.</szItemDesc>
-		<szBRName>5.56mm C-Mag Match</szBRName>
+		<szBRName>5.56x45mm C-Mag Match</szBRName>
 		<szBRDesc>A C-Mag of match grade extends the effective range of 5.56mm weapons.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>128</ubClassIndex>
@@ -51043,9 +51043,9 @@
 	<ITEM>
 		<uiIndex>440</uiIndex>
 		<szItemName>5.56mm C-Mag HP C</szItemName>
-		<szLongItemName>5.56mm C-Mag, HP Cold</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag, HP Cold</szLongItemName>
 		<szItemDesc>More stopping power with less noise is the key feature of cold loaded HP ammo.</szItemDesc>
-		<szBRName>5.56mm C-Mag HP Cold</szBRName>
+		<szBRName>5.56x45mm C-Mag HP Cold</szBRName>
 		<szBRDesc>Rattle off a burst of HP rounds without the racket.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>129</ubClassIndex>
@@ -51159,9 +51159,9 @@
 	<ITEM>
 		<uiIndex>441</uiIndex>
 		<szItemName>5.56mm C-Mag C</szItemName>
-		<szLongItemName>5.56mm C-Mag Cold</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag Cold</szLongItemName>
 		<szItemDesc>100 rounds of cold loaded 5.56mm FMJ enables quiet hosing of hapless hostiles.</szItemDesc>
-		<szBRName>5.56mm C-Mag Cold</szBRName>
+		<szBRName>5.56x45mm C-Mag Cold</szBRName>
 		<szBRDesc>While a burst of cold loaded ammo isn't as noisy as standard 5.56mm ammo, its stopping power is somewhat diminished.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>130</ubClassIndex>
@@ -51275,9 +51275,9 @@
 	<ITEM>
 		<uiIndex>442</uiIndex>
 		<szItemName>5.56mm C-Mag G C</szItemName>
-		<szLongItemName>5.56mm C-Mag, Glaser Cold</szLongItemName>
+		<szLongItemName>5.56x45mm C-Mag, Glaser Cold</szLongItemName>
 		<szItemDesc>If 100 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>5.56mm C-Mag Glaser Cold</szBRName>
+		<szBRName>5.56x45mm C-Mag Glaser Cold</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>131</ubClassIndex>
@@ -51391,9 +51391,9 @@
 	<ITEM>
 		<uiIndex>443</uiIndex>
 		<szItemName>5.56mm Belt G</szItemName>
-		<szLongItemName>5.56mm Belt, Glaser</szLongItemName>
+		<szLongItemName>5.56x45mm Belt, Glaser</szLongItemName>
 		<szItemDesc>If 200 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>5.56mm Belt Glaser</szBRName>
+		<szBRName>5.56x45mm Belt Glaser</szBRName>
 		<szBRDesc>Two hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>134</ubClassIndex>
@@ -51507,9 +51507,9 @@
 	<ITEM>
 		<uiIndex>444</uiIndex>
 		<szItemName>5.56mm Belt T</szItemName>
-		<szLongItemName>5.56mm Belt, Tracer</szLongItemName>
+		<szLongItemName>5.56x45mm Belt, Tracer</szLongItemName>
 		<szItemDesc>With this belt of 5.56mm tracer, accurate rapid-fire is assured.</szItemDesc>
-		<szBRName>5.56mm Belt Tracer</szBRName>
+		<szBRName>5.56x45mm Belt Tracer</szBRName>
 		<szBRDesc>The perfect audio-visual display for any tactical operation.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>135</ubClassIndex>
@@ -51623,9 +51623,9 @@
 	<ITEM>
 		<uiIndex>445</uiIndex>
 		<szItemName>5.56mm Belt M</szItemName>
-		<szLongItemName>5.56mm Belt, Match</szLongItemName>
+		<szLongItemName>5.56x45mm Belt, Match</szLongItemName>
 		<szItemDesc>While it might not match your outfit, this 5.56mm belt is Match grade for pinpoint accuracy, leaving you dressed to kill. </szItemDesc>
-		<szBRName>5.56mm Belt Match</szBRName>
+		<szBRName>5.56x45mm Belt Match</szBRName>
 		<szBRDesc>While it might not match your outfit, this 5.56mm belt is Match grade for pinpoint accuracy, leaving you dressed to kill. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>136</ubClassIndex>
@@ -51739,9 +51739,9 @@
 	<ITEM>
 		<uiIndex>446</uiIndex>
 		<szItemName>5.56mm Belt HP C</szItemName>
-		<szLongItemName>5.56mm Belt, HP Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Belt, HP Cold</szLongItemName>
 		<szItemDesc>Throw up a wall of lead without the noise pollution using cold loaded hollow point ammo.</szItemDesc>
-		<szBRName>5.56mm Belt HP Cold</szBRName>
+		<szBRName>5.56x45mm Belt HP Cold</szBRName>
 		<szBRDesc>Flaunt NATO agreements with quiet intent with a belt load of HP ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>137</ubClassIndex>
@@ -51855,9 +51855,9 @@
 	<ITEM>
 		<uiIndex>447</uiIndex>
 		<szItemName>5.56mm Belt C</szItemName>
-		<szLongItemName>5.56mm Belt Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Belt Cold</szLongItemName>
 		<szItemDesc>A belt of cold load 5.56mm for a huge volume of fire without the huge volume</szItemDesc>
-		<szBRName>5.56mm Belt Cold</szBRName>
+		<szBRName>5.56x45mm Belt Cold</szBRName>
 		<szBRDesc>A belt of cold loaded ammo for sawing targets in half, quietly.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>138</ubClassIndex>
@@ -51971,9 +51971,9 @@
 	<ITEM>
 		<uiIndex>448</uiIndex>
 		<szItemName>5.56mm Belt G C</szItemName>
-		<szLongItemName>5.56mm Belt, Glaser Cold</szLongItemName>
+		<szLongItemName>5.56x45mm Belt, Glaser Cold</szLongItemName>
 		<szItemDesc>If 200 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>5.56mm Belt Glaser Cold</szBRName>
+		<szBRName>5.56x45mm Belt Glaser Cold</szBRName>
 		<szBRDesc>Two hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>139</ubClassIndex>
@@ -52086,10 +52086,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>449</uiIndex>
-		<szItemName>7.62mm NATO 5 G</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 5 Glaser</szLongItemName>
+		<szItemName>7.62x51mm 5 G</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 Glaser</szLongItemName>
 		<szItemDesc>If 5 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>7.62mm NATO 5 Glaser</szBRName>
+		<szBRName>7.62x51mm 5 Glaser</szBRName>
 		<szBRDesc>Five rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>142</ubClassIndex>
@@ -52202,11 +52202,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>450</uiIndex>
-		<szItemName>7.62mm NATO 5 T</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 5 Tracer</szLongItemName>
+		<szItemName>7.62x51mm 5 T</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 Tracer</szLongItemName>
 		<szItemDesc>5 rounds of tracer ammo for precision accuracy.</szItemDesc>
-		<szBRName>7.62mm NATO 5 Tracer</szBRName>
-		<szBRDesc>Feed in a mag of 7.62mm NATO tracer for heavy-hitting accurate fire.</szBRDesc>
+		<szBRName>7.62x51mm 5 Tracer</szBRName>
+		<szBRDesc>Feed in a mag of 7.62x51mm tracer for heavy-hitting accurate fire.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>143</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -52318,10 +52318,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>451</uiIndex>
-		<szItemName>7.62mm NATO 5 M</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 5 Match</szLongItemName>
+		<szItemName>7.62x51mm 5 M</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 Match</szLongItemName>
 		<szItemDesc>Boost the range of your favorite sniper rifle with this match quality ammo.</szItemDesc>
-		<szBRName>7.62mm NATO 5 Match</szBRName>
+		<szBRName>7.62x51mm 5 Match</szBRName>
 		<szBRDesc>Long distance shooting is easier with match grade rounds</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>144</ubClassIndex>
@@ -52434,10 +52434,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>452</uiIndex>
-		<szItemName>7.62mm NATO 5 HP C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 5 HP Cold</szLongItemName>
+		<szItemName>7.62x51mm 5 HP C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 HP Cold</szLongItemName>
 		<szItemDesc>A five round mag of 7.62mm HP cold loaded ammo muffles any rifle's blast.</szItemDesc>
-		<szBRName>7.62mm NATO 5 HP Cold</szBRName>
+		<szBRName>7.62x51mm 5 HP Cold</szBRName>
 		<szBRDesc>While reduced noise is accompanied by reduced penetration, this shouldn't be a problem for this already powerful rifle round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>145</ubClassIndex>
@@ -52550,10 +52550,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>453</uiIndex>
-		<szItemName>7.62mm NATO 5 C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 5 Cold</szLongItemName>
+		<szItemName>7.62x51mm 5 C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 Cold</szLongItemName>
 		<szItemDesc>Plink away without disturbing the peace. This cold loaded ammo is 40% less loud.</szItemDesc>
-		<szBRName>7.62mm NATO 5 Cold</szBRName>
+		<szBRName>7.62x51mm 5 Cold</szBRName>
 		<szBRDesc>Bore holes in the enemy in near noiselessness.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>146</ubClassIndex>
@@ -52666,10 +52666,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>454</uiIndex>
-		<szItemName>7.62mm NATO 5 G C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 5 Glaser Cold</szLongItemName>
+		<szItemName>7.62x51mm 5 G C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 5 Glaser Cold</szLongItemName>
 		<szItemDesc>If 5 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>7.62mm NATO 5 Glaser Cold</szBRName>
+		<szBRName>7.62x51mm 5 Glaser Cold</szBRName>
 		<szBRDesc>Five rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>147</ubClassIndex>
@@ -52782,17 +52782,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>455</uiIndex>
-		<szItemName>7.62mm NATO 10 HP</szItemName>
-		<szLongItemName>7.62mm NATO Magazine, 10 HP</szLongItemName>
+		<szItemName>7.62x51mm 10 HP</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 HP</szLongItemName>
 		<szItemDesc>Dispatch adversaries without the risk of overpenetration using hollow point ammunition.</szItemDesc>
-		<szBRName>7.62mm NATO 10 HP</szBRName>
+		<szBRName>7.62x51mm 10 HP</szBRName>
 		<szBRDesc>Military use of hollow point ammunition was banned by the Hague Convention of 1899. User assumes all risk.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>148</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>397</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>50</usPrice>
@@ -52898,17 +52898,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>456</uiIndex>
-		<szItemName>7.62mm NATO 10</szItemName>
-		<szLongItemName>7.62mm NATO Magazine, 10</szLongItemName>
-		<szItemDesc>10 rounds of 7.62mm NATO full metal jacket.</szItemDesc>
-		<szBRName>7.62mm NATO 10</szBRName>
+		<szItemName>7.62x51mm 10</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10</szLongItemName>
+		<szItemDesc>10 rounds of 7.62x51mm full metal jacket.</szItemDesc>
+		<szBRName>7.62x51mm 10</szBRName>
 		<szBRDesc>Great for the semi-automatic sniper rifle in your armory.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>149</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>396</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>75</usPrice>
@@ -53014,17 +53014,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>457</uiIndex>
-		<szItemName>7.62mm NATO 10 G</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 10 Glaser</szLongItemName>
+		<szItemName>7.62x51mm 10 G</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 Glaser</szLongItemName>
 		<szItemDesc>If 10 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>7.62mm NATO 10 Glaser</szBRName>
+		<szBRName>7.62x51mm 10 Glaser</szBRName>
 		<szBRDesc>Ten rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>150</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>398</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>175</usPrice>
@@ -53130,17 +53130,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>458</uiIndex>
-		<szItemName>7.62mm NATO 10 T</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 10 Tracer</szLongItemName>
-		<szItemDesc>7.62mm NATO tracer ammo aids accurate automatic fire.</szItemDesc>
-		<szBRName>7.62mm NATO 10 Tracer</szBRName>
+		<szItemName>7.62x51mm 10 T</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 Tracer</szLongItemName>
+		<szItemDesc>7.62x51mm tracer ammo aids accurate automatic fire.</szItemDesc>
+		<szBRName>7.62x51mm 10 Tracer</szBRName>
 		<szBRDesc>Draw a line through the opposition - literally - with tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>151</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>399</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>100</usPrice>
@@ -53246,17 +53246,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>459</uiIndex>
-		<szItemName>7.62mm NATO 10 M</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 10 Match</szLongItemName>
-		<szItemDesc>7.62mm NATO match grade features more range than standard FMJ rounds.</szItemDesc>
-		<szBRName>7.62mm NATO 10 Match</szBRName>
+		<szItemName>7.62x51mm 10 M</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 Match</szLongItemName>
+		<szItemDesc>7.62x51mm match grade features more range than standard FMJ rounds.</szItemDesc>
+		<szBRName>7.62x51mm 10 Match</szBRName>
 		<szBRDesc>Be sure of your backstop when using match ammo for hunting or target shooting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>152</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>400</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>150</usPrice>
@@ -53362,17 +53362,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>460</uiIndex>
-		<szItemName>7.62mm NATO 10 HP C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 10 HP Cold</szLongItemName>
+		<szItemName>7.62x51mm 10 HP C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 HP Cold</szLongItemName>
 		<szItemDesc>10 rounds of quiet firing, high-expanding ammo.</szItemDesc>
-		<szBRName>7.62mm NATO 10 HP Cold</szBRName>
+		<szBRName>7.62x51mm 10 HP Cold</szBRName>
 		<szBRDesc>They'll never know what hit them when they catch this quiet HP round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>153</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>402</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -53478,17 +53478,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>461</uiIndex>
-		<szItemName>7.62mm NATO 10 C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 10 Cold</szLongItemName>
-		<szItemDesc>Nearly half as quiet as standard 7.62mm NATO.</szItemDesc>
-		<szBRName>7.62mm NATO 10 Cold</szBRName>
-		<szBRDesc>Choose 7.62mm NATO Cold load for near noiseless negation.</szBRDesc>
+		<szItemName>7.62x51mm 10 C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 Cold</szLongItemName>
+		<szItemDesc>Nearly half as quiet as standard 7.62x51mm.</szItemDesc>
+		<szBRName>7.62x51mm 10 Cold</szBRName>
+		<szBRDesc>Choose 7.62x51mm Cold load for near noiseless negation.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>154</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>401</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>68</usPrice>
@@ -53594,17 +53594,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>462</uiIndex>
-		<szItemName>7.62mm NATO 10 G C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 10 Glaser Cold</szLongItemName>
+		<szItemName>7.62x51mm 10 G C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 10 Glaser Cold</szLongItemName>
 		<szItemDesc>If 10 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>7.62mm NATO 10 Glaser Cold</szBRName>
+		<szBRName>7.62x51mm 10 Glaser Cold</szBRName>
 		<szBRDesc>Ten rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>155</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>403</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>158</usPrice>
@@ -53710,10 +53710,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>463</uiIndex>
-		<szItemName>7.62mm NATO 20 G</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 20 Glaser</szLongItemName>
+		<szItemName>7.62x51mm 20 G</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 Glaser</szLongItemName>
 		<szItemDesc>If 20 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>7.62mm NATO 20 Glaser</szBRName>
+		<szBRName>7.62x51mm 20 Glaser</szBRName>
 		<szBRDesc>Twenty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>158</ubClassIndex>
@@ -53826,10 +53826,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>464</uiIndex>
-		<szItemName>7.62mm NATO 20 T</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 20 Tracer</szLongItemName>
-		<szItemDesc>20 tracer bullets in 7.62mm NATO for spot-on burst fire.</szItemDesc>
-		<szBRName>7.62mm NATO 20 Tracer</szBRName>
+		<szItemName>7.62x51mm 20 T</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 Tracer</szLongItemName>
+		<szItemDesc>20 tracer bullets in 7.62x51mm for spot-on burst fire.</szItemDesc>
+		<szBRName>7.62x51mm 20 Tracer</szBRName>
 		<szBRDesc>Light up your targets literally and figuratively with a mag full of tracers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>159</ubClassIndex>
@@ -53942,10 +53942,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>465</uiIndex>
-		<szItemName>7.62mm NATO 20 M</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 20 Match</szLongItemName>
-		<szItemDesc>7.62mm NATO match ammo for extra long-range dueling.</szItemDesc>
-		<szBRName>7.62mm NATO 20 Match</szBRName>
+		<szItemName>7.62x51mm 20 M</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 Match</szLongItemName>
+		<szItemDesc>7.62x51mm match ammo for extra long-range dueling.</szItemDesc>
+		<szBRName>7.62x51mm 20 Match</szBRName>
 		<szBRDesc>7.62mm match grade extends the reach of your long-arm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>160</ubClassIndex>
@@ -54058,10 +54058,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>466</uiIndex>
-		<szItemName>7.62mm NATO 20 HP C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 20 HP Cold</szLongItemName>
-		<szItemDesc>20 rounds of extra quiet 7.62mm NATO.</szItemDesc>
-		<szBRName>7.62mm NATO 20 HP Cold</szBRName>
+		<szItemName>7.62x51mm 20 HP C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 HP Cold</szLongItemName>
+		<szItemDesc>20 rounds of extra quiet 7.62x51mm.</szItemDesc>
+		<szBRName>7.62x51mm 20 HP Cold</szBRName>
 		<szBRDesc>Cold loaded ammo for muted marauding.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>161</ubClassIndex>
@@ -54174,10 +54174,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>467</uiIndex>
-		<szItemName>7.62mm NATO 20 C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 20 Cold</szLongItemName>
+		<szItemName>7.62x51mm 20 C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 Cold</szLongItemName>
 		<szItemDesc>20 reduced noise hollow point rounds.</szItemDesc>
-		<szBRName>7.62mm NATO 20 Cold</szBRName>
+		<szBRName>7.62x51mm 20 Cold</szBRName>
 		<szBRDesc>Need to reduce a target to a bloody, amorphous mass? Is noise an issue?  This is the ammo for you.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>162</ubClassIndex>
@@ -54290,10 +54290,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>468</uiIndex>
-		<szItemName>7.62mm NATO 20 G C</szItemName>
-		<szLongItemName>7.62mm NATO Mag, 20 Glaser Cold</szLongItemName>
+		<szItemName>7.62x51mm 20 G C</szItemName>
+		<szLongItemName>7.62x51mm Mag, 20 Glaser Cold</szLongItemName>
 		<szItemDesc>If 20 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>7.62mm NATO 20 Glaser Cold</szBRName>
+		<szBRName>7.62x51mm 20 Glaser Cold</szBRName>
 		<szBRDesc>Twenty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>163</ubClassIndex>
@@ -54406,10 +54406,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>469</uiIndex>
-		<szItemName>7.62mm NATO Belt G</szItemName>
-		<szLongItemName>7.62mm NATO Belt, Glaser</szLongItemName>
+		<szItemName>7.62x51mm Belt G</szItemName>
+		<szLongItemName>7.62x51mm Belt, Glaser</szLongItemName>
 		<szItemDesc>If 100 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>7.62mm NATO Belt Glaser</szBRName>
+		<szBRName>7.62x51mm Belt Glaser</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>166</ubClassIndex>
@@ -54522,10 +54522,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>470</uiIndex>
-		<szItemName>7.62mm NATO Belt T</szItemName>
-		<szLongItemName>7.62mm NATO Belt, Tracer</szLongItemName>
+		<szItemName>7.62x51mm Belt T</szItemName>
+		<szLongItemName>7.62x51mm Belt, Tracer</szLongItemName>
 		<szItemDesc>This belt of 7.62 NATO tracer will up the accuracy of your squad's force multiplier.</szItemDesc>
-		<szBRName>7.62mm NATO Belt Tracer</szBRName>
+		<szBRName>7.62x51mm Belt Tracer</szBRName>
 		<szBRDesc>Tracer ammo, because seeing where your shots are going is just really damn cool.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>167</ubClassIndex>
@@ -54638,10 +54638,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>471</uiIndex>
-		<szItemName>7.62mm NATO Belt M</szItemName>
-		<szLongItemName>7.62mm NATO Belt, Match</szLongItemName>
+		<szItemName>7.62x51mm Belt M</szItemName>
+		<szLongItemName>7.62x51mm Belt, Match</szLongItemName>
 		<szItemDesc>Extended range and extended feed are just what your LMG or SAW needs.</szItemDesc>
-		<szBRName>7.62mm NATO Belt Match</szBRName>
+		<szBRName>7.62x51mm Belt Match</szBRName>
 		<szBRDesc>Belt out some classic rock n' roll louder and longer with a belt of match quality ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>168</ubClassIndex>
@@ -54754,10 +54754,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>472</uiIndex>
-		<szItemName>7.62mm NATO Belt HP C</szItemName>
-		<szLongItemName>7.62mm NATO Belt, HP Cold</szLongItemName>
-		<szItemDesc>A belt load of quieter than normal hollow point 7.62mm NATO.</szItemDesc>
-		<szBRName>7.62mm NATO Belt HP Cold</szBRName>
+		<szItemName>7.62x51mm Belt HP C</szItemName>
+		<szLongItemName>7.62x51mm Belt, HP Cold</szLongItemName>
+		<szItemDesc>A belt load of quieter than normal hollow point 7.62x51mm.</szItemDesc>
+		<szBRName>7.62x51mm Belt HP Cold</szBRName>
 		<szBRDesc>This reduced noise ammo makes it much more difficult to pin-point your MG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>169</ubClassIndex>
@@ -54870,10 +54870,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>473</uiIndex>
-		<szItemName>7.62mm NATO Belt C</szItemName>
-		<szLongItemName>7.62mm NATO Belt, Cold</szLongItemName>
-		<szItemDesc>One belt of oh-so-quiet 7.62mm NATO.</szItemDesc>
-		<szBRName>7.62mm NATO Belt Cold</szBRName>
+		<szItemName>7.62x51mm Belt C</szItemName>
+		<szLongItemName>7.62x51mm Belt, Cold</szLongItemName>
+		<szItemDesc>One belt of oh-so-quiet 7.62x51mm.</szItemDesc>
+		<szBRName>7.62x51mm Belt Cold</szBRName>
 		<szBRDesc>Less noise, less stopping power, this ammo still ensures a body count.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>170</ubClassIndex>
@@ -54986,10 +54986,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>474</uiIndex>
-		<szItemName>7.62mm NATO Belt G C</szItemName>
-		<szLongItemName>7.62mm NATO Belt, Glaser Cold</szLongItemName>
+		<szItemName>7.62x51mm Belt G C</szItemName>
+		<szLongItemName>7.62x51mm Belt, Glaser Cold</szLongItemName>
 		<szItemDesc>If 100 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>7.62mm NATO Belt Glaser Cold</szBRName>
+		<szBRName>7.62x51mm Belt Glaser Cold</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>171</ubClassIndex>
@@ -55102,10 +55102,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>475</uiIndex>
-		<szItemName>7.62mm NATO Box HP</szItemName>
-		<szLongItemName>7.62mm NATO Box, HP</szLongItemName>
+		<szItemName>7.62x51mm Box HP</szItemName>
+		<szLongItemName>7.62x51mm Box, HP</szLongItemName>
 		<szItemDesc>A 250 round box of 7.62mm hollow point rounds.</szItemDesc>
-		<szBRName>7.62mm NATO Box HP</szBRName>
+		<szBRName>7.62x51mm Box HP</szBRName>
 		<szBRDesc>Military use of hollow point ammunition was banned by the Hague Convention of 1899. Bobby Ray's assumes no responisbility in the unlikely event you're charged with war crimes.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>172</ubClassIndex>
@@ -55218,10 +55218,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>476</uiIndex>
-		<szItemName>7.62mm NATO Box</szItemName>
-		<szLongItemName>7.62mm NATO Box</szLongItemName>
+		<szItemName>7.62x51mm Box</szItemName>
+		<szLongItemName>7.62x51mm Box</szLongItemName>
 		<szItemDesc>A 250 round box of 7.62 NATO full metal jacket ammunition.</szItemDesc>
-		<szBRName>7.62mm NATO Box</szBRName>
+		<szBRName>7.62x51mm Box</szBRName>
 		<szBRDesc>When your next exchange of small arms fire gets hot and heavy, reach for this box of FMJ ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>173</ubClassIndex>
@@ -55334,10 +55334,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>477</uiIndex>
-		<szItemName>7.62mm NATO Box G</szItemName>
-		<szLongItemName>7.62mm NATO Box, Glaser</szLongItemName>
+		<szItemName>7.62x51mm Box G</szItemName>
+		<szLongItemName>7.62x51mm Box, Glaser</szLongItemName>
 		<szItemDesc>If 250 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
-		<szBRName>7.62mm NATO Box Glaser</szBRName>
+		<szBRName>7.62x51mm Box Glaser</szBRName>
 		<szBRDesc>250 rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>174</ubClassIndex>
@@ -55450,10 +55450,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>478</uiIndex>
-		<szItemName>7.62mm NATO Box T</szItemName>
-		<szLongItemName>7.62mm NATO Box, Tracer</szLongItemName>
-		<szItemDesc>250 rounds of 7.62mm NATO tracer for accurate burst fire.</szItemDesc>
-		<szBRName>7.62mm NATO Box Tracer</szBRName>
+		<szItemName>7.62x51mm Box T</szItemName>
+		<szLongItemName>7.62x51mm Box, Tracer</szLongItemName>
+		<szItemDesc>250 rounds of 7.62x51mm tracer for accurate burst fire.</szItemDesc>
+		<szBRName>7.62x51mm Box Tracer</szBRName>
 		<szBRDesc>Pour it on with deadly accuracy with a whole box of tracers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>175</ubClassIndex>
@@ -55566,10 +55566,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>479</uiIndex>
-		<szItemName>7.62mm NATO Box M</szItemName>
-		<szLongItemName>7.62mm NATO Box, Match</szLongItemName>
+		<szItemName>7.62x51mm Box M</szItemName>
+		<szLongItemName>7.62x51mm Box, Match</szLongItemName>
 		<szItemDesc>Match grade exceeds the effective range of standard ammunition.</szItemDesc>
-		<szBRName>7.62mm NATO Box Match</szBRName>
+		<szBRName>7.62x51mm Box Match</szBRName>
 		<szBRDesc>No corner of the battlefield is safe with extended range match ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>176</ubClassIndex>
@@ -55682,10 +55682,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>480</uiIndex>
-		<szItemName>7.62mm NATO Box HP C</szItemName>
-		<szLongItemName>7.62mm NATO Box, HP Cold</szLongItemName>
-		<szItemDesc>250 rounds of 7.62mm NATO cold loaded hollow point ammo for muted stopping power</szItemDesc>
-		<szBRName>7.62mm NATO Box HP Cold</szBRName>
+		<szItemName>7.62x51mm Box HP C</szItemName>
+		<szLongItemName>7.62x51mm Box, HP Cold</szLongItemName>
+		<szItemDesc>250 rounds of 7.62x51mm cold loaded hollow point ammo for muted stopping power</szItemDesc>
+		<szBRName>7.62x51mm Box HP Cold</szBRName>
 		<szBRDesc>Quietly shoot them down without shooting through them.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>177</ubClassIndex>
@@ -55798,10 +55798,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>481</uiIndex>
-		<szItemName>7.62mm NATO Box C</szItemName>
-		<szLongItemName>7.62mm NATO Box, Cold</szLongItemName>
-		<szItemDesc>One box of cold loaded 7.62mm NATO, quieter by 40% than standard FMJ ammo.</szItemDesc>
-		<szBRName>7.62mm NATO Box Cold</szBRName>
+		<szItemName>7.62x51mm Box C</szItemName>
+		<szLongItemName>7.62x51mm Box, Cold</szLongItemName>
+		<szItemDesc>One box of cold loaded 7.62x51mm, quieter by 40% than standard FMJ ammo.</szItemDesc>
+		<szBRName>7.62x51mm Box Cold</szBRName>
 		<szBRDesc>Maximum carnage, minium audibility and penetration power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>178</ubClassIndex>
@@ -55914,10 +55914,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>482</uiIndex>
-		<szItemName>7.62mm NATO Box G C</szItemName>
-		<szLongItemName>7.62mm NATO Box, Glaser Cold</szLongItemName>
+		<szItemName>7.62x51mm Box G C</szItemName>
+		<szLongItemName>7.62x51mm Box, Glaser Cold</szLongItemName>
 		<szItemDesc>If 250 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with. These bullets have been cold-loaded for quieter stopping power.</szItemDesc>
-		<szBRName>7.62mm NATO Box Glaser Cold</szBRName>
+		<szBRName>7.62x51mm Box Glaser Cold</szBRName>
 		<szBRDesc>250 rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>179</ubClassIndex>
@@ -56030,17 +56030,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>483</uiIndex>
-		<szItemName>7.62mm WP Drum</szItemName>
-		<szLongItemName>7.62mm WP Drum</szLongItemName>
-		<szItemDesc>When its time to end the fire fight, snap in a drum of hard hitting 7.62mm WP.</szItemDesc>
-		<szBRName>7.62mm WP Drum</szBRName>
+		<szItemName>7.62x39mm Drum</szItemName>
+		<szLongItemName>7.62x39mm Drum</szLongItemName>
+		<szItemDesc>When its time to end the fire fight, snap in a drum of hard hitting 7.62x39mm.</szItemDesc>
+		<szBRName>7.62x39mm Drum</szBRName>
 		<szBRDesc>This long-serving heavy cartridge comes in convenient drums.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>187</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>404</ubGraphicNum>
 		<ubWeight>30</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>600</usPrice>
@@ -56146,17 +56146,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>484</uiIndex>
-		<szItemName>7.62mm WP Drum T</szItemName>
-		<szLongItemName>7.62mm WP Drum, Tracer</szLongItemName>
+		<szItemName>7.62x39mm Drum T</szItemName>
+		<szLongItemName>7.62x39mm Drum, Tracer</szLongItemName>
 		<szItemDesc>Put bursts from your PKM on target with this 100-round drum of tracers.</szItemDesc>
-		<szBRName>7.62mm WP Drum Tracer</szBRName>
+		<szBRName>7.62x39mm Drum Tracer</szBRName>
 		<szBRDesc>Tracer ammunition helps anyone walk fire onto targets with deadly precision.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>188</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>406</ubGraphicNum>
 		<ubWeight>30</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>800</usPrice>
@@ -56263,9 +56263,9 @@
 	<ITEM>
 		<uiIndex>485</uiIndex>
 		<szItemName>4.7mm Mag 20</szItemName>
-		<szLongItemName>4.7mm Magazine, 20</szLongItemName>
+		<szLongItemName>4.7x33mm Mag, 20</szLongItemName>
 		<szItemDesc>20 rounds of 4.7mm caseless ammunition.</szItemDesc>
-		<szBRName>4.7mm Mag 20</szBRName>
+		<szBRName>4.7x33mm Mag 20</szBRName>
 		<szBRDesc>4.7mm ammo could have been a contender on a large scale. Give it another chance.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>189</ubClassIndex>
@@ -56379,16 +56379,16 @@
 	<ITEM>
 		<uiIndex>486</uiIndex>
 		<szItemName>5.7mm Mag 20 AET</szItemName>
-		<szLongItemName>5.7mm Mag, 20 AET</szLongItemName>
+		<szLongItemName>5.7x28mm Mag, 20 AET</szLongItemName>
 		<szItemDesc>These 5.7mm AET rounds will cleave through armor, and flesh, expanding as they go.</szItemDesc>
-		<szBRName>5.7mm Mag 20 AET</szBRName>
+		<szBRName>5.7x28mm Mag 20 AET</szBRName>
 		<szBRDesc>If regular 5.7mm won't drop a target, these AET rounds surely will.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>193</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>407</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>600</usPrice>
@@ -56495,9 +56495,9 @@
 	<ITEM>
 		<uiIndex>487</uiIndex>
 		<szItemName>5.7mm Mag 50 AET</szItemName>
-		<szLongItemName>5.7mm Mag, 50 AET</szLongItemName>
+		<szLongItemName>5.7x28mm Mag, 50 AET</szLongItemName>
 		<szItemDesc>50 rounds of 5.7mm AET will pass through your P90 and your targets armor with equal ease.</szItemDesc>
-		<szBRName>5.7mm Mag 50 AET</szBRName>
+		<szBRName>5.7x28mm Mag 50 AET</szBRName>
 		<szBRDesc>Armored or not, reduce your attacker to bloody tatters with a burst of AET ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>196</ubClassIndex>
@@ -56611,9 +56611,9 @@
 	<ITEM>
 		<uiIndex>488</uiIndex>
 		<szItemName>4.6mm Mag</szItemName>
-		<szLongItemName>4.6mm Magazine</szLongItemName>
+		<szLongItemName>4.6x30mm Magazine</szLongItemName>
 		<szItemDesc>This 40-round magazine contains 4.6mm ammunition for the HK MP-7. This round possesses wound and range capabilites comparable to a rifle round.</szItemDesc>
-		<szBRName>4.6mm Mag</szBRName>
+		<szBRName>4.6x30mm Mag</szBRName>
 		<szBRDesc>Specialized ammunition uniquely used by the HK MP-7.  Each bullet is about as large as a rifle round, and packs around the same punch.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>204</ubClassIndex>
@@ -56726,11 +56726,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>489</uiIndex>
-		<szItemName>7.62mm TK Mag</szItemName>
-		<szLongItemName>7.62mm Tokarev Pistol Mag</szLongItemName>
-		<szItemDesc>8 rounds of 7.62mm Tokarev for your Soviet made handgun.</szItemDesc>
-		<szBRName>7.62mm TK Mag</szBRName>
-		<szBRDesc>Retired from official military use, 7.62mm Tokarev is still used by many Eastern European police officers.</szBRDesc>
+		<szItemName>7.62x25mm Mag</szItemName>
+		<szLongItemName>7.62x25mm Pistol Mag</szLongItemName>
+		<szItemDesc>8 rounds of 7.62x25mm for your Soviet made handgun.</szItemDesc>
+		<szBRName>7.62x25mm Mag</szBRName>
+		<szBRDesc>Retired from official military use, 7.62x25mm is still used by many Eastern European police officers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>206</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -56842,11 +56842,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>490</uiIndex>
-		<szItemName>7.62mm TK Mag HP</szItemName>
-		<szLongItemName>7.62mm Tokarev Pistol Mag, HP</szLongItemName>
+		<szItemName>7.62x25mm Mag HP</szItemName>
+		<szLongItemName>7.62x25mm Pistol Mag, HP</szLongItemName>
 		<szItemDesc>8 rounds of 7.62x25mm hollow point.</szItemDesc>
-		<szBRName>7.62mm TK Mag HP</szBRName>
-		<szBRDesc>Though a diminutive bullet, the 7.62mm Tokarev HP doesn't lack stopping power.</szBRDesc>
+		<szBRName>7.62x25mm Mag HP</szBRName>
+		<szBRDesc>Though a diminutive bullet, the 7.62x25mm HP doesn't lack stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>207</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -56958,10 +56958,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>491</uiIndex>
-		<szItemName>7.62mm TK Mag C</szItemName>
-		<szLongItemName>7.62mm Tk Pistol Mag, Cold</szLongItemName>
+		<szItemName>7.62x25mm Mag C</szItemName>
+		<szLongItemName>7.62x25mm Pistol Mag, Cold</szLongItemName>
 		<szItemDesc>8 rounds of 7.62mm cold load.  Shoots quieter than standard load ammo. </szItemDesc>
-		<szBRName>7.62mm TK Mag Cold</szBRName>
+		<szBRName>7.62x25mm Mag Cold</szBRName>
 		<szBRDesc>This mag of cold loaded ammo will flow quiet as the Don.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>208</ubClassIndex>
@@ -57074,11 +57074,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>492</uiIndex>
-		<szItemName>7.62mm TK Mag HP C</szItemName>
-		<szLongItemName>7.62mm Tk Pistol Mag, HP Cold</szLongItemName>
+		<szItemName>7.62x25mm Mag HP C</szItemName>
+		<szLongItemName>7.62x25mm Pistol Mag, HP Cold</szLongItemName>
 		<szItemDesc>7.62 x 25 mm Tokarev, an expanding round with reduced noise.</szItemDesc>
-		<szBRName>7.62mm TK Mag HP Cold</szBRName>
-		<szBRDesc>7.62mm Tk HP cold load hits hard and quiet. </szBRDesc>
+		<szBRName>7.62x25mm Mag HP Cold</szBRName>
+		<szBRDesc>7.62x25mm HP cold load hits hard and quiet. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>209</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -57190,10 +57190,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>493</uiIndex>
-		<szItemName>7.62mm TK SMG Mag C</szItemName>
-		<szLongItemName>7.62mm Tk SMG Mag, Cold</szLongItemName>
+		<szItemName>7.62x25mm SMG Mag C</szItemName>
+		<szLongItemName>7.62x25mm SMG Mag, Cold</szLongItemName>
 		<szItemDesc>A .30 Tokarev SMG mag, this ammo allows for quiet yet effective bursts.</szItemDesc>
-		<szBRName>7.62mm TK SMG Mag Cold</szBRName>
+		<szBRName>7.62x25mm SMG Mag Cold</szBRName>
 		<szBRDesc>Cold loaded ammo, when you need a small, but authoritative voice from your SMG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>212</ubClassIndex>
@@ -57306,10 +57306,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>494</uiIndex>
-		<szItemName>7.62mm TK SMG Mag HP C</szItemName>
-		<szLongItemName>7.62mm Tk SMG Mag, HP Cold</szLongItemName>
+		<szItemName>7.62x25mm SMG Mag HP C</szItemName>
+		<szLongItemName>7.62x25mm SMG Mag, HP Cold</szLongItemName>
 		<szItemDesc>Quiet firing HP ammo for a PPD-40, PPSh-41, PPS-43 or K-50 m.</szItemDesc>
-		<szBRName>7.62mm TK SMG Mag HP Cold</szBRName>
+		<szBRName>7.62x25mm SMG Mag HP Cold</szBRName>
 		<szBRDesc>Quiet and heavy hitting as a Russian blizzard.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>213</ubClassIndex>
@@ -57422,10 +57422,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>495</uiIndex>
-		<szItemName>7.62mm TK Biz. Mag</szItemName>
-		<szLongItemName>7.62mm Tokarev Bizon Mag</szLongItemName>
+		<szItemName>7.62x25mm Biz. Mag</szItemName>
+		<szLongItemName>7.62x25mm Bizon Mag</szLongItemName>
 		<szItemDesc>A 45 round box of 7.62 Tk for your Bizon PP-27 SMG.</szItemDesc>
-		<szBRName>7.62mm TK Biz. Mag</szBRName>
+		<szBRName>7.62x25mm Biz. Mag</szBRName>
 		<szBRDesc>Originally converted PPSh-41/PPS-43 box magazines, these clips are made to fire 7.62 x 25 from a Bizon SMG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>214</ubClassIndex>
@@ -57538,11 +57538,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>496</uiIndex>
-		<szItemName>7.62mm TK Biz. Mag HP</szItemName>
-		<szLongItemName>7.62mm Tokarev Bizon Mag, HP</szLongItemName>
+		<szItemName>7.62x25mm Biz. Mag HP</szItemName>
+		<szLongItemName>7.62x25mm Bizon Mag, HP</szLongItemName>
 		<szItemDesc>45 round box mag of Hollow point 7.62 x 25 ammo.</szItemDesc>
-		<szBRName>7.62mm TK Biz. Mag HP</szBRName>
-		<szBRDesc>Hammer unarmored targets into the ground with a hail of 7.62mm Tokarev.</szBRDesc>
+		<szBRName>7.62x25mm Biz. Mag HP</szBRName>
+		<szBRDesc>Hammer unarmored targets into the ground with a hail of 7.62x25mm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>215</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -57654,10 +57654,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>497</uiIndex>
-		<szItemName>7.62mm TK Biz. Mag C</szItemName>
-		<szLongItemName>7.62mm Tk Bizon Mag, Cold</szLongItemName>
-		<szItemDesc>Box magazine of 7.62mm Tk for quiet performance.</szItemDesc>
-		<szBRName>7.62mm TK Biz. Mag Cold</szBRName>
+		<szItemName>7.62x25mm Biz. Mag C</szItemName>
+		<szLongItemName>7.62x25mm Bizon Mag, Cold</szLongItemName>
+		<szItemDesc>Box magazine of 7.62x25mm for quiet performance.</szItemDesc>
+		<szBRName>7.62x25mm Biz. Mag Cold</szBRName>
 		<szBRDesc>Quietly deal with hostile incursions with these PP-27 Box mags.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>216</ubClassIndex>
@@ -57770,10 +57770,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>498</uiIndex>
-		<szItemName>7.62mm TK Biz. Mag HP C</szItemName>
-		<szLongItemName>7.62mm Tk Bizon Mag, HP Cold</szLongItemName>
+		<szItemName>7.62x25mm Biz. Mag HP C</szItemName>
+		<szLongItemName>7.62x25mm Bizon Mag, HP Cold</szLongItemName>
 		<szItemDesc>45 round mag of quiet firing cold load HP for a Bizon SMG</szItemDesc>
-		<szBRName>7.62mm TK Biz. Mag HP Cold</szBRName>
+		<szBRName>7.62x25mm Biz. Mag HP Cold</szBRName>
 		<szBRDesc>Blast away without noise issues, confident that HP rounds will keep them down and out.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>217</ubClassIndex>
@@ -57886,10 +57886,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>499</uiIndex>
-		<szItemName>7.62mm TK Drum</szItemName>
-		<szLongItemName>7.62mm Tokarev Drum</szLongItemName>
+		<szItemName>7.62x25mm Drum</szItemName>
+		<szLongItemName>7.62x25mm Drum</szLongItemName>
 		<szItemDesc>75-round drum of 7.62 x 25 ammunition.</szItemDesc>
-		<szBRName>7.62mm TK Drum</szBRName>
+		<szBRName>7.62x25mm Drum</szBRName>
 		<szBRDesc>7.62 Tk drum fits your vintage Russian SMG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>218</ubClassIndex>
@@ -58002,10 +58002,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>500</uiIndex>
-		<szItemName>7.62mm TK Drum HP</szItemName>
-		<szLongItemName>7.62mm Tokarev Drum, HP</szLongItemName>
+		<szItemName>7.62x25mm Drum HP</szItemName>
+		<szLongItemName>7.62x25mm Drum, HP</szLongItemName>
 		<szItemDesc>Drum of expanding hollow-point ammo in .30 caliber Tokarev.</szItemDesc>
-		<szBRName>7.62mm TK Drum HP</szBRName>
+		<szBRName>7.62x25mm Drum HP</szBRName>
 		<szBRDesc>Hard hitting HP in a high capacity load-out.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>219</ubClassIndex>
@@ -58118,11 +58118,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>501</uiIndex>
-		<szItemName>7.62mm TK Drum C</szItemName>
-		<szLongItemName>7.62mm Tk Drum, Cold</szLongItemName>
+		<szItemName>7.62x25mm Drum C</szItemName>
+		<szLongItemName>7.62x25mm Drum, Cold</szLongItemName>
 		<szItemDesc>Cold loaded 7.62 Tk fires nearly half as loudly as normal ammo.</szItemDesc>
-		<szBRName>7.62mm TK Drum Cold</szBRName>
-		<szBRDesc>Drum of muted 7.62mm Tokarev.</szBRDesc>
+		<szBRName>7.62x25mm Drum Cold</szBRName>
+		<szBRDesc>Drum of muted 7.62x25mm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>220</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -58234,10 +58234,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>502</uiIndex>
-		<szItemName>7.62mm TK Drum HP C</szItemName>
-		<szLongItemName>7.62mm Tk Drum, HP Cold</szLongItemName>
+		<szItemName>7.62x25mm Drum HP C</szItemName>
+		<szLongItemName>7.62x25mm Drum, HP Cold</szLongItemName>
 		<szItemDesc>Cold loaded for reduced noice, hollow point for increased expansion.</szItemDesc>
-		<szBRName>7.62mm TK Drum HP Cold</szBRName>
+		<szBRName>7.62x25mm Drum HP Cold</szBRName>
 		<szBRDesc>What cold loaded ammo loses in stopping power, it regains in HP form.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>221</ubClassIndex>
@@ -58466,10 +58466,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>504</uiIndex>
-		<szItemName>9mm MK Mag 8</szItemName>
-		<szLongItemName>9mm Makarov Pistol Mag, 8</szLongItemName>
+		<szItemName>9x18mm Mag 8</szItemName>
+		<szLongItemName>9x18mm Pistol Mag, 8</szLongItemName>
 		<szItemDesc>8 rounds of 9x18mm Makarov.</szItemDesc>
-		<szBRName>9mm MK Mag 8</szBRName>
+		<szBRName>9x18mm Mag 8</szBRName>
 		<szBRDesc>9x18mm Makarov fits many more Eastern European made handguns than its namesake.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>223</ubClassIndex>
@@ -58582,11 +58582,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>505</uiIndex>
-		<szItemName>9mm MK Mag 8 HP</szItemName>
-		<szLongItemName>9mm Makarov Pistol Mag, 8 HP</szLongItemName>
+		<szItemName>9x18mm Mag 8 HP</szItemName>
+		<szLongItemName>9x18mm Pistol Mag, 8 HP</szLongItemName>
 		<szItemDesc>8 hollow-point rounds of 9x18mm Makarov.</szItemDesc>
-		<szBRName>9mm MK Mag 8 HP</szBRName>
-		<szBRDesc>9mm Makarov in HP for added stopping power.</szBRDesc>
+		<szBRName>9x18mm Mag 8 HP</szBRName>
+		<szBRDesc>9x18mm in HP for added stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>224</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -58698,10 +58698,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>506</uiIndex>
-		<szItemName>9mm MK Mag 12</szItemName>
-		<szLongItemName>9mm Makarov Pistol Mag, 12</szLongItemName>
+		<szItemName>9x18mm Mag 12</szItemName>
+		<szLongItemName>9x18mm Pistol Mag, 12</szLongItemName>
 		<szItemDesc>12 rounds of 9x18mm Makarov.</szItemDesc>
-		<szBRName>9mm MK Mag 12</szBRName>
+		<szBRName>9x18mm Mag 12</szBRName>
 		<szBRDesc>9x18mm Makarov is an inexpensive but effective ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>225</ubClassIndex>
@@ -58814,11 +58814,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>507</uiIndex>
-		<szItemName>9mm MK Mag 12 HP</szItemName>
-		<szLongItemName>9mm Makarov Pistol Mag, 12 HP</szLongItemName>
+		<szItemName>9x18mm Mag 12 HP</szItemName>
+		<szLongItemName>9x18mm Pistol Mag, 12 HP</szLongItemName>
 		<szItemDesc>12 rounds of hollow-point in cost effective 9x18mm.</szItemDesc>
-		<szBRName>9mm MK Mag 12 HP</szBRName>
-		<szBRDesc>This HP 9mm Makarov ammo will knock a target down without going through.</szBRDesc>
+		<szBRName>9x18mm Mag 12 HP</szBRName>
+		<szBRDesc>This HP 9x18mm ammo will knock a target down without going through.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>226</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -58930,10 +58930,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>508</uiIndex>
-		<szItemName>9mm MK Mag 20</szItemName>
-		<szLongItemName>9mm Makarov SMG Mag, 20</szLongItemName>
-		<szItemDesc>20 round magazine for a 9mm Makarov chambered SMG.</szItemDesc>
-		<szBRName>9mm MK Mag 20</szBRName>
+		<szItemName>9x18mm Mag 20</szItemName>
+		<szLongItemName>9x18mm SMG Mag, 20</szLongItemName>
+		<szItemDesc>20 round magazine for a 9x18mm chambered SMG.</szItemDesc>
+		<szBRName>9x18mm Mag 20</szBRName>
 		<szBRDesc>20 round clip fits many Russian SMGs and machine pistols.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>227</ubClassIndex>
@@ -59046,10 +59046,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>509</uiIndex>
-		<szItemName>9mm MK Mag 20 HP</szItemName>
-		<szLongItemName>9mm Makarov SMG Mag, 20 HP</szLongItemName>
+		<szItemName>9x18mm Mag 20 HP</szItemName>
+		<szLongItemName>9x18mm SMG Mag, 20 HP</szLongItemName>
 		<szItemDesc>20 round SMG mag loaded with hollow-point ammo.</szItemDesc>
-		<szBRName>9mm MK Mag 20 HP</szBRName>
+		<szBRName>9x18mm Mag 20 HP</szBRName>
 		<szBRDesc>HP rounds are preferred by law enforcement officials for their low penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>228</ubClassIndex>
@@ -59162,10 +59162,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>510</uiIndex>
-		<szItemName>9mm MK Mag 30</szItemName>
-		<szLongItemName>9mm Makarov SMG Mag, 30</szLongItemName>
+		<szItemName>9x18mm Mag 30</szItemName>
+		<szLongItemName>9x18mm SMG Mag, 30</szLongItemName>
 		<szItemDesc>This 30 round mag fits a host of Eastern European SMGs.</szItemDesc>
-		<szBRName>9mm MK Mag 30</szBRName>
+		<szBRName>9x18mm Mag 30</szBRName>
 		<szBRDesc>30 round clip for a Kashtan or Kiparis.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>229</ubClassIndex>
@@ -59278,10 +59278,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>511</uiIndex>
-		<szItemName>9mm MK Mag 30 HP</szItemName>
-		<szLongItemName>9mm Makarov SMG Mag, 30 HP</szLongItemName>
+		<szItemName>9x18mm Mag 30 HP</szItemName>
+		<szLongItemName>9x18mm SMG Mag, 30 HP</szLongItemName>
 		<szItemDesc>30 round SMG mag loaded with hollow-point ammunition.</szItemDesc>
-		<szBRName>9mm MK Mag 30 HP</szBRName>
+		<szBRName>9x18mm Mag 30 HP</szBRName>
 		<szBRDesc>30 hollow-point bullets will cut a boring conversation short in no time at all.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>230</ubClassIndex>
@@ -59395,7 +59395,7 @@
 	<ITEM>
 		<uiIndex>512</uiIndex>
 		<szItemName>.40 Mag</szItemName>
-		<szLongItemName>.40 Magazine</szLongItemName>
+		<szLongItemName>.40 S&amp;W Mag</szLongItemName>
 		<szItemDesc>.40 S&amp;W emerged in the late 1990s as "middle of the road" round with more stopping power than the 9mm and more penetration than the .45ACP.</szItemDesc>
 		<szBRName>.40 Mag</szBRName>
 		<szBRDesc>.40S&amp;W is a popular ammunition among many law enforcement officers.</szBRDesc>
@@ -59511,7 +59511,7 @@
 	<ITEM>
 		<uiIndex>513</uiIndex>
 		<szItemName>.40 Mag HP</szItemName>
-		<szLongItemName>.40 Magazine, HP</szLongItemName>
+		<szLongItemName>.40 S&amp;W Mag, HP</szLongItemName>
 		<szItemDesc>This hollow point ammo gives increased punch to the the .40 S&amp;W's already significant stopping power.</szItemDesc>
 		<szBRName>.40 Mag HP</szBRName>
 		<szBRDesc>The expansion power of HP adds substance to this powerful pistol ammunition.</szBRDesc>
@@ -59627,7 +59627,7 @@
 	<ITEM>
 		<uiIndex>514</uiIndex>
 		<szItemName>.40 Mag AP</szItemName>
-		<szLongItemName>.40 Magazine, AP</szLongItemName>
+		<szLongItemName>.40 S&amp;W Mag, AP</szLongItemName>
 		<szItemDesc>14 rounds of .40 S&amp;W armor-piercing ammo.</szItemDesc>
 		<szBRName>.40 Mag AP</szBRName>
 		<szBRDesc>Punch holes in the competition with these handy AP rounds.</szBRDesc>
@@ -59743,7 +59743,7 @@
 	<ITEM>
 		<uiIndex>515</uiIndex>
 		<szItemName>.40 Mag AET</szItemName>
-		<szLongItemName>.40 Magazine, AET</szLongItemName>
+		<szLongItemName>.40 S&amp;W Mag, AET</szLongItemName>
 		<szItemDesc>A fruitful marriage of penerating power and game-stopping expansion in .40 caliber.</szItemDesc>
 		<szBRName>.40 Mag AET</szBRName>
 		<szBRDesc>Armored targets will go down and stay down when you tag them with this potent AET round.</szBRDesc>
@@ -59859,7 +59859,7 @@
 	<ITEM>
 		<uiIndex>516</uiIndex>
 		<szItemName>.40 Mag G</szItemName>
-		<szLongItemName>.40 Magazine, Glaser</szLongItemName>
+		<szLongItemName>.40 S&amp;W Mag, Glaser</szLongItemName>
 		<szItemDesc>If 14 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szItemDesc>
 		<szBRName>.40 Mag Glaser</szBRName>
 		<szBRDesc>Fourteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
@@ -59975,7 +59975,7 @@
 	<ITEM>
 		<uiIndex>517</uiIndex>
 		<szItemName>.40 Mag M</szItemName>
-		<szLongItemName>.40 Magazine, Match</szLongItemName>
+		<szLongItemName>.40 S&amp;W Mag, Match</szLongItemName>
 		<szItemDesc>14 rounds of match grade .40 S&amp;W; added range with the same mild recoil.</szItemDesc>
 		<szBRName>.40 Mag Match</szBRName>
 		<szBRDesc>Competitive shooting or life and death struggle, match ammo extends your reach.</szBRDesc>
@@ -60090,11 +60090,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>518</uiIndex>
-		<szItemName>7.62mm Russian 5</szItemName>
-		<szLongItemName>7.62mm Russian Mag, 5</szLongItemName>
+		<szItemName>7.62x54R 5</szItemName>
+		<szLongItemName>7.62x54R Mag, 5</szLongItemName>
 		<szItemDesc>5 rounds for a Dragunov or other 7.62x54mm rifle.</szItemDesc>
-		<szBRName>7.62mm Russian 5</szBRName>
-		<szBRDesc>7.62mm Russian is an old fashioned heavy hitter.</szBRDesc>
+		<szBRName>7.62x54R 5</szBRName>
+		<szBRDesc>7.62x54R is an old fashioned heavy hitter.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>237</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -60206,10 +60206,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>519</uiIndex>
-		<szItemName>7.62mm Russian 5 T</szItemName>
-		<szLongItemName>7.62mm Russian Mag, 5 Tracer</szLongItemName>
-		<szItemDesc>7.62mm Russian tracer ammunition offers pinpoint accuracy.</szItemDesc>
-		<szBRName>7.62mm Russian 5 Tracer</szBRName>
+		<szItemName>7.62x54R 5 T</szItemName>
+		<szLongItemName>7.62x54R Mag, 5 Tracer</szLongItemName>
+		<szItemDesc>7.62x54R tracer ammunition offers pinpoint accuracy.</szItemDesc>
+		<szBRName>7.62x54R 5 Tracer</szBRName>
 		<szBRDesc>Light up the battlefield night or day with these tracer rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>238</ubClassIndex>
@@ -60322,11 +60322,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>520</uiIndex>
-		<szItemName>7.62mm Russian Box</szItemName>
-		<szLongItemName>7.62mm Russian Box</szLongItemName>
+		<szItemName>7.62x54R Box</szItemName>
+		<szLongItemName>7.62x54R Box</szLongItemName>
 		<szItemDesc>200 round box of 7.62x54 full metal jacket ammo.</szItemDesc>
-		<szBRName>7.62mm Russian Box</szBRName>
-		<szBRDesc>Crack open a box of 7.62mm Russian when its time to reload the squad PKM.</szBRDesc>
+		<szBRName>7.62x54R Box</szBRName>
+		<szBRDesc>Crack open a box of 7.62x54R when its time to reload the squad PKM.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>241</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -60438,10 +60438,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>521</uiIndex>
-		<szItemName>7.62mm Russian Box T</szItemName>
-		<szLongItemName>7.62mm Russian Box, Tracer</szLongItemName>
-		<szItemDesc>7.62mm Russian tracer rounds aid accurate burst fire.</szItemDesc>
-		<szBRName>7.62mm Russian Box Tracer</szBRName>
+		<szItemName>7.62x54R Box T</szItemName>
+		<szLongItemName>7.62x54R Box, Tracer</szLongItemName>
+		<szItemDesc>7.62x54R tracer rounds aid accurate burst fire.</szItemDesc>
+		<szBRName>7.62x54R Box Tracer</szBRName>
 		<szBRDesc>Adjusting automatic fire is an easy task with tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>242</ubClassIndex>
@@ -62411,7 +62411,7 @@
 	<ITEM>
 		<uiIndex>538</uiIndex>
 		<szItemName>12.3mm Loader</szItemName>
-		<szLongItemName>12.3mm Speedloader</szLongItemName>
+		<szLongItemName>12.3x50mm Speedloader</szLongItemName>
 		<szItemDesc>This five-shot speedloader of 12.3x50mm rounds is for the massive U-94 UDAR Revolver.</szItemDesc>
 		<szBRName>12.3mm Loader</szBRName>
 		<szBRDesc>Owing its dimensions to the 32 gauge shotgun shell, the 12.3mm is a weighty round for a weighty handgun.</szBRDesc>
@@ -62526,11 +62526,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>539</uiIndex>
-		<szItemName>9mm Gyurza Mag</szItemName>
-		<szLongItemName>9mm Gyurza Magazine</szLongItemName>
-		<szItemDesc>9mm Gyurza was specially designed to punch through body armor.</szItemDesc>
-		<szBRName>9mm Gyurza Mag</szBRName>
-		<szBRDesc>According to its press, 9mm Gyurza's tungsten core enables it to penetrate armored targets from 100 meters away.</szBRDesc>
+		<szItemName>9x21mm Mag</szItemName>
+		<szLongItemName>9x21mm Magazine</szLongItemName>
+		<szItemDesc>9x21mm was specially designed to punch through body armor.</szItemDesc>
+		<szBRName>9x21mm Mag</szBRName>
+		<szBRDesc>According to its press, 9x21mm's tungsten core enables it to penetrate armored targets from 100 meters away.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>260</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -62642,10 +62642,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>540</uiIndex>
-		<szItemName>7.62mm Subsonic Mag</szItemName>
-		<szLongItemName>7.62mm Subsonic Mag</szLongItemName>
+		<szItemName>7.62x37mm Mag</szItemName>
+		<szLongItemName>7.62x37mm Mag</szLongItemName>
 		<szItemDesc>This 7.62 ammo is designed especially for silenced sniper rifles.</szItemDesc>
-		<szBRName>7.62mm Subsonic Mag</szBRName>
+		<szBRName>7.62x37mm Mag</szBRName>
 		<szBRDesc>Designed so snipers punch through helmets, not the sound barrier.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>261</ubClassIndex>
@@ -62758,10 +62758,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>541</uiIndex>
-		<szItemName>7.62mm Subsonic Mag DU</szItemName>
-		<szLongItemName>7.62mm Subsonic Mag, Depleted Uranium</szLongItemName>
+		<szItemName>7.62x37mm Mag DU</szItemName>
+		<szLongItemName>7.62x37mm Mag, Depleted Uranium</szLongItemName>
 		<szItemDesc>Deal out armor penetration and radiation damage from a suppressed rifle.</szItemDesc>
-		<szBRName>7.62mm Sub. Mag D-U</szBRName>
+		<szBRName>7.62x37mm Mag D-U</szBRName>
 		<szBRDesc>Deliver a tactical nuclear strike on the smallest possible scale from your silenced sniper rifle.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>262</ubClassIndex>
@@ -62875,9 +62875,9 @@
 	<ITEM>
 		<uiIndex>542</uiIndex>
 		<szItemName>5.45mm Pistol Mag</szItemName>
-		<szLongItemName>5.45mm PSM Magazine</szLongItemName>
-		<szItemDesc>This 5.45mm clip fits the diminutive PSM pistol.</szItemDesc>
-		<szBRName>5.45mm Pistol Mag</szBRName>
+		<szLongItemName>5.45x18mm Magazine</szLongItemName>
+		<szItemDesc>This 5.45x18mm clip fits the diminutive PSM pistol.</szItemDesc>
+		<szBRName>5.45x18mm Mag</szBRName>
 		<szBRDesc>8 round magazine of 5.45x18mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>263</ubClassIndex>
@@ -62991,9 +62991,9 @@
 	<ITEM>
 		<uiIndex>543</uiIndex>
 		<szItemName>5.45mm Pistol Mag HP</szItemName>
-		<szLongItemName>5.45mm PSM Magazine, HP</szLongItemName>
+		<szLongItemName>5.45x18mm Mag, HP</szLongItemName>
 		<szItemDesc>5.45x18mm hollow point magazine for the PSM.</szItemDesc>
-		<szBRName>5.45mm Pistol Mag HP</szBRName>
+		<szBRName>5.45x18mm Mag HP</szBRName>
 		<szBRDesc>HP bullets augment the stopping power of this small-bore cartridge.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>264</ubClassIndex>
@@ -63571,9 +63571,9 @@
 	<ITEM>
 		<uiIndex>548</uiIndex>
 		<szItemName>4.6mm Mag AET</szItemName>
-		<szLongItemName>4.6mm Magazine AET</szLongItemName>
+		<szLongItemName>4.6x30mm Mag AET</szLongItemName>
 		<szItemDesc>This 40-round magazine contains 4.6mm ammunition for the HK MP-7. This round possesses wound and range capabilites comparable to a rifle round.</szItemDesc>
-		<szBRName>4.6mm Mag AET</szBRName>
+		<szBRName>4.6x30mm Mag AET</szBRName>
 		<szBRDesc>Specialized ammunition uniquely used by the HK MP-7.  Each bullet is about as large as a rifle round, and packs around the same punch.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>205</ubClassIndex>
@@ -63687,9 +63687,9 @@
 	<ITEM>
 		<uiIndex>549</uiIndex>
 		<szItemName>5.45mm Mag T</szItemName>
-		<szLongItemName>5.45mm Magazine, Tracer</szLongItemName>
+		<szLongItemName>5.45x39mm Mag, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 5.45mm caliber. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>5.45mm Mag Tracer</szBRName>
+		<szBRName>5.45x39mm Mag, Tracer</szBRName>
 		<szBRDesc>"Walking" burst fire onto a target has never been so easy with this 30-round magazine of 5.45mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>104</ubClassIndex>
@@ -63802,11 +63802,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>550</uiIndex>
-		<szItemName>7.62mm WP 10 T</szItemName>
-		<szLongItemName>7.62mm WP Mag, 10 Tracer</szLongItemName>
-		<szItemDesc>10 rounds of tracer ammunition in 7.62mm WP. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>7.62mm WP 10 Tracer</szBRName>
-		<szBRDesc>Ranging and shot placement (and detection) are even easier with 10 rounds of 7.62mm WP tracer.</szBRDesc>
+		<szItemName>7.62x39mm 10 T</szItemName>
+		<szLongItemName>7.62x39mm Mag, 10 Tracer</szLongItemName>
+		<szItemDesc>10 rounds of tracer ammunition in 7.62x39mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
+		<szBRName>7.62x39mm 10 Tracer</szBRName>
+		<szBRDesc>Ranging and shot placement (and detection) are even easier with 10 rounds of 7.62x39mm tracer.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>182</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -63918,11 +63918,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>551</uiIndex>
-		<szItemName>7.62mm WP 30 T</szItemName>
-		<szLongItemName>7.62mm WP Mag, 30 Tracer</szLongItemName>
-		<szItemDesc>30 rounds of tracer ammunition in 7.62mm WP. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>7.62mm WP 30 Tracer</szBRName>
-		<szBRDesc>Have your own private light show (without the aid of psychadelic drugs)when you put 30 rounds of 7.62mm WP tracer in the air.</szBRDesc>
+		<szItemName>7.62x39mm 30 T</szItemName>
+		<szLongItemName>7.62x39mm Mag, 30 Tracer</szLongItemName>
+		<szItemDesc>30 rounds of tracer ammunition in 7.62x39mm. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
+		<szBRName>7.62x39mm 30 Tracer</szBRName>
+		<szBRDesc>Have your own private light show (without the aid of psychadelic drugs)when you put 30 rounds of 7.62x39mm tracer in the air.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>185</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -64035,9 +64035,9 @@
 	<ITEM>
 		<uiIndex>552</uiIndex>
 		<szItemName>5.45mm Drum T</szItemName>
-		<szLongItemName>5.45mm Drum, Tracer</szLongItemName>
+		<szLongItemName>5.45x39mm Drum, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 5.45mm caliber. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>5.45mm Drum Tracer</szBRName>
+		<szBRName>5.45x39mm Drum, Tracer</szBRName>
 		<szBRDesc>Light up the night (or day) with a whopping 75-round drum of 5.45mm tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>107</ubClassIndex>
@@ -64150,10 +64150,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>553</uiIndex>
-		<szItemName>7.62mm Russian 10 T</szItemName>
-		<szLongItemName>7.62mm Russian Mag, 10 Tracer</szLongItemName>
+		<szItemName>7.62x54R 10 T</szItemName>
+		<szLongItemName>7.62x54R Mag, 10 Tracer</szLongItemName>
 		<szItemDesc>Ranging and shot placement are easy with 10 rounds of 7.62 Russian tracer. Tracer ammo adds a bonus to hit in burst and full-auto modes.</szItemDesc>
-		<szBRName>7.62mm Russian 10 Tracer</szBRName>
+		<szBRName>7.62x54R 10 Tracer</szBRName>
 		<szBRDesc>Ranging and shot placement are easy with 10 rounds of 7.62 Russian tracer. Tracer ammo adds a bonus to hit in burst and full-auto modes.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>240</ubClassIndex>
@@ -64266,17 +64266,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>554</uiIndex>
-		<szItemName>7.62mm WP Drum HP</szItemName>
-		<szLongItemName>7.62mm WP Drum, HP</szLongItemName>
+		<szItemName>7.62x39mm Drum HP</szItemName>
+		<szLongItemName>7.62x39mm Drum, HP</szLongItemName>
 		<szItemDesc>This drum contains 100 rounds of 7.62 Warsaw Pact hollow point ammo. Although use of this round against light armored opponents can sway a battle in your favor, it's less effective against heavy armor.</szItemDesc>
-		<szBRName>7.62mm WP Drum HP</szBRName>
+		<szBRName>7.62x39mm Drum HP</szBRName>
 		<szBRDesc>When killing them is simply not enough. A huge 100-round drum of 7.62mm Hollow Point is a great way to send the point home in true brain splattering style.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>186</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>405</ubGraphicNum>
 		<ubWeight>30</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>400</usPrice>
@@ -116814,7 +116814,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1007</uiIndex>
-		<szItemName>Reflex Scope</szItemName>
+		<szItemName>Battle Scope</szItemName>
 		<szLongItemName>Battle Scope</szLongItemName>
 		<szItemDesc>This scope that can be attached to most rifles, significantly improves targeting with its accurate windage adjustment, range-finder precision scale, and its coated optics.</szItemDesc>
 		<szBRName>Battle Scope</szBRName>
