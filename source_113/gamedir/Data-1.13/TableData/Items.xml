@@ -24215,12 +24215,12 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>215</VisionRangeBonus>
+		<VisionRangeBonus>105</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
-		<PercentTunnelVision>70</PercentTunnelVision>
+		<PercentTunnelVision>90</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
@@ -116556,7 +116556,7 @@
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
-		<PercentTunnelVision>20</PercentTunnelVision>
+		<PercentTunnelVision>40</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
@@ -116899,12 +116899,12 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>160</VisionRangeBonus>
+		<VisionRangeBonus>60</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
-		<PercentTunnelVision>40</PercentTunnelVision>
+		<PercentTunnelVision>70</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
