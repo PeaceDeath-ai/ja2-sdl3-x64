@@ -14976,7 +14976,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>450</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>30</usPrice>
@@ -15092,7 +15092,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>451</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>60</usPrice>
@@ -24215,7 +24215,7 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>15</VisionRangeBonus>
+		<VisionRangeBonus>215</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
@@ -24564,10 +24564,10 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>1</NightVisionRangeBonus>
-		<DayVisionRangeBonus>-2</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>1</CaveVisionRangeBonus>
-		<BrightLightVisionRangeBonus>-4</BrightLightVisionRangeBonus>
+		<NightVisionRangeBonus>8</NightVisionRangeBonus>
+		<DayVisionRangeBonus>-16</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>8</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>-32</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
@@ -24680,10 +24680,10 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>-1</NightVisionRangeBonus>
-		<DayVisionRangeBonus>1</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>-2</CaveVisionRangeBonus>
-		<BrightLightVisionRangeBonus>2</BrightLightVisionRangeBonus>
+		<NightVisionRangeBonus>-8</NightVisionRangeBonus>
+		<DayVisionRangeBonus>8</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>-16</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>16</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
@@ -28624,10 +28624,10 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>2</NightVisionRangeBonus>
-		<DayVisionRangeBonus>-2</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>2</CaveVisionRangeBonus>
-		<BrightLightVisionRangeBonus>-4</BrightLightVisionRangeBonus>
+		<NightVisionRangeBonus>16</NightVisionRangeBonus>
+		<DayVisionRangeBonus>-16</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>16</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>-32</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
@@ -56620,7 +56620,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>166</ubGraphicNum>
+		<ubGraphicNum>444</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>800</usPrice>
@@ -56736,7 +56736,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>446</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>8</usPrice>
@@ -56852,7 +56852,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>447</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>16</usPrice>
@@ -56968,7 +56968,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>448</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>8</usPrice>
@@ -57084,7 +57084,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>449</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>15</usPrice>
@@ -57200,7 +57200,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>452</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>27</usPrice>
@@ -57316,7 +57316,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>453</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>54</usPrice>
@@ -57432,7 +57432,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>458</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -57548,7 +57548,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>459</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>90</usPrice>
@@ -57664,7 +57664,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>460</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>41</usPrice>
@@ -57780,7 +57780,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>461</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>81</usPrice>
@@ -57896,7 +57896,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>454</ubGraphicNum>
 		<ubWeight>8</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>75</usPrice>
@@ -58012,7 +58012,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>455</ubGraphicNum>
 		<ubWeight>8</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>150</usPrice>
@@ -58128,7 +58128,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>456</ubGraphicNum>
 		<ubWeight>8</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>68</usPrice>
@@ -58244,7 +58244,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>457</ubGraphicNum>
 		<ubWeight>8</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
 		<usPrice>135</usPrice>
@@ -58360,7 +58360,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>443</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>225</usPrice>
@@ -61144,7 +61144,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>439</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>14</usPrice>
@@ -61260,7 +61260,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>440</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>28</usPrice>
@@ -61376,7 +61376,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>441</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>42</usPrice>
@@ -61492,7 +61492,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>442</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>98</usPrice>
@@ -63580,7 +63580,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>166</ubGraphicNum>
+		<ubGraphicNum>445</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>1600</usPrice>
@@ -116551,7 +116551,7 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>3</VisionRangeBonus>
+		<VisionRangeBonus>25</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
@@ -116668,9 +116668,9 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>1</NightVisionRangeBonus>
+		<NightVisionRangeBonus>8</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>1</CaveVisionRangeBonus>
+		<CaveVisionRangeBonus>8</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
@@ -116899,7 +116899,7 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>8</VisionRangeBonus>
+		<VisionRangeBonus>160</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
@@ -118872,10 +118872,10 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>3</NightVisionRangeBonus>
-		<DayVisionRangeBonus>-2</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>3</CaveVisionRangeBonus>
-		<BrightLightVisionRangeBonus>-4</BrightLightVisionRangeBonus>
+		<NightVisionRangeBonus>24</NightVisionRangeBonus>
+		<DayVisionRangeBonus>-16</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>24</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>-32</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
@@ -118988,10 +118988,10 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>4</NightVisionRangeBonus>
-		<DayVisionRangeBonus>-2</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>4</CaveVisionRangeBonus>
-		<BrightLightVisionRangeBonus>-4</BrightLightVisionRangeBonus>
+		<NightVisionRangeBonus>32</NightVisionRangeBonus>
+		<DayVisionRangeBonus>-16</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>32</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>-32</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
