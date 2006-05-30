@@ -13574,11 +13574,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>117</uiIndex>
-		<szItemName>9mm Hvy Mag</szItemName>
+		<szItemName>9x39mm Mag</szItemName>
 		<szLongItemName>9x39mm Magazine</szLongItemName>
-		<szItemDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured specifically for the VAL silent sniper.</szItemDesc>
-		<szBRName>9mm Hvy Mag</szBRName>
-		<szBRDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured specifically for the VAL silent sniper.</szBRDesc>
+		<szItemDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured for a unique set of Russian firearms.</szItemDesc>
+		<szBRName>9x39mm Mag</szBRName>
+		<szBRDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured for a unique set of Russian firearms, including the ever popular VAL Silent Sniper rifle.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>203</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -14734,10 +14734,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>127</uiIndex>
-		<szItemName>7.62x54R 10</szItemName>
+		<szItemName>7.62x54R Mag 10</szItemName>
 		<szLongItemName>7.62x54R Mag, 10</szLongItemName>
 		<szItemDesc>10 rounds of long range penetrating power for the 7.62x54R chambered weapon in your collection. </szItemDesc>
-		<szBRName>7.62x54R 10</szBRName>
+		<szBRName>7.62x54R Mag 10</szBRName>
 		<szBRDesc>10 rounds of long range penetrating power for the 7.62x54R chambered weapon in your collection. </szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>239</ubClassIndex>
@@ -38864,9 +38864,9 @@
 		<uiIndex>335</uiIndex>
 		<szItemName>M82A2</szItemName>
 		<szLongItemName>Barrett M82A2</szLongItemName>
-		<szItemDesc>This modified M82A1's bullpup layout places the action and barrel further back in the stock, retaining its barrel length while shortening its overall size.</szItemDesc>
+		<szItemDesc>This modified M82A2's bullpup layout places the action and barrel further back in the stock, retaining its barrel length while shortening its overall size.</szItemDesc>
 		<szBRName>Barrett M82A2</szBRName>
-		<szBRDesc>This modified M82A1's bullpup layout places the action and barrel further back in the stock, retaining its barrel length while shortening its overall size.</szBRDesc>
+		<szBRDesc>This modified M82A2's bullpup layout places the action and barrel further back in the stock, retaining its barrel length while shortening its overall size.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>335</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -41428,7 +41428,7 @@
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>24</usPrice>
-		<ubCoolness>3</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -41447,7 +41447,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>8</BR_NewInventory>
+		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -42356,7 +42356,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>45</usPrice>
-		<ubCoolness>3</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -42375,7 +42375,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>8</BR_NewInventory>
+		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -49200,7 +49200,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>67</usPrice>
-		<ubCoolness>5</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -49219,7 +49219,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>6</BR_NewInventory>
+		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -52216,7 +52216,7 @@
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>50</usPrice>
-		<ubCoolness>3</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -52235,7 +52235,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>8</BR_NewInventory>
+		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -53144,7 +53144,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>100</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -53163,7 +53163,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -59172,7 +59172,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>435</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>23</usPrice>
@@ -59288,7 +59288,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>436</ubGraphicNum>
 		<ubWeight>4</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -60090,17 +60090,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>518</uiIndex>
-		<szItemName>7.62x54R 5</szItemName>
+		<szItemName>7.62x54R Mag 5</szItemName>
 		<szLongItemName>7.62x54R Mag, 5</szLongItemName>
 		<szItemDesc>5 rounds for a Dragunov or other 7.62x54mm rifle.</szItemDesc>
-		<szBRName>7.62x54R 5</szBRName>
+		<szBRName>7.62x54R Mag 5</szBRName>
 		<szBRDesc>7.62x54R is an old fashioned heavy hitter.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>237</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>408</ubGraphicNum>
+		<ubGraphicNum>433</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
@@ -60206,17 +60206,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>519</uiIndex>
-		<szItemName>7.62x54R 5 T</szItemName>
+		<szItemName>7.62x54R Mag 5 T</szItemName>
 		<szLongItemName>7.62x54R Mag, 5 Tracer</szLongItemName>
 		<szItemDesc>7.62x54R tracer ammunition offers pinpoint accuracy.</szItemDesc>
-		<szBRName>7.62x54R 5 Tracer</szBRName>
+		<szBRName>7.62x54R Mag 5 Tracer</szBRName>
 		<szBRDesc>Light up the battlefield night or day with these tracer rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>238</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>410</ubGraphicNum>
+		<ubGraphicNum>434</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>60</usPrice>
@@ -64150,7 +64150,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>553</uiIndex>
-		<szItemName>7.62x54R 10 T</szItemName>
+		<szItemName>7.62x54R Mag 10 T</szItemName>
 		<szLongItemName>7.62x54R Mag, 10 Tracer</szLongItemName>
 		<szItemDesc>Ranging and shot placement are easy with 10 rounds of 7.62 Russian tracer. Tracer ammo adds a bonus to hit in burst and full-auto modes.</szItemDesc>
 		<szBRName>7.62x54R 10 Tracer</szBRName>
