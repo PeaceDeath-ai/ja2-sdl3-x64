@@ -74706,10 +74706,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>644</uiIndex>
-		<szItemName>Browning HP-35 .40</szItemName>
-		<szLongItemName>FN Browning HP-35 .40</szLongItemName>
+		<szItemName>HP-35</szItemName>
+		<szLongItemName>FN Browning HP-35</szLongItemName>
 		<szItemDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.</szItemDesc>
-		<szBRName>FN Browning HP-35 .40</szBRName>
+		<szBRName>FN Browning HP-35</szBRName>
 		<szBRDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.  The latest incarnation, the HP-35, is in use today in the Belgian Military.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>644</ubClassIndex>
@@ -74822,10 +74822,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>645</uiIndex>
-		<szItemName>Browning HP-35 .9mm</szItemName>
-		<szLongItemName>FN Browning HP-35 9mm</szLongItemName>
+		<szItemName>HP-BDA 9</szItemName>
+		<szLongItemName>FN HP-BDA 9</szLongItemName>
 		<szItemDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.</szItemDesc>
-		<szBRName>FN Browning HP-35 9mm</szBRName>
+		<szBRName>FN HP-BDA 9</szBRName>
 		<szBRDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.  The latest incarnation, the HP-35, is in use today in the Belgian Military.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>645</ubClassIndex>
