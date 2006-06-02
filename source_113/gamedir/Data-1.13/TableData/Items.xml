@@ -23331,7 +23331,7 @@
 		<ubGraphicNum>73</ubGraphicNum>
 		<ubWeight>5</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
-		<usPrice>0</usPrice>
+		<usPrice>100</usPrice>
 		<ubCoolness>1</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -23447,7 +23447,7 @@
 		<ubGraphicNum>86</ubGraphicNum>
 		<ubWeight>18</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<usPrice>300</usPrice>
 		<ubCoolness>1</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -70311,7 +70311,7 @@
 		<ubGraphicNum>155</ubGraphicNum>
 		<ubWeight>30</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2610</usPrice>
+		<usPrice>2510</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>1</bRepairEase>
@@ -70338,7 +70338,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -70351,7 +70351,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -72039,9 +72039,9 @@
 	<ITEM>
 		<uiIndex>621</uiIndex>
 		<szItemName>M4 Super 90</szItemName>
-		<szLongItemName>Bennelli M4 Super 90</szLongItemName>
+		<szLongItemName>Benelli M4 Super 90</szLongItemName>
 		<szItemDesc>The M4 is a high quality, very versatile shotgun, and is very popular as a police weapon, and as a civilian weapon for self defense.</szItemDesc>
-		<szBRName>Bennelli M4 Super 90</szBRName>
+		<szBRName>Benelli M4 Super 90</szBRName>
 		<szBRDesc>The M4 uses an inertia recoil semi-automatic system which allows to the shooter to lock the semi-automatic action and switch to the manually operated pump-action mode and back in the matter of seconds.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>621</ubClassIndex>
@@ -73314,7 +73314,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>632</uiIndex>
-		<szItemName>HP-35 9mm</szItemName>
+		<szItemName>M16A4</szItemName>
 		<szLongItemName>Colt M16A4</szLongItemName>
 		<szItemDesc>The latest in the M16 series, the M16A4 features "flat top" receivers and Picatinny rails for increased accessory compatibility.</szItemDesc>
 		<szBRName>Colt M16A4</szBRName>
@@ -76098,10 +76098,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>656</uiIndex>
-		<szItemName>MAR</szItemName>
-		<szLongItemName>Galil MAR</szLongItemName>
+		<szItemName>AMR</szItemName>
+		<szLongItemName>Galil AMR</szLongItemName>
 		<szItemDesc>The latest iteration of the Galil, this version is so short it is practically an SMG; great for urban combat, but much less suited to larger open areas. </szItemDesc>
-		<szBRName>Galil MAR</szBRName>
+		<szBRName>Galil AMR</szBRName>
 		<szBRDesc>The latest iteration of the Galil, this 5.56mm Assault Rifle is so short it is practically an SMG, great for urban combat, but much less suited to larger open areas. </szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>656</ubClassIndex>
@@ -86542,7 +86542,7 @@
 		<szLongItemName>Walther WA 2000</szLongItemName>
 		<szItemDesc>Sometimes considered the Ferrari of sniper rifles, the WA 2000 combines high accuracy with great stopping power.  Too bad they're no longer in production.</szItemDesc>
 		<szBRName>Walther WA 2000</szBRName>
-		<szBRDesc>Now back in stock!  The WA 2000 is no longer in production, but we were able to locate a few, and they're on sale for the low, low price of only $6240! Get yours now while supplies last!</szBRDesc>
+		<szBRDesc>Now back in stock!  The WA 2000 is no longer in production, but we were able to locate a few, and they're on sale for the low, low price of only $8240! Get yours now while supplies last!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>746</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -86551,7 +86551,7 @@
 		<ubGraphicNum>177</ubGraphicNum>
 		<ubWeight>70</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>6240</usPrice>
+		<usPrice>8240</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
