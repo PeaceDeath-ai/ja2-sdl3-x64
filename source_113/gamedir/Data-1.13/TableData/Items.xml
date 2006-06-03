@@ -106031,7 +106031,7 @@
 		<szItemDesc>The Rocket Propelled Grenade, or RPG, is a cheap, single-shot weapon. It's main purpose to to provide an inexpensive albeit devastating weapon against soft targets.</szItemDesc>
 		<szBRName>RPG-7</szBRName>
 		<szBRDesc>The Rocket Propelled Grenade, or RPG, is a cheap, single-shot weapon. It's main purpose to to provide an inexpensive albeit devastating weapon against soft targets.</szBRDesc>
-		<usItemClass>2</usItemClass>
+		<usItemClass>16</usItemClass>
 		<ubClassIndex>914</ubClassIndex>
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
@@ -106147,7 +106147,7 @@
 		<szItemDesc>The RPG-16 was developed in the 1960s, and has better range than the RPG-7.</szItemDesc>
 		<szBRName>RPG-16</szBRName>
 		<szBRDesc>Once your enemy sees your packing the kind of firepower an RPG provides, have mercy on him and let him run away in fear.  Or not.</szBRDesc>
-		<usItemClass>2</usItemClass>
+		<usItemClass>16</usItemClass>
 		<ubClassIndex>915</ubClassIndex>
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
@@ -106263,7 +106263,7 @@
 		<szItemDesc>WARNING: DO NOT AIM AT FACE.</szItemDesc>
 		<szBRName>RPG-26</szBRName>
 		<szBRDesc>For the times when flowers just don't cut it: say it with high explosive rocket propelled grenades.</szBRDesc>
-		<usItemClass>2</usItemClass>
+		<usItemClass>16</usItemClass>
 		<ubClassIndex>916</ubClassIndex>
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
@@ -106379,7 +106379,7 @@
 		<szItemDesc>A top of the line RPG launcher with improved range and accuracy.</szItemDesc>
 		<szBRName>RPG-27</szBRName>
 		<szBRDesc>The RPG-27 is a further development of rocket propelled grenade launchers, and is endowed with increased range and accuracy.</szBRDesc>
-		<usItemClass>2</usItemClass>
+		<usItemClass>16</usItemClass>
 		<ubClassIndex>917</ubClassIndex>
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
