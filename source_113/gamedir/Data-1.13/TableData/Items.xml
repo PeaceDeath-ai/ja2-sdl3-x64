@@ -74822,10 +74822,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>645</uiIndex>
-		<szItemName>HP-BDA 9</szItemName>
-		<szLongItemName>FN HP-BDA 9</szLongItemName>
+		<szItemName>BDA 9</szItemName>
+		<szLongItemName>FN BDA 9</szLongItemName>
 		<szItemDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.</szItemDesc>
-		<szBRName>FN HP-BDA 9</szBRName>
+		<szBRName>FN BDA 9</szBRName>
 		<szBRDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.  The latest incarnation, the HP-35, is in use today in the Belgian Military.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>645</ubClassIndex>
