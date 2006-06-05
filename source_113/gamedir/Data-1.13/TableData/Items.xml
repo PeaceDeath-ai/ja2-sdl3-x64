@@ -153,7 +153,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -385,7 +385,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -849,7 +849,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>22</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -965,7 +965,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>32</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -2125,7 +2125,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>22</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -2589,7 +2589,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>32</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -6417,7 +6417,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -6533,7 +6533,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>20</BR_ROF>
+		<BR_ROF>18</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -7577,7 +7577,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -7693,7 +7693,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>22</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -7925,7 +7925,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -24173,7 +24173,7 @@
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>20</AimBonus>
-		<MinRangeForAimBonus>90</MinRangeForAimBonus>
+		<MinRangeForAimBonus>70</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -38781,7 +38781,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -39129,7 +39129,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>46</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -39245,7 +39245,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -39361,7 +39361,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -40405,7 +40405,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -72189,7 +72189,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -72305,7 +72305,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -73117,7 +73117,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -73233,7 +73233,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>32</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -73697,7 +73697,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>40</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -73813,7 +73813,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -74045,7 +74045,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>20</BR_ROF>
+		<BR_ROF>18</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -74741,7 +74741,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -74981,7 +74981,7 @@
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>15</AimBonus>
-		<MinRangeForAimBonus>60</MinRangeForAimBonus>
+		<MinRangeForAimBonus>45</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -76365,7 +76365,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -76945,7 +76945,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>42</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -77039,7 +77039,7 @@
 		<ubGraphicNum>254</ubGraphicNum>
 		<ubWeight>28</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2960</usPrice>
+		<usPrice>2610</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>4</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -77081,7 +77081,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>7</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -77757,7 +77757,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -78221,7 +78221,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -79265,7 +79265,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -79961,7 +79961,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>40</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80077,7 +80077,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>40</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80541,7 +80541,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>16</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80657,7 +80657,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -81585,7 +81585,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>48</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -83209,7 +83209,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -83441,7 +83441,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -83673,7 +83673,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -83789,7 +83789,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>34</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -83905,7 +83905,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>36</BR_ROF>
+		<BR_ROF>38</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -85181,7 +85181,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -85297,7 +85297,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>25</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -85645,7 +85645,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>44</BR_ROF>
+		<BR_ROF>40</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -85761,7 +85761,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -86573,7 +86573,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -86813,7 +86813,7 @@
 		<ToHitBonus>20</ToHitBonus>
 		<BestLaserRange>120</BestLaserRange>
 		<AimBonus>10</AimBonus>
-		<MinRangeForAimBonus>30</MinRangeForAimBonus>
+		<MinRangeForAimBonus>20</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -87625,7 +87625,7 @@
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>10</AimBonus>
-		<MinRangeForAimBonus>30</MinRangeForAimBonus>
+		<MinRangeForAimBonus>20</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -87741,7 +87741,7 @@
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>10</AimBonus>
-		<MinRangeForAimBonus>30</MinRangeForAimBonus>
+		<MinRangeForAimBonus>20</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -116509,7 +116509,7 @@
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>10</AimBonus>
-		<MinRangeForAimBonus>30</MinRangeForAimBonus>
+		<MinRangeForAimBonus>20</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -116857,7 +116857,7 @@
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>15</AimBonus>
-		<MinRangeForAimBonus>60</MinRangeForAimBonus>
+		<MinRangeForAimBonus>45</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
