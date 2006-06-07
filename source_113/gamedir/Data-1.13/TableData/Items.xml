@@ -2241,7 +2241,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -3633,7 +3633,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>18</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -34697,7 +34697,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>173</ubGraphicNum>
-		<ubWeight>10</ubWeight>
+		<ubWeight>2</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>100</usPrice>
 		<ubCoolness>3</ubCoolness>
@@ -71725,7 +71725,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -72537,7 +72537,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -73581,7 +73581,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -74161,7 +74161,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -74277,7 +74277,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -74824,9 +74824,9 @@
 		<uiIndex>645</uiIndex>
 		<szItemName>BDA 9</szItemName>
 		<szLongItemName>FN BDA 9</szLongItemName>
-		<szItemDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.</szItemDesc>
+		<szItemDesc>The FN BDA 9 is the 9mm Parabellum version of the tried and true Browning High Power semiautomatic pistol.</szItemDesc>
 		<szBRName>FN BDA 9</szBRName>
-		<szBRDesc>Originally designed in 1925, the High Power didn't see military service until 1935, and was the only sidearm that served for both sides in WW2.  The latest incarnation, the HP-35, is in use today in the Belgian Military.</szBRDesc>
+		<szBRDesc>The FN BDA 9 is the 9mm Parabellum version of the tried and true Browning High Power semiautomatic pistol.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>645</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -76099,19 +76099,19 @@
 	<ITEM>
 		<uiIndex>656</uiIndex>
 		<szItemName>ARM</szItemName>
-		<szLongItemName>Galil ARM</szLongItemName>
-		<szItemDesc>The latest iteration of the Galil, this version is so short it is practically an SMG; great for urban combat, but much less suited to larger open areas. </szItemDesc>
-		<szBRName>Galil ARM</szBRName>
-		<szBRDesc>The latest iteration of the Galil, this 5.56mm Assault Rifle is so short it is practically an SMG, great for urban combat, but much less suited to larger open areas. </szBRDesc>
+		<szLongItemName>Galil SAR</szLongItemName>
+		<szItemDesc>This is the shortened version of the Galil, easier to handle for paratroopers and mechanized troops.</szItemDesc>
+		<szBRName>Galil SAR</szBRName>
+		<szBRDesc>This is the shortened version of the Galil AR. It is easier to handle for troops that are used to work under tight conditions.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>656</ubClassIndex>
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>236</ubGraphicNum>
-		<ubWeight>30</ubWeight>
+		<ubWeight>38</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2570</usPrice>
+		<usPrice>2940</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -78801,7 +78801,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>16</BR_ROF>
+		<BR_ROF>18</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -79497,7 +79497,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80541,7 +80541,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>18</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80889,7 +80889,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>16</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -81005,7 +81005,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -82397,7 +82397,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -84485,7 +84485,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -84601,7 +84601,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -85761,7 +85761,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>30</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -86689,7 +86689,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>16</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -116584,9 +116584,9 @@
 		<uiIndex>1005</uiIndex>
 		<szItemName>LAM-200</szItemName>
 		<szLongItemName>LAM-200</szLongItemName>
-		<szItemDesc>When a standard laser sight isn't enough, the LAM-100 adds Infrared to increase nighttime visibility.</szItemDesc>
+		<szItemDesc>When a standard laser sight isn't enough, the LAM-200 adds Infrared to increase nighttime visibility.</szItemDesc>
 		<szBRName>LAM-200</szBRName>
-		<szBRDesc>The LAM-100 is a combination of Laser, IR-Laser, visible Combat-Light and IR-Combat-Light.  Essential for night operations specialists.</szBRDesc>
+		<szBRDesc>The LAM-200 is a combination of Laser, IR-Laser, visible Combat-Light and IR-Combat-Light.  Essential for night operations specialists.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
