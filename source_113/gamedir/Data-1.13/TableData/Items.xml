@@ -71690,7 +71690,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>618</uiIndex>
-		<szItemName>AW50</szItemName>
+		<szItemName>AWM</szItemName>
 		<szLongItemName>AI AWM</szLongItemName>
 		<szItemDesc>This rifle will give you delusions of divinity on the battlefield. If you're looking for a sniper system that redefines the term "HEADSHOT!", then look no further.</szItemDesc>
 		<szBRName>AI AWM</szBRName>
@@ -71701,7 +71701,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>162</ubGraphicNum>
-		<ubWeight>150</ubWeight>
+		<ubWeight>68</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>9190</usPrice>
 		<ubCoolness>10</ubCoolness>
@@ -80889,7 +80889,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>16</BR_ROF>
+		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -82839,7 +82839,7 @@
 		<ubGraphicNum>185</ubGraphicNum>
 		<ubWeight>35</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4010</usPrice>
+		<usPrice>5010</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -82868,8 +82868,8 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus>0</AimBonus>
-		<MinRangeForAimBonus>0</MinRangeForAimBonus>
+		<AimBonus>10</AimBonus>
+		<MinRangeForAimBonus>20</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -85275,7 +85275,7 @@
 		<ubGraphicNum>94</ubGraphicNum>
 		<ubWeight>36</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>6030</usPrice>
+		<usPrice>5740</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -106501,7 +106501,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>154</ubGraphicNum>
-		<ubWeight>120</ubWeight>
+		<ubWeight>110</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>1500</usPrice>
 		<ubCoolness>10</ubCoolness>
