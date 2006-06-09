@@ -80403,7 +80403,7 @@
 		<ubGraphicNum>212</ubGraphicNum>
 		<ubWeight>38</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>1840</usPrice>
+		<usPrice>2190</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -80445,7 +80445,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>-7</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -80867,7 +80867,7 @@
 		<ubGraphicNum>214</ubGraphicNum>
 		<ubWeight>129</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>10880</usPrice>
+		<usPrice>10530</usPrice>
 		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-4</bRepairEase>
@@ -80909,7 +80909,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>7</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
