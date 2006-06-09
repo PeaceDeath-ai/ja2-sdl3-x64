@@ -76098,7 +76098,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>656</uiIndex>
-		<szItemName>ARM</szItemName>
+		<szItemName>SAR</szItemName>
 		<szLongItemName>Galil SAR</szLongItemName>
 		<szItemDesc>This is the shortened version of the Galil, easier to handle for paratroopers and mechanized troops.</szItemDesc>
 		<szBRName>Galil SAR</szBRName>
