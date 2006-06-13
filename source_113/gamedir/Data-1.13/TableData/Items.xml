@@ -1871,7 +1871,7 @@
 		<ubGraphicNum>16</ubGraphicNum>
 		<ubWeight>19</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>950</usPrice>
+		<usPrice>850</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>-3</bReliability>
 		<bRepairEase>2</bRepairEase>
@@ -1898,7 +1898,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -1911,7 +1911,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -10674,7 +10674,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>92</uiIndex>
-		<szItemName>5.45mm Mag</szItemName>
+		<szItemName>5.45x39mm Mag</szItemName>
 		<szLongItemName>5.45x39mm Magazine</szLongItemName>
 		<szItemDesc>This 30-round magazine holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szItemDesc>
 		<szBRName>5.45x39mm Mag</szBRName>
@@ -10790,7 +10790,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>93</uiIndex>
-		<szItemName>5.45mm Mag HP</szItemName>
+		<szItemName>5.45x39mm Mag HP</szItemName>
 		<szLongItemName>5.45x39mm Mag, HP</szLongItemName>
 		<szItemDesc>This 30-round magazine contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szItemDesc>
 		<szBRName>5.45x39mm Mag, HP</szBRName>
@@ -14038,7 +14038,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>121</uiIndex>
-		<szItemName>5.45mm Drum</szItemName>
+		<szItemName>5.45x39mm Drum</szItemName>
 		<szLongItemName>5.45x39mm Drum</szLongItemName>
 		<szItemDesc>This 75-round drum holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szItemDesc>
 		<szBRName>5.45x39mm Drum</szBRName>
@@ -14154,7 +14154,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>122</uiIndex>
-		<szItemName>5.45mm Drum HP</szItemName>
+		<szItemName>5.45x39mm Drum HP</szItemName>
 		<szLongItemName>5.45x39mm Drum, HP</szLongItemName>
 		<szItemDesc>This 75-round drum contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szItemDesc>
 		<szBRName>5.45x39mm Drum, HP</szBRName>
@@ -21243,7 +21243,7 @@
 		<ubGraphicNum>81</ubGraphicNum>
 		<ubWeight>12</ubWeight>
 		<ubPerPocket>2</ubPerPocket>
-		<usPrice>1600</usPrice>
+		<usPrice>1000</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-4</bRepairEase>
@@ -38295,7 +38295,7 @@
 		<ubGraphicNum>53</ubGraphicNum>
 		<ubWeight>20</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<usPrice>860</usPrice>
+		<usPrice>760</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>-1</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -38322,7 +38322,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -38335,7 +38335,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -39908,9 +39908,9 @@
 		<uiIndex>344</uiIndex>
 		<szItemName>MP5SD5</szItemName>
 		<szLongItemName>HK MP5SD5</szLongItemName>
-		<szItemDesc>A silenced version of the H&amp;K MP-5 with integral silencer and retractable stock of A3 version.</szItemDesc>
+		<szItemDesc>A silenced version of the H&amp;K MP-5 with integral silencer and fixed stock of A4 version.</szItemDesc>
 		<szBRName>HK MP5SD5</szBRName>
-		<szBRDesc>A silenced version of the H&amp;K MP-5 with integral silencer and retractable stock of A3 version.</szBRDesc>
+		<szBRDesc>A silenced version of the H&amp;K MP-5 with integral silencer and fixed stock of A4 version.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>344</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -52796,7 +52796,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>50</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -52815,7 +52815,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -52912,7 +52912,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>75</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -52931,7 +52931,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -53028,7 +53028,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>175</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -53047,7 +53047,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -53260,7 +53260,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>150</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -53279,7 +53279,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -53376,7 +53376,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -53395,7 +53395,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>40</PercentNoiseReduction>
@@ -53492,7 +53492,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>68</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -53511,7 +53511,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>40</PercentNoiseReduction>
@@ -53608,7 +53608,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>158</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -53627,7 +53627,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>5</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>40</PercentNoiseReduction>
@@ -60104,7 +60104,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
-		<ubCoolness>4</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -60123,7 +60123,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>7</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -62874,7 +62874,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>542</uiIndex>
-		<szItemName>5.45mm Pistol Mag</szItemName>
+		<szItemName>5.45x18mm Mag</szItemName>
 		<szLongItemName>5.45x18mm Magazine</szLongItemName>
 		<szItemDesc>This 5.45x18mm clip fits the diminutive PSM pistol.</szItemDesc>
 		<szBRName>5.45x18mm Mag</szBRName>
@@ -62990,7 +62990,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>543</uiIndex>
-		<szItemName>5.45mm Pistol Mag HP</szItemName>
+		<szItemName>5.45x18mm Mag HP</szItemName>
 		<szLongItemName>5.45x18mm Mag, HP</szLongItemName>
 		<szItemDesc>5.45x18mm hollow point magazine for the PSM.</szItemDesc>
 		<szBRName>5.45x18mm Mag HP</szBRName>
@@ -63686,7 +63686,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>549</uiIndex>
-		<szItemName>5.45mm Mag T</szItemName>
+		<szItemName>5.45x39mm Mag T</szItemName>
 		<szLongItemName>5.45x39mm Mag, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 5.45mm caliber. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
 		<szBRName>5.45x39mm Mag, Tracer</szBRName>
@@ -64034,7 +64034,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>552</uiIndex>
-		<szItemName>5.45mm Drum T</szItemName>
+		<szItemName>5.45x39mm Drum T</szItemName>
 		<szLongItemName>5.45x39mm Drum, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 5.45mm caliber. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
 		<szBRName>5.45x39mm Drum, Tracer</szBRName>
@@ -73906,7 +73906,7 @@
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>101</ubGraphicNum>
 		<ubWeight>17</ubWeight>
-		<ubPerPocket>1</ubPerPocket>
+		<ubPerPocket>0</ubPerPocket>
 		<usPrice>700</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
@@ -78083,7 +78083,7 @@
 		<ubGraphicNum>74</ubGraphicNum>
 		<ubWeight>12</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>3790</usPrice>
+		<usPrice>3710</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>-3</bRepairEase>
@@ -78110,7 +78110,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -78118,7 +78118,7 @@
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
 		<BurstSizeBonus>0</BurstSizeBonus>
-		<BurstToHitBonus>5</BurstToHitBonus>
+		<BurstToHitBonus>0</BurstToHitBonus>
 		<AutoFireToHitBonus>5</AutoFireToHitBonus>
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
@@ -79244,7 +79244,7 @@
 		<ubWeight>43</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>3280</usPrice>
-		<ubCoolness>6</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>-2</bRepairEase>
 		<Damageable>1</Damageable>
@@ -79823,7 +79823,7 @@
 		<ubGraphicNum>105</ubGraphicNum>
 		<ubWeight>16</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<usPrice>1230</usPrice>
+		<usPrice>1130</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -79850,7 +79850,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -79863,7 +79863,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -80404,7 +80404,7 @@
 		<ubWeight>38</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>2190</usPrice>
-		<ubCoolness>4</ubCoolness>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
 		<Damageable>1</Damageable>
@@ -80423,7 +80423,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>4</BR_NewInventory>
+		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>14</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -81331,7 +81331,7 @@
 		<ubGraphicNum>242</ubGraphicNum>
 		<ubWeight>19</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>1200</usPrice>
+		<usPrice>1100</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -81358,7 +81358,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -81371,7 +81371,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -83535,7 +83535,7 @@
 		<ubGraphicNum>152</ubGraphicNum>
 		<ubWeight>13</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<usPrice>1010</usPrice>
+		<usPrice>910</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -83562,7 +83562,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -83575,7 +83575,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -83999,7 +83999,7 @@
 		<ubGraphicNum>103</ubGraphicNum>
 		<ubWeight>10</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<usPrice>990</usPrice>
+		<usPrice>890</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -84026,7 +84026,7 @@
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>-1</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -84039,7 +84039,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
