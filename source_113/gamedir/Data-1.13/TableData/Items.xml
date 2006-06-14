@@ -77028,9 +77028,9 @@
 		<uiIndex>664</uiIndex>
 		<szItemName>G36C</szItemName>
 		<szLongItemName>HK G36C</szLongItemName>
-		<szItemDesc>The G36 is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  The G36C is the compact version.</szItemDesc>
+		<szItemDesc>The G36 is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36C is the compact version.</szItemDesc>
 		<szBRName>HK G36C</szBRName>
-		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  The G36C is the compact or commando version.</szBRDesc>
+		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36C is the compact or commando version.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>664</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -77144,9 +77144,9 @@
 		<uiIndex>665</uiIndex>
 		<szItemName>G36E</szItemName>
 		<szLongItemName>HK G36E</szLongItemName>
-		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.</szItemDesc>
+		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.</szItemDesc>
 		<szBRName>HK G36E</szBRName>
-		<szBRDesc>The G36E is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.</szBRDesc>
+		<szBRDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>665</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -77260,9 +77260,9 @@
 		<uiIndex>666</uiIndex>
 		<szItemName>G36K</szItemName>
 		<szLongItemName>HK G36KE</szLongItemName>
-		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  The G36KE is the carbine version.</szItemDesc>
+		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36KE is the carbine version.</szItemDesc>
 		<szBRName>HK G36KE</szBRName>
-		<szBRDesc>The G36E is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  The G36KE is the carbine version.</szBRDesc>
+		<szBRDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36KE is the carbine version.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>666</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -87586,7 +87586,7 @@
 		<szLongItemName>HK G36</szLongItemName>
 		<szItemDesc>The G36 is a conventional gas operated, selective fire rifle.  This non-export model comes standard with a built-in reflex scope.</szItemDesc>
 		<szBRName>HK G36</szBRName>
-		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  This non-export model comes standard with a built-in reflex scope.</szBRDesc>
+		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  This non-export model comes standard with a built-in reflex scope.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>755</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -87702,7 +87702,7 @@
 		<szLongItemName>HK G36K</szLongItemName>
 		<szItemDesc>The G36K is the carbine version of the G36.  This non-export comes standard with a built-in reflex scope.</szItemDesc>
 		<szBRName>HK G36K</szBRName>
-		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from most modern materials and using most modern technologies.  The G36K is the carbine version, and comes standard with a built-in reflex scope.  </szBRDesc>
+		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36K is the carbine version, and comes standard with a built-in reflex scope.  </szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>756</ubClassIndex>
 		<ubCursor>3</ubCursor>
