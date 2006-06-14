@@ -2009,7 +2009,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -2589,7 +2589,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -3611,7 +3611,7 @@
 		<ubGraphicNum>31</ubGraphicNum>
 		<ubWeight>35</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>1730</usPrice>
+		<usPrice>1100</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>3</bRepairEase>
@@ -7925,7 +7925,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -38781,7 +38781,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -40405,7 +40405,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>30</BR_ROF>
+		<BR_ROF>28</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -48376,7 +48376,7 @@
 		<uiIndex>417</uiIndex>
 		<szItemName>12g Drum 12</szItemName>
 		<szLongItemName>12 Gauge Drum, 12</szLongItemName>
-		<szItemDesc>A clip of 12 gauge slugs for a self-loading shotgun.</szItemDesc>
+		<szItemDesc>A drum of 12 gauge slugs for a self-loading shotgun.</szItemDesc>
 		<szBRName>12g Drum 12</szBRName>
 		<szBRDesc>12 slugs in rapid successing will turn your attackers into unidentifiable wrecks in no time.</szBRDesc>
 		<usItemClass>1024</usItemClass>
@@ -48494,7 +48494,7 @@
 		<szLongItemName>12 Gauge Drum, 12 Buckshot</szLongItemName>
 		<szItemDesc>12 rounds of buck for your mag-fed scattergun.</szItemDesc>
 		<szBRName>12g Drum 12 Buckshot</szBRName>
-		<szBRDesc>down your own white-hot hailstorm with 12 rd mag of buck shot.</szBRDesc>
+		<szBRDesc>Smack down your own white-hot hailstorm with 12 rd mag of buck shot.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>95</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -59408,7 +59408,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>14</usPrice>
-		<ubCoolness>1</ubCoolness>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -59427,7 +59427,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>10</BR_NewInventory>
+		<BR_NewInventory>9</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -59524,7 +59524,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>28</usPrice>
-		<ubCoolness>1</ubCoolness>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -59543,7 +59543,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>10</BR_NewInventory>
+		<BR_NewInventory>9</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -59640,7 +59640,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>42</usPrice>
-		<ubCoolness>2</ubCoolness>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -59659,7 +59659,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>9</BR_NewInventory>
+		<BR_NewInventory>8</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -59756,7 +59756,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>112</usPrice>
-		<ubCoolness>3</ubCoolness>
+		<ubCoolness>4</ubCoolness>
 		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -59775,7 +59775,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>8</BR_NewInventory>
+		<BR_NewInventory>7</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -59872,7 +59872,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>98</usPrice>
-		<ubCoolness>2</ubCoolness>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -59891,7 +59891,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>9</BR_NewInventory>
+		<BR_NewInventory>8</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -59988,7 +59988,7 @@
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>84</usPrice>
-		<ubCoolness>3</ubCoolness>
+		<ubCoolness>4</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -60007,7 +60007,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>8</BR_NewInventory>
+		<BR_NewInventory>7</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -73117,7 +73117,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -76344,7 +76344,7 @@
 		<ubWeight>6</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>840</usPrice>
-		<ubCoolness>3</ubCoolness>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>4</bReliability>
 		<bRepairEase>1</bRepairEase>
 		<Damageable>1</Damageable>
@@ -76363,7 +76363,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>4</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>36</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -77258,7 +77258,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>666</uiIndex>
-		<szItemName>G36K</szItemName>
+		<szItemName>G36KE</szItemName>
 		<szLongItemName>HK G36KE</szLongItemName>
 		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36KE is the carbine version.</szItemDesc>
 		<szBRName>HK G36KE</szBRName>
@@ -77272,7 +77272,7 @@
 		<ubWeight>30</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>3260</usPrice>
-		<ubCoolness>5</ubCoolness>
+		<ubCoolness>6</ubCoolness>
 		<bReliability>4</bReliability>
 		<bRepairEase>-1</bRepairEase>
 		<Damageable>1</Damageable>
@@ -78453,7 +78453,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>80</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -79265,7 +79265,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -79381,7 +79381,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -82980,7 +82980,7 @@
 		<BR_ROF>700</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
-		<Bipod>0</Bipod>
+		<Bipod>1</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -83768,7 +83768,7 @@
 		<ubWeight>9</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>680</usPrice>
-		<ubCoolness>1</ubCoolness>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
 		<Damageable>1</Damageable>
@@ -83990,7 +83990,7 @@
 		<szLongItemName>Stechkin APS</szLongItemName>
 		<szItemDesc>Designed in the 1950s, the APS is not the most accurate weapon, but is still one of the fastest machine pistols around today.</szItemDesc>
 		<szBRName>Stechkin APS</szBRName>
-		<szBRDesc>Designed in the 1950s, is still one of the fastest machine pistols around today.</szBRDesc>
+		<szBRDesc>The APS is surprisingly fast for a weapon of its size, and is invaluable in mopping up any messes from when sh*t hits the fan. </szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>724</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -84106,7 +84106,7 @@
 		<szLongItemName>Sterling L2A3</szLongItemName>
 		<szItemDesc>This SMG provided more than fifty years of reliability and accuracy to British armed forces.</szItemDesc>
 		<szBRName>Sterling L2A3</szBRName>
-		<szBRDesc>The APS is surprisingly fast for a weapon of its size, and is invaluable in mopping up any messes from when sh*t hits the fan. </szBRDesc>
+		<szBRDesc>This SMG provided more than fifty years of reliability and accuracy to British armed forces.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>725</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -85181,7 +85181,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -85297,7 +85297,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>25</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -86573,7 +86573,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
