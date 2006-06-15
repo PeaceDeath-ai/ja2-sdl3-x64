@@ -62420,7 +62420,7 @@
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>462</ubGraphicNum>
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>25</usPrice>
@@ -75787,7 +75787,7 @@
 		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>750</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
-		<HideMuzzleFlash>0</HideMuzzleFlash>
+		<HideMuzzleFlash>1</HideMuzzleFlash>
 		<Bipod>1</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
@@ -97107,7 +97107,7 @@
 		<ubGraphicNum>191</ubGraphicNum>
 		<ubWeight>40</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<usPrice>1000</usPrice>
+		<usPrice>750</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-4</bRepairEase>
