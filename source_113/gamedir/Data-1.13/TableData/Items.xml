@@ -14745,7 +14745,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>289</ubGraphicNum>
-		<ubWeight>4</ubWeight>
+		<ubWeight>3</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>90</usPrice>
 		<ubCoolness>7</ubCoolness>
@@ -60101,7 +60101,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>433</ubGraphicNum>
-		<ubWeight>2</ubWeight>
+		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>45</usPrice>
 		<ubCoolness>5</ubCoolness>
@@ -60217,7 +60217,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>434</ubGraphicNum>
-		<ubWeight>2</ubWeight>
+		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>60</usPrice>
 		<ubCoolness>0</ubCoolness>
@@ -60333,7 +60333,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>412</ubGraphicNum>
-		<ubWeight>80</ubWeight>
+		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>1800</usPrice>
 		<ubCoolness>9</ubCoolness>
@@ -60449,7 +60449,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>413</ubGraphicNum>
-		<ubWeight>80</ubWeight>
+		<ubWeight>50</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>2400</usPrice>
 		<ubCoolness>9</ubCoolness>
@@ -64161,7 +64161,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>290</ubGraphicNum>
-		<ubWeight>4</ubWeight>
+		<ubWeight>3</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>120</usPrice>
 		<ubCoolness>0</ubCoolness>
