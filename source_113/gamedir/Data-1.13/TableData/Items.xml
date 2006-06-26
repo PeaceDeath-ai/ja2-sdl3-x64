@@ -1742,11 +1742,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>15</uiIndex>
-		<szItemName>P90TR</szItemName>
-		<szLongItemName>FN P90TR</szLongItemName>
+		<szItemName>P90</szItemName>
+		<szLongItemName>FN P90</szLongItemName>
 		<szItemDesc>This Belgian weapon is one of the most advanced submachine guns in the world and is highly coveted by several special forces.</szItemDesc>
-		<szBRName>FN P90TR</szBRName>
-		<szBRDesc>Chews through Kevlar like it was butter. The FN-P90 is a blowback machine pistol with truly powerful ballistic capabilities. All controls are fully ambidextrous, with a cocking handle fitted on both sides and two open sights.</szBRDesc>
+		<szBRName>FN P90</szBRName>
+		<szBRDesc>Chews through Kevlar like it was butter. The FN-P90 is a blowback machine pistol with truly powerful ballistic capabilities. All controls are fully ambidextrous, with a cocking handle fitted on both sides and two open sights.  Comes complete with reflex sight.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>15</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -1755,7 +1755,7 @@
 		<ubGraphicNum>15</ubGraphicNum>
 		<ubWeight>25</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2180</usPrice>
+		<usPrice>3180</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>-4</bRepairEase>
@@ -1797,7 +1797,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>0</PercentAPReduction>
+		<PercentAPReduction>20</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -76798,7 +76798,7 @@
 		<szLongItemName>HK 416</szLongItemName>
 		<szItemDesc>Combine the best features of the G36 and the M4 with Hecker &amp; Koch's HK416.</szItemDesc>
 		<szBRName>HK 416</szBRName>
-		<szBRDesc>After fixing England's SA80, now Heckler &amp; Koch want to improve America's M4. The HK416 is available in both an upgrade kit for M4s or as a complete weapon with a HK made lower receiver.</szBRDesc>
+		<szBRDesc>After fixing England's SA80, now Heckler &amp; Koch wants to improve America's M4. The HK416 is available in both an upgrade kit for M4s or as a complete weapon with a HK made lower receiver.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>662</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -78221,7 +78221,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>26</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -97094,7 +97094,7 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>837</uiIndex>
-		<szItemName>Armour Plating</szItemName>
+		<szItemName>Titanium Plating</szItemName>
 		<szLongItemName>Titanium Plating</szLongItemName>
 		<szItemDesc>An alternative to ceramic inserts that is cheaper and lighter, but also a bit less effective.</szItemDesc>
 		<szBRName>Titanium Plating</szBRName>
