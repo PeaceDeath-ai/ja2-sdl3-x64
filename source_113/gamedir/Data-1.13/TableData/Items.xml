@@ -40490,7 +40490,7 @@
 		<szLongItemName>Vikhr SR-3 Compact</szLongItemName>
 		<szItemDesc>Folding stock assault carbine in use with Russian security and counter-terror forces.</szItemDesc>
 		<szBRName>Vikhr SR-3 Compact</szBRName>
-		<szBRDesc>Although it was designed based on the AS "Val" Rifle, this 9mm Heavy carbine is not and cannot be suppressed.</szBRDesc>
+		<szBRDesc>Although it was designed based on the AS "Val" Rifle, this 9x39mm carbine is not as easily suppressed.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>349</ubClassIndex>
 		<ubCursor>3</ubCursor>
