@@ -105481,7 +105481,7 @@
 		<Inseparable>1</Inseparable>
 		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>12</BR_ROF>
+		<BR_ROF>600</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -116556,7 +116556,7 @@
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
-		<PercentTunnelVision>40</PercentTunnelVision>
+		<PercentTunnelVision>20</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
