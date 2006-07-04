@@ -3633,7 +3633,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>18</BR_ROF>
+		<BR_ROF>20</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -39593,7 +39593,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -72073,7 +72073,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>26</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -75056,7 +75056,7 @@
 		<uiIndex>647</uiIndex>
 		<szItemName>FAL Carbine</szItemName>
 		<szLongItemName>FN FAL Carbine</szLongItemName>
-		<szItemDesc>A smaller, more versatile version of the widely used Fusil Automatique LÃ©ger, this carbine still packs a mighty punch.</szItemDesc>
+		<szItemDesc>A smaller, more versatile version of the widely used Fusil Automatique Léger, this carbine still packs a mighty punch.</szItemDesc>
 		<szBRName>FN FAL Carbine</szBRName>
 		<szBRDesc>The original "Right Arm Of The Free World", without the weight. Grab this 7.62mm spewing baby if you like your extreme prejudice on a diet.</szBRDesc>
 		<usItemClass>2</usItemClass>
@@ -78801,7 +78801,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>18</BR_ROF>
+		<BR_ROF>20</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80541,7 +80541,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>18</BR_ROF>
+		<BR_ROF>20</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -80773,7 +80773,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>18</BR_ROF>
+		<BR_ROF>22</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -82513,7 +82513,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>18</BR_ROF>
+		<BR_ROF>20</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -84833,7 +84833,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>16</BR_ROF>
+		<BR_ROF>22</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -84949,7 +84949,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>18</BR_ROF>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -87501,7 +87501,7 @@
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
-		<BR_ROF>14</BR_ROF>
+		<BR_ROF>20</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
