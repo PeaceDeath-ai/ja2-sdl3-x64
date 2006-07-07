@@ -21248,7 +21248,7 @@
 		<bReliability>0</bReliability>
 		<bRepairEase>-4</bRepairEase>
 		<Damageable>1</Damageable>
-		<Repairable>1</Repairable>
+		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
 		<Metal>0</Metal>
 		<Sinks>1</Sinks>
