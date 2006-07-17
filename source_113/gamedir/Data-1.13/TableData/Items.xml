@@ -30863,7 +30863,7 @@
 		<szItemDesc>Listen to your favorite tunes wherever you go with this portable cassette player and mini-headphones. They will make any long trek a little more merry.</szItemDesc>
 		<szBRName>Walkman</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
-		<usItemClass>268435456</usItemClass>
+		<usItemClass>32768</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
