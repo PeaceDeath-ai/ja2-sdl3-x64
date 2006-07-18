@@ -7555,7 +7555,7 @@
 		<ubGraphicNum>45</ubGraphicNum>
 		<ubWeight>40</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>9080</usPrice>
+		<usPrice>8680</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>-4</bReliability>
 		<bRepairEase>-5</bRepairEase>
@@ -9992,7 +9992,7 @@
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>10</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -10011,7 +10011,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>9</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -15232,7 +15232,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -15348,7 +15348,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -15464,7 +15464,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -15580,7 +15580,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -15696,7 +15696,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -15812,7 +15812,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -15928,7 +15928,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16044,7 +16044,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16160,7 +16160,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16276,7 +16276,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16392,7 +16392,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16508,7 +16508,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16856,7 +16856,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16972,7 +16972,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -17088,7 +17088,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -17204,7 +17204,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -17320,7 +17320,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -17436,7 +17436,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -17552,7 +17552,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24048,7 +24048,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>75</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
@@ -24164,7 +24164,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24280,7 +24280,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24396,7 +24396,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24512,7 +24512,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24628,7 +24628,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24744,7 +24744,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -24976,7 +24976,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -25904,7 +25904,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -26020,7 +26020,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -27992,7 +27992,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -28108,7 +28108,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -28224,7 +28224,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -28340,7 +28340,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -28572,7 +28572,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -72168,7 +72168,7 @@
 		<ubWeight>10</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
 		<usPrice>670</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
@@ -72187,8 +72187,8 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_NewInventory>5</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>36</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -110352,7 +110352,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -112092,7 +112092,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -113252,7 +113252,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -113368,7 +113368,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -113484,7 +113484,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -113716,7 +113716,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -113832,7 +113832,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116152,7 +116152,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>1</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116268,7 +116268,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>1</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116384,7 +116384,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>5</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
@@ -116500,7 +116500,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116616,7 +116616,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116732,7 +116732,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>1</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116848,7 +116848,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -116964,7 +116964,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -117080,7 +117080,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -117312,7 +117312,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -117428,7 +117428,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>55</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
@@ -118820,7 +118820,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -118936,7 +118936,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>2</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -119052,7 +119052,7 @@
 		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>3</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
