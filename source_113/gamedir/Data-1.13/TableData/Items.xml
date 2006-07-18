@@ -105912,7 +105912,7 @@
 		<uiIndex>913</uiIndex>
 		<szItemName>HK 79 Launcher</szItemName>
 		<szLongItemName>HK 79 Grenade Launcher</szLongItemName>
-		<szItemDesc>A little known underbarrel grenade launcher for Heckler &amp; Kochs older rifles (except K models). The drop down barrel can take grenades of any length.</szItemDesc>
+		<szItemDesc>A little known underbarrel grenade launcher for Heckler &amp; Kochs older rifles. The drop down barrel can take grenades of any length.</szItemDesc>
 		<szBRName>HK 79 Grenade Launcher</szBRName>
 		<szBRDesc>This is the German equivalent to the American M203 underbarrel grenade launcher. The HK79 is slightly longer and will fit only on older HK rifles. It can fire all 40mm grenades on the market today or tomorrow.</szBRDesc>
 		<usItemClass>16</usItemClass>
