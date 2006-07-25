@@ -61090,7 +61090,7 @@
 		<ubWeight>8</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>250</usPrice>
-		<ubCoolness>9</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -61109,7 +61109,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>2</BR_NewInventory>
+		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -72556,7 +72556,7 @@
 		<ubWeight>60</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>9350</usPrice>
-		<ubCoolness>9</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
