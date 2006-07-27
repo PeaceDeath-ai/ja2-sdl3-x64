@@ -98186,7 +98186,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98207,7 +98207,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -98303,7 +98303,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98324,7 +98324,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -98420,7 +98420,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98441,7 +98441,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -98537,7 +98537,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98558,7 +98558,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-1</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -98654,7 +98654,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98675,7 +98675,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-2</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -98771,7 +98771,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98792,7 +98792,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-2</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -98888,7 +98888,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -98909,7 +98909,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99005,7 +99005,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99026,7 +99026,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99122,7 +99122,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99143,7 +99143,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-2</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99239,7 +99239,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99260,7 +99260,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99356,7 +99356,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99377,7 +99377,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99473,7 +99473,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99494,7 +99494,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-4</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99590,7 +99590,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99611,7 +99611,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99707,7 +99707,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99728,7 +99728,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99824,7 +99824,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99845,7 +99845,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -99941,7 +99941,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -99962,7 +99962,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-2</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100058,7 +100058,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100079,7 +100079,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100175,7 +100175,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100196,7 +100196,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-2</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100292,7 +100292,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100313,7 +100313,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100409,7 +100409,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100430,7 +100430,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100526,7 +100526,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100547,7 +100547,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-4</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100643,7 +100643,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100664,7 +100664,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100760,7 +100760,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100781,7 +100781,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100877,7 +100877,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -100898,7 +100898,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -100994,7 +100994,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101015,7 +101015,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-2</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101111,7 +101111,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101132,7 +101132,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101228,7 +101228,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101249,7 +101249,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-2</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101345,7 +101345,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101366,7 +101366,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101462,7 +101462,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101483,7 +101483,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101579,7 +101579,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101600,7 +101600,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-4</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101696,7 +101696,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101717,7 +101717,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>-3</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101813,7 +101813,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101834,7 +101834,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -101930,7 +101930,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -101951,7 +101951,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102047,7 +102047,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102068,7 +102068,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-2</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102164,7 +102164,7 @@
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102185,7 +102185,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>-1</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102281,7 +102281,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102302,7 +102302,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102398,7 +102398,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102419,7 +102419,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102515,7 +102515,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102536,7 +102536,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102632,7 +102632,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102653,7 +102653,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102749,7 +102749,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102770,7 +102770,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102866,7 +102866,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -102887,7 +102887,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -102983,7 +102983,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -103004,7 +103004,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -103100,7 +103100,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -103121,7 +103121,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -103217,7 +103217,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -103238,7 +103238,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -103334,7 +103334,7 @@
 		<Repairable>0</Repairable>
 		<WaterDamages>1</WaterDamages>
 		<Metal>0</Metal>
-		<Sinks/>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
@@ -103355,7 +103355,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -103472,7 +103472,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -103589,7 +103589,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
@@ -103706,7 +103706,7 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus/>
+		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
