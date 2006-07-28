@@ -4695,7 +4695,7 @@
 		<ubGraphicNum>37</ubGraphicNum>
 		<ubWeight>27</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>7600</usPrice>
+		<usPrice>900</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -98066,7 +98066,7 @@
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
-		<Repairable>0</Repairable>
+		<Repairable>1</Repairable>
 		<WaterDamages>0</WaterDamages>
 		<Metal>0</Metal>
 		<Sinks>1</Sinks>
@@ -98082,7 +98082,7 @@
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
 		<BR_NewInventory>4</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
