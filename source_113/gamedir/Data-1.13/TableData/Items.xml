@@ -78756,7 +78756,7 @@
 		<ubGraphicNum>74</ubGraphicNum>
 		<ubWeight>12</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>3760</usPrice>
+		<usPrice>3730</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>-3</bRepairEase>
@@ -78791,12 +78791,12 @@
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
 		<BurstSizeBonus>0</BurstSizeBonus>
-		<BurstToHitBonus>0</BurstToHitBonus>
+		<BurstToHitBonus>5</BurstToHitBonus>
 		<AutoFireToHitBonus>5</AutoFireToHitBonus>
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -105774,7 +105774,7 @@
 		<szLongItemName>GP-30 Grenade Launcher</szLongItemName>
 		<szItemDesc>An underbarrel mounted grenade launcher for Russian made assault rifles.  The GP-30 fires 40mm VOG-25 and VOG-25P grenades.</szItemDesc>
 		<szBRName>GP-30 Grenade Launcher</szBRName>
-		<szBRDesc>An improved model of the GP-25, the GP-30 features a sighting recticle and a recoil buffer to protect the rifle to which it is attached.</szBRDesc>
+		<szBRDesc>An improved model of the GP-25, the GP-30 features a sighting recticle and a recoil buffer to protect the rifle to which it is attached.  The GP-30 fires 40mm VOG-25 and VOG-25P grenades.</szBRDesc>
 		<usItemClass>16</usItemClass>
 		<ubClassIndex>904</ubClassIndex>
 		<ubCursor>20</ubCursor>
@@ -105891,7 +105891,7 @@
 		<szLongItemName>HK AG36 Grenade Launcher</szLongItemName>
 		<szItemDesc>The Anbau-Granatwerfer 36 is an underbarrel grenade launcher for most of HK's modern rifles. Does not fit the short G36C, though.</szItemDesc>
 		<szBRName>HK AG36 Grenade Launcher</szBRName>
-		<szBRDesc>Need some extra firepower on your G36? This oversized pistol does the trick. Can launch all standard 40mm grenades.</szBRDesc>
+		<szBRDesc>Need some extra firepower on your G36? This oversized pistol does the trick. Can launch all standard NATO 40mm grenades.</szBRDesc>
 		<usItemClass>16</usItemClass>
 		<ubClassIndex>905</ubClassIndex>
 		<ubCursor>20</ubCursor>
@@ -106123,9 +106123,9 @@
 		<uiIndex>907</uiIndex>
 		<szItemName>RGM</szItemName>
 		<szLongItemName>RGM Grenade Launcher</szLongItemName>
-		<szItemDesc>Light-weight, retractable 40mm Russian grenade launcher for the grenadier in your squad.</szItemDesc>
+		<szItemDesc>Light-weight, retractable 40mm Russian grenade launcher for the grenadier in your squad.  The RGM fires 40mm VOG-25 and VOG-25P grenades.</szItemDesc>
 		<szBRName>RGM Grenade Launcher</szBRName>
-		<szBRDesc>Living proof that the "Russian concussion" wasn't just the nick-name of the foreign exchange student you dated in college.</szBRDesc>
+		<szBRDesc>Living proof that the "Russian concussion" wasn't just the nick-name of the foreign exchange student you dated in college.  The RGM fires 40mm VOG-25 and VOG-25P grenades.</szBRDesc>
 		<usItemClass>16</usItemClass>
 		<ubClassIndex>907</ubClassIndex>
 		<ubCursor>20</ubCursor>
@@ -106591,7 +106591,7 @@
 		<uiIndex>911</uiIndex>
 		<szItemName>GP-30 Launcher</szItemName>
 		<szLongItemName>GP-30 Grenade Launcher (Built-in)</szLongItemName>
-		<szItemDesc>This model of the Groza comes with an integrated 40mm GP-30 grenade launcher.</szItemDesc>
+		<szItemDesc>This model of the Groza comes with an integrated 40mm GP-30 grenade launcher.  The GP-30 fires 40mm VOG-25 and VOG-25P grenades.</szItemDesc>
 		<szBRName>GP-30 Grenade Launcher (Built-in)</szBRName>
 		<szBRDesc>This model of the Groza comes with an integrated 40mm GP-30 grenade launcher.</szBRDesc>
 		<usItemClass>16</usItemClass>
@@ -106825,9 +106825,9 @@
 		<uiIndex>913</uiIndex>
 		<szItemName>HK 79 Launcher</szItemName>
 		<szLongItemName>HK 79 Grenade Launcher</szLongItemName>
-		<szItemDesc>A little known underbarrel grenade launcher for Heckler &amp; Kochs older rifles. The drop down barrel can take grenades of any length.</szItemDesc>
+		<szItemDesc>A little known underbarrel grenade launcher for Heckler &amp; Kochs older rifles. The drop down barrel can take NATO grenades of any length.</szItemDesc>
 		<szBRName>HK 79 Grenade Launcher</szBRName>
-		<szBRDesc>This is the German equivalent to the American M203 underbarrel grenade launcher. The HK79 is slightly longer and will fit only on older HK rifles. It can fire all 40mm grenades on the market today or tomorrow.</szBRDesc>
+		<szBRDesc>This is the German equivalent to the American M203 underbarrel grenade launcher. The HK79 is slightly longer and will fit only on older HK rifles. It can fire all NATO 40mm grenades on the market today or tomorrow.</szBRDesc>
 		<usItemClass>16</usItemClass>
 		<ubClassIndex>913</ubClassIndex>
 		<ubCursor>20</ubCursor>
@@ -111622,7 +111622,7 @@
 		<uiIndex>954</uiIndex>
 		<szItemName>20mm Smoke</szItemName>
 		<szLongItemName>20mm Smoke Clip</szLongItemName>
-		<szItemDesc>Mask your advance or cover your withdrawal with these smoke grenades.</szItemDesc>
+		<szItemDesc>Mask your advance or cover your withdrawal with these six smoke grenades.</szItemDesc>
 		<szBRName>20mm Smoke Clip</szBRName>
 		<szBRDesc>Mask your advance or cover your withdrawal with these smoke grenades.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -111739,7 +111739,7 @@
 		<uiIndex>955</uiIndex>
 		<szItemName>20mm Stun</szItemName>
 		<szLongItemName>20mm Stun Clip</szLongItemName>
-		<szItemDesc>These grenades siphon the air out of their blast radius, leaving enemies helpless on the ground.</szItemDesc>
+		<szItemDesc>These six grenades siphon the air out of their blast radius, leaving enemies helpless on the ground.</szItemDesc>
 		<szBRName>20mm Stun Clip</szBRName>
 		<szBRDesc>These grenades siphon the air out of their blast radius, leaving enemies helpless on the ground.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -111856,7 +111856,7 @@
 		<uiIndex>956</uiIndex>
 		<szItemName>20mm Tear Gas</szItemName>
 		<szLongItemName>20mm Tear Gas Clip</szLongItemName>
-		<szItemDesc>Before deploying these grenades indoors or in a confined space, remember: gas takes the shape of its container.</szItemDesc>
+		<szItemDesc>Before deploying these six grenades indoors or in a confined space, remember: gas takes the shape of its container.</szItemDesc>
 		<szBRName>20mm Tear Gas Clip</szBRName>
 		<szBRDesc>Before deploying these grenades indoors or in a confined space, remember: gas takes the shape of its container.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -111973,7 +111973,7 @@
 		<uiIndex>957</uiIndex>
 		<szItemName>20mm Thermo</szItemName>
 		<szLongItemName>20mm Thermobaric Clip</szLongItemName>
-		<szItemDesc>These shells will destroy enemy personnel and material with a super-heated blast wave.</szItemDesc>
+		<szItemDesc>These six shells will destroy enemy personnel and material with a super-heated blast wave.</szItemDesc>
 		<szBRName>20mm Thermobaric Clip</szBRName>
 		<szBRDesc>These shells will destroy enemy personnel and material with a super-heated blast wave.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -112090,7 +112090,7 @@
 		<uiIndex>958</uiIndex>
 		<szItemName>25mm HE Clip</szItemName>
 		<szLongItemName>25mm HE Clip</szLongItemName>
-		<szItemDesc>These 25mm HE grenades arm in mid-air to prevent harm to the user.</szItemDesc>
+		<szItemDesc>These six 25mm HE grenades arm in mid-air to prevent harm to the user.</szItemDesc>
 		<szBRName>25mm HE Clip</szBRName>
 		<szBRDesc>These 25mm HE grenades arm in mid-air to prevent harm to the user.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -112207,7 +112207,7 @@
 		<uiIndex>959</uiIndex>
 		<szItemName>25mm Mustard Gas</szItemName>
 		<szLongItemName>25mm Mustard Gas Clip</szLongItemName>
-		<szItemDesc>These grenades are filled with an invariably fatal blistering agent.</szItemDesc>
+		<szItemDesc>These six grenades are filled with an invariably fatal blistering agent.</szItemDesc>
 		<szBRName>25mm Mustard Gas Clip</szBRName>
 		<szBRDesc>These grenades are filled with an invariably fatal blistering agent.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -112324,7 +112324,7 @@
 		<uiIndex>960</uiIndex>
 		<szItemName>25mm Smoke</szItemName>
 		<szLongItemName>25mm Smoke Clip</szLongItemName>
-		<szItemDesc>Screen your troop movement or indicate potential LZ's for the medivac with these smoke grenades.</szItemDesc>
+		<szItemDesc>Screen your troop movement or indicate potential LZ's for the medivac with these six smoke grenades.</szItemDesc>
 		<szBRName>25mm Smoke Clip</szBRName>
 		<szBRDesc>Screen your troop movement or indicate potential LZ's for the medivac with these smoke grenades.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -112441,7 +112441,7 @@
 		<uiIndex>961</uiIndex>
 		<szItemName>25mm Stun</szItemName>
 		<szLongItemName>25mm Stun Clip</szLongItemName>
-		<szItemDesc>Leave them breathless, literally, with a 25mm stun grenade.</szItemDesc>
+		<szItemDesc>Leave them breathless, literally, with six 25mm stun grenades.</szItemDesc>
 		<szBRName>25mm Stun Clip</szBRName>
 		<szBRDesc>Leave them breathless, literally, with a 25mm stun grenade.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -112558,7 +112558,7 @@
 		<uiIndex>962</uiIndex>
 		<szItemName>25mm Tear Gas</szItemName>
 		<szLongItemName>25mm Tear Gas Clip</szLongItemName>
-		<szItemDesc>Nothing stops a riot or stifles enemy fire like a chemical irritant.</szItemDesc>
+		<szItemDesc>Nothing stops a riot or stifles enemy fire like a chemical irritant grenade.  Except maybe six of them.</szItemDesc>
 		<szBRName>25mm Tear Gas Clip</szBRName>
 		<szBRDesc>Nothing stops a riot or stifles enemy fire like a chemical irritant.  Buy it by the clip-full in 25mm.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -112675,7 +112675,7 @@
 		<uiIndex>963</uiIndex>
 		<szItemName>25mm Thermo</szItemName>
 		<szLongItemName>25mm Thermobaric Clip</szLongItemName>
-		<szItemDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.</szItemDesc>
+		<szItemDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.  Six rounds of superheated fun.</szItemDesc>
 		<szBRName>25mm Thermobaric Clip</szBRName>
 		<szBRDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.</szBRDesc>
 		<usItemClass>256</usItemClass>
