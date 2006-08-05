@@ -24602,17 +24602,17 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>205</uiIndex>
-		<szItemName>Camo Kit</szItemName>
-		<szLongItemName>Camouflage kit</szLongItemName>
-		<szItemDesc>The Military Camo Compact includes: olive drab, olive green, tan and white cream-based facial paint, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
-		<szBRName>Camouflage kit</szBRName>
-		<szBRDesc>The Military Camo Compact includes olive drab, olive green, tan and white cream based facial paint, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
+		<szItemName>Wood Camo Kit</szItemName>
+		<szLongItemName>Wood Camouflage Kit</szLongItemName>
+		<szItemDesc>The Military Wood Camo Compact includes several green and brown nuanced facial paints, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
+		<szBRName>Camouflage Kit - Wood</szBRName>
+		<szBRDesc>The Military Wood Camo Compact includes several green and brown nuanced facial paints, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
 		<usItemClass>8192</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>58</ubGraphicNum>
+		<ubGraphicNum>514</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>250</usPrice>
@@ -123223,6 +123223,246 @@
 		<Hardware>0</Hardware>
 		<Medical>0</Medical>
 		<CamouflageKit>0</CamouflageKit>
+		<LocksmithKit>0</LocksmithKit>
+		<Toolkit>0</Toolkit>
+		<FirstAidKit>0</FirstAidKit>
+		<MedicalKit>0</MedicalKit>
+		<WireCutters>0</WireCutters>
+		<Canteen>0</Canteen>
+		<GasCan>0</GasCan>
+		<Marbles>0</Marbles>
+		<CanAndString>0</CanAndString>
+		<Jar>0</Jar>
+		<XRay>0</XRay>
+		<Batteries>0</Batteries>
+		<NeedsBatteries>0</NeedsBatteries>
+		<ContainsLiquid>0</ContainsLiquid>
+		<MetalDetector>0</MetalDetector>
+		<FingerPrintID>0</FingerPrintID>
+	</ITEM>
+	<ITEM>
+		<uiIndex>1027</uiIndex>
+		<szItemName>Urban Camo Kit</szItemName>
+		<szLongItemName>Urban Camouflage Kit</szLongItemName>
+		<szItemDesc>The Military Urban Camo Compact includes several grey nuanced facial paints, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
+		<szBRName>Camouflage Kit - Urban</szBRName>
+		<szBRDesc>The Military Urban Camo Compact includes several grey nuanced facial paints, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
+		<usItemClass>8192</usItemClass>
+		<ubClassIndex>0</ubClassIndex>
+		<ubCursor>0</ubCursor>
+		<bSoundType>0</bSoundType>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>513</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>250</usPrice>
+		<ubCoolness>5</ubCoolness>
+		<bReliability>0</bReliability>
+		<bRepairEase>0</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>0</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>0</Metal>
+		<Sinks>0</Sinks>
+		<ShowStatus>1</ShowStatus>
+		<HiddenAddon>0</HiddenAddon>
+		<TwoHanded>0</TwoHanded>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>0</Attachment>
+		<BigGunList>0</BigGunList>
+		<NotInEditor>0</NotInEditor>
+		<DefaultUndroppable>0</DefaultUndroppable>
+		<Unaerodynamic>0</Unaerodynamic>
+		<Electronic>0</Electronic>
+		<Inseparable>0</Inseparable>
+		<BR_NewInventory>3</BR_NewInventory>
+		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_ROF>0</BR_ROF>
+		<PercentNoiseReduction>0</PercentNoiseReduction>
+		<HideMuzzleFlash>0</HideMuzzleFlash>
+		<Bipod>0</Bipod>
+		<RangeBonus>0</RangeBonus>
+		<ToHitBonus>0</ToHitBonus>
+		<BestLaserRange>0</BestLaserRange>
+		<AimBonus>0</AimBonus>
+		<MinRangeForAimBonus>0</MinRangeForAimBonus>
+		<MagSizeBonus>0</MagSizeBonus>
+		<RateOfFireBonus>0</RateOfFireBonus>
+		<BulletSpeedBonus>0</BulletSpeedBonus>
+		<BurstSizeBonus>0</BurstSizeBonus>
+		<BurstToHitBonus>0</BurstToHitBonus>
+		<AutoFireToHitBonus>0</AutoFireToHitBonus>
+		<APBonus>0</APBonus>
+		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
+		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
+		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
+		<DamageBonus>0</DamageBonus>
+		<MeleeDamageBonus>0</MeleeDamageBonus>
+		<GrenadeLauncher>0</GrenadeLauncher>
+		<Duckbill>0</Duckbill>
+		<GLGrenade>0</GLGrenade>
+		<Mine>0</Mine>
+		<Mortar>0</Mortar>
+		<RocketLauncher>0</RocketLauncher>
+		<SingleShotRocketLauncher>0</SingleShotRocketLauncher>
+		<DiscardedLauncherItem>0</DiscardedLauncherItem>
+		<RocketRifle>0</RocketRifle>
+		<Cannon>0</Cannon>
+		<DefaultAttachment>0</DefaultAttachment>
+		<BrassKnuckles>0</BrassKnuckles>
+		<Crowbar>0</Crowbar>
+		<BloodiedItem>0</BloodiedItem>
+		<Rock>0</Rock>
+		<CamoBonus>0</CamoBonus>
+		<UrbanCamoBonus>100</UrbanCamoBonus>
+		<DesertCamoBonus>0</DesertCamoBonus>
+		<SnowCamoBonus>0</SnowCamoBonus>
+		<StealthBonus>0</StealthBonus>
+		<FlakJacket>0</FlakJacket>
+		<LeatherJacket>0</LeatherJacket>
+		<Detonator>0</Detonator>
+		<RemoteDetonator>0</RemoteDetonator>
+		<RemoteTrigger>0</RemoteTrigger>
+		<LockBomb>0</LockBomb>
+		<Flare>0</Flare>
+		<RobotRemoteControl>0</RobotRemoteControl>
+		<Walkman>0</Walkman>
+		<HearingRangeBonus>0</HearingRangeBonus>
+		<VisionRangeBonus>0</VisionRangeBonus>
+		<NightVisionRangeBonus>0</NightVisionRangeBonus>
+		<DayVisionRangeBonus>0</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
+		<PercentTunnelVision>0</PercentTunnelVision>
+		<ThermalOptics>0</ThermalOptics>
+		<GasMask>0</GasMask>
+		<Alcohol>0</Alcohol>
+		<Hardware>0</Hardware>
+		<Medical>0</Medical>
+		<CamouflageKit>1</CamouflageKit>
+		<LocksmithKit>0</LocksmithKit>
+		<Toolkit>0</Toolkit>
+		<FirstAidKit>0</FirstAidKit>
+		<MedicalKit>0</MedicalKit>
+		<WireCutters>0</WireCutters>
+		<Canteen>0</Canteen>
+		<GasCan>0</GasCan>
+		<Marbles>0</Marbles>
+		<CanAndString>0</CanAndString>
+		<Jar>0</Jar>
+		<XRay>0</XRay>
+		<Batteries>0</Batteries>
+		<NeedsBatteries>0</NeedsBatteries>
+		<ContainsLiquid>0</ContainsLiquid>
+		<MetalDetector>0</MetalDetector>
+		<FingerPrintID>0</FingerPrintID>
+	</ITEM>
+	<ITEM>
+		<uiIndex>1028</uiIndex>
+		<szItemName>Desert Camo Kit</szItemName>
+		<szLongItemName>Desert Camouflage Kit</szLongItemName>
+		<szItemDesc>The Military Desert Camo Compact includes light brown, tan and white cream-based facial paint, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
+		<szBRName>Camouflage Kit - Desert</szBRName>
+		<szBRDesc>The Military Desert Camo Compact includes light brown, tan and white cream based facial paint, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
+		<usItemClass>8192</usItemClass>
+		<ubClassIndex>0</ubClassIndex>
+		<ubCursor>0</ubCursor>
+		<bSoundType>0</bSoundType>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>58</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>250</usPrice>
+		<ubCoolness>5</ubCoolness>
+		<bReliability>0</bReliability>
+		<bRepairEase>0</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>0</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>0</Metal>
+		<Sinks>0</Sinks>
+		<ShowStatus>1</ShowStatus>
+		<HiddenAddon>0</HiddenAddon>
+		<TwoHanded>0</TwoHanded>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>0</Attachment>
+		<BigGunList>0</BigGunList>
+		<NotInEditor>0</NotInEditor>
+		<DefaultUndroppable>0</DefaultUndroppable>
+		<Unaerodynamic>0</Unaerodynamic>
+		<Electronic>0</Electronic>
+		<Inseparable>0</Inseparable>
+		<BR_NewInventory>3</BR_NewInventory>
+		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_ROF>0</BR_ROF>
+		<PercentNoiseReduction>0</PercentNoiseReduction>
+		<HideMuzzleFlash>0</HideMuzzleFlash>
+		<Bipod>0</Bipod>
+		<RangeBonus>0</RangeBonus>
+		<ToHitBonus>0</ToHitBonus>
+		<BestLaserRange>0</BestLaserRange>
+		<AimBonus>0</AimBonus>
+		<MinRangeForAimBonus>0</MinRangeForAimBonus>
+		<MagSizeBonus>0</MagSizeBonus>
+		<RateOfFireBonus>0</RateOfFireBonus>
+		<BulletSpeedBonus>0</BulletSpeedBonus>
+		<BurstSizeBonus>0</BurstSizeBonus>
+		<BurstToHitBonus>0</BurstToHitBonus>
+		<AutoFireToHitBonus>0</AutoFireToHitBonus>
+		<APBonus>0</APBonus>
+		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
+		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
+		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
+		<DamageBonus>0</DamageBonus>
+		<MeleeDamageBonus>0</MeleeDamageBonus>
+		<GrenadeLauncher>0</GrenadeLauncher>
+		<Duckbill>0</Duckbill>
+		<GLGrenade>0</GLGrenade>
+		<Mine>0</Mine>
+		<Mortar>0</Mortar>
+		<RocketLauncher>0</RocketLauncher>
+		<SingleShotRocketLauncher>0</SingleShotRocketLauncher>
+		<DiscardedLauncherItem>0</DiscardedLauncherItem>
+		<RocketRifle>0</RocketRifle>
+		<Cannon>0</Cannon>
+		<DefaultAttachment>0</DefaultAttachment>
+		<BrassKnuckles>0</BrassKnuckles>
+		<Crowbar>0</Crowbar>
+		<BloodiedItem>0</BloodiedItem>
+		<Rock>0</Rock>
+		<CamoBonus>0</CamoBonus>
+		<UrbanCamoBonus>0</UrbanCamoBonus>
+		<DesertCamoBonus>100</DesertCamoBonus>
+		<SnowCamoBonus>0</SnowCamoBonus>
+		<StealthBonus>0</StealthBonus>
+		<FlakJacket>0</FlakJacket>
+		<LeatherJacket>0</LeatherJacket>
+		<Detonator>0</Detonator>
+		<RemoteDetonator>0</RemoteDetonator>
+		<RemoteTrigger>0</RemoteTrigger>
+		<LockBomb>0</LockBomb>
+		<Flare>0</Flare>
+		<RobotRemoteControl>0</RobotRemoteControl>
+		<Walkman>0</Walkman>
+		<HearingRangeBonus>0</HearingRangeBonus>
+		<VisionRangeBonus>0</VisionRangeBonus>
+		<NightVisionRangeBonus>0</NightVisionRangeBonus>
+		<DayVisionRangeBonus>0</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
+		<PercentTunnelVision>0</PercentTunnelVision>
+		<ThermalOptics>0</ThermalOptics>
+		<GasMask>0</GasMask>
+		<Alcohol>0</Alcohol>
+		<Hardware>0</Hardware>
+		<Medical>0</Medical>
+		<CamouflageKit>1</CamouflageKit>
 		<LocksmithKit>0</LocksmithKit>
 		<Toolkit>0</Toolkit>
 		<FirstAidKit>0</FirstAidKit>
