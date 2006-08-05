@@ -41402,10 +41402,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>345</uiIndex>
-		<szItemName>UZI</szItemName>
-		<szLongItemName>UZI</szLongItemName>
+		<szItemName>Uzi</szItemName>
+		<szLongItemName>Uzi</szLongItemName>
 		<szItemDesc>The most well-known SMG in the world, and not without good reason.</szItemDesc>
-		<szBRName>UZI</szBRName>
+		<szBRName>Uzi</szBRName>
 		<szBRDesc>Since its introduction in 1948, the Uzi has supplanted the Thompson as the household word in SMG's.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>345</ubClassIndex>
@@ -83042,10 +83042,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>692</uiIndex>
-		<szItemName>Mini UZI</szItemName>
-		<szLongItemName>Mini UZI</szLongItemName>
+		<szItemName>Mini-Uzi</szItemName>
+		<szLongItemName>Mini-Uzi</szLongItemName>
 		<szItemDesc>Little brother to the world-famous SMG, this diminutive devil deals death at 950rpm.</szItemDesc>
-		<szBRName>Mini UZI</szBRName>
+		<szBRName>Mini-Uzi</szBRName>
 		<szBRDesc>The Mini-Uzi provides tremendous firepower in a travel sized package.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>692</ubClassIndex>
@@ -108386,7 +108386,7 @@
 		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
+		<TwoHanded>1</TwoHanded>
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<BigGunList>1</BigGunList>
