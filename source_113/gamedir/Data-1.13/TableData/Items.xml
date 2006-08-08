@@ -15256,7 +15256,7 @@
 		<ubWeight>3</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>90</usPrice>
-		<ubCoolness>7</ubCoolness>
+		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
@@ -15275,7 +15275,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>4</BR_NewInventory>
+		<BR_NewInventory>0</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -24603,7 +24603,7 @@
 	<ITEM>
 		<uiIndex>205</uiIndex>
 		<szItemName>Wood Camo Kit</szItemName>
-		<szLongItemName>Wood Camouflage Kit</szLongItemName>
+		<szLongItemName>Wood Camouflage kit</szLongItemName>
 		<szItemDesc>The Military Wood Camo Compact includes several green and brown nuanced facial paints, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
 		<szBRName>Camouflage Kit - Wood</szBRName>
 		<szBRDesc>The Military Wood Camo Compact includes several green and brown nuanced facial paints, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
@@ -41402,10 +41402,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>345</uiIndex>
-		<szItemName>Uzi</szItemName>
-		<szLongItemName>Uzi</szLongItemName>
+		<szItemName>UZI</szItemName>
+		<szLongItemName>UZI</szLongItemName>
 		<szItemDesc>The most well-known SMG in the world, and not without good reason.</szItemDesc>
-		<szBRName>Uzi</szBRName>
+		<szBRName>UZI</szBRName>
 		<szBRDesc>Since its introduction in 1948, the Uzi has supplanted the Thompson as the household word in SMG's.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>345</ubClassIndex>
@@ -83042,10 +83042,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>692</uiIndex>
-		<szItemName>Mini-Uzi</szItemName>
-		<szLongItemName>Mini-Uzi</szLongItemName>
+		<szItemName>Mini UZI</szItemName>
+		<szLongItemName>Mini UZI</szLongItemName>
 		<szItemDesc>Little brother to the world-famous SMG, this diminutive devil deals death at 950rpm.</szItemDesc>
-		<szBRName>Mini-Uzi</szBRName>
+		<szBRName>Mini UZI</szBRName>
 		<szBRDesc>The Mini-Uzi provides tremendous firepower in a travel sized package.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>692</ubClassIndex>
@@ -85564,9 +85564,9 @@
 		<uiIndex>713</uiIndex>
 		<szItemName>SG550</szItemName>
 		<szLongItemName>SIG SG550</szLongItemName>
-		<szItemDesc>A Swiss 5.56mm rifle with integral bipod and flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szItemDesc>
+		<szItemDesc>A Swiss 5.56mm rifle with removable bipod and integral flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szItemDesc>
 		<szBRName>SIG SG550</szBRName>
-		<szBRDesc>A Swiss 5.56mm rifle with integral bipod and flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szBRDesc>
+		<szBRDesc>A Swiss 5.56mm rifle with removable  bipod and integral flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>713</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -108386,7 +108386,7 @@
 		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>1</TwoHanded>
+		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<BigGunList>1</BigGunList>
@@ -123243,7 +123243,7 @@
 	<ITEM>
 		<uiIndex>1027</uiIndex>
 		<szItemName>Urban Camo Kit</szItemName>
-		<szLongItemName>Urban Camouflage Kit</szLongItemName>
+		<szLongItemName>Urban Camouflage kit</szLongItemName>
 		<szItemDesc>The Military Urban Camo Compact includes several grey nuanced facial paints, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
 		<szBRName>Camouflage Kit - Urban</szBRName>
 		<szBRDesc>The Military Urban Camo Compact includes several grey nuanced facial paints, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
@@ -123253,7 +123253,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>513</ubGraphicNum>
-		<ubWeight>1</ubWeight>
+		<ubWeight>0</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>250</usPrice>
 		<ubCoolness>5</ubCoolness>
@@ -123363,7 +123363,7 @@
 	<ITEM>
 		<uiIndex>1028</uiIndex>
 		<szItemName>Desert Camo Kit</szItemName>
-		<szLongItemName>Desert Camouflage Kit</szLongItemName>
+		<szLongItemName>Desert Camouflage kit</szLongItemName>
 		<szItemDesc>The Military Desert Camo Compact includes light brown, tan and white cream-based facial paint, a mirror, and a manual on the proper use and care of your camo compact.</szItemDesc>
 		<szBRName>Camouflage Kit - Desert</szBRName>
 		<szBRDesc>The Military Desert Camo Compact includes light brown, tan and white cream based facial paint, and a mirror. This long-lasting, non-running, facial paint can be easily removed with soap and water. The kit also includes a manual that outlines the proper use and care of your compact.</szBRDesc>
@@ -123373,7 +123373,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>58</ubGraphicNum>
-		<ubWeight>1</ubWeight>
+		<ubWeight>0</ubWeight>
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>250</usPrice>
 		<ubCoolness>5</ubCoolness>
