@@ -36493,7 +36493,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
 		<ubGraphicNum>30</ubGraphicNum>
-		<ubWeight>1</ubWeight>
+		<ubWeight>2</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>5</usPrice>
 		<ubCoolness>1</ubCoolness>
@@ -37093,7 +37093,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>132</ubGraphicNum>
-		<ubWeight>2</ubWeight>
+		<ubWeight>1</ubWeight>
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>5</usPrice>
 		<ubCoolness>3</ubCoolness>
@@ -78843,9 +78843,9 @@
 	<ITEM>
 		<uiIndex>657</uiIndex>
 		<szItemName>Gepard M1</szItemName>
-		<szLongItemName>Gepard M1</szLongItemName>
+		<szLongItemName>Gepard M2</szLongItemName>
 		<szItemDesc>There are big guns, there are big, big guns, and then there's this gun. Bring shoulder pads.</szItemDesc>
-		<szBRName>Gepard M1</szBRName>
+		<szBRName>Gepard M2</szBRName>
 		<szBRDesc>Ugly as sin, but so what? Whether it's knocking the treads off a tank or popping an enemy combatant like a water balloon, this gun makes it easy to feel like God.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>657</ubClassIndex>
@@ -78853,7 +78853,7 @@
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
 		<ubGraphicNum>210</ubGraphicNum>
-		<ubWeight>175</ubWeight>
+		<ubWeight>120</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>10290</usPrice>
 		<ubCoolness>10</ubCoolness>
@@ -85566,7 +85566,7 @@
 		<szLongItemName>SIG SG550</szLongItemName>
 		<szItemDesc>A Swiss 5.56mm rifle with removable bipod and integral flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szItemDesc>
 		<szBRName>SIG SG550</szBRName>
-		<szBRDesc>A Swiss 5.56mm rifle with removable  bipod and integral flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szBRDesc>
+		<szBRDesc>A Swiss 5.56mm rifle with removable bipod and integral flash suppressor, this one will leave your enemies like dairy products of a similar nationality.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>713</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -85684,9 +85684,9 @@
 		<uiIndex>714</uiIndex>
 		<szItemName>SG551</szItemName>
 		<szLongItemName>SIG SG551 SWAT</szLongItemName>
-		<szItemDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters, especially thanks to its integral Trijicon ACOG sight.</szItemDesc>
+		<szItemDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters, especially thanks to its integral Trijicon ACOG sight and flash hider.</szItemDesc>
 		<szBRName>SIG SG551 SWAT</szBRName>
-		<szBRDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters, especially thanks to its integral Trijicon ACOG sight.</szBRDesc>
+		<szBRDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters, especially thanks to its integral Trijicon ACOG sight and flash suppressor.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>714</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -85804,7 +85804,7 @@
 		<uiIndex>715</uiIndex>
 		<szItemName>SG552</szItemName>
 		<szLongItemName>SIG SG552 Commando</szLongItemName>
-		<szItemDesc>The scaled down version of the SIG 550, this 5.56mm carbine is excellent for CQB.</szItemDesc>
+		<szItemDesc>The scaled down version of the SIG 550, this 5.56mm carbine is excellent for CQB with integrated flash hider, reflex sights and bipod.</szItemDesc>
 		<szBRName>SIG SG552 Commando</szBRName>
 		<szBRDesc>The 552 is a extraordinarily well made carbine. Equipped with a side folding skeletonized stock, an integral folding bipod, flash suppressor and reflex sights.</szBRDesc>
 		<usItemClass>2</usItemClass>
