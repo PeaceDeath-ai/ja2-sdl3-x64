@@ -85804,9 +85804,9 @@
 		<uiIndex>715</uiIndex>
 		<szItemName>SG552</szItemName>
 		<szLongItemName>SIG SG552 Commando</szLongItemName>
-		<szItemDesc>The scaled down version of the SIG 550, this 5.56mm carbine is excellent for CQB with integrated flash hider, reflex sights and removable bipod.</szItemDesc>
+		<szItemDesc>The scaled down version of the SIG 550, this 5.56mm carbine is excellent for CQB, with integrated flash hider, reflex sights and removable bipod.</szItemDesc>
 		<szBRName>SIG SG552 Commando</szBRName>
-		<szBRDesc>The 552 is a extraordinarily well made carbine. Equipped with a side folding skeletonized stock, an integral flash suppressor and reflex sights.  Buy now and get a free folding bipod with purchase!</szBRDesc>
+		<szBRDesc>The 552 is a extraordinarily well made carbine. Equipped with a side folding skeletonized stock, flash suppressor and reflex sights.  Order one now and get a free folding bipod with purchase!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>715</ubClassIndex>
 		<ubCursor>3</ubCursor>
