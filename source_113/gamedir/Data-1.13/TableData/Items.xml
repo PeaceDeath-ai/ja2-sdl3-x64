@@ -58715,7 +58715,7 @@
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<BigGunList>1</BigGunList>
-		<SciFi>0</SciFi>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
@@ -65854,7 +65854,7 @@
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<BigGunList>1</BigGunList>
-		<SciFi>0</SciFi>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
