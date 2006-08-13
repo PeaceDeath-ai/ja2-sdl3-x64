@@ -67158,7 +67158,7 @@
 	<ITEM>
 		<uiIndex>555</uiIndex>
 		<szItemName>.50 Beowulf 7</szItemName>
-		<szLongItemName>0</szLongItemName>
+		<szLongItemName>.50 Beowulf Magazine, 7</szLongItemName>
 		<szItemDesc>A 7-round FMJ clip for the .50 Beowulf Rifle</szItemDesc>
 		<szBRName>.50 Beowulf 7</szBRName>
 		<szBRDesc>7 rounds of the highpowered .50 Beowulf ammo, just the thing for stopping vehicles.</szBRDesc>
@@ -67279,7 +67279,7 @@
 	<ITEM>
 		<uiIndex>556</uiIndex>
 		<szItemName>.50 Beowulf 7 HP</szItemName>
-		<szLongItemName>0</szLongItemName>
+		<szLongItemName>.50 Bewoulf Magazine, 7 HP</szLongItemName>
 		<szItemDesc>A 7-round HP clip for the .50 Beowulf Rifle</szItemDesc>
 		<szBRName>.50 Beowulf 7 HP</szBRName>
 		<szBRDesc>A clip of 7 Hollow Point rounds, perfect for harassing big pussycats.</szBRDesc>
@@ -67400,7 +67400,7 @@
 	<ITEM>
 		<uiIndex>557</uiIndex>
 		<szItemName>.50 Beowulf 4</szItemName>
-		<szLongItemName>0</szLongItemName>
+		<szLongItemName>.50 Beowulf Magazine, 4</szLongItemName>
 		<szItemDesc>4 FMJ rounds in a custom-produced mag.</szItemDesc>
 		<szBRName>.50 Beowulf 4</szBRName>
 		<szBRDesc>not for sale at BR</szBRDesc>
@@ -67521,7 +67521,7 @@
 	<ITEM>
 		<uiIndex>558</uiIndex>
 		<szItemName>.50 Beowulf 4 HP</szItemName>
-		<szLongItemName>0</szLongItemName>
+		<szLongItemName>.50 Bewoulf Magazine, 4 HP</szLongItemName>
 		<szItemDesc>4 HP rounds in a custom-produced mag.</szItemDesc>
 		<szBRName>.50 Beowulf 4 HP</szBRName>
 		<szBRDesc>not for sale at BR</szBRDesc>
