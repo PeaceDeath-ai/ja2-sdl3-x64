@@ -85549,10 +85549,10 @@
 	<ITEM>
 		<uiIndex>707</uiIndex>
 		<szItemName>Redhawk</szItemName>
-		<szLongItemName>Ruger Super Redhawk Revolver</szLongItemName>
+		<szLongItemName>Ruger Redhawk Revolver</szLongItemName>
 		<szItemDesc>Please read the following out loud, in a gravelly voice:  A Ruger Redhawk revolver, in good condition, with six bullets left.</szItemDesc>
-		<szBRName>Ruger Super Redhawk Revolver</szBRName>
-		<szBRDesc>The Super Redhawk is ideal for sportsmen using a handgun to hunt big game, and is also popular among metallic silhouette shooters.  This revolver is world-renowned for strength, safety, and rugged reliability.</szBRDesc>
+		<szBRName>Ruger Redhawk Revolver</szBRName>
+		<szBRDesc>The Redhawk is ideal for sportsmen using a handgun to hunt big game, and is also popular among metallic silhouette shooters.  This revolver is world-renowned for strength, safety, and rugged reliability.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>707</ubClassIndex>
 		<ubCursor>3</ubCursor>
