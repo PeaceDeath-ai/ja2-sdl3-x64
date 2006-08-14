@@ -67656,7 +67656,7 @@
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>30</usPrice>
 		<ubCoolness>6</ubCoolness>
-		<bReliability>0</bReliability>
+		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
@@ -67777,7 +67777,7 @@
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>60</usPrice>
 		<ubCoolness>6</ubCoolness>
-		<bReliability>0</bReliability>
+		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
@@ -67898,7 +67898,7 @@
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>105</usPrice>
 		<ubCoolness>6</ubCoolness>
-		<bReliability>0</bReliability>
+		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
@@ -68019,7 +68019,7 @@
 		<ubPerPocket>6</ubPerPocket>
 		<usPrice>180</usPrice>
 		<ubCoolness>7</ubCoolness>
-		<bReliability>0</bReliability>
+		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
@@ -68140,7 +68140,7 @@
 		<ubPerPocket>4</ubPerPocket>
 		<usPrice>300</usPrice>
 		<ubCoolness>7</ubCoolness>
-		<bReliability>0</bReliability>
+		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
@@ -68261,7 +68261,7 @@
 		<ubPerPocket>8</ubPerPocket>
 		<usPrice>75</usPrice>
 		<ubCoolness>5</ubCoolness>
-		<bReliability>0</bReliability>
+		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
