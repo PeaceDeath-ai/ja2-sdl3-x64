@@ -2945,7 +2945,7 @@
 		<BR_ROF>1100</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>0</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -25330,9 +25330,9 @@
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>1</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>10</ToHitBonus>
+		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -78811,7 +78811,7 @@
 		<BR_ROF>600</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>1</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -78932,7 +78932,7 @@
 		<BR_ROF>600</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>1</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -79053,7 +79053,7 @@
 		<BR_ROF>750</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>1</HideMuzzleFlash>
-		<Bipod>1</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -79511,7 +79511,7 @@
 		<ubGraphicNum>210</ubGraphicNum>
 		<ubWeight>120</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>10290</usPrice>
+		<usPrice>10640</usPrice>
 		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-3</bRepairEase>
@@ -79554,7 +79554,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>-7</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -80868,7 +80868,7 @@
 		<BR_ROF>750</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>1</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -80989,7 +80989,7 @@
 		<BR_ROF>800</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>1</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -85552,7 +85552,7 @@
 		<szLongItemName>Ruger Redhawk Revolver</szLongItemName>
 		<szItemDesc>Please read the following out loud, in a gravelly voice:  A Ruger Redhawk revolver, in good condition, with six bullets left.</szItemDesc>
 		<szBRName>Ruger Redhawk Revolver</szBRName>
-		<szBRDesc>The Redhawk is ideal for sportsmen using a handgun to hunt big game, and is also popular among metallic silhouette shooters.  This revolver is world-renowned for strength, safety, and rugged reliability.</szBRDesc>
+		<szBRDesc>The Super Redhawk is ideal for sportsmen using a handgun to hunt big game, and is also popular among metallic silhouette shooters.  This revolver is world-renowned for strength, safety, and rugged reliability.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>707</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -91850,11 +91850,11 @@
 		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
+		<ubGraphicNum>269</ubGraphicNum>
 		<ubWeight>11</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>460</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubCoolness>1</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
 		<Damageable>1</Damageable>
@@ -91874,8 +91874,8 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_NewInventory>5</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>36</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
