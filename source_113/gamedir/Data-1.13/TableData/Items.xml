@@ -115798,11 +115798,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>957</uiIndex>
-		<szItemName>20mm Thermo</szItemName>
-		<szLongItemName>20mm Thermobaric Clip</szLongItemName>
-		<szItemDesc>These six shells will destroy enemy personnel and material with a super-heated blast wave.</szItemDesc>
-		<szBRName>20mm Thermobaric Clip</szBRName>
-		<szBRDesc>These shells will destroy enemy personnel and material with a super-heated blast wave.</szBRDesc>
+		<szItemName>20mm Napalm</szItemName>
+		<szLongItemName>20mm Napalm Clip</szLongItemName>
+		<szItemDesc>These six shells will destroy enemy personnel and material with super-heated napalm.</szItemDesc>
+		<szBRName>20mm Napalm Clip</szBRName>
+		<szBRDesc>These shells will destroy enemy personnel and material with super-heated napalm.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>39</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -116524,11 +116524,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>963</uiIndex>
-		<szItemName>25mm Thermo</szItemName>
-		<szLongItemName>25mm Thermobaric Clip</szLongItemName>
-		<szItemDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.  Six rounds of superheated fun.</szItemDesc>
-		<szBRName>25mm Thermobaric Clip</szBRName>
-		<szBRDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.</szBRDesc>
+		<szItemName>25mm Napalm</szItemName>
+		<szLongItemName>25mm Napalm Clip</szLongItemName>
+		<szItemDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szItemDesc>
+		<szBRName>25mm Napalm Clip</szBRName>
+		<szBRDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>45</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -117371,11 +117371,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>970</uiIndex>
-		<szItemName>40mm Thermo</szItemName>
-		<szLongItemName>40mm Thermobaric Grenade</szLongItemName>
+		<szItemName>40mm Napalm</szItemName>
+		<szLongItemName>40mm Napalm Grenade</szLongItemName>
 		<szItemDesc>This grenade works great for crowd control, but it tends to require more clean up afterwards than standard Tear Gas.</szItemDesc>
-		<szBRName>40mm Thermobaric Grenade</szBRName>
-		<szBRDesc>Thermobaric grenades provide a better kill probability than standard HE grenades. An overpressure blast uses atmospheric oxygen once the volatile liquid inside the grenade spreads and ignites.</szBRDesc>
+		<szBRName>40mm Napalm Grenade</szBRName>
+		<szBRDesc>Nothing's beats super-heated napalm for burning off some calories.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -118823,11 +118823,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>982</uiIndex>
-		<szItemName>40mm Thermo Cylinder</szItemName>
-		<szLongItemName>40mm Thermobaric Cylinder</szLongItemName>
-		<szItemDesc>This cylinder of 40mm fuel-air grenades transforms the user into a walking, talking WMD. </szItemDesc>
-		<szBRName>40mm Thermobaric Cylinder</szBRName>
-		<szBRDesc>This cylinder of 40mm fuel-air grenades transforms the user into a walking, talking WMD. </szBRDesc>
+		<szItemName>40mm Napalm Cylinder</szItemName>
+		<szLongItemName>40mm Napalm Cylinder</szLongItemName>
+		<szItemDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szItemDesc>
+		<szBRName>40mm Napalm Cylinder</szBRName>
+		<szBRDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -119428,11 +119428,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>987</uiIndex>
-		<szItemName>40mm MS Thermo</szItemName>
-		<szLongItemName>40mm Metal Storm Thermobaric</szLongItemName>
-		<szItemDesc>This stack contains 3 rounds of 40mm Thermobaric. Caution: Check range before use.</szItemDesc>
-		<szBRName>40mm Metal Storm Thermobaric</szBRName>
-		<szBRDesc>Overpressure and heat, instead of shrapnel, is the prime killing effect of Thermobaric explosives. This new way to clear a large space, is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
+		<szItemName>40mm MS Napalm</szItemName>
+		<szLongItemName>40mm Metal Storm Napalm</szLongItemName>
+		<szItemDesc>This stack contains 3 rounds of 40mm Napalm. Caution: Check range before use.</szItemDesc>
+		<szBRName>40mm Metal Storm Napalm</szBRName>
+		<szBRDesc>This super hot way to clear a large space is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
