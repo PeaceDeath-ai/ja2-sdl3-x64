@@ -115798,13 +115798,13 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>957</uiIndex>
-		<szItemName>20mm Napalm</szItemName>
-		<szLongItemName>20mm Napalm Clip</szLongItemName>
-		<szItemDesc>These six shells will destroy enemy personnel and material with super-heated napalm.</szItemDesc>
-		<szBRName>20mm Napalm Clip</szBRName>
-		<szBRDesc>These shells will destroy enemy personnel and material with super-heated napalm.</szBRDesc>
+		<szItemName>20mm Thermobaric</szItemName>
+		<szLongItemName>20mm Thermobaric Clip</szLongItemName>
+		<szItemDesc>These six shells will destroy enemy personnel and material with super-heated blast wave.</szItemDesc>
+		<szBRName>20mm Thermobaric Clip</szBRName>
+		<szBRDesc>These shells will destroy enemy personnel and material with super-heated blast wave.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>39</ubClassIndex>
+		<ubClassIndex>56</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116524,13 +116524,13 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>963</uiIndex>
-		<szItemName>25mm Napalm</szItemName>
-		<szLongItemName>25mm Napalm Clip</szLongItemName>
-		<szItemDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szItemDesc>
-		<szBRName>25mm Napalm Clip</szBRName>
-		<szBRDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szBRDesc>
+		<szItemName>25mm Thermobaric</szItemName>
+		<szLongItemName>25mm Thermobaric Clip</szLongItemName>
+		<szItemDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.  Six rounds of superheated fun.</szItemDesc>
+		<szBRName>25mm Thermobaric Clip</szBRName>
+		<szBRDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>45</ubClassIndex>
+		<ubClassIndex>57</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117371,13 +117371,13 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>970</uiIndex>
-		<szItemName>40mm Napalm</szItemName>
-		<szLongItemName>40mm Napalm Grenade</szLongItemName>
+		<szItemName>40mm Thermobaric</szItemName>
+		<szLongItemName>40mm Thermobaric Grenade</szLongItemName>
 		<szItemDesc>This grenade works great for crowd control, but it tends to require more clean up afterwards than standard Tear Gas.</szItemDesc>
-		<szBRName>40mm Napalm Grenade</szBRName>
-		<szBRDesc>Nothing's beats super-heated napalm for burning off some calories.</szBRDesc>
+		<szBRName>40mm Thermobaric Grenade</szBRName>
+		<szBRDesc>Thermobaric grenades provide a better kill probability than standard HE grenades. An overpressure blast uses atmospheric oxygen once the volatile liquid inside the grenade spreads and ignites.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>58</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118823,13 +118823,13 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>982</uiIndex>
-		<szItemName>40mm Napalm Cylinder</szItemName>
-		<szLongItemName>40mm Napalm Cylinder</szLongItemName>
-		<szItemDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szItemDesc>
-		<szBRName>40mm Napalm Cylinder</szBRName>
-		<szBRDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szBRDesc>
+		<szItemName>40mm Thermobaric Cylinder</szItemName>
+		<szLongItemName>40mm Thermobaric Cylinder</szLongItemName>
+		<szItemDesc>This cylinder of 40mm fuel-air grenades transforms the user into a walking, talking WMD. </szItemDesc>
+		<szBRName>40mm Thermobaric Cylinder</szBRName>
+		<szBRDesc>This cylinder of 40mm fuel-air grenades transforms the user into a walking, talking WMD. </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>58</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119428,13 +119428,13 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>987</uiIndex>
-		<szItemName>40mm MS Napalm</szItemName>
-		<szLongItemName>40mm Metal Storm Napalm</szLongItemName>
-		<szItemDesc>This stack contains 3 rounds of 40mm Napalm. Caution: Check range before use.</szItemDesc>
-		<szBRName>40mm Metal Storm Napalm</szBRName>
-		<szBRDesc>This super hot way to clear a large space is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
+		<szItemName>40mm MS Thermobaric</szItemName>
+		<szLongItemName>40mm Metal Storm Thermobaric</szLongItemName>
+		<szItemDesc>This stack contains 3 rounds of 40mm Thermobaric. Caution: Check range before use.</szItemDesc>
+		<szBRName>40mm Metal Storm Thermobaric</szBRName>
+		<szBRDesc>Overpressure and heat, instead of shrapnel, is the prime killing effect of Thermobaric explosives. This new way to clear a large space, is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>58</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119670,35 +119670,35 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>989</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 989</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>20mm Napalm</szItemName>
+		<szLongItemName>20mm Napalm Clip</szLongItemName>
+		<szItemDesc>These six shells will destroy enemy personnel and material with super-heated napalm.</szItemDesc>
+		<szBRName>20mm Napalm Clip</szBRName>
+		<szBRDesc>These shells will destroy enemy personnel and material with super-heated napalm.</szBRDesc>
+		<usItemClass>256</usItemClass>
+		<ubClassIndex>39</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>306</ubGraphicNum>
+		<ubWeight>11</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>7200</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
-		<BigGunList>0</BigGunList>
-		<SciFi>0</SciFi>
+		<BigGunList>1</BigGunList>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
@@ -119732,7 +119732,7 @@
 		<MeleeDamageBonus>0</MeleeDamageBonus>
 		<GrenadeLauncher>0</GrenadeLauncher>
 		<Duckbill>0</Duckbill>
-		<GLGrenade>0</GLGrenade>
+		<GLGrenade>1</GLGrenade>
 		<Mine>0</Mine>
 		<Mortar>0</Mortar>
 		<RocketLauncher>0</RocketLauncher>
@@ -119791,35 +119791,35 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>990</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 990</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>25mm Napalm</szItemName>
+		<szLongItemName>25mm Napalm Clip</szLongItemName>
+		<szItemDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szItemDesc>
+		<szBRName>25mm Napalm Clip</szBRName>
+		<szBRDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szBRDesc>
+		<usItemClass>256</usItemClass>
+		<ubClassIndex>45</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>300</ubGraphicNum>
+		<ubWeight>12</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>9000</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
-		<BigGunList>0</BigGunList>
-		<SciFi>0</SciFi>
+		<BigGunList>1</BigGunList>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
@@ -119853,7 +119853,7 @@
 		<MeleeDamageBonus>0</MeleeDamageBonus>
 		<GrenadeLauncher>0</GrenadeLauncher>
 		<Duckbill>0</Duckbill>
-		<GLGrenade>0</GLGrenade>
+		<GLGrenade>1</GLGrenade>
 		<Mine>0</Mine>
 		<Mortar>0</Mortar>
 		<RocketLauncher>0</RocketLauncher>
@@ -119912,35 +119912,35 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>991</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 991</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>40mm Napalm</szItemName>
+		<szLongItemName>40mm Napalm Grenade</szLongItemName>
+		<szItemDesc>This grenade works great for crowd control, but it tends to require more clean up afterwards than standard Tear Gas.</szItemDesc>
+		<szBRName>40mm Napalm Grenade</szBRName>
+		<szBRDesc>Nothing's beats super-heated napalm for burning off some calories.</szBRDesc>
+		<usItemClass>256</usItemClass>
+		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>314</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>2400</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
+		<bRepairEase>-6</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
-		<BigGunList>0</BigGunList>
-		<SciFi>0</SciFi>
+		<BigGunList>1</BigGunList>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
@@ -119974,7 +119974,7 @@
 		<MeleeDamageBonus>0</MeleeDamageBonus>
 		<GrenadeLauncher>0</GrenadeLauncher>
 		<Duckbill>0</Duckbill>
-		<GLGrenade>0</GLGrenade>
+		<GLGrenade>1</GLGrenade>
 		<Mine>0</Mine>
 		<Mortar>0</Mortar>
 		<RocketLauncher>0</RocketLauncher>
@@ -120033,35 +120033,35 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>992</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 992</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>40mm Napalm Cylinder</szItemName>
+		<szLongItemName>40mm Napalm Cylinder</szLongItemName>
+		<szItemDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szItemDesc>
+		<szBRName>40mm Napalm Cylinder</szBRName>
+		<szBRDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szBRDesc>
+		<usItemClass>256</usItemClass>
+		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>320</ubGraphicNum>
+		<ubWeight>14</ubWeight>
+		<ubPerPocket>1</ubPerPocket>
+		<usPrice>14400</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
-		<BigGunList>0</BigGunList>
-		<SciFi>0</SciFi>
+		<BigGunList>1</BigGunList>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
@@ -120095,7 +120095,7 @@
 		<MeleeDamageBonus>0</MeleeDamageBonus>
 		<GrenadeLauncher>0</GrenadeLauncher>
 		<Duckbill>0</Duckbill>
-		<GLGrenade>0</GLGrenade>
+		<GLGrenade>1</GLGrenade>
 		<Mine>0</Mine>
 		<Mortar>0</Mortar>
 		<RocketLauncher>0</RocketLauncher>
@@ -120154,35 +120154,35 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>993</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 993</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>40mm MS Napalm</szItemName>
+		<szLongItemName>40mm Metal Storm Napalm</szLongItemName>
+		<szItemDesc>This stack contains 3 rounds of 40mm Napalm. Caution: Check range before use.</szItemDesc>
+		<szBRName>40mm Metal Storm Napalm</szBRName>
+		<szBRDesc>This super hot way to clear a large space is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
+		<usItemClass>256</usItemClass>
+		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>312</ubGraphicNum>
+		<ubWeight>13</ubWeight>
+		<ubPerPocket>2</ubPerPocket>
+		<usPrice>7200</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
-		<BigGunList>0</BigGunList>
-		<SciFi>0</SciFi>
+		<BigGunList>1</BigGunList>
+		<SciFi>1</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
@@ -120216,7 +120216,7 @@
 		<MeleeDamageBonus>0</MeleeDamageBonus>
 		<GrenadeLauncher>0</GrenadeLauncher>
 		<Duckbill>0</Duckbill>
-		<GLGrenade>0</GLGrenade>
+		<GLGrenade>1</GLGrenade>
 		<Mine>0</Mine>
 		<Mortar>0</Mortar>
 		<RocketLauncher>0</RocketLauncher>
