@@ -24565,11 +24565,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>203</uiIndex>
-		<szItemName>Tool Kit</szItemName>
-		<szLongItemName>Tool Kit</szLongItemName>
-		<szItemDesc>This kit includes: a wide range of screwdrivers, ratchets, pliers, clamps, clasps, a hammer and a sewing kit.</szItemDesc>
-		<szBRName>Tool Kit</szBRName>
-		<szBRDesc>This kit offers every tool you'll need to repair most combat items. A wide range of screwdrivers, ratchets, pliers, clamps, and clasps are included, as well as a hammer and sewing kit.</szBRDesc>
+		<szItemName>Tool Backpack</szItemName>
+		<szLongItemName>Tool Backpack</szLongItemName>
+		<szItemDesc>This ergonomically designed portable workshop includes: a wide range of screwdrivers, ratchets, pliers, clamps, clasps, a hammer, a sewing kit and everything else needed for any kind of repair.</szItemDesc>
+		<szBRName>Tool Backpack</szBRName>
+		<szBRDesc>This backpack offers every tool you'll need to repair most combat items. A wide range of screwdrivers, ratchets, pliers, clamps, and clasps are included, as well as a hammer, a sewing kit and everything else needed for any kind of repair.</szBRDesc>
 		<usItemClass>8192</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>19</ubCursor>
