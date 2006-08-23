@@ -2314,7 +2314,7 @@
 		<ubGraphicNum>19</ubGraphicNum>
 		<ubWeight>55</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5330</usPrice>
+		<usPrice>5390</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>2</bRepairEase>
@@ -3282,7 +3282,7 @@
 		<ubGraphicNum>27</ubGraphicNum>
 		<ubWeight>42</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4770</usPrice>
+		<usPrice>4300</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -3403,7 +3403,7 @@
 		<ubGraphicNum>28</ubGraphicNum>
 		<ubWeight>45</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4870</usPrice>
+		<usPrice>4400</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -3524,7 +3524,7 @@
 		<ubGraphicNum>29</ubGraphicNum>
 		<ubWeight>45</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4430</usPrice>
+		<usPrice>4050</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -4371,7 +4371,7 @@
 		<ubGraphicNum>36</ubGraphicNum>
 		<ubWeight>93</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>7690</usPrice>
+		<usPrice>7210</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -40429,7 +40429,7 @@
 		<ubGraphicNum>57</ubGraphicNum>
 		<ubWeight>81</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>6030</usPrice>
+		<usPrice>6090</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -75639,7 +75639,7 @@
 		<ubGraphicNum>124</ubGraphicNum>
 		<ubWeight>56</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5220</usPrice>
+		<usPrice>5330</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -75881,7 +75881,7 @@
 		<ubGraphicNum>205</ubGraphicNum>
 		<ubWeight>147</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>8050</usPrice>
+		<usPrice>7490</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>1</bRepairEase>
@@ -76123,7 +76123,7 @@
 		<ubGraphicNum>222</ubGraphicNum>
 		<ubWeight>44</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4330</usPrice>
+		<usPrice>3950</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>1</bRepairEase>
@@ -76244,7 +76244,7 @@
 		<ubGraphicNum>253</ubGraphicNum>
 		<ubWeight>49</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5830</usPrice>
+		<usPrice>5890</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -76728,7 +76728,7 @@
 		<ubGraphicNum>133</ubGraphicNum>
 		<ubWeight>62</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5580</usPrice>
+		<usPrice>5640</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -78301,7 +78301,7 @@
 		<ubGraphicNum>179</ubGraphicNum>
 		<ubWeight>38</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4060</usPrice>
+		<usPrice>3740</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -78422,7 +78422,7 @@
 		<ubGraphicNum>181</ubGraphicNum>
 		<ubWeight>42</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>3200</usPrice>
+		<usPrice>3160</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -78543,7 +78543,7 @@
 		<ubGraphicNum>121</ubGraphicNum>
 		<ubWeight>110</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>7740</usPrice>
+		<usPrice>7270</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -79148,7 +79148,7 @@
 		<ubGraphicNum>204</ubGraphicNum>
 		<ubWeight>52</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5580</usPrice>
+		<usPrice>5640</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -79269,7 +79269,7 @@
 		<ubGraphicNum>237</ubGraphicNum>
 		<ubWeight>40</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4870</usPrice>
+		<usPrice>4400</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -80721,7 +80721,7 @@
 		<ubGraphicNum>90</ubGraphicNum>
 		<ubWeight>41</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>3720</usPrice>
+		<usPrice>3560</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -81326,7 +81326,7 @@
 		<ubGraphicNum>106</ubGraphicNum>
 		<ubWeight>35</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>2010</usPrice>
+		<usPrice>2080</usPrice>
 		<ubCoolness>4</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-3</bRepairEase>
@@ -81568,7 +81568,7 @@
 		<ubGraphicNum>67</ubGraphicNum>
 		<ubWeight>64</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5970</usPrice>
+		<usPrice>6030</usPrice>
 		<ubCoolness>8</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -82657,7 +82657,7 @@
 		<ubGraphicNum>201</ubGraphicNum>
 		<ubWeight>43</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4180</usPrice>
+		<usPrice>3630</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>1</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -82778,7 +82778,7 @@
 		<ubGraphicNum>144</ubGraphicNum>
 		<ubWeight>53</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5580</usPrice>
+		<usPrice>5700</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>2</bReliability>
 		<bRepairEase>1</bRepairEase>
@@ -82899,7 +82899,7 @@
 		<ubGraphicNum>85</ubGraphicNum>
 		<ubWeight>41</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5330</usPrice>
+		<usPrice>5390</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -83141,7 +83141,7 @@
 		<ubGraphicNum>93</ubGraphicNum>
 		<ubWeight>86</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>7840</usPrice>
+		<usPrice>7360</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
@@ -86166,7 +86166,7 @@
 		<ubGraphicNum>89</ubGraphicNum>
 		<ubWeight>36</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4430</usPrice>
+		<usPrice>4040</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -88102,7 +88102,7 @@
 		<ubGraphicNum>193</ubGraphicNum>
 		<ubWeight>33</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>4720</usPrice>
+		<usPrice>4310</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -88223,7 +88223,7 @@
 		<ubGraphicNum>232</ubGraphicNum>
 		<ubWeight>39</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5530</usPrice>
+		<usPrice>5590</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -90271,7 +90271,7 @@
 		<szLongItemName>Walther WA 2000</szLongItemName>
 		<szItemDesc>Sometimes considered the Ferrari of sniper rifles, the WA 2000 combines high accuracy with great stopping power.  Too bad they're no longer in production.</szItemDesc>
 		<szBRName>Walther WA 2000</szBRName>
-		<szBRDesc>Now back in stock!  The WA 2000 is no longer in production, but we were able to locate a few, and they're on sale for the low, low price of only $7880! Get yours now while supplies last!</szBRDesc>
+		<szBRDesc>Now back in stock!  The WA 2000 is no longer in production, but we were able to locate a few, and they're on sale for the low, low price of only $7940! Get yours now while supplies last!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>746</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -90280,7 +90280,7 @@
 		<ubGraphicNum>177</ubGraphicNum>
 		<ubWeight>70</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>7880</usPrice>
+		<usPrice>7940</usPrice>
 		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-2</bRepairEase>
@@ -91127,7 +91127,7 @@
 		<ubGraphicNum>123</ubGraphicNum>
 		<ubWeight>42</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>5230</usPrice>
+		<usPrice>5400</usPrice>
 		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>-1</bRepairEase>
