@@ -92082,48 +92082,48 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>761</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 761</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>MPL</szItemName>
+		<szLongItemName>Walther MPL</szLongItemName>
+		<szItemDesc>This SMG was in use by German police before they switched to HK weapons (around 1985).</szItemDesc>
+		<szBRName>Walther MPL</szBRName>
+		<szBRDesc>Surplus weapons for the serious gun collector. The MPL was used extensively by German police forces prior to 1985.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>761</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>271</ubGraphicNum>
+		<ubWeight>36</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>1280</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<bRepairEase>1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>480</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
+		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -92136,7 +92136,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
