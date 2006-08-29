@@ -120277,7 +120277,7 @@
 		<uiIndex>994</uiIndex>
 		<szItemName>Flashbang</szItemName>
 		<szLongItemName>Flashbang</szLongItemName>
-		<szItemDesc>Flashbangs are used to confuse, disorient, or momentarily distract a potential threat for up to five seconds.</szItemDesc>
+		<szItemDesc>Flashbangs are used to confuse and disorient a potential threat for up to five seconds.  They work best indoors, and are only partially effective outdoors at night.</szItemDesc>
 		<szBRName>Grenade</szBRName>
 		<szBRDesc>The flash of light from this grenade momentarily activates all sensory pigment in the retina, making vision impossible for approximately five seconds until the eye restores the pigment to its original, unstimulated state. </szBRDesc>
 		<usItemClass>256</usItemClass>
