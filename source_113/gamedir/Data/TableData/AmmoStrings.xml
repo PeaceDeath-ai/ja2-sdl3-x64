@@ -10,24 +10,24 @@ Attribute Field Reference:
 -->
 <AMMOLIST>
 	<AMMO>
-		<AmmoCaliber></AmmoCaliber>
-		<BRCaliber></BRCaliber>
+		<AmmoCaliber>0</AmmoCaliber>
+		<BRCaliber>0</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>.38 cal</AmmoCaliber>
-		<BRCaliber>.38 cal</BRCaliber>
+		<AmmoCaliber>.38 Spc</AmmoCaliber>
+		<BRCaliber>.38 Spc</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>9mm</AmmoCaliber>
-		<BRCaliber>9mm</BRCaliber>
+		<AmmoCaliber>9x19mm</AmmoCaliber>
+		<BRCaliber>9x19mm</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>.45 cal</AmmoCaliber>
-		<BRCaliber>.45 cal</BRCaliber>
+		<AmmoCaliber>.45 ACP</AmmoCaliber>
+		<BRCaliber>.45 ACP</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>.357 cal</AmmoCaliber>
-		<BRCaliber>.357 cal</BRCaliber>
+		<AmmoCaliber>.357 Mag</AmmoCaliber>
+		<BRCaliber>.357 Mag</BRCaliber>
 	</AMMO>
 	<AMMO>
 		<AmmoCaliber>12 gauge</AmmoCaliber>
@@ -38,28 +38,28 @@ Attribute Field Reference:
 		<BRCaliber>CAWS</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>5.45mm</AmmoCaliber>
-		<BRCaliber>5.45mm</BRCaliber>
+		<AmmoCaliber>5.45x39mm</AmmoCaliber>
+		<BRCaliber>5.45x39mm</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>5.56mm</AmmoCaliber>
-		<BRCaliber>5.56mm</BRCaliber>
+		<AmmoCaliber>5.56x45mm</AmmoCaliber>
+		<BRCaliber>5.56x45mm</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>7.62mm NATO</AmmoCaliber>
-		<BRCaliber>7.62mm N.</BRCaliber>
+		<AmmoCaliber>7.62x51mm</AmmoCaliber>
+		<BRCaliber>7.62x51mm</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>7.62mm WP</AmmoCaliber>
-		<BRCaliber>7.62mm WP</BRCaliber>
+		<AmmoCaliber>7.62x39mm</AmmoCaliber>
+		<BRCaliber>7.62x39mm</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>4.7mm</AmmoCaliber>
-		<BRCaliber>4.7mm</BRCaliber>
+		<AmmoCaliber>4.7x33mm</AmmoCaliber>
+		<BRCaliber>4.7x33mm</BRCaliber>
 	</AMMO>
 	<AMMO>
-		<AmmoCaliber>5.7mm</AmmoCaliber>
-		<BRCaliber>5.7mm</BRCaliber>
+		<AmmoCaliber>5.7x28mm</AmmoCaliber>
+		<BRCaliber>5.7x28mm</BRCaliber>
 	</AMMO>
 	<AMMO>
 		<AmmoCaliber>Monster</AmmoCaliber>
@@ -75,6 +75,6 @@ Attribute Field Reference:
 	</AMMO>
 	<AMMO>
 		<AmmoCaliber>flame</AmmoCaliber>
-		<BRCaliber></BRCaliber>
+		<BRCaliber>flame</BRCaliber>
 	</AMMO>
 </AMMOLIST>
