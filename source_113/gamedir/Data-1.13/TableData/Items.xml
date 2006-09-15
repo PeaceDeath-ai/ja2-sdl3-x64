@@ -1455,10 +1455,10 @@
 	<ITEM>
 		<uiIndex>12</uiIndex>
 		<szItemName>Commando</szItemName>
-		<szLongItemName>Colt M4 Commando</szLongItemName>
+		<szLongItemName>Colt M16A2 Commando</szLongItemName>
 		<szItemDesc>This mini version of the M16 is a prized tool for knocking off noisy neighbors and petty dictators.</szItemDesc>
-		<szBRName>Colt M4 Commando</szBRName>
-		<szBRDesc>Very small, and yet, very deadly. The Colt 635 Commando is an attractively short and concealable assault rifle that was based on the M16 design. It is extremely popular among several US armed forces.</szBRDesc>
+		<szBRName>Colt M16A2 Commando</szBRName>
+		<szBRDesc>Very small, and yet, very deadly. The Colt 733 Commando is an attractively short and concealable assault rifle that was based on the M16 design. It is extremely popular among several US armed forces.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>12</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -80708,10 +80708,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>667</uiIndex>
-		<szItemName>G3KA3</szItemName>
-		<szLongItemName>HK G3KA3</szLongItemName>
-		<szItemDesc>The smallest G3 variant, the G3KA3 features a 12.4 inch barrel, but is still chambered for the same 7.62mm rounds as its bigger brother.</szItemDesc>
-		<szBRName>HK G3KA3</szBRName>
+		<szItemName>G3KA4</szItemName>
+		<szLongItemName>HK G3KA4</szLongItemName>
+		<szItemDesc>The smallest G3 variant, the G3KA4 features a 12.4 inch barrel, but is still chambered for the same 7.62mm rounds as its bigger brother.</szItemDesc>
+		<szBRName>HK G3KA4</szBRName>
 		<szBRDesc>A smaller version of the venerable G3, this baby packs a killer right hook at both ends. The recoil of these rifles is almost as legendary as their stopping power</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>667</ubClassIndex>
@@ -80868,7 +80868,7 @@
 		<BR_ROF>750</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>10</Bipod>
+		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -80899,7 +80899,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>209</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
