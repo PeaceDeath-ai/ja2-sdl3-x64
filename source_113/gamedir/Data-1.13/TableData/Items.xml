@@ -1467,9 +1467,9 @@
 	<ITEM>
 		<uiIndex>12</uiIndex>
 		<szItemName>Commando</szItemName>
-		<szLongItemName>Colt M16A2 Commando</szLongItemName>
+		<szLongItemName>Colt M4 Commando</szLongItemName>
 		<szItemDesc>This mini version of the M16 is a prized tool for knocking off noisy neighbors and petty dictators.</szItemDesc>
-		<szBRName>Colt M16A2 Commando</szBRName>
+		<szBRName>Colt M4 Commando</szBRName>
 		<szBRDesc>Very small, and yet, very deadly. The Colt 733 Commando is an attractively short and concealable assault rifle that was based on the M16 design. It is extremely popular among several US armed forces.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>12</ubClassIndex>
@@ -2513,7 +2513,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -3733,7 +3733,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -4099,7 +4099,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -78857,8 +78857,8 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus>15</AimBonus>
-		<MinRangeForAimBonus>45</MinRangeForAimBonus>
+		<AimBonus>5</AimBonus>
+		<MinRangeForAimBonus>10</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -78904,12 +78904,12 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>50</VisionRangeBonus>
+		<VisionRangeBonus>10</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
-		<PercentTunnelVision>70</PercentTunnelVision>
+		<PercentTunnelVision>10</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
@@ -81202,7 +81202,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -81324,7 +81324,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -81568,7 +81568,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>209</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -82107,11 +82107,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>673</uiIndex>
-		<szItemName>MP7 PDW</szItemName>
-		<szLongItemName>HK MP7 PDW</szLongItemName>
-		<szItemDesc>The MP-7 is a compact submachine gun with folding forward grip and telescoped buttstock, and is designed to fire special, high velocity 4.6mm ammunition.</szItemDesc>
-		<szBRName>HK MP7 PDW</szBRName>
-		<szBRDesc>The MP-7 is a compact submachine gun with folding forward grip and telescoped buttstock, and is designed to fire special, high velocity 4.6mm ammunition.</szBRDesc>
+		<szItemName>MP7A1</szItemName>
+		<szLongItemName>HK MP7A1</szLongItemName>
+		<szItemDesc>The MP7 is a compact submachine gun with folding forward grip and telescoped buttstock, and is designed to fire special, high velocity 4.6mm ammunition.</szItemDesc>
+		<szBRName>HK MP7A1</szBRName>
+		<szBRDesc>The MP7 is a compact submachine gun with folding forward grip and telescoped buttstock, and is designed to fire special, high velocity 4.6mm ammunition.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>673</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -88644,7 +88644,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -88766,7 +88766,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1029</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -125520,6 +125520,128 @@
 		<Hardware>0</Hardware>
 		<Medical>0</Medical>
 		<CamouflageKit>1</CamouflageKit>
+		<LocksmithKit>0</LocksmithKit>
+		<Toolkit>0</Toolkit>
+		<FirstAidKit>0</FirstAidKit>
+		<MedicalKit>0</MedicalKit>
+		<WireCutters>0</WireCutters>
+		<Canteen>0</Canteen>
+		<GasCan>0</GasCan>
+		<Marbles>0</Marbles>
+		<CanAndString>0</CanAndString>
+		<Jar>0</Jar>
+		<XRay>0</XRay>
+		<Batteries>0</Batteries>
+		<NeedsBatteries>0</NeedsBatteries>
+		<ContainsLiquid>0</ContainsLiquid>
+		<MetalDetector>0</MetalDetector>
+		<FingerPrintID>0</FingerPrintID>
+	</ITEM>
+	<ITEM>
+		<uiIndex>1029</uiIndex>
+		<szItemName>Small Scope</szItemName>
+		<szLongItemName>Small Scope</szLongItemName>
+		<szItemDesc>This type of scope is often found built-in on modern assault rifles, though it will fit a revolver, shotgun, or SMG as well.</szItemDesc>
+		<szBRName>Small Scope</szBRName>
+		<szBRDesc>A small scope for mounting onto shortranged guns like revolvers or shotguns. Optional mounts for a few autoloaders available. Usable as a replacement for damaged assault rifle optics.</szBRDesc>
+		<usItemClass>268435456</usItemClass>
+		<ubClassIndex>0</ubClassIndex>
+		<ubCursor>0</ubCursor>
+		<bSoundType>0</bSoundType>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>525</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>400</usPrice>
+		<ubCoolness>4</ubCoolness>
+		<bReliability>0</bReliability>
+		<bRepairEase>-1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>0</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>0</Sinks>
+		<ShowStatus>0</ShowStatus>
+		<HiddenAddon>0</HiddenAddon>
+		<TwoHanded>0</TwoHanded>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>1</Attachment>
+		<HiddenAttachment>0</HiddenAttachment>
+		<BigGunList>0</BigGunList>
+		<SciFi>0</SciFi>
+		<NotInEditor>0</NotInEditor>
+		<DefaultUndroppable>0</DefaultUndroppable>
+		<Unaerodynamic>0</Unaerodynamic>
+		<Electronic>0</Electronic>
+		<Inseparable>0</Inseparable>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>0</BR_ROF>
+		<PercentNoiseReduction>0</PercentNoiseReduction>
+		<HideMuzzleFlash>0</HideMuzzleFlash>
+		<Bipod>0</Bipod>
+		<RangeBonus>0</RangeBonus>
+		<ToHitBonus>0</ToHitBonus>
+		<BestLaserRange>0</BestLaserRange>
+		<AimBonus>5</AimBonus>
+		<MinRangeForAimBonus>10</MinRangeForAimBonus>
+		<MagSizeBonus>0</MagSizeBonus>
+		<RateOfFireBonus>0</RateOfFireBonus>
+		<BulletSpeedBonus>0</BulletSpeedBonus>
+		<BurstSizeBonus>0</BurstSizeBonus>
+		<BurstToHitBonus>0</BurstToHitBonus>
+		<AutoFireToHitBonus>0</AutoFireToHitBonus>
+		<APBonus>0</APBonus>
+		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
+		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
+		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
+		<DamageBonus>0</DamageBonus>
+		<MeleeDamageBonus>0</MeleeDamageBonus>
+		<GrenadeLauncher>0</GrenadeLauncher>
+		<Duckbill>0</Duckbill>
+		<GLGrenade>0</GLGrenade>
+		<Mine>0</Mine>
+		<Mortar>0</Mortar>
+		<RocketLauncher>0</RocketLauncher>
+		<SingleShotRocketLauncher>0</SingleShotRocketLauncher>
+		<DiscardedLauncherItem>0</DiscardedLauncherItem>
+		<RocketRifle>0</RocketRifle>
+		<Cannon>0</Cannon>
+		<DefaultAttachment>0</DefaultAttachment>
+		<BrassKnuckles>0</BrassKnuckles>
+		<Crowbar>0</Crowbar>
+		<BloodiedItem>0</BloodiedItem>
+		<Rock>0</Rock>
+		<CamoBonus>0</CamoBonus>
+		<UrbanCamoBonus>0</UrbanCamoBonus>
+		<DesertCamoBonus>0</DesertCamoBonus>
+		<SnowCamoBonus>0</SnowCamoBonus>
+		<StealthBonus>0</StealthBonus>
+		<FlakJacket>0</FlakJacket>
+		<LeatherJacket>0</LeatherJacket>
+		<Detonator>0</Detonator>
+		<RemoteDetonator>0</RemoteDetonator>
+		<RemoteTrigger>0</RemoteTrigger>
+		<LockBomb>0</LockBomb>
+		<Flare>0</Flare>
+		<RobotRemoteControl>0</RobotRemoteControl>
+		<Walkman>0</Walkman>
+		<HearingRangeBonus>0</HearingRangeBonus>
+		<VisionRangeBonus>10</VisionRangeBonus>
+		<NightVisionRangeBonus>0</NightVisionRangeBonus>
+		<DayVisionRangeBonus>0</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
+		<PercentTunnelVision>10</PercentTunnelVision>
+		<ThermalOptics>0</ThermalOptics>
+		<GasMask>0</GasMask>
+		<Alcohol>0</Alcohol>
+		<Hardware>0</Hardware>
+		<Medical>0</Medical>
+		<CamouflageKit>0</CamouflageKit>
 		<LocksmithKit>0</LocksmithKit>
 		<Toolkit>0</Toolkit>
 		<FirstAidKit>0</FirstAidKit>
