@@ -92237,7 +92237,7 @@
 		<szLongItemName>HK G36K</szLongItemName>
 		<szItemDesc>The G36K is the carbine version of the G36.  This non-export comes standard with a built-in reflex scope.</szItemDesc>
 		<szBRName>HK G36K</szBRName>
-		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36K is the carbine version, and comes standard with a built-in reflex scope.  </szBRDesc>
+		<szBRDesc>The G36 is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36K is the carbine version, and comes standard with a built-in reflex scope.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>756</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -92965,44 +92965,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>762</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 762</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>M16A1</szItemName>
+		<szLongItemName>Colt M16A1</szLongItemName>
+		<szItemDesc>The improved version of the M16. Modified due to experience from Vietnam.</szItemDesc>
+		<szBRName>Colt M16A1</szBRName>
+		<szBRDesc>The M16's deficiencies began to dissolve with this model. Ammo was now loaded with powders that produce much less residue in the gun action. Barrel, chamber, and bolt are chrome-lined to improve corrosion resistance.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>762</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>272</ubGraphicNum>
+		<ubWeight>29</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
+		<usPrice>2870</usPrice>
+		<ubCoolness>5</ubCoolness>
+		<bReliability>-1</bReliability>
 		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>3</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>800</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -93087,44 +93087,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>763</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 763</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>XM177E1</szItemName>
+		<szLongItemName>Colt XM177-E1</szLongItemName>
+		<szItemDesc>The shortened version of the M16, favored by special forces in Vietnam.</szItemDesc>
+		<szBRName>Colt XM177-E1</szBRName>
+		<szBRDesc>Initially, the CAR-15 showed some problems. First, it was too loud. Second, the muzzle flash was also terrific. Colt partially solved this problem by installing a new, longer flash suppressor. This model was officially adopted as the XM177-E1.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>763</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>273</ubGraphicNum>
+		<ubWeight>25</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>2820</usPrice>
+		<ubCoolness>4</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>800</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -93142,7 +93142,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -93209,44 +93209,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>764</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 764</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>CMMG 7.3</szItemName>
+		<szLongItemName>CMMG 7.3</szLongItemName>
+		<szItemDesc>You will forget the Desert Eagle and any "highpower" revolvers when you have shot with this one.</szItemDesc>
+		<szBRName>CMMG 7.3</szBRName>
+		<szBRDesc>New CMMG 7.3"Pistol w/Four Rail. Features a chrome lined 1/7" twist, 5.56mm barrel. Other features include feed cut ramp, padded pistol buffer assy, sling adapter, and T marked receiver. Lifetime warranty.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>764</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>274</ubGraphicNum>
+		<ubWeight>22</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
+		<usPrice>1030</usPrice>
+		<ubCoolness>4</ubCoolness>
+		<bReliability>-1</bReliability>
 		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>35</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -93331,44 +93331,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>765</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 765</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>OA-93</szItemName>
+		<szLongItemName>OA-93</szLongItemName>
+		<szItemDesc>This is a cut down M16 that has been made into a pistol. It uses a free-floating barrel and will also accept standard M16 magazines.</szItemDesc>
+		<szBRName>OA-93</szBRName>
+		<szBRDesc>In production for over a decade now. This model uses the OA operations system which incorporates the recoil system into the upper receiver, eliminating the need for an extension tube or buttstock.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>765</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>275</ubGraphicNum>
+		<ubWeight>20</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
+		<usPrice>1010</usPrice>
+		<ubCoolness>4</ubCoolness>
+		<bReliability>-1</bReliability>
 		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>35</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
