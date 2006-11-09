@@ -68945,7 +68945,7 @@
 		<ubGraphicNum>526</ubGraphicNum>
 		<ubWeight>1</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
-		<usPrice>10</usPrice>
+		<usPrice>48</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -69067,7 +69067,7 @@
 		<ubGraphicNum>527</ubGraphicNum>
 		<ubWeight>2</ubWeight>
 		<ubPerPocket>8</ubPerPocket>
-		<usPrice>15</usPrice>
+		<usPrice>72</usPrice>
 		<ubCoolness>5</ubCoolness>
 		<bReliability>-3</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -79129,7 +79129,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1006</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -87356,9 +87356,9 @@
 		<uiIndex>716</uiIndex>
 		<szItemName>P210</szItemName>
 		<szLongItemName>SIG P210</szLongItemName>
-		<szItemDesc>The SIG P210 was developed by Sweizerishe Industrie Gesellschaft (SIG) in 1938-1945, and was adopted by the Swiss Military in 1949</szItemDesc>
+		<szItemDesc>The SIG P210 was developed by Schweizerische Industrie Gesellschaft (SIG) in 1938-1945, and was adopted by the Swiss Military in 1949</szItemDesc>
 		<szBRName>SIG P210</szBRName>
-		<szBRDesc>The SIG P210 was developed by Sweizerishe Industrie Gesellschaft (SIG) in 1938-1945, and was adopted by the Swiss Military in 1949.  The P210 is a recoil-operated, locked breech handgun with slightly modified Browning HI-Power style barrel locking.</szBRDesc>
+		<szBRDesc>The SIG P210 was developed by Schweizerische Industrie Gesellschaft (SIG) in 1938-1945, and was adopted by the Swiss Military in 1949.  The P210 is a recoil-operated, locked breech handgun with slightly modified Browning HI-Power style barrel locking.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>716</ubClassIndex>
 		<ubCursor>3</ubCursor>
