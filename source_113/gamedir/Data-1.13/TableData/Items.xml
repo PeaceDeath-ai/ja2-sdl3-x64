@@ -14764,20 +14764,20 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>121</uiIndex>
-		<szItemName>5.45x39mm Drum</szItemName>
-		<szLongItemName>5.45x39mm Drum</szLongItemName>
-		<szItemDesc>This 75-round drum holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szItemDesc>
-		<szBRName>5.45x39mm Drum</szBRName>
-		<szBRDesc>This 75-round drum holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szBRDesc>
+		<szItemName>5.45x39mm Mag</szItemName>
+		<szLongItemName>5.45x39mm RPK-Mag</szLongItemName>
+		<szItemDesc>This 45-round mag holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szItemDesc>
+		<szBRName>5.45x39mm Mag</szBRName>
+		<szBRDesc>This 45-round mag holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>111</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>143</ubGraphicNum>
+		<ubGraphicNum>538</ubGraphicNum>
 		<ubWeight>15</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
-		<usPrice>375</usPrice>
+		<ubPerPocket>3</ubPerPocket>
+		<usPrice>225</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -14886,20 +14886,20 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>122</uiIndex>
-		<szItemName>5.45x39mm Drum HP</szItemName>
-		<szLongItemName>5.45x39mm Drum, HP</szLongItemName>
-		<szItemDesc>This 75-round drum contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szItemDesc>
-		<szBRName>5.45x39mm Drum, HP</szBRName>
-		<szBRDesc>This 75-round drum contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szBRDesc>
+		<szItemName>5.45x39mm Mag HP</szItemName>
+		<szLongItemName>5.45x39mm RPK-Mag, HP</szLongItemName>
+		<szItemDesc>This 45-round mag contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szItemDesc>
+		<szBRName>5.45x39mm Mag, HP</szBRName>
+		<szBRDesc>This 45-round mag contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>110</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>144</ubGraphicNum>
+		<ubGraphicNum>537</ubGraphicNum>
 		<ubWeight>15</ubWeight>
-		<ubPerPocket>1</ubPerPocket>
-		<usPrice>250</usPrice>
+		<ubPerPocket>3</ubPerPocket>
+		<usPrice>150</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -67346,20 +67346,20 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>552</uiIndex>
-		<szItemName>5.45x39mm Drum T</szItemName>
-		<szLongItemName>5.45x39mm Drum, Tracer</szLongItemName>
+		<szItemName>5.45x39mm Mag T</szItemName>
+		<szLongItemName>5.45x39mm RPK-Mag, Tracer</szLongItemName>
 		<szItemDesc>Tracer ammunition in 5.45mm caliber. In addition to the light show, tracer ammo adds a bonus to hit in burst and autofire modes.</szItemDesc>
-		<szBRName>5.45x39mm Drum, Tracer</szBRName>
-		<szBRDesc>Light up the night (or day) with a whopping 75-round drum of 5.45mm tracer ammo.</szBRDesc>
+		<szBRName>5.45x39mm Mag, Tracer</szBRName>
+		<szBRDesc>Light up the night (or day) with a whopping 45-round mag of 5.45mm tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>112</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
-		<ubGraphicNum>264</ubGraphicNum>
+		<ubGraphicNum>539</ubGraphicNum>
 		<ubWeight>15</ubWeight>
-		<ubPerPocket>2</ubPerPocket>
-		<usPrice>500</usPrice>
+		<ubPerPocket>3</ubPerPocket>
+		<usPrice>300</usPrice>
 		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
@@ -93820,32 +93820,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>769</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 769</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>C7CT</szItemName>
+		<szLongItemName>Diemaco C7CT</szLongItemName>
+		<szItemDesc>This is a DMR-version of the C7-rifle, with built-in bipod and sound suppressor.</szItemDesc>
+		<szBRName>Diemaco C7CT</szBRName>
+		<szBRDesc>The C7 "Custom Tactical" is a designated marksman rifle suitable for the spotter of a sniper/spotter-team. Sold with our rugged Battle Scope.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>769</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>281</ubGraphicNum>
+		<ubWeight>49</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>5880</usPrice>
+		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<bRepairEase>-1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -93855,12 +93855,12 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
-		<PercentNoiseReduction>0</PercentNoiseReduction>
-		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>0</Bipod>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>28</BR_ROF>
+		<PercentNoiseReduction>55</PercentNoiseReduction>
+		<HideMuzzleFlash>1</HideMuzzleFlash>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -93891,7 +93891,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1007</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
