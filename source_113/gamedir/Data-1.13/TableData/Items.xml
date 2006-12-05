@@ -69542,32 +69542,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>570</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 570</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.454 C S-Load</szItemName>
+		<szLongItemName>.454 C Speed Loader</szLongItemName>
+		<szItemDesc>This speed loader holds 5 rounds of .454 Casull ammunition, right for your handcannon.</szItemDesc>
+		<szBRName>.454 C S-Load</szBRName>
+		<szBRDesc>.454 Casull is a round developed for some truly large revolvers.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>282</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>531</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>25</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -69577,7 +69577,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -69664,32 +69664,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>571</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 571</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.454 C S-Load HP</szItemName>
+		<szLongItemName>.454 C Speed Loader HP</szLongItemName>
+		<szItemDesc>5 rounds of .454 Casull Hollow Point ammunition.</szItemDesc>
+		<szBRName>.454 C S-Load HP</szBRName>
+		<szBRDesc>.454 Casull Hollow Point ammunition, if you use your revolver for hunting.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>283</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>532</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>50</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -69699,7 +69699,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -69786,32 +69786,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>572</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 572</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.454 C S-Load AP</szItemName>
+		<szLongItemName>.454 C Speed Loader AP</szLongItemName>
+		<szItemDesc>5 rounds of .454 Casull Armor Piercing ammunition.</szItemDesc>
+		<szBRName>.454 C S-Load AP</szBRName>
+		<szBRDesc>.454 Casull Armor Piercers meet any need for self-defense ammo.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>284</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>533</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>75</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -69821,7 +69821,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -69908,32 +69908,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>573</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 573</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.454 C Cartridge</szItemName>
+		<szLongItemName>.454 C Cartridge</szLongItemName>
+		<szItemDesc>This is a single round of .454 Casull ammunition, usable for an oversized target-pistol.</szItemDesc>
+		<szBRName>.454 C Cartridge</szBRName>
+		<szBRDesc>A single .454 Casull cartridge.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>285</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>534</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>5</usPrice>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -69943,7 +69943,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -70030,32 +70030,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>574</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 574</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.454 C Cartridge HP</szItemName>
+		<szLongItemName>.454 C Cartridge HP</szLongItemName>
+		<szItemDesc>1 round of .454 Casull Hollow Point ammunition.</szItemDesc>
+		<szBRName>.454 C Cartridge HP</szBRName>
+		<szBRDesc>.454 Casull Hollow Point ammunition, for hunting game large enough not to be splattered by it.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>286</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>535</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>10</usPrice>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -70065,7 +70065,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -70152,32 +70152,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>575</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 575</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.454 C Cartridge AP</szItemName>
+		<szLongItemName>.454 C Cartridge AP</szLongItemName>
+		<szItemDesc>1 round of .454 Casull Armor Piercing ammunition.</szItemDesc>
+		<szBRName>.454 C Cartridge AP</szBRName>
+		<szBRDesc>A .454 Casull Armor Piercer, if you want to shock the rangemaster at your next silhouette-training.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>287</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>536</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>15</usPrice>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -70187,7 +70187,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>5</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -93821,9 +93821,9 @@
 	<ITEM>
 		<uiIndex>769</uiIndex>
 		<szItemName>C7CT</szItemName>
-		<szLongItemName>Diemaco C7CT</szLongItemName>
+		<szLongItemName>ColtCanada C7CT</szLongItemName>
 		<szItemDesc>This is a DMR-version of the C7-rifle, with built-in bipod and sound suppressor.</szItemDesc>
-		<szBRName>Diemaco C7CT</szBRName>
+		<szBRName>ColtCanada C7CT</szBRName>
 		<szBRDesc>The C7 "Custom Tactical" is a designated marksman rifle suitable for the spotter of a sniper/spotter-team. Sold with our rugged Battle Scope.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>769</ubClassIndex>
