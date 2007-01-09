@@ -88576,9 +88576,9 @@
 		<uiIndex>726</uiIndex>
 		<szItemName>AUG HBAR</szItemName>
 		<szLongItemName>Steyr AUG HBAR</szLongItemName>
-		<szItemDesc>A heavier barrel and extended box magazine transform the AUG into a hardy squad automatic. </szItemDesc>
+		<szItemDesc>A heavier barrel and integral bipod transform the AUG into a hardy squad automatic. </szItemDesc>
 		<szBRName>Steyr AUG HBAR</szBRName>
-		<szBRDesc>Otherwise very similar to the AUG, the HBAR features a heavier barrel and extended box magazine.</szBRDesc>
+		<szBRDesc>Otherwise very similar to the AUG, the HBAR features a heavier barrel and integral bipod.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>726</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -88614,7 +88614,7 @@
 		<BR_ROF>680</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>0</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
