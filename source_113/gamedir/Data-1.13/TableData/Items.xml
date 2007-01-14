@@ -57952,32 +57952,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>475</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 921</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.300 WM Mag HP</szItemName>
+		<szLongItemName>.300 WM Mag HP</szLongItemName>
+		<szItemDesc>A box-type magazine holding 5 .300 Winchester Magnum rounds with hollowpoint bullets.</szItemDesc>
+		<szBRName>.300 WM Mag HP</szBRName>
+		<szBRDesc>The .300 Winchester Magnum can be considered a standard hunting round, especially with expanding hollowpoint bullets.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>455</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>540</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>6</ubPerPocket>
+		<usPrice>30</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -57987,7 +57987,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -58074,32 +58074,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>476</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 921</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.300 WM Mag AP</szItemName>
+		<szLongItemName>.300 WM Mag AP</szLongItemName>
+		<szItemDesc>A box-type magazine holding 5 .300 Winchester Magnum rounds with armor-piercing bullets.</szItemDesc>
+		<szBRName>.300 WM Mag AP</szBRName>
+		<szBRDesc>The .300 Winchester Magnum can be considered a standard hunting round, though these bullets are for the deer with Kevlar vest.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>456</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>541</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>6</ubPerPocket>
+		<usPrice>40</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -58109,7 +58109,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>6</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -58196,32 +58196,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>477</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 921</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>7.92x57mm 5 HP</szItemName>
+		<szLongItemName>7.92x57mm Mauser 5 HP</szLongItemName>
+		<szItemDesc>Back in WW-II, this was the German Army's rifle ammunition. Today it is still considered on par with the .308 Winchester.</szItemDesc>
+		<szBRName>7.92x57mm 5 HP</szBRName>
+		<szBRDesc>Own a vintage Mauser Gewehr 98 or Karabiner 98k? We have the ammo for your old pal!</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>459</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>542</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>6</ubPerPocket>
+		<usPrice>25</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -58231,7 +58231,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>9</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -58318,32 +58318,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>478</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 921</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>7.92x57mm 5 AP</szItemName>
+		<szLongItemName>7.92x57mm Mauser 5 AP</szLongItemName>
+		<szItemDesc>The German Army's AP rifle ammunition in WW-II.</szItemDesc>
+		<szBRName>7.92x57mm 5 AP</szBRName>
+		<szBRDesc>Our AP ammo for your old Mauser Gewehr 98 or Kar 98k.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>460</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>543</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>6</ubPerPocket>
+		<usPrice>36</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -58353,7 +58353,7 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>9</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -58440,32 +58440,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>479</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 921</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>12.7mm Subsonic</szItemName>
+		<szLongItemName>12.7mm Subsonic</szLongItemName>
+		<szItemDesc>A five-round magazine of 12.7mm subsonic ammunition. This is the version with the highpower penetrator.</szItemDesc>
+		<szBRName>12.7mm Subsonic</szBRName>
+		<szBRDesc>Want to fire a .50 cal round without making noise? These babies are cutdown 12.7mm rounds to fit the Russian VSSK.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>463</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>544</ubGraphicNum>
+		<ubWeight>1</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>240</usPrice>
+		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -58475,10 +58475,10 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
-		<PercentNoiseReduction>0</PercentNoiseReduction>
+		<PercentNoiseReduction>80</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
@@ -91990,10 +91990,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>754</uiIndex>
-		<szItemName>MP-233</szItemName>
-		<szLongItemName>Baikal MP-233</szLongItemName>
+		<szItemName>MP-233B</szItemName>
+		<szLongItemName>Baikal MP-233B</szLongItemName>
 		<szItemDesc>Russian made over-and-under double barreled shotgun.</szItemDesc>
-		<szBRName>Baikal MP-233</szBRName>
+		<szBRName>Baikal MP-233B</szBRName>
 		<szBRDesc>One of the many finely produced sporting shotguns on the market from Baikal.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>754</ubClassIndex>
@@ -94308,44 +94308,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>773</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 773</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>KP M/31</szItemName>
+		<szLongItemName>KP M/31 Suomi</szLongItemName>
+		<szItemDesc>Designed by Aimo Lahti, this accurate if heavy SMG is a well-made, elementary blowback weapon. In appearance it is very similar to the German Bergmann MP34 and the Soviet PPD 1934G/38G and PPSh41 which it inspired.</szItemDesc>
+		<szBRName>KP M/31 Suomi</szBRName>
+		<szBRDesc>The Suomi was used with great sucess during the war of 1940 against the Soviet Union, where this SMG showed the importance of SMGs to modern warfare. Manufacture of the Suomi ceased in 1944, but Finland used it well into the 1990s, when finally it was replaced by assault rifles.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>773</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>279</ubGraphicNum>
+		<ubWeight>49</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>965</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>900</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -94430,47 +94430,47 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>774</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 774</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>VSSK</szItemName>
+		<szLongItemName>VSSK Vychlop</szLongItemName>
+		<szItemDesc>A very special sniper rifle that comes with integral silencer, integral bipod, and fires subsonic AP ammunition. </szItemDesc>
+		<szBRName>VSSK Vychlop</szBRName>
+		<szBRDesc>Quite new on the market, the Russian Vychlop (which means 'Exhaust') coughs up something more substantial (and more deadly) than carbon monoxide. Comes with integral bipod plus Battle Scope.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>774</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>285</ubGraphicNum>
+		<ubWeight>70</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>9583</usPrice>
+		<ubCoolness>10</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<bRepairEase>-2</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
-		<PercentNoiseReduction>0</PercentNoiseReduction>
-		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>0</Bipod>
+		<BR_ROF>24</BR_ROF>
+		<PercentNoiseReduction>80</PercentNoiseReduction>
+		<HideMuzzleFlash>1</HideMuzzleFlash>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -94501,7 +94501,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1007</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -94552,32 +94552,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>775</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 775</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>SPAS-12</szItemName>
+		<szLongItemName>SPAS-12</szLongItemName>
+		<szItemDesc>Designed as a police weapon from the ground up, it was introduced in 1979.</szItemDesc>
+		<szBRName>SPAS-12</szBRName>
+		<szBRDesc>A semi-automatic shotgun designed for police use and Hollywood action movies. For lighter loads and special ammunition switch to pump-action.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>775</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>286</ubGraphicNum>
+		<ubWeight>44</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<usPrice>1547</usPrice>
+		<ubCoolness>4</ubCoolness>
+		<bReliability>1</bReliability>
+		<bRepairEase>-1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -94587,14 +94587,14 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>3</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>24</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
+		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -94607,7 +94607,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
