@@ -2879,7 +2879,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1030</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -40455,7 +40455,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1030</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -122492,9 +122492,9 @@
 		<uiIndex>1004</uiIndex>
 		<szItemName>Reflex Scope</szItemName>
 		<szLongItemName>Reflex Scope</szLongItemName>
-		<szItemDesc>Reflex advanced combat gun scope with 4x magnification, integral rear ghost ring aperture yellow center illumination for close-combat sighting.</szItemDesc>
+		<szItemDesc>Advanced combat gun scope with 4x magnification, an additional Reflex Sight has been mounted atop the ocular for faster target acquisition.</szItemDesc>
 		<szBRName>Reflex Scope</szBRName>
-		<szBRDesc>Reflex advanced combat gun scope with 4x magnification, integral rear ghost ring aperture yellow center illumination for close-combat sighting.  Includes flat top adapter, backup iron sights and dust cover.</szBRDesc>
+		<szBRDesc>Reflex advanced combat gun scope with 4x magnification, adapter-mounted rear holosight for close-combat sighting.  Includes flat top adapter, backup iron sights and dust cover.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -125637,6 +125637,128 @@
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>10</PercentTunnelVision>
+		<ThermalOptics>0</ThermalOptics>
+		<GasMask>0</GasMask>
+		<Alcohol>0</Alcohol>
+		<Hardware>0</Hardware>
+		<Medical>0</Medical>
+		<CamouflageKit>0</CamouflageKit>
+		<LocksmithKit>0</LocksmithKit>
+		<Toolkit>0</Toolkit>
+		<FirstAidKit>0</FirstAidKit>
+		<MedicalKit>0</MedicalKit>
+		<WireCutters>0</WireCutters>
+		<Canteen>0</Canteen>
+		<GasCan>0</GasCan>
+		<Marbles>0</Marbles>
+		<CanAndString>0</CanAndString>
+		<Jar>0</Jar>
+		<XRay>0</XRay>
+		<Batteries>0</Batteries>
+		<NeedsBatteries>0</NeedsBatteries>
+		<ContainsLiquid>0</ContainsLiquid>
+		<MetalDetector>0</MetalDetector>
+		<FingerPrintID>0</FingerPrintID>
+	</ITEM>
+	<ITEM>
+		<uiIndex>1030</uiIndex>
+		<szItemName>Combat Optics</szItemName>
+		<szLongItemName>Combat Optics</szLongItemName>
+		<szItemDesc>Combat gun scope with 4x magnification.</szItemDesc>
+		<szBRName>Combat Optics</szBRName>
+		<szBRDesc>A combat gun scope with 4x magnification, including two-piece adapter-mount for ocular-mounted accessories.</szBRDesc>
+		<usItemClass>268435456</usItemClass>
+		<ubClassIndex>0</ubClassIndex>
+		<ubCursor>0</ubCursor>
+		<bSoundType>0</bSoundType>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>545</ubGraphicNum>
+		<ubWeight>3</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>500</usPrice>
+		<ubCoolness>6</ubCoolness>
+		<bReliability>0</bReliability>
+		<bRepairEase>-3</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>0</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>0</ShowStatus>
+		<HiddenAddon>0</HiddenAddon>
+		<TwoHanded>0</TwoHanded>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>1</Attachment>
+		<HiddenAttachment>0</HiddenAttachment>
+		<BigGunList>1</BigGunList>
+		<SciFi>0</SciFi>
+		<NotInEditor>0</NotInEditor>
+		<DefaultUndroppable>0</DefaultUndroppable>
+		<Unaerodynamic>0</Unaerodynamic>
+		<Electronic>1</Electronic>
+		<Inseparable>0</Inseparable>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>0</BR_ROF>
+		<PercentNoiseReduction>0</PercentNoiseReduction>
+		<HideMuzzleFlash>0</HideMuzzleFlash>
+		<Bipod>0</Bipod>
+		<RangeBonus>0</RangeBonus>
+		<ToHitBonus>0</ToHitBonus>
+		<BestLaserRange>0</BestLaserRange>
+		<AimBonus>10</AimBonus>
+		<MinRangeForAimBonus>20</MinRangeForAimBonus>
+		<MagSizeBonus>0</MagSizeBonus>
+		<RateOfFireBonus>0</RateOfFireBonus>
+		<BulletSpeedBonus>0</BulletSpeedBonus>
+		<BurstSizeBonus>0</BurstSizeBonus>
+		<BurstToHitBonus>0</BurstToHitBonus>
+		<AutoFireToHitBonus>0</AutoFireToHitBonus>
+		<APBonus>0</APBonus>
+		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
+		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
+		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
+		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
+		<DamageBonus>0</DamageBonus>
+		<MeleeDamageBonus>0</MeleeDamageBonus>
+		<GrenadeLauncher>0</GrenadeLauncher>
+		<Duckbill>0</Duckbill>
+		<GLGrenade>0</GLGrenade>
+		<Mine>0</Mine>
+		<Mortar>0</Mortar>
+		<RocketLauncher>0</RocketLauncher>
+		<SingleShotRocketLauncher>0</SingleShotRocketLauncher>
+		<DiscardedLauncherItem>0</DiscardedLauncherItem>
+		<RocketRifle>0</RocketRifle>
+		<Cannon>0</Cannon>
+		<DefaultAttachment>0</DefaultAttachment>
+		<BrassKnuckles>0</BrassKnuckles>
+		<Crowbar>0</Crowbar>
+		<BloodiedItem>0</BloodiedItem>
+		<Rock>0</Rock>
+		<CamoBonus>0</CamoBonus>
+		<UrbanCamoBonus>0</UrbanCamoBonus>
+		<DesertCamoBonus>0</DesertCamoBonus>
+		<SnowCamoBonus>0</SnowCamoBonus>
+		<StealthBonus>0</StealthBonus>
+		<FlakJacket>0</FlakJacket>
+		<LeatherJacket>0</LeatherJacket>
+		<Detonator>0</Detonator>
+		<RemoteDetonator>0</RemoteDetonator>
+		<RemoteTrigger>0</RemoteTrigger>
+		<LockBomb>0</LockBomb>
+		<Flare>0</Flare>
+		<RobotRemoteControl>0</RobotRemoteControl>
+		<Walkman>0</Walkman>
+		<HearingRangeBonus>0</HearingRangeBonus>
+		<VisionRangeBonus>20</VisionRangeBonus>
+		<NightVisionRangeBonus>0</NightVisionRangeBonus>
+		<DayVisionRangeBonus>0</DayVisionRangeBonus>
+		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
+		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
+		<PercentTunnelVision>20</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
