@@ -112248,7 +112248,7 @@
 		<szBRName>M203 Colt Launcher System</szBRName>
 		<szBRDesc>After the success the HK69 grenade pistol had with the Special Forces community, Colt decided to issue a standalone grenade launcher as well.</szBRDesc>
 		<usItemClass>16</usItemClass>
-		<ubClassIndex>40</ubClassIndex>
+		<ubClassIndex>920</ubClassIndex>
 		<ubCursor>20</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
