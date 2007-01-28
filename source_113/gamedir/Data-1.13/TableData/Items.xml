@@ -89743,7 +89743,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>208</DefaultAttachment>
+		<DefaultAttachment>1000</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -122004,9 +122004,9 @@
 		<uiIndex>1000</uiIndex>
 		<szItemName>PSO-P</szItemName>
 		<szLongItemName>PSO-P Scope</szLongItemName>
-		<szItemDesc>Better than the PSO-1, this scope is often used on Russian DMRs and snipr rifles.</szItemDesc>
+		<szItemDesc>Better than the PSO-1, this scope is often used on Russian DMRs and sniper rifles.</szItemDesc>
 		<szBRName>PSO-P Scope</szBRName>
-		<szBRDesc>If you have an older style Russian rifle and need a highpower scope, than this one will be it.</szBRDesc>
+		<szBRDesc>If you have an older style Russian rifle and need a highpower scope, than this is your best choice.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
