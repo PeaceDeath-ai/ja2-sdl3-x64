@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Mit XMLSpy v2006 rel. 3 sp1 bearbeitet (http://www.altova.com) von Tobias Ruh (privat) -->
 <ITEMLIST xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 	<ITEM>
 		<uiIndex>0</uiIndex>
@@ -25378,11 +25379,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>208</uiIndex>
-		<szItemName>Sniper Scope</szItemName>
-		<szLongItemName>Sniper Scope</szLongItemName>
+		<szItemName>Scope-5</szItemName>
+		<szLongItemName>S&amp;B Police Marksman II, Scope-5</szLongItemName>
 		<szItemDesc>A large scope, too big to fit on most assault rifles and carbines.  Hmmm, maybe it would fit on a sniper rifle?</szItemDesc>
-		<szBRName>Sniper Scope</szBRName>
-		<szBRDesc>Dramatically improve your targeting accuracy with this extremely versatile sniper scope. You'll quickly appreciate this scope's accurate windage adjustment, range-finder precision scale, and coated optics.</szBRDesc>
+		<szBRName>S&amp;B Police Marksman II</szBRName>
+		<szBRDesc>Improve your targeting accuracy with this extremely versatile SCHMIDT &amp; BENDER sniper scope. You'll quickly appreciate this scope's 12x magnification, accurate windage adjustment, range-finder precision scale, and coated optics.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -41239,9 +41240,9 @@
 	<ITEM>
 		<uiIndex>338</uiIndex>
 		<szItemName>Grach</szItemName>
-		<szLongItemName>MP-443 Grach</szLongItemName>
+		<szLongItemName>MR-443 Grach</szLongItemName>
 		<szItemDesc>The PYa (Pistolet Yarygina - codenamed Grach) was developed for the Russian Army in the early 1990s.  A conservative, but well balanced and sturdy weapon.</szItemDesc>
-		<szBRName>MP-443 Grach</szBRName>
+		<szBRName>MR-443 Grach</szBRName>
 		<szBRDesc>The PYa (Pistolet Yarygina - codenamed Grach) was developed for the Russian Army in the early 1990s.  A conservative, but well balanced and sturdy pistol, with adequate accuracy and decent firepower.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>338</ubClassIndex>
@@ -41361,10 +41362,10 @@
 	<ITEM>
 		<uiIndex>339</uiIndex>
 		<szItemName>Viking</szItemName>
-		<szLongItemName>MP-446 Viking</szLongItemName>
-		<szItemDesc>The MP-446 Viking is a sporting derivative of the MP-443 Grach pistol.</szItemDesc>
-		<szBRName>MP-446 Viking</szBRName>
-		<szBRDesc>The MP-446 Viking is a sporting derivative of the MP-443 Grach pistol.  It's similar in design, but its frame is made from advanced composites to reduce wear and tear.</szBRDesc>
+		<szLongItemName>MR-446 Viking</szLongItemName>
+		<szItemDesc>The MR-446 Viking is a sporting derivative of the MR-443 Grach pistol.</szItemDesc>
+		<szBRName>MR-446 Viking</szBRName>
+		<szBRDesc>The MR-446 Viking is a sporting derivative of the MR-443 Grach pistol.  It's similar in design, but its frame is made from advanced composites to reduce wear and tear.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>339</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -81620,11 +81621,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>669</uiIndex>
-		<szItemName>MG43</szItemName>
-		<szLongItemName>HK MG43</szLongItemName>
-		<szItemDesc>The newest LMG from HK is gas-operated, belt-fed, and air-cooled.  An integral bipod and RIS rails give you lots of room for addons.</szItemDesc>
-		<szBRName>HK MG43</szBRName>
-		<szBRDesc>HK is at it again; this time with a new LMG that continues HK's long standing tradition of fine weaponry.  Comes standard with integral bipod.</szBRDesc>
+		<szItemName>MG4</szItemName>
+		<szLongItemName>HK MG4 (MG43)</szLongItemName>
+		<szItemDesc>The latest LMG from HK is gas-operated, belt-fed, and air-cooled.  An integral bipod and RIS rails give you lots of room for addons.</szItemDesc>
+		<szBRName>HK MG4</szBRName>
+		<szBRDesc>First shown in 2001 in London, the all-new MG4 continues HK's long standing tradition of fine weaponry. Comes standard with integral bipod. Since 2006 it's introduced in the Bundeswehr (German Army).</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>669</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -81742,10 +81743,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>670</uiIndex>
-		<szItemName>Mk 23 SOCOM</szItemName>
-		<szLongItemName>HK Mk 23 SOCOM</szLongItemName>
+		<szItemName>MK23 SOCOM</szItemName>
+		<szLongItemName>HK Mark 23 SOCOM</szLongItemName>
 		<szItemDesc>A large pistol designed to meet the exacting requirements of the US Special Operations Command.</szItemDesc>
-		<szBRName>HK Mk 23 SOCOM</szBRName>
+		<szBRName>HK MK23 SOCOM</szBRName>
 		<szBRDesc>A large pistol designed to meet the exacting requirements of the US Special Operations Command.  If it's good enough for SOCOM, it's good enough for you!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>670</ubClassIndex>
@@ -81864,10 +81865,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>671</uiIndex>
-		<szItemName>MP5/10A3</szItemName>
-		<szLongItemName>HK MP5/10A3</szLongItemName>
+		<szItemName>MP5/10</szItemName>
+		<szLongItemName>HK MP5/10</szLongItemName>
 		<szItemDesc>This is yet another version of the tried and true MP5, by H&amp;K. Chambered in 10mm, it's a compromise between extreme controlability and increased firepower.</szItemDesc>
-		<szBRName>HK MP5/10A3</szBRName>
+		<szBRName>HK MP5/10</szBRName>
 		<szBRDesc>The MP5A2's bigger, badder brother. Bringing the impressive 10mm cartridge to bear, this SMG bridges the gap between an MP5 and the UMP-45, and is choice in CQB!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>671</ubClassIndex>
@@ -122490,11 +122491,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1004</uiIndex>
-		<szItemName>Reflex Scope</szItemName>
-		<szLongItemName>Reflex Scope</szLongItemName>
-		<szItemDesc>Advanced combat gun scope with 4x magnification, an additional Reflex Sight has been mounted atop the ocular for faster target acquisition.</szItemDesc>
-		<szBRName>Reflex Scope</szBRName>
-		<szBRDesc>Reflex advanced combat gun scope with 4x magnification, adapter-mounted rear holosight for close-combat sighting.  Includes flat top adapter, backup iron sights and dust cover.</szBRDesc>
+		<szItemName>Scope-3</szItemName>
+		<szLongItemName>Trijicon ACOG-Combo, Scope-3</szLongItemName>
+		<szItemDesc>TRIJICON Advanced combat optical gunscope with 4x magnification, an additional DOCTER Reflex Sight has been mounted atop the ocular for faster target acquisition.</szItemDesc>
+		<szBRName>ACOG-Combo</szBRName>
+		<szBRDesc>TRIJICON Advanced combat optical gunscope with 4x magnification, an additional DOCTER Reflex Sight has been mounted atop the ocular for faster target acquisition.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -122613,9 +122614,9 @@
 	<ITEM>
 		<uiIndex>1005</uiIndex>
 		<szItemName>LAM-200</szItemName>
-		<szLongItemName>LAM-200</szLongItemName>
+		<szLongItemName>Insight LAM-200</szLongItemName>
 		<szItemDesc>When a standard laser sight isn't enough, the LAM-200 adds Infrared to increase nighttime visibility.</szItemDesc>
-		<szBRName>LAM-200</szBRName>
+		<szBRName>Insight LAM-200</szBRName>
 		<szBRDesc>The LAM-200 is a combination of Laser, IR-Laser, visible Combat-Light and IR-Combat-Light.  Essential for night operations specialists.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
@@ -122735,7 +122736,7 @@
 	<ITEM>
 		<uiIndex>1006</uiIndex>
 		<szItemName>Reflex Sight</szItemName>
-		<szLongItemName>Reflex Sight</szLongItemName>
+		<szLongItemName>DOCTER Reflex Sight</szLongItemName>
 		<szItemDesc>This reflex dual-illuminated advanced combat gun sight is the new standard for instant any-light shooting accuracy.</szItemDesc>
 		<szBRName>Reflex Sight</szBRName>
 		<szBRDesc>This reflex dual-illuminated advanced combat gun sight is the new standard for instant any-light shooting accuracy.  It gives you maximum accuracy and true-to-life targeting, instantly.</szBRDesc>
@@ -122856,10 +122857,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1007</uiIndex>
-		<szItemName>Battle Scope</szItemName>
-		<szLongItemName>Battle Scope</szLongItemName>
-		<szItemDesc>This scope that can be attached to most rifles, significantly improves targeting with its accurate windage adjustment, range-finder precision scale, and its coated optics.</szItemDesc>
-		<szBRName>Battle Scope</szBRName>
+		<szItemName>Scope-4</szItemName>
+		<szLongItemName>Leupold Mark 4 MR/T, Scope-4</szLongItemName>
+		<szItemDesc>Now, with the new LEUPOLD Mark 4 MR/T and its nearly 5 inches of eye relief, you can give that same performance to a bolt-action rifle, AR-10, FAL, G3, SCAR-H, or M-14 serving in the Designated Marksman role.</szItemDesc>
+		<szBRName>Leupold Mark 4 MR/T</szBRName>
 		<szBRDesc>Dramatically improve your targeting accuracy with this extremely versatile battle scope. Attachable to most rifles, you'll quickly appreciate this scope's accurate windage adjustment, a range-finder precision scale, and coated optics.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
@@ -125540,10 +125541,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1029</uiIndex>
-		<szItemName>Small Scope</szItemName>
-		<szLongItemName>Small Scope</szLongItemName>
+		<szItemName>Scope-1</szItemName>
+		<szLongItemName>Leupold FX-II, Scope-1</szLongItemName>
 		<szItemDesc>This type of scope is often found built-in on modern assault rifles, though it will fit a revolver, shotgun, or SMG as well.</szItemDesc>
-		<szBRName>Small Scope</szBRName>
+		<szBRName>Leupold FX-II</szBRName>
 		<szBRDesc>A small scope for mounting onto shortranged guns like revolvers or shotguns. Optional mounts for a few autoloaders available. Usable as a replacement for damaged assault rifle optics.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
@@ -125662,10 +125663,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1030</uiIndex>
-		<szItemName>Combat Optics</szItemName>
-		<szLongItemName>Combat Optics</szLongItemName>
+		<szItemName>Scope-2</szItemName>
+		<szLongItemName>S&amp;B CQB Short Dot, Scope-2</szLongItemName>
 		<szItemDesc>Combat gun scope with 4x magnification.</szItemDesc>
-		<szBRName>Combat Optics</szBRName>
+		<szBRName>S&amp;B CQB Short Dot</szBRName>
 		<szBRDesc>A combat gun scope with 4x magnification, including two-piece adapter-mount for ocular-mounted accessories.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
