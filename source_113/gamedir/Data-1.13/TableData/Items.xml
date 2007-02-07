@@ -24305,7 +24305,7 @@
 		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
+		<TwoHanded>1</TwoHanded>
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
@@ -24427,7 +24427,7 @@
 		<Sinks>1</Sinks>
 		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
+		<TwoHanded>1</TwoHanded>
 		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
@@ -81621,11 +81621,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>669</uiIndex>
-		<szItemName>MG4</szItemName>
-		<szLongItemName>HK MG4 (MG43)</szLongItemName>
+		<szItemName>MG43</szItemName>
+		<szLongItemName>HK MG43</szLongItemName>
 		<szItemDesc>The latest LMG from HK is gas-operated, belt-fed, and air-cooled.  An integral bipod and RIS rails give you lots of room for addons.</szItemDesc>
-		<szBRName>HK MG4</szBRName>
-		<szBRDesc>First shown in 2001 in London, the all-new MG4 continues HK's long standing tradition of fine weaponry. Comes standard with integral bipod. Since 2006 it's introduced in the Bundeswehr (German Army).</szBRDesc>
+		<szBRName>HK MG43</szBRName>
+		<szBRDesc>First shown in 2001 in London, the all-new MG43 continues HK's long standing tradition of fine weaponry. Comes standard with integral bipod. Since 2006 it's introduced in the Bundeswehr (German Army) as the MG4.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>669</ubClassIndex>
 		<ubCursor>3</ubCursor>
