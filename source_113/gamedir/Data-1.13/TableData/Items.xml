@@ -25379,11 +25379,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>208</uiIndex>
-		<szItemName>Scope-5</szItemName>
-		<szLongItemName>S&amp;B Police Marksman II, Scope-5</szLongItemName>
+		<szItemName>Scope 10x</szItemName>
+		<szLongItemName>Sniper Scope, 10x</szLongItemName>
 		<szItemDesc>A large scope, too big to fit on most assault rifles and carbines.  Hmmm, maybe it would fit on a sniper rifle?</szItemDesc>
-		<szBRName>S&amp;B Police Marksman II</szBRName>
-		<szBRDesc>Improve your targeting accuracy with this extremely versatile SCHMIDT &amp; BENDER sniper scope. You'll quickly appreciate this scope's 12x magnification, accurate windage adjustment, range-finder precision scale, and coated optics.</szBRDesc>
+		<szBRName>Sniper Scope, Mag.10x</szBRName>
+		<szBRDesc>Dramatically improve your targeting accuracy with this extremely versatile sniper scope. You'll quickly appreciate this scope's accurate windage adjustment, range-finder precision scale, and coated optics.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -81865,10 +81865,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>671</uiIndex>
-		<szItemName>MP5/10</szItemName>
-		<szLongItemName>HK MP5/10</szLongItemName>
+		<szItemName>MP5/10A3</szItemName>
+		<szLongItemName>HK MP5/10A3</szLongItemName>
 		<szItemDesc>This is yet another version of the tried and true MP5, by H&amp;K. Chambered in 10mm, it's a compromise between extreme controlability and increased firepower.</szItemDesc>
-		<szBRName>HK MP5/10</szBRName>
+		<szBRName>HK MP5/10A3</szBRName>
 		<szBRDesc>The MP5A2's bigger, badder brother. Bringing the impressive 10mm cartridge to bear, this SMG bridges the gap between an MP5 and the UMP-45, and is choice in CQB!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>671</ubClassIndex>
@@ -122491,11 +122491,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1004</uiIndex>
-		<szItemName>Scope-3</szItemName>
-		<szLongItemName>Trijicon ACOG-Combo, Scope-3</szLongItemName>
-		<szItemDesc>TRIJICON Advanced combat optical gunscope with 4x magnification, an additional DOCTER Reflex Sight has been mounted atop the ocular for faster target acquisition.</szItemDesc>
-		<szBRName>ACOG-Combo</szBRName>
-		<szBRDesc>TRIJICON Advanced combat optical gunscope with 4x magnification, an additional DOCTER Reflex Sight has been mounted atop the ocular for faster target acquisition.</szBRDesc>
+		<szItemName>Scope 4xC</szItemName>
+		<szLongItemName>ACOG Combo, 4x</szLongItemName>
+		<szItemDesc>Trijicon Advanced Combat Optical Gunscope with 4x magnification, an additional DOCTER Reflex Sight has been mounted atop the eyepiece for faster target acquisition.</szItemDesc>
+		<szBRName>ACOG-Combo, Mag.4x</szBRName>
+		<szBRDesc>Trijicon Advanced Combat Gunscope with 4x magnification, adapter-mounted rear holosight for close-combat sighting.  Includes flat top adapter, backup iron sights and dust cover.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -122857,10 +122857,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1007</uiIndex>
-		<szItemName>Scope-4</szItemName>
-		<szLongItemName>Leupold Mark 4 MR/T, Scope-4</szLongItemName>
-		<szItemDesc>Now, with the new LEUPOLD Mark 4 MR/T and its nearly 5 inches of eye relief, you can give that same performance to a bolt-action rifle, AR-10, FAL, G3, SCAR-H, or M-14 serving in the Designated Marksman role.</szItemDesc>
-		<szBRName>Leupold Mark 4 MR/T</szBRName>
+		<szItemName>Scope 7x</szItemName>
+		<szLongItemName>Battle Scope, 7x</szLongItemName>
+		<szItemDesc>With this scope you can give precision performance to a bolt-action rifle, AR-10, FAL, G3, SCAR-H, or M-14 serving in the Designated Marksman role.</szItemDesc>
+		<szBRName>Battle Scope, Mag.7x</szBRName>
 		<szBRDesc>Dramatically improve your targeting accuracy with this extremely versatile battle scope. Attachable to most rifles, you'll quickly appreciate this scope's accurate windage adjustment, a range-finder precision scale, and coated optics.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
@@ -125541,10 +125541,10 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1029</uiIndex>
-		<szItemName>Scope-1</szItemName>
-		<szLongItemName>Leupold FX-II, Scope-1</szLongItemName>
+		<szItemName>Scope 2x</szItemName>
+		<szLongItemName>Small Scope, 2x</szLongItemName>
 		<szItemDesc>This type of scope is often found built-in on modern assault rifles, though it will fit a revolver, shotgun, or SMG as well.</szItemDesc>
-		<szBRName>Leupold FX-II</szBRName>
+		<szBRName>Small Scope, Mag.2x</szBRName>
 		<szBRDesc>A small scope for mounting onto shortranged guns like revolvers or shotguns. Optional mounts for a few autoloaders available. Usable as a replacement for damaged assault rifle optics.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
@@ -125663,11 +125663,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>1030</uiIndex>
-		<szItemName>Scope-2</szItemName>
-		<szLongItemName>S&amp;B CQB Short Dot, Scope-2</szLongItemName>
+		<szItemName>Scope 4x</szItemName>
+		<szLongItemName>ACOG, 4x</szLongItemName>
 		<szItemDesc>Combat gun scope with 4x magnification.</szItemDesc>
-		<szBRName>S&amp;B CQB Short Dot</szBRName>
-		<szBRDesc>A combat gun scope with 4x magnification, including two-piece adapter-mount for ocular-mounted accessories.</szBRDesc>
+		<szBRName>ACOG, Mag.4x</szBRName>
+		<szBRDesc>A combat gun scope with 4x magnification, including two-piece adapter-mount for eyepiece-mounted accessories.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
