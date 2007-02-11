@@ -52465,7 +52465,7 @@
 		<uiIndex>430</uiIndex>
 		<szItemName>5.56mm Mag 30 T</szItemName>
 		<szLongItemName>5.56x45mm Mag, 30 Tracer</szLongItemName>
-		<szItemDesc>Burst fire dosen't have to be a guessing game anymore with 30 rounds of tracer ammo.</szItemDesc>
+		<szItemDesc>Burst fire doesn't have to be a guessing game anymore with 30 rounds of tracer ammo.</szItemDesc>
 		<szBRName>5.56x45mm Mag 30 Tracer</szBRName>
 		<szBRDesc>Tracer ammo ensures putting those shots on target when it counts.</szBRDesc>
 		<usItemClass>1024</usItemClass>
@@ -65155,7 +65155,7 @@
 		<szLongItemName>10mm Magazine, AET</szLongItemName>
 		<szItemDesc>The pinnacle of terminal ballistics combines armor defeating capability with the punch of a hollow point bullet in one small deadly package.</szItemDesc>
 		<szBRName>10mm Mag AET</szBRName>
-		<szBRDesc>10mm AET dosen't brake for armor or tough organic matter. Burn down the burliest opponent regardless of ballistic armor.</szBRDesc>
+		<szBRDesc>10mm AET doesn't brake for armor or tough organic matter. Burn down the burliest opponent regardless of ballistic armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>380</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -65521,7 +65521,7 @@
 		<szLongItemName>10mm Magazine, Depleted Uranium</szLongItemName>
 		<szItemDesc>ade from depleted radioactive matter, these bullets will blast through armor with resultant fallout damage.</szItemDesc>
 		<szBRName>10mm Mag D-U</szBRName>
-		<szBRDesc>If a bad case of lead poisoning dosen't slow the target down, radiation poisoning surely will.</szBRDesc>
+		<szBRDesc>If a bad case of lead poisoning doesn't slow the target down, radiation poisoning surely will.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>383</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -71007,42 +71007,42 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>582</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 582</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>.50 AE Mag HP</szItemName>
+		<szLongItemName>.50 Action Express Mag HP</szLongItemName>
+		<szItemDesc>The already strong .50 AE is even more effective against unarmored targets with these hollowpoint bullets.</szItemDesc>
+		<szBRName>.50 Action Express Mag HP</szBRName>
+		<szBRDesc>Hollowpoint bullets for your .50 AE handcannon. Probably better used for target-practice, if you shoot anything living with these, there will not be much left of it.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>423</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>557</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>36</usPrice>
 		<ubCoolness>0</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>7</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -84309,7 +84309,7 @@
 		<szLongItemName>Micro Galil</szLongItemName>
 		<szItemDesc>Known throughout the middle east as the MAR Tactical, the Micro Galil is IMI's latest and most compact entry in the Galil family of assault weapons.</szItemDesc>
 		<szBRName>Micro Galil</szBRName>
-		<szBRDesc>A redesigned version of Galil MAR, with a completely new, thicker and much better protecting hand guard, a coal-fibre folding stock instead of a steel one, and an extra standard rail.</szBRDesc>
+		<szBRDesc>A redesigned version of Galil MAR, with a completely new, thicker and much better protecting hand guard, a carbon-fibre folding stock instead of a steel one, and an extra standard rail.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>691</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -95163,44 +95163,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>780</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 780</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>SA-24</szItemName>
+		<szLongItemName>SA-24</szLongItemName>
+		<szItemDesc>In production from 1949-1968, this Czech SMG has been liberally supplied to revolutionaries all over the world.</szItemDesc>
+		<szBRName>SA-24</szBRName>
+		<szBRDesc>An older Czech SMG that fires the Russian 7.62x25mm cartridge. It is claimed that it will also fire the 7.63 Mauser pistol cartridge.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>780</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>293</ubGraphicNum>
+		<ubWeight>35</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>940</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<bRepairEase>1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>2</BR_UsedInventory>
+		<BR_ROF>650</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -95285,44 +95285,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>781</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 781</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>SAR 21</szItemName>
+		<szLongItemName>SAR 21</szLongItemName>
+		<szItemDesc>This version of the SAR 21 has Picatinny rails instead of a fixed optical sight and built-in laser aiming device, so you can choose how to equip it.</szItemDesc>
+		<szBRName>SAR 21</szBRName>
+		<szBRDesc>This version of the SAR 21 bullpup assault rifle has several attachment points and is considered more versatile compared to the standard model.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>781</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>294</ubGraphicNum>
+		<ubWeight>39</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>1680</usPrice>
+		<ubCoolness>5</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<bRepairEase>-1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>550</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -95407,49 +95407,49 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>782</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 782</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>SR-47</szItemName>
+		<szLongItemName>KAC SR-47</szLongItemName>
+		<szItemDesc>Developed for Special Forces to enable using battlefield pick-up magazines, this gun is essentially a M4 chambered for 7.62x39mm.</szItemDesc>
+		<szBRName>KAC SR-47</szBRName>
+		<szBRDesc>If the Russians make some of their guns in NATO calibers, we can do it the other way around. Developed for tunnel-fighting and using AK-47 magazines, this 7.62x39mm M4-variant comes with a sound suppressor. Only very few available..</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>782</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>291</ubGraphicNum>
+		<ubWeight>35</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
+		<usPrice>1640</usPrice>
+		<ubCoolness>5</ubCoolness>
+		<bReliability>-1</bReliability>
 		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_ROF>650</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
+		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -95462,7 +95462,7 @@
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -95478,7 +95478,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1012</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
