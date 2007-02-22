@@ -52589,7 +52589,7 @@
 		<szLongItemName>5.56x45mm Mag, 30 Match</szLongItemName>
 		<szItemDesc>This match grade ammo will add extra range to your 5.56mm assault rifle.</szItemDesc>
 		<szBRName>5.56x45mm Mag 30 Match</szBRName>
-		<szBRDesc>Close only counts with horseshoes and hand-grenades, for an extra edge load up on match ammuntion.</szBRDesc>
+		<szBRDesc>Close only counts with horseshoes and hand-grenades, for an extra edge load up on match ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
 		<ubClassIndex>193</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -71129,32 +71129,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>583</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 583</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>7.62x39mm 10 M</szItemName>
+		<szLongItemName>7.62x39mm Mag, 10 Match</szLongItemName>
+		<szItemDesc>A 10-round magazine of 7.62x39mm Match ammunition for precision shooting.</szItemDesc>
+		<szBRName>7.62x39mm 10 Match</szBRName>
+		<szBRDesc>Scarce and hard to come by, this Match ammo will change your SKS into a Designated Marksman rifle.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>265</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>558</ubGraphicNum>
+		<ubWeight>3</ubWeight>
+		<ubPerPocket>6</ubPerPocket>
+		<usPrice>120</usPrice>
+		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -71164,13 +71164,13 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
-		<RangeBonus>0</RangeBonus>
+		<RangeBonus>100</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
@@ -71251,32 +71251,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>584</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 584</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>7.62x39mm 30 M</szItemName>
+		<szLongItemName>7.62x39mm Mag, 30 Match</szLongItemName>
+		<szItemDesc>30 rounds of Match-grade ammunition.</szItemDesc>
+		<szBRName>7.62x39mm 30 Match</szBRName>
+		<szBRDesc>Bullets shaped for less air-drag and newly formulated powder make for a straightened ballistic curve and effect greater range.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>266</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>559</ubGraphicNum>
+		<ubWeight>9</ubWeight>
+		<ubPerPocket>4</ubPerPocket>
+		<usPrice>360</usPrice>
+		<ubCoolness>6</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -71286,13 +71286,13 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
-		<RangeBonus>0</RangeBonus>
+		<RangeBonus>100</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
@@ -71373,35 +71373,35 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>585</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 585</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>7.62x39mm Drum M</szItemName>
+		<szLongItemName>7.62x39mm Drum Match</szLongItemName>
+		<szItemDesc>Someone took an empty ammo drum and filled it with Match ammo.</szItemDesc>
+		<szBRName>7.62x39mm Drum Match</szBRName>
+		<szBRDesc>Not sold by BR.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>267</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>560</ubGraphicNum>
+		<ubWeight>30</ubWeight>
+		<ubPerPocket>2</ubPerPocket>
+		<usPrice>1200</usPrice>
+		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>1</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
@@ -71414,7 +71414,7 @@
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
-		<RangeBonus>0</RangeBonus>
+		<RangeBonus>100</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
@@ -73950,8 +73950,8 @@
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>2630</usPrice>
 		<ubCoolness>4</ubCoolness>
-		<bReliability>1</bReliability>
-		<bRepairEase>1</bRepairEase>
+		<bReliability>4</bReliability>
+		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
@@ -74072,8 +74072,8 @@
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>3140</usPrice>
 		<ubCoolness>5</ubCoolness>
-		<bReliability>2</bReliability>
-		<bRepairEase>1</bRepairEase>
+		<bReliability>4</bReliability>
+		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
@@ -74194,8 +74194,8 @@
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>2520</usPrice>
 		<ubCoolness>4</ubCoolness>
-		<bReliability>1</bReliability>
-		<bRepairEase>1</bRepairEase>
+		<bReliability>4</bReliability>
+		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
@@ -74316,7 +74316,7 @@
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>2560</usPrice>
 		<ubCoolness>5</ubCoolness>
-		<bReliability>1</bReliability>
+		<bReliability>4</bReliability>
 		<bRepairEase>-1</bRepairEase>
 		<Damageable>1</Damageable>
 		<Repairable>1</Repairable>
@@ -74438,8 +74438,8 @@
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>3050</usPrice>
 		<ubCoolness>5</ubCoolness>
-		<bReliability>1</bReliability>
-		<bRepairEase>1</bRepairEase>
+		<bReliability>4</bReliability>
+		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
@@ -74560,8 +74560,8 @@
 		<ubPerPocket>0</ubPerPocket>
 		<usPrice>3110</usPrice>
 		<ubCoolness>5</ubCoolness>
-		<bReliability>1</bReliability>
-		<bRepairEase>1</bRepairEase>
+		<bReliability>4</bReliability>
+		<bRepairEase>0</bRepairEase>
 		<Damageable>1</Damageable>
 		<Repairable>1</Repairable>
 		<WaterDamages>1</WaterDamages>
@@ -95529,44 +95529,44 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>783</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 783</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>Walther P99</szItemName>
+		<szLongItemName>Walther P99</szLongItemName>
+		<szItemDesc>Made with a synthetic frame and with hammerless action, this is obviously a competitor to the Glock pistols.</szItemDesc>
+		<szBRName>Walther P99</szBRName>
+		<szBRDesc>If it is good enough for James Bond, it is surely good enough for you. Commemorative models available on order.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>783</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<ubGraphicNum>297</ubGraphicNum>
+		<ubWeight>7</ubWeight>
+		<ubPerPocket>1</ubPerPocket>
+		<usPrice>710</usPrice>
+		<ubCoolness>2</ubCoolness>
+		<bReliability>2</bReliability>
+		<bRepairEase>1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>4</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>36</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
