@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- Mit XMLSpy v2006 rel. 3 sp1 bearbeitet (http://www.altova.com) von Tobias Ruh (privat) -->
-<ITEMLIST xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+﻿<ITEMLIST>
 	<ITEM>
 		<uiIndex>0</uiIndex>
 		<szItemName>Nada</szItemName>
@@ -8671,7 +8669,7 @@
 		<szBRName>9x19mm Mag 15</szBRName>
 		<szBRDesc>These 15 rounds of fine quality 115 grain Fiocchi round tip ammunition are ideal for anyone looking for an economical means of personal defense.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>21</ubClassIndex>
+		<ubClassIndex>15</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -8793,7 +8791,7 @@
 		<szBRName>9x19mm SMG Mag</szBRName>
 		<szBRDesc>This SMG magazine contains 30 rounds of Fiocchi round tip ammunition. This round is a popular purchase among seasoned mercenaries and up-and-coming soldiers of fortune.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>32</ubClassIndex>
+		<ubClassIndex>26</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -8915,7 +8913,7 @@
 		<szBRName>9x19mm Mag 15 AP</szBRName>
 		<szBRDesc>They've got Kevlar? Have no fear with this magazine; it's brimming with 15 rounds of hardened steel. This low power pistol round is your best bet against Kevlar.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>23</ubClassIndex>
+		<ubClassIndex>17</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -9037,7 +9035,7 @@
 		<szBRName>9x19mm SMG Mag AP</szBRName>
 		<szBRDesc>We searched far and wide for this round; the Armor Piercing ability of the 30-round magazine makes it the bane of all unwelcome law enforcement personnel.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>34</ubClassIndex>
+		<ubClassIndex>28</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -9159,7 +9157,7 @@
 		<szBRName>9x19mm Mag 15 HP</szBRName>
 		<szBRDesc>This 15-round magazine of COR-BON 9mm Jacketed Hollow Point ammunition is truly the top of the line. It's a definite deterrent against any unarmored assailant.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>22</ubClassIndex>
+		<ubClassIndex>16</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -9281,7 +9279,7 @@
 		<szBRName>9x19mm SMG Mag HP</szBRName>
 		<szBRDesc>This 30-round mag of 115 grain Jacketed Hollow Point ammunition is a special buy straight from COR-BON. We guarantee it will make your MP-5 the envy of any SWAT team.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>33</ubClassIndex>
+		<ubClassIndex>27</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -9769,7 +9767,7 @@
 		<szBRName>.45 Mag</szBRName>
 		<szBRDesc>No collection would be complete without this classic man-stopper: a 7-round magazine of 230 grain UMC .45 ACP.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>98</ubClassIndex>
+		<ubClassIndex>59</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -9891,7 +9889,7 @@
 		<szBRName>.45 SMG Mag</szBRName>
 		<szBRDesc>Our Pre-Ban 30-round magazines come complete with a full load of UMC .45 ACP.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>110</ubClassIndex>
+		<ubClassIndex>71</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10013,7 +10011,7 @@
 		<szBRName>.45 Mag AP</szBRName>
 		<szBRDesc>These hardened steel Armor Piercing rounds tear through Kevlar like it was butter. This 7-round magazine is known for leaving wide wound cavities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>100</ubClassIndex>
+		<ubClassIndex>61</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10135,7 +10133,7 @@
 		<szBRName>.45 SMG Mag AP</szBRName>
 		<szBRDesc>Some of the best pistol ammunition money can buy is our 30 rounds of hand-loaded Armor Piercing ammunition. It will quickly send a Kevlar vest to the scrap heap.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>112</ubClassIndex>
+		<ubClassIndex>73</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10257,7 +10255,7 @@
 		<szBRName>.45 Mag HP</szBRName>
 		<szBRDesc>If you are serious about your .45 ammo, this 7-round magazine of Golden Sabre Jacketed Hollow Point ammunition is a sure-fire way to prove it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>99</ubClassIndex>
+		<ubClassIndex>60</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10379,7 +10377,7 @@
 		<szBRName>.45 SMG Mag HP</szBRName>
 		<szBRDesc>Turns your sub machine gun into a lean mean killing machine. This magazine is jam packed with 30 rounds of our high quality Remington .45 Gold Sabre ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>111</ubClassIndex>
+		<ubClassIndex>72</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10501,7 +10499,7 @@
 		<szBRName>.357 S-Load</szBRName>
 		<szBRDesc>Splatter your troubles against a wall with a little help from our 6-round speed loaders of Federal Hydra-Shok .357 Magnum ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>128</ubClassIndex>
+		<ubClassIndex>83</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10623,7 +10621,7 @@
 		<szBRName>.357 Mag</szBRName>
 		<szBRDesc>We offer the finest quality rust resistant 9-round magazines, filled with Federal 158 grain .357 ammunition. These babies are a great way to finish off a problem that just won't kick it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>132</ubClassIndex>
+		<ubClassIndex>88</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10745,7 +10743,7 @@
 		<szBRName>.357 S-Load AP</szBRName>
 		<szBRDesc>They said the White Hippos were a hoax but Bobby Ray's has the real thing that are just itchin' to be fired off by you. This 6-round speed loader is packed with the lastest in Armor Piercing technology.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>130</ubClassIndex>
+		<ubClassIndex>85</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10867,7 +10865,7 @@
 		<szBRName>.357 Mag AP</szBRName>
 		<szBRDesc>Satisfy your insatiable desire to punch holes through a bullet proof vest with these 9 rounds of White Hippo Armor Piercing ammo. It's exactly what the doctor ordered.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>134</ubClassIndex>
+		<ubClassIndex>90</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -10989,7 +10987,7 @@
 		<szBRName>.357 S-Load HP</szBRName>
 		<szBRDesc>These 6 rounds of Federal's own Hydra-Shok Jacketed Hollow Point comes complete with a complimentary speed loader when purchasing through this site.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>129</ubClassIndex>
+		<ubClassIndex>84</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11111,7 +11109,7 @@
 		<szBRName>.357 Mag HP</szBRName>
 		<szBRDesc>Want that last gunfight to go out with a bang? Then we've got the deal for you. The Federal's own .357 Jacketed Hollow Point Hydra-Shok guarantees to deliver.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>133</ubClassIndex>
+		<ubClassIndex>89</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11233,7 +11231,7 @@
 		<szBRName>5.45x39mm Mag</szBRName>
 		<szBRDesc>One of our hottest commodities is this 30-round mag of 'acquired' Russian 5.45mm Armor Piercing ammunition. This round is guaranteed to make you the death of any party.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>170</ubClassIndex>
+		<ubClassIndex>116</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11355,7 +11353,7 @@
 		<szBRName>5.45x39mm Mag, HP</szBRName>
 		<szBRDesc>Need a quick sure-shot way to collect on a life insurance policy? These 30 rounds of 5.45mm Hollow Point ammunition will show you the money in no time at all.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>169</ubClassIndex>
+		<ubClassIndex>115</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11477,7 +11475,7 @@
 		<szBRName>5.56x45mm Mag 30</szBRName>
 		<szBRDesc>This 30-round magazine is filled with our NATO standard 5.56mm. This round's steel penetrator makes it possible to beat all but the best in today's body armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>190</ubClassIndex>
+		<ubClassIndex>130</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11599,7 +11597,7 @@
 		<szBRName>5.56x45mm Mag 30 HP</szBRName>
 		<szBRDesc>This is the economical choice for target shooting, hunting, or stopping potential long-range muggings. These 30 rounds of 50 grain .223 JHP can save your life and your pocket book.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>189</ubClassIndex>
+		<ubClassIndex>129</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11721,7 +11719,7 @@
 		<szBRName>7.62x39mm 10</szBRName>
 		<szBRDesc>Packaged especially for the aspiring sharpshooter, these 10 rounds of Chinese 7.62mm Armor Piercing ammo is sure to provide you with the 'One Shot, One Kill' that'll make headlines the world over.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>257</ubClassIndex>
+		<ubClassIndex>182</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11843,7 +11841,7 @@
 		<szBRName>7.62x39mm 30</szBRName>
 		<szBRDesc>Looking for the perfect gift for the terrorist who has it all? Try a magazine of our surplus 7.62mm Warsaw Pact AP. It's the gift to end all gift giving.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>260</ubClassIndex>
+		<ubClassIndex>186</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -11965,7 +11963,7 @@
 		<szBRName>7.62x39mm Mag 10 HP</szBRName>
 		<szBRDesc>When killing them is simply not enough. A small 10-round box of 7.62mm Hollow Point is a great way to send the point home in true brain splattering style.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>256</ubClassIndex>
+		<ubClassIndex>181</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12087,7 +12085,7 @@
 		<szBRName>7.62x39mm Mag 30 HP</szBRName>
 		<szBRDesc>Ever get the urge to turn a person into a bloody sausage with legs? We recommend reaching for 30 rounds of our 7.62mm Hollow Point ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>259</ubClassIndex>
+		<ubClassIndex>185</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12209,7 +12207,7 @@
 		<szBRName>7.62x51mm 5</szBRName>
 		<szBRDesc>This Armor Piercing 7.62x51mm ammunition offers an ideal combination of range, penetration and damage that professional snipers demand.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>222</ubClassIndex>
+		<ubClassIndex>154</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12331,7 +12329,7 @@
 		<szBRName>7.62x51mm 20</szBRName>
 		<szBRDesc>This 7.62mm 20-round magazine is simply brimming with death, especially when it's filled with a surplus of Full Metal Jacketed rounds. This magazine makes armor more or less moot.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>236</ubClassIndex>
+		<ubClassIndex>168</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12453,7 +12451,7 @@
 		<szBRName>7.62x51mm 5 HP</szBRName>
 		<szBRDesc>Take advantage of our limited time offer on a price-reduced 5-round sampler box of .308 Winchester Hollow Point ammunition. Whether you're out hunting or sniping, this round will be your one-shot stopper.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>221</ubClassIndex>
+		<ubClassIndex>153</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12575,7 +12573,7 @@
 		<szBRName>7.62x51mm 20 HP</szBRName>
 		<szBRDesc>If power is what you demand, more power is what you'll get with these 20 rounds of Cor-Bon Tactical .308 Winchester ammunition, the civilian variant of the 7.62x51mm round. It's more than enough power to put any problem 6-feet under.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>235</ubClassIndex>
+		<ubClassIndex>167</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12697,7 +12695,7 @@
 		<szBRName>4.7x33mm Mag 45</szBRName>
 		<szBRDesc>Recovered crates from a classified German warehouse have supplied us with these 50-round magazines. They come complete with a full load of the legandary 4.7mm caseless ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>269</ubClassIndex>
+		<ubClassIndex>194</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12819,7 +12817,7 @@
 		<szBRName>5.7x28mm Mag 50</szBRName>
 		<szBRDesc>Do you loathe it when your opponents wear body armor? Say hasta la vista to every form of body armor that might stand between your target and Judgement Day with our 50-round magazine of 5.7mm pistol ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>276</ubClassIndex>
+		<ubClassIndex>199</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -12941,7 +12939,7 @@
 		<szBRName>5.7x28mm Mag 50 HP</szBRName>
 		<szBRDesc>Get the job done right the first time. You're kill-rate will be the best around if you use this 50-round magazine of 5.7mm Hollow Point ammunition. Your victim's chance at survival: roughly zero per cent, give or take a few points.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>275</ubClassIndex>
+		<ubClassIndex>198</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -13063,7 +13061,7 @@
 		<szBRName>12g Shells 7</szBRName>
 		<szBRDesc>This is definitely the ammunition for real men only. This magazine contains 7 rounds of 12 gauge PolyCore slugs. Each round tears through body armor as though it were tissue paper.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>151</ubClassIndex>
+		<ubClassIndex>101</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -13185,7 +13183,7 @@
 		<szBRName>12g Shells 7 Buckshot</szBRName>
 		<szBRDesc>The ideal short-range man-stopper round. This 12 gauge magazine holds 7 rounds of '00' SSG ammunition. Law enforcement personnel worldwide favor this round for its effectiveness in urban firefights against unarmored opponents.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>152</ubClassIndex>
+		<ubClassIndex>102</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -13307,7 +13305,7 @@
 		<szBRName>CAWS Mag</szBRName>
 		<szBRDesc>This 10 round CAWS magazine is quite simply brimming with destruction. Each round contains a single tungsten steel composite slug capable of tearing through most forms of body armor and most car engine blocks. No serious mercenary should leave home-base without it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>167</ubClassIndex>
+		<ubClassIndex>113</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -13429,7 +13427,7 @@
 		<szBRName>CAWS Mag Buckshot</szBRName>
 		<szBRDesc>Have you ever wanted to kill an unwanted intruder and expand your study by knocking down a wall at the same time? Our 10 round magazine of tungsten buckshot ammo allows you to do just that, and much, much more.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>168</ubClassIndex>
+		<ubClassIndex>114</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -13551,7 +13549,7 @@
 		<szBRName>Minirockets AP</szBRName>
 		<szBRDesc>Cutting edge technology means cutting edge killing. These armor piercing rockets inflict such spectacular wounds, they would be the envy of any Hollywood special effects artist.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>280</ubClassIndex>
+		<ubClassIndex>201</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -13673,7 +13671,7 @@
 		<szBRName>Minirockets HE</szBRName>
 		<szBRDesc>If the Four Horsemen carried pieces, this would be their ammo of choice. These 5 highly explosive minirockets could deliver Armageddon faster than any rock from space.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>281</ubClassIndex>
+		<ubClassIndex>202</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -13795,7 +13793,7 @@
 		<szBRName>Minirockets HEAP</szBRName>
 		<szBRDesc>Blow open your opposition with high explosive armor piercing minirockets, and watch them fry.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>282</ubClassIndex>
+		<ubClassIndex>203</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -13917,7 +13915,7 @@
 		<szBRName>Dart</szBRName>
 		<szBRDesc>Normally used to take down large game, this dart will put someone under before they can even say, 'feeling woozy.'</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>286</ubClassIndex>
+		<ubClassIndex>204</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14039,7 +14037,7 @@
 		<szBRName>Flamethrower Clip</szBRName>
 		<szBRDesc>NO DESCRIPTION NECESSARY!</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>288</ubClassIndex>
+		<ubClassIndex>205</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
@@ -14161,7 +14159,7 @@
 		<szBRName>.50 Mag</szBRName>
 		<szBRDesc>An 11 round magazine of .50 caliber (Browning) bullets for the Barrett M82A2.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>290</ubClassIndex>
+		<ubClassIndex>206</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14283,7 +14281,7 @@
 		<szBRName>9x39mm Mag</szBRName>
 		<szBRDesc>Heavier than regular 9mm ammo, this 20 round magazine is manufactured for a unique set of Russian firearms, including the ever popular VAL Silent Sniper rifle.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>293</ubClassIndex>
+		<ubClassIndex>207</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14405,7 +14403,7 @@
 		<szBRName>9x19mm Lrg Mag</szBRName>
 		<szBRDesc>9mm bullets for a Calico model. A 50-pack for when you know it's gonna be a long night.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>43</ubClassIndex>
+		<ubClassIndex>37</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14527,7 +14525,7 @@
 		<szBRName>9x19mm Lrg Mag AP</szBRName>
 		<szBRDesc>A 50 round magazine of 9mm AP. ammo for the Calico model.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>45</ubClassIndex>
+		<ubClassIndex>39</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14649,7 +14647,7 @@
 		<szBRName>9x19mm Lrg Mag HP</szBRName>
 		<szBRDesc>A 50 round magazine of 9mm HP. ammo for the Calico model.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>44</ubClassIndex>
+		<ubClassIndex>38</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14771,7 +14769,7 @@
 		<szBRName>5.45x39mm Mag</szBRName>
 		<szBRDesc>This 45-round mag holds 5.45 light armor piercing anti-personnel ammo. Its metal jacketing not only improves its ability to punch through walls, but it can tear through multiple bodies as well.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>173</ubClassIndex>
+		<ubClassIndex>119</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -14893,7 +14891,7 @@
 		<szBRName>5.45x39mm Mag, HP</szBRName>
 		<szBRDesc>This 45-round mag contains 5.45 jacketed hollow point ammunition. It features the combined effect of mushrooming on impact, and tumbling within its target to create enormous wound cavities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>172</ubClassIndex>
+		<ubClassIndex>118</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15015,7 +15013,7 @@
 		<szBRName>5.56x45mm Belt</szBRName>
 		<szBRDesc>These 200 rounds of NATO standard light armor piercing ammunition have the ability to tumble within its target to create a much larger wound than what is normally expected from a such small bullet.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>206</ubClassIndex>
+		<ubClassIndex>146</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15137,7 +15135,7 @@
 		<szBRName>5.56x45mm Belt HP</szBRName>
 		<szBRDesc>This 200-round belt of 5.56 Remington hollow point ammo is a variation of the civilian .223 hunting round. Like the .223, it is designed to maximize nerve shock and blood loss.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>205</ubClassIndex>
+		<ubClassIndex>145</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15259,7 +15257,7 @@
 		<szBRName>7.62x51mm Belt</szBRName>
 		<szBRDesc>This belt contains 100 rounds of NATO standard 7.62mm AP ammo. This round has gained favorable attention from armed forces worldwide due to its ability to penetrate a steel helmet at extreme ranges.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>243</ubClassIndex>
+		<ubClassIndex>175</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15381,7 +15379,7 @@
 		<szBRName>7.62x51mm Belt HP</szBRName>
 		<szBRDesc>This heavy machine gun belt holds 100 rounds of .308 Winchester ammunition, the civilian variant of the 7.62 NATO round. It is best suited for hunting unarmored targets.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>242</ubClassIndex>
+		<ubClassIndex>174</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15503,7 +15501,7 @@
 		<szBRName>7.62x54R Mag 10</szBRName>
 		<szBRDesc>10 rounds of long range penetrating power for the 7.62x54R chambered weapon in your collection. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>353</ubClassIndex>
+		<ubClassIndex>243</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15747,7 +15745,7 @@
 		<szBRName>7.62x25mm SMG Mag</szBRName>
 		<szBRDesc>Penetrating power isn't as important when you can shoot your target multiple times. 30-rounds of 7.62x25mm will make sure they stay down.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>306</ubClassIndex>
+		<ubClassIndex>214</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -15869,7 +15867,7 @@
 		<szBRName>7.62x25mm SMG Mag HP</szBRName>
 		<szBRDesc>Great for use on unarmored foes and common household pests.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>307</ubClassIndex>
+		<ubClassIndex>215</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -23799,7 +23797,7 @@
 		<szBRName>Deidranna T-Shirt</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>33</ubClassIndex>
+		<ubClassIndex>34</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -23921,7 +23919,7 @@
 		<szBRName>Guardian Vest</szBRName>
 		<szBRDesc>This high quality ballistic vest is manufactured from 36 piles of Kevlar by Guardian Armories, Inc.  Also available in tuxedo style for those especially dangerous formal occasions.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>34</ubClassIndex>
+		<ubClassIndex>35</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -24043,7 +24041,7 @@
 		<szBRName>Treated Guardian Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>35</ubClassIndex>
+		<ubClassIndex>36</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -24165,7 +24163,7 @@
 		<szBRName>Coated Guardian Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>36</ubClassIndex>
+		<ubClassIndex>37</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -33193,7 +33191,7 @@
 		<szBRName>Prison key</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>1</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -33315,7 +33313,7 @@
 		<szBRName>Cheap key</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>2</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -33437,7 +33435,7 @@
 		<szBRName>Dull key</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>3</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -33559,7 +33557,7 @@
 		<szBRName>Shiny key</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>4</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -33681,7 +33679,7 @@
 		<szBRName>Padlock key</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>5</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -33803,7 +33801,7 @@
 		<szBRName>Electronic Key</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>6</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -33925,7 +33923,7 @@
 		<szBRName>Key card</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>65536</usItemClass>
-		<ubClassIndex>7</ubClassIndex>
+		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34047,7 +34045,7 @@
 		<szBRName>5.7x28mm Mag 20</szBRName>
 		<szBRDesc>5.7mm somersaults through flesh and bone leaving major wound cavities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>273</ubClassIndex>
+		<ubClassIndex>196</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34169,7 +34167,7 @@
 		<szBRName>5.7x28mm Mag 20 HP</szBRName>
 		<szBRDesc>These 20 rounds of 5.7mm hollow point ammunition have enhanced injury inflicting capabilities over the basic 5.7 and have retained most of its armor piercing capabilities.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>272</ubClassIndex>
+		<ubClassIndex>195</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34291,7 +34289,7 @@
 		<szBRName>Black Cap</szBRName>
 		<szBRDesc>On Sale: 1/2 Price!  For a limited time only, you can purchase this fine Commando Tuque, made from the finest cotton, for 50 percent off!</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>38</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34413,7 +34411,7 @@
 		<szBRName>Zylon Combat Pants</szBRName>
 		<szBRDesc>Stronger than kevlar, this is the body armour worn by US Marines in Iraq.  Provides limited camouflage.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>38</ubClassIndex>
+		<ubClassIndex>39</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34535,7 +34533,7 @@
 		<szBRName>Zylon Combat Vest</szBRName>
 		<szBRDesc>Stronger than kevlar, this is the body armour worn by US Marines in Iraq.  Provides limited camouflage.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>39</ubClassIndex>
+		<ubClassIndex>40</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34657,7 +34655,7 @@
 		<szBRName>Field Uniform</szBRName>
 		<szBRDesc>Officer's fatigues.  Stronger than kevlar, this is the body armour worn by US Marines in Iraq.  Provides limited camouflage.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>40</ubClassIndex>
+		<ubClassIndex>41</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34779,7 +34777,7 @@
 		<szBRName>Hat</szBRName>
 		<szBRDesc>As seen on TV!  This is the same hat that "Wild Bill" wore on the GI Joe Saturday morning cartoon.  Ok, so it's not the same hat.  But's its still a nice hat.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>42</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -34901,7 +34899,7 @@
 		<szBRName>Dress Uniform</szBRName>
 		<szBRDesc>Formal attire of the US Marine Corps.  Warning!  This is not a viable combat vestement.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>41</ubClassIndex>
+		<ubClassIndex>43</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35023,7 +35021,7 @@
 		<szBRName>Officer's Hat</szBRName>
 		<szBRDesc>A marine officer's hat.  Comes with free beer-hat.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>44</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35145,7 +35143,7 @@
 		<szBRName>Red Beret</szBRName>
 		<szBRDesc>Start your own special forces team!</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>45</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35267,7 +35265,7 @@
 		<szBRName>Russian Cap</szBRName>
 		<szBRDesc>A Soviet guard's hat.  Available in brown and red.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>46</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35389,7 +35387,7 @@
 		<szBRName>Fur Hat</szBRName>
 		<szBRDesc>For those cold Russian winters, you need the best in head warming fur hats.  Comes with free ear muffs.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35511,7 +35509,7 @@
 		<szBRName>Officer's Coat</szBRName>
 		<szBRDesc>A Soviet officer's coat.  Available with and without pocket lint.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>41</ubClassIndex>
+		<ubClassIndex>48</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35633,7 +35631,7 @@
 		<szBRName>Officer's Hat</szBRName>
 		<szBRDesc>A Soviet officer's hat.  Available with and without lice.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>49</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35755,7 +35753,7 @@
 		<szBRName>SWAT Helmet</szBRName>
 		<szBRDesc>Standard issue SWAT armour.  Strong, resilient and flexible.  An excellent choice for situations which require light armour and high mobility.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>42</ubClassIndex>
+		<ubClassIndex>50</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35877,7 +35875,7 @@
 		<szBRName>SWAT Leggings</szBRName>
 		<szBRDesc>Standard issue SWAT armour.  Strong, resilient and flexible.  An excellent choice for situations which require light armour and high mobility.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>43</ubClassIndex>
+		<ubClassIndex>51</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -35999,7 +35997,7 @@
 		<szBRName>SWAT Vest</szBRName>
 		<szBRDesc>Standard issue SWAT armour.  Strong, resilient and flexible.  An excellent choice for situations which require light armour and high mobility.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>44</ubClassIndex>
+		<ubClassIndex>52</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -36121,7 +36119,7 @@
 		<szBRName>T-Shirt</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>33</ubClassIndex>
+		<ubClassIndex>53</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -36853,7 +36851,7 @@
 		<szBRName>Steel Helmet</szBRName>
 		<szBRDesc>Comfortable and extremely practical. This steel helmet provides protection from small firearms, shrapnel and other projectiles. It has a padded leather and nylon suspension, with an adjustable chin strap.  Provides limited camouflage.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>15</ubClassIndex>
+		<ubClassIndex>54</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -40025,7 +40023,7 @@
 		<szBRName>5.56x45mm Mag 10</szBRName>
 		<szBRDesc>Call it 5.56 or .223, it still puts neat holes and ugly wound channels in the opposition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>182</ubClassIndex>
+		<ubClassIndex>122</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -40147,7 +40145,7 @@
 		<szBRName>5.56x45mm Mag 10 HP</szBRName>
 		<szBRDesc>Banned for military use by conventions and agreements.  (We won't tell them if you won't.)</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>181</ubClassIndex>
+		<ubClassIndex>121</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -42953,7 +42951,7 @@
 		<szBRName>9x19mm Mag 8</szBRName>
 		<szBRDesc>9mm Parabellum, 9mm Luger, 9x19mm, or whatever you call it: it's the most common pistol caliber in the world.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>10</ubClassIndex>
+		<ubClassIndex>4</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43075,7 +43073,7 @@
 		<szBRName>9x19mm Mag 8 HP</szBRName>
 		<szBRDesc>These 9mm hollow points provide more expansion and stopping power than regular ball ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>11</ubClassIndex>
+		<ubClassIndex>5</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43197,7 +43195,7 @@
 		<szBRName>9x19mm Mag 8 AP</szBRName>
 		<szBRDesc>Punch holes in armored targets with impunity with these armor piercing bullets.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>12</ubClassIndex>
+		<ubClassIndex>6</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43319,7 +43317,7 @@
 		<szBRName>9x19mm Mag 8 AET</szBRName>
 		<szBRDesc>Your enemies hide behind Kevlar and ceramics? Your AP bullets punch through without being noticed? Here's the solution, the Advanced Energy Transfer ammo</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>13</ubClassIndex>
+		<ubClassIndex>7</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43441,7 +43439,7 @@
 		<szBRName>9x19mm Mag 8 Glaser</szBRName>
 		<szBRDesc>Eight rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>14</ubClassIndex>
+		<ubClassIndex>8</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43563,7 +43561,7 @@
 		<szBRName>9x19mm Mag 8 Tracer</szBRName>
 		<szBRDesc>Keeping track of ranging and shot placement has never been as fun or cost effective.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>15</ubClassIndex>
+		<ubClassIndex>9</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43685,7 +43683,7 @@
 		<szBRName>9x19mm Mag 8 Match</szBRName>
 		<szBRDesc>Better range more than makes up for the increased cost of match grade ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>16</ubClassIndex>
+		<ubClassIndex>10</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43807,7 +43805,7 @@
 		<szBRName>9x19mm Mag 8 Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>17</ubClassIndex>
+		<ubClassIndex>11</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -43929,7 +43927,7 @@
 		<szBRName>9x19mm Mag 8 HP Cold</szBRName>
 		<szBRDesc>Enjoy expansion power and quieter firing with cold-loaded hollow point ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>18</ubClassIndex>
+		<ubClassIndex>12</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44051,7 +44049,7 @@
 		<szBRName>9x19mm Mag 8 AP Cold</szBRName>
 		<szBRDesc>The tactical benefits of quieter armor piercing bullets speak for themselves.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>19</ubClassIndex>
+		<ubClassIndex>13</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44173,7 +44171,7 @@
 		<szBRName>9x19mm Mag 8 Glaser Cold</szBRName>
 		<szBRDesc>Eight rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>20</ubClassIndex>
+		<ubClassIndex>14</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44295,7 +44293,7 @@
 		<szBRName>9x19mm Mag 15 AET</szBRName>
 		<szBRDesc>When your hollow points fall off the enemies armor and the armor piercers do not deal enough damage, then it's time to pack these puppies.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>24</ubClassIndex>
+		<ubClassIndex>18</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44417,7 +44415,7 @@
 		<szBRName>9x19mm Mag 15 Glaser</szBRName>
 		<szBRDesc>Fifteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>25</ubClassIndex>
+		<ubClassIndex>19</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44539,7 +44537,7 @@
 		<szBRName>9x19mm Mag 15 Tracer</szBRName>
 		<szBRDesc>Keeping track of ranging and shot placement has never been as fun or cost effective.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>26</ubClassIndex>
+		<ubClassIndex>20</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44661,7 +44659,7 @@
 		<szBRName>9x19mm Mag 15 Match</szBRName>
 		<szBRDesc>Better range more than makes up for the increased cost of match grade ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>27</ubClassIndex>
+		<ubClassIndex>21</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44783,7 +44781,7 @@
 		<szBRName>9x19mm Mag 15 Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>28</ubClassIndex>
+		<ubClassIndex>22</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -44905,7 +44903,7 @@
 		<szBRName>9x19mm Mag 15 HP Cold</szBRName>
 		<szBRDesc>Enjoy expansion power and quieter firing with cold-loaded hollow point ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>29</ubClassIndex>
+		<ubClassIndex>23</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45027,7 +45025,7 @@
 		<szBRName>9x19mm Mag 15 AP Cold</szBRName>
 		<szBRDesc>The tactical benefits of quieter armor piercing bullets speak for themselves.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>30</ubClassIndex>
+		<ubClassIndex>24</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45149,7 +45147,7 @@
 		<szBRName>9x19mm Mag 15 Glaser Cold</szBRName>
 		<szBRDesc>Fifteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>31</ubClassIndex>
+		<ubClassIndex>25</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45271,7 +45269,7 @@
 		<szBRName>9x19mm SMG Mag AET</szBRName>
 		<szBRDesc>The punch of a hollow point, with the penetration of an armor piercing round make this the ultimate CQB ammo for your 9mm subgun.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>35</ubClassIndex>
+		<ubClassIndex>29</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45393,7 +45391,7 @@
 		<szBRName>9x19mm SMG Mag Glaser</szBRName>
 		<szBRDesc>If 30 rounds of Glaser Safety ammo fail to make your point, the conversation wasn't worth having to begin with.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>36</ubClassIndex>
+		<ubClassIndex>30</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45515,7 +45513,7 @@
 		<szBRName>9x19mm SMG Mag Tracer</szBRName>
 		<szBRDesc>More spraying, less praying. This ammo will put your burst-fire on target every time.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>31</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45637,7 +45635,7 @@
 		<szBRName>9x19mm SMG Mag Match</szBRName>
 		<szBRDesc>A little extra range from your SMG never hurt anyone-- well almost anyone.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>38</ubClassIndex>
+		<ubClassIndex>32</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45759,7 +45757,7 @@
 		<szBRName>9x19mm SMG Mag Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>39</ubClassIndex>
+		<ubClassIndex>33</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -45881,7 +45879,7 @@
 		<szBRName>9x19mm SMG Mag HP Cold</szBRName>
 		<szBRDesc>This ammo packs a quiet but effective punch.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>40</ubClassIndex>
+		<ubClassIndex>34</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46003,7 +46001,7 @@
 		<szBRName>9x19mm SMG Mag AP Cold</szBRName>
 		<szBRDesc>The perfect gift for the SWAT team pointman who has everything.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>41</ubClassIndex>
+		<ubClassIndex>35</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46125,7 +46123,7 @@
 		<szBRName>9x19mm SMG Mag Glaser Cold</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>42</ubClassIndex>
+		<ubClassIndex>36</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46247,7 +46245,7 @@
 		<szBRName>9x19mm Lrg Mag AET</szBRName>
 		<szBRDesc>Stopping-power will never be a concern again with this potent HP/AP combo. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>46</ubClassIndex>
+		<ubClassIndex>40</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46369,7 +46367,7 @@
 		<szBRName>9x19mm Lrg Mag Glaser</szBRName>
 		<szBRDesc>Fifty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>41</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46491,7 +46489,7 @@
 		<szBRName>9x19mm Lrg Mag Tracer</szBRName>
 		<szBRDesc>Ideal for recon by fire or use as an improptu signal flare.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>48</ubClassIndex>
+		<ubClassIndex>42</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46613,7 +46611,7 @@
 		<szBRName>9x19mm Lrg Mag Match</szBRName>
 		<szBRDesc>Match grade ammo will truly help you "go the distance."</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>49</ubClassIndex>
+		<ubClassIndex>43</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46735,7 +46733,7 @@
 		<szBRName>9x19mm Lrg Mag Cold</szBRName>
 		<szBRDesc>When absolute silence is of critical importance, use cold-load ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>50</ubClassIndex>
+		<ubClassIndex>44</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46857,7 +46855,7 @@
 		<szBRName>9x19mm Lrg Mag HP Cold</szBRName>
 		<szBRDesc>Say it quietly, firmly, and finally with this cold load HP ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>51</ubClassIndex>
+		<ubClassIndex>45</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -46979,7 +46977,7 @@
 		<szBRName>9x19mm Lrg Mag AP Cold</szBRName>
 		<szBRDesc>Defeats armored targets with little noise and even less fuss.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>52</ubClassIndex>
+		<ubClassIndex>46</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47101,7 +47099,7 @@
 		<szBRName>9x19mm Lrg Mag Glaser Cold</szBRName>
 		<szBRDesc>Fifty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>53</ubClassIndex>
+		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47223,7 +47221,7 @@
 		<szBRName>9x19mm C-Mag</szBRName>
 		<szBRDesc>This Beta C-Mag contains 100 rounds of Fiocchi round tip ammunition. This round is a popular purchase among seasoned mercenaries and up-and-coming soldiers of fortune.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>54</ubClassIndex>
+		<ubClassIndex>48</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47345,7 +47343,7 @@
 		<szBRName>9x19mm C-Mag HP</szBRName>
 		<szBRDesc>This 100-round Beta C-Mag of 115 grain Jacketed Hollow Point ammunition is a special buy straight from COR-BON. We guarantee it will make your MP-5 the envy of any SWAT team.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>55</ubClassIndex>
+		<ubClassIndex>49</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47467,7 +47465,7 @@
 		<szBRName>9x19mm C-Mag AP</szBRName>
 		<szBRDesc>We searched far and wide for this round; the Armor Piercing ability of the 100-round Beta C-Mag makes it the bane of all unwelcome law enforcement personnel.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>56</ubClassIndex>
+		<ubClassIndex>50</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47589,7 +47587,7 @@
 		<szBRName>9x19mm C-Mag AET</szBRName>
 		<szBRDesc>Tear through organic and inorganic targets like wet newspaper with this clip full of Advanced Energy Transfer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>57</ubClassIndex>
+		<ubClassIndex>51</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47711,7 +47709,7 @@
 		<szBRName>9x19mm C-Mag Glaser</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>58</ubClassIndex>
+		<ubClassIndex>52</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47833,7 +47831,7 @@
 		<szBRName>9x19mm C-Mag Tracer</szBRName>
 		<szBRDesc>Tear off a score of tracer rounds and contribute to the eerie surrealism of any battlefied.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>59</ubClassIndex>
+		<ubClassIndex>53</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -47955,7 +47953,7 @@
 		<szBRName>9x19mm C-Mag Match</szBRName>
 		<szBRDesc>Let them know they're never out of range with this match grade ammo. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>60</ubClassIndex>
+		<ubClassIndex>54</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48077,7 +48075,7 @@
 		<szBRName>9x19mm C-Mag Cold</szBRName>
 		<szBRDesc>The bullets in this magazine have been specially "cold-loaded" to reduce muzzle noise at a moderate cost to stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>61</ubClassIndex>
+		<ubClassIndex>55</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48199,7 +48197,7 @@
 		<szBRName>9x19mm C-Mag HP Cold</szBRName>
 		<szBRDesc>Quietly pummel your target into a shapeless bloody mess.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>62</ubClassIndex>
+		<ubClassIndex>56</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48321,7 +48319,7 @@
 		<szBRName>9x19mm C-Mag AP Cold</szBRName>
 		<szBRDesc>A full complement of cold-loaded armor piercing rounds, with our compliments.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>63</ubClassIndex>
+		<ubClassIndex>57</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48443,7 +48441,7 @@
 		<szBRName>9x19mm C-Mag Glaser Cold</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.  These bullets have been cold-loaded for silent hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>64</ubClassIndex>
+		<ubClassIndex>58</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48565,7 +48563,7 @@
 		<szBRName>.45 Mag AET</szBRName>
 		<szBRDesc>Spice up your next gunfight with a deadly load of .45 AET. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>101</ubClassIndex>
+		<ubClassIndex>62</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48687,7 +48685,7 @@
 		<szBRName>.45 Mag Glaser</szBRName>
 		<szBRDesc>Seven rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>102</ubClassIndex>
+		<ubClassIndex>63</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48809,7 +48807,7 @@
 		<szBRName>.45 Mag Match</szBRName>
 		<szBRDesc>Get extra range out of your .45. Get Match grade ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>103</ubClassIndex>
+		<ubClassIndex>64</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -48931,7 +48929,7 @@
 		<szBRName>.45 Hi-Cap Mag</szBRName>
 		<szBRDesc>Nobody says no to a few extra rounds, except your target.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>104</ubClassIndex>
+		<ubClassIndex>65</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49053,7 +49051,7 @@
 		<szBRName>.45 Hi-Cap Mag HP</szBRName>
 		<szBRDesc>When you need a clip full of sledge-hammers, turn to the 45 HP high-cap.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>105</ubClassIndex>
+		<ubClassIndex>66</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49175,7 +49173,7 @@
 		<szBRName>.45 Hi-Cap Mag AP</szBRName>
 		<szBRDesc>This extended AP clip is just what your .45 needs.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>106</ubClassIndex>
+		<ubClassIndex>67</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49297,7 +49295,7 @@
 		<szBRName>.45 Hi-Cap Mag AET</szBRName>
 		<szBRDesc>Nothing's certain unless you can toss a football through the exit wound.  Get your AET ammo today!</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>107</ubClassIndex>
+		<ubClassIndex>68</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49419,7 +49417,7 @@
 		<szBRName>.45 Hi-Cap Mag Glaser</szBRName>
 		<szBRDesc>Fourteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>108</ubClassIndex>
+		<ubClassIndex>69</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49541,7 +49539,7 @@
 		<szBRName>.45 Hi-Cap Mag Match</szBRName>
 		<szBRDesc>Get some Extra Range for those extra rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>109</ubClassIndex>
+		<ubClassIndex>70</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49663,7 +49661,7 @@
 		<szBRName>.45 SMG Mag AET</szBRName>
 		<szBRDesc>Rip an armored target multiple new ones with this SMG ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>113</ubClassIndex>
+		<ubClassIndex>74</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49785,7 +49783,7 @@
 		<szBRName>.45 SMG Mag Glaser</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>114</ubClassIndex>
+		<ubClassIndex>75</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -49907,7 +49905,7 @@
 		<szBRName>.45 SMG Mag Match</szBRName>
 		<szBRDesc>These SMG rounds put a whole new spin on "distance learning."</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>115</ubClassIndex>
+		<ubClassIndex>76</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -50029,7 +50027,7 @@
 		<szBRName>.357 S-Load Glaser</szBRName>
 		<szBRDesc>Six rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>131</ubClassIndex>
+		<ubClassIndex>87</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -50151,7 +50149,7 @@
 		<szBRName>.357 Mag Glaser</szBRName>
 		<szBRDesc>Nine rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>135</ubClassIndex>
+		<ubClassIndex>92</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -50273,7 +50271,7 @@
 		<szBRName>12g Shells 2 Lock-Buster</szBRName>
 		<szBRDesc>Skilled lockpick artists are expensive, these shells are a lot cheaper and a lot louder.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>146</ubClassIndex>
+		<ubClassIndex>96</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -50395,7 +50393,7 @@
 		<szBRName>12g Shells 4</szBRName>
 		<szBRDesc>Slugs can be utilized for a bevy of tactical applications.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>147</ubClassIndex>
+		<ubClassIndex>97</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -50517,7 +50515,7 @@
 		<szBRName>12g Shells 4 Buckshot</szBRName>
 		<szBRDesc>A hail of 12 gauge buckshot can dismember a target at close to medium range. What other reason do you need?</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>148</ubClassIndex>
+		<ubClassIndex>98</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -50639,7 +50637,7 @@
 		<szBRName>12g Shells 4 Lock-Buster</szBRName>
 		<szBRDesc>For those really aggressive padlocks, these shells will provide yeoman service.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>150</ubClassIndex>
+		<ubClassIndex>100</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -50761,7 +50759,7 @@
 		<szBRName>12g Shells 7 Lock-Buster</szBRName>
 		<szBRDesc>Skilled lockpick artists are expensive, these shells are a lot cheaper and a lot louder.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>154</ubClassIndex>
+		<ubClassIndex>104</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -50883,7 +50881,7 @@
 		<szBRName>12g Shells 12</szBRName>
 		<szBRDesc>12 slugs in rapid successing will turn your attackers into unidentifiable wrecks in no time.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>155</ubClassIndex>
+		<ubClassIndex>105</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -51005,7 +51003,7 @@
 		<szBRName>12g Shells 12 Buckshot</szBRName>
 		<szBRDesc>Smack down your own white-hot hailstorm with 12 rd mag of buck shot.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>156</ubClassIndex>
+		<ubClassIndex>106</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -51127,7 +51125,7 @@
 		<szBRName>12g Shells 12 Lock-Buster</szBRName>
 		<szBRDesc>12 shells of lock buster will help you bust any lock with alacrity.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>158</ubClassIndex>
+		<ubClassIndex>108</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -51249,7 +51247,7 @@
 		<szBRName>12g Drum 20</szBRName>
 		<szBRDesc>Blast gaping holes in any target with speed and ease.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>159</ubClassIndex>
+		<ubClassIndex>109</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -51371,7 +51369,7 @@
 		<szBRName>12g Drum 20 Buckshot</szBRName>
 		<szBRDesc>Unleash pure hell from a convenient package with this drum load of buckshot.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>160</ubClassIndex>
+		<ubClassIndex>110</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -51493,7 +51491,7 @@
 		<szBRName>12g Drum 20 Lock-Buster</szBRName>
 		<szBRDesc>Sometimes your lockpick expert gets tired or dead. For those times, a drum of lock breaking ammo works wonders.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>162</ubClassIndex>
+		<ubClassIndex>112</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -51615,7 +51613,7 @@
 		<szBRName>5.56x45mm Mag 10 Glaser</szBRName>
 		<szBRDesc>Ten rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>183</ubClassIndex>
+		<ubClassIndex>124</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -51737,7 +51735,7 @@
 		<szBRName>5.56x45mm Mag 10 Tracer</szBRName>
 		<szBRDesc>Tracer rounds are good for "lighting up" any target.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>184</ubClassIndex>
+		<ubClassIndex>125</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -51859,7 +51857,7 @@
 		<szBRName>5.56x45mm Mag 10 Match</szBRName>
 		<szBRDesc>Match grade ammo to boost the range of those critical shots.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>185</ubClassIndex>
+		<ubClassIndex>126</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -51981,7 +51979,7 @@
 		<szBRName>5.56x45mm Mag 10 HP Cold</szBRName>
 		<szBRDesc>Blow a hole in the opposition with half the fuss with these cold loaded HP rounds. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>186</ubClassIndex>
+		<ubClassIndex>127</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52103,7 +52101,7 @@
 		<szBRName>5.56x45mm Mag 10 Cold</szBRName>
 		<szBRDesc>Riddle your target without disturbing the surrounding neighborhood with this cold loaded magazine.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>187</ubClassIndex>
+		<ubClassIndex>128</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52225,7 +52223,7 @@
 		<szBRName>5.56x45mm Mag 10</szBRName>
 		<szBRDesc>.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>188</ubClassIndex>
+		<ubClassIndex>123</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52347,7 +52345,7 @@
 		<szBRName>5.56x45mm Mag 30 Glaser</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>191</ubClassIndex>
+		<ubClassIndex>132</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52469,7 +52467,7 @@
 		<szBRName>5.56x45mm Mag 30 Tracer</szBRName>
 		<szBRDesc>Tracer ammo ensures putting those shots on target when it counts.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>192</ubClassIndex>
+		<ubClassIndex>133</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52591,7 +52589,7 @@
 		<szBRName>5.56x45mm Mag 30 Match</szBRName>
 		<szBRDesc>Close only counts with horseshoes and hand-grenades, for an extra edge load up on match ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>193</ubClassIndex>
+		<ubClassIndex>134</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52713,7 +52711,7 @@
 		<szBRName>5.56x45mm Mag 30 HP Cold</szBRName>
 		<szBRDesc>Extra punch minus the noise with this 5.56mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>194</ubClassIndex>
+		<ubClassIndex>135</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52835,7 +52833,7 @@
 		<szBRName>5.56x45mm Mag 30 Cold</szBRName>
 		<szBRDesc>This 30-round magazine of ammunition will leave your enemies as cold as the rounds themselves, and is as silent as an Artic wind. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>195</ubClassIndex>
+		<ubClassIndex>136</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -52957,7 +52955,7 @@
 		<szBRName>5.56x45mm Mag 30</szBRName>
 		<szBRDesc>.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>196</ubClassIndex>
+		<ubClassIndex>131</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53079,7 +53077,7 @@
 		<szBRName>5.56x45mm C-Mag HP</szBRName>
 		<szBRDesc>This is the economical choice for target shooting, hunting, or stopping potential long-range muggings. These 100 rounds of 50 grain .223 JHP can save your life and your pocket book.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>197</ubClassIndex>
+		<ubClassIndex>137</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53201,7 +53199,7 @@
 		<szBRName>5.56x45mm C-Mag</szBRName>
 		<szBRDesc>This 100-round Beta C-Mag is filled with our NATO standard 5.56mm. This round's steel penetrator makes it possible to beat all but the best in today's body armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>198</ubClassIndex>
+		<ubClassIndex>138</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53323,7 +53321,7 @@
 		<szBRName>5.56x45mm C-Mag Glaser</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>199</ubClassIndex>
+		<ubClassIndex>140</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -53445,7 +53443,7 @@
 		<szBRName>5.56x45mm C-Mag Tracer</szBRName>
 		<szBRDesc>Light up the night OR day with this 100-round batch of deadly fireworks. These tracer rounds will ensure a more accurate burst that will certainly make you celebrate. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>200</ubClassIndex>
+		<ubClassIndex>141</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53567,7 +53565,7 @@
 		<szBRName>5.56x45mm C-Mag Match</szBRName>
 		<szBRDesc>A C-Mag of match grade extends the effective range of 5.56mm weapons.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>201</ubClassIndex>
+		<ubClassIndex>142</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53689,7 +53687,7 @@
 		<szBRName>5.56x45mm C-Mag HP Cold</szBRName>
 		<szBRDesc>Rattle off a burst of HP rounds without the racket.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>202</ubClassIndex>
+		<ubClassIndex>143</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53811,7 +53809,7 @@
 		<szBRName>5.56x45mm C-Mag Cold</szBRName>
 		<szBRDesc>While a burst of cold loaded ammo isn't as noisy as standard 5.56mm ammo, its stopping power is somewhat diminished.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>203</ubClassIndex>
+		<ubClassIndex>144</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -53933,7 +53931,7 @@
 		<szBRName>5.56x45mm C-Mag</szBRName>
 		<szBRDesc>.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>204</ubClassIndex>
+		<ubClassIndex>139</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -54055,7 +54053,7 @@
 		<szBRName>5.56x45mm Belt Glaser</szBRName>
 		<szBRDesc>Two hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>207</ubClassIndex>
+		<ubClassIndex>148</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54177,7 +54175,7 @@
 		<szBRName>5.56x45mm Belt Tracer</szBRName>
 		<szBRDesc>The perfect audio-visual display for any tactical operation.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>208</ubClassIndex>
+		<ubClassIndex>149</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54299,7 +54297,7 @@
 		<szBRName>5.56x45mm Belt Match</szBRName>
 		<szBRDesc>While it might not match your outfit, this 5.56mm belt is Match grade for pinpoint accuracy, leaving you dressed to kill. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>209</ubClassIndex>
+		<ubClassIndex>150</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54421,7 +54419,7 @@
 		<szBRName>5.56x45mm Belt HP Cold</szBRName>
 		<szBRDesc>Flaunt NATO agreements with quiet intent with a belt load of HP ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>210</ubClassIndex>
+		<ubClassIndex>151</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54543,7 +54541,7 @@
 		<szBRName>5.56x45mm Belt Cold</szBRName>
 		<szBRDesc>A belt of cold loaded ammo for sawing targets in half, quietly.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>211</ubClassIndex>
+		<ubClassIndex>152</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54665,7 +54663,7 @@
 		<szBRName>5.56x45mm Belt</szBRName>
 		<szBRDesc>.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>212</ubClassIndex>
+		<ubClassIndex>147</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54787,7 +54785,7 @@
 		<szBRName>7.62x51mm 5 Glaser</szBRName>
 		<szBRDesc>Five rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>223</ubClassIndex>
+		<ubClassIndex>155</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -54909,7 +54907,7 @@
 		<szBRName>7.62x51mm 5 Tracer</szBRName>
 		<szBRDesc>Feed in a mag of 7.62x51mm tracer for heavy-hitting accurate fire.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>224</ubClassIndex>
+		<ubClassIndex>156</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55031,7 +55029,7 @@
 		<szBRName>7.62x51mm 5 Match</szBRName>
 		<szBRDesc>Long distance shooting is easier with match grade rounds</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>225</ubClassIndex>
+		<ubClassIndex>157</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55153,7 +55151,7 @@
 		<szBRName>7.62x51mm 5 HP Cold</szBRName>
 		<szBRDesc>While reduced noise is accompanied by reduced penetration, this shouldn't be a problem for this already powerful rifle round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>226</ubClassIndex>
+		<ubClassIndex>158</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55275,7 +55273,7 @@
 		<szBRName>7.62x51mm 5 Cold</szBRName>
 		<szBRDesc>Bore holes in the enemy in near noiselessness.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>227</ubClassIndex>
+		<ubClassIndex>159</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55519,7 +55517,7 @@
 		<szBRName>7.62x51mm 10 HP</szBRName>
 		<szBRDesc>Military use of hollow point ammunition was banned by the Hague Convention of 1899. User assumes all risk.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>228</ubClassIndex>
+		<ubClassIndex>160</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55641,7 +55639,7 @@
 		<szBRName>7.62x51mm 10</szBRName>
 		<szBRDesc>Great for the semi-automatic sniper rifle in your armory.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>229</ubClassIndex>
+		<ubClassIndex>161</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55763,7 +55761,7 @@
 		<szBRName>7.62x51mm 10 Glaser</szBRName>
 		<szBRDesc>Ten rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>230</ubClassIndex>
+		<ubClassIndex>162</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -55885,7 +55883,7 @@
 		<szBRName>7.62x51mm 10 Tracer</szBRName>
 		<szBRDesc>Draw a line through the opposition - literally - with tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>231</ubClassIndex>
+		<ubClassIndex>163</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56007,7 +56005,7 @@
 		<szBRName>7.62x51mm 10 Match</szBRName>
 		<szBRDesc>Be sure of your backstop when using match ammo for hunting or target shooting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>232</ubClassIndex>
+		<ubClassIndex>164</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56129,7 +56127,7 @@
 		<szBRName>7.62x51mm 10 HP Cold</szBRName>
 		<szBRDesc>They'll never know what hit them when they catch this quiet HP round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>233</ubClassIndex>
+		<ubClassIndex>165</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56251,7 +56249,7 @@
 		<szBRName>7.62x51mm 10 Cold</szBRName>
 		<szBRDesc>Choose 7.62x51mm Cold load for near noiseless negation.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>234</ubClassIndex>
+		<ubClassIndex>166</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56495,7 +56493,7 @@
 		<szBRName>7.62x51mm 20 Glaser</szBRName>
 		<szBRDesc>Twenty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>237</ubClassIndex>
+		<ubClassIndex>169</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56617,7 +56615,7 @@
 		<szBRName>7.62x51mm 20 Tracer</szBRName>
 		<szBRDesc>Light up your targets literally and figuratively with a mag full of tracers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>238</ubClassIndex>
+		<ubClassIndex>170</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56739,7 +56737,7 @@
 		<szBRName>7.62x51mm 20 Match</szBRName>
 		<szBRDesc>7.62mm match grade extends the reach of your long-arm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>239</ubClassIndex>
+		<ubClassIndex>171</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56861,7 +56859,7 @@
 		<szBRName>7.62x51mm 20 HP Cold</szBRName>
 		<szBRDesc>Cold loaded ammo for muted marauding.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>240</ubClassIndex>
+		<ubClassIndex>172</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -56983,7 +56981,7 @@
 		<szBRName>7.62x51mm 20 Cold</szBRName>
 		<szBRDesc>Need to reduce a target to a bloody, amorphous mass? Is noise an issue?  This is the ammo for you.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>241</ubClassIndex>
+		<ubClassIndex>173</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -57227,7 +57225,7 @@
 		<szBRName>7.62x51mm Belt Glaser</szBRName>
 		<szBRDesc>One hundred rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>244</ubClassIndex>
+		<ubClassIndex>176</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -57349,7 +57347,7 @@
 		<szBRName>7.62x51mm Belt Tracer</szBRName>
 		<szBRDesc>Tracer ammo, because seeing where your shots are going is just really damn cool.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>245</ubClassIndex>
+		<ubClassIndex>177</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -57471,7 +57469,7 @@
 		<szBRName>7.62x51mm Belt Match</szBRName>
 		<szBRDesc>Belt out some classic rock n' roll louder and longer with a belt of match quality ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>246</ubClassIndex>
+		<ubClassIndex>178</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -57593,7 +57591,7 @@
 		<szBRName>7.62x51mm Belt HP Cold</szBRName>
 		<szBRDesc>This reduced noise ammo makes it much more difficult to pin-point your MG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>247</ubClassIndex>
+		<ubClassIndex>179</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -57715,7 +57713,7 @@
 		<szBRName>7.62x51mm Belt Cold</szBRName>
 		<szBRDesc>Less noise, less stopping power, this ammo still ensures a body count.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>248</ubClassIndex>
+		<ubClassIndex>180</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -57959,7 +57957,7 @@
 		<szBRName>.300 WM Mag HP</szBRName>
 		<szBRDesc>The .300 Winchester Magnum can be considered a standard hunting round, especially with expanding hollowpoint bullets.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>455</ubClassIndex>
+		<ubClassIndex>286</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58081,7 +58079,7 @@
 		<szBRName>.300 WM Mag AP</szBRName>
 		<szBRDesc>The .300 Winchester Magnum can be considered a standard hunting round, though these bullets are for the deer with Kevlar vest.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>456</ubClassIndex>
+		<ubClassIndex>287</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58203,7 +58201,7 @@
 		<szBRName>7.92x57mm 5 HP</szBRName>
 		<szBRDesc>Own a vintage Mauser Gewehr 98 or Karabiner 98k? We have the ammo for your old pal!</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>459</ubClassIndex>
+		<ubClassIndex>288</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58325,7 +58323,7 @@
 		<szBRName>7.92x57mm 5 AP</szBRName>
 		<szBRDesc>Our AP ammo for your old Mauser Gewehr 98 or Kar 98k.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>460</ubClassIndex>
+		<ubClassIndex>289</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58447,7 +58445,7 @@
 		<szBRName>12.7mm Subsonic</szBRName>
 		<szBRDesc>Want to fire a .50 cal round without making noise? These babies are cutdown 12.7mm rounds to fit the Russian VSSK.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>463</ubClassIndex>
+		<ubClassIndex>290</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58935,7 +58933,7 @@
 		<szBRName>7.62x39mm Drum</szBRName>
 		<szBRDesc>This long-serving heavy cartridge comes in convenient drums.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>263</ubClassIndex>
+		<ubClassIndex>190</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59057,7 +59055,7 @@
 		<szBRName>7.62x39mm Drum Tracer</szBRName>
 		<szBRDesc>Tracer ammunition helps anyone walk fire onto targets with deadly precision.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>264</ubClassIndex>
+		<ubClassIndex>191</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59179,7 +59177,7 @@
 		<szBRName>4.7x33mm Mag 20</szBRName>
 		<szBRDesc>4.7mm ammo could have been a contender on a large scale. Give it another chance.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>268</ubClassIndex>
+		<ubClassIndex>193</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59301,7 +59299,7 @@
 		<szBRName>5.7x28mm Mag 20 AET</szBRName>
 		<szBRDesc>If regular 5.7mm won't drop a target, these AET rounds surely will.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>274</ubClassIndex>
+		<ubClassIndex>197</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59423,7 +59421,7 @@
 		<szBRName>5.7x28mm Mag 50 AET</szBRName>
 		<szBRDesc>Armored or not, reduce your attacker to bloody tatters with a burst of AET ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>277</ubClassIndex>
+		<ubClassIndex>200</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59545,7 +59543,7 @@
 		<szBRName>4.6x30mm Mag</szBRName>
 		<szBRDesc>Specialized ammunition uniquely used by the HK MP-7.  Each bullet is about as large as a rifle round, and packs around the same punch.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>296</ubClassIndex>
+		<ubClassIndex>208</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59667,7 +59665,7 @@
 		<szBRName>7.62x25mm Mag</szBRName>
 		<szBRDesc>Retired from official military use, 7.62x25mm is still used by many Eastern European police officers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>302</ubClassIndex>
+		<ubClassIndex>210</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59789,7 +59787,7 @@
 		<szBRName>7.62x25mm Mag HP</szBRName>
 		<szBRDesc>Though a diminutive bullet, the 7.62x25mm HP doesn't lack stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>303</ubClassIndex>
+		<ubClassIndex>211</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -59911,7 +59909,7 @@
 		<szBRName>7.62x25mm Mag Cold</szBRName>
 		<szBRDesc>This mag of cold loaded ammo will flow quiet as the Don.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>304</ubClassIndex>
+		<ubClassIndex>212</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60033,7 +60031,7 @@
 		<szBRName>7.62x25mm Mag HP Cold</szBRName>
 		<szBRDesc>7.62x25mm HP cold load hits hard and quiet. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>305</ubClassIndex>
+		<ubClassIndex>213</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60155,7 +60153,7 @@
 		<szBRName>7.62x25mm SMG Mag Cold</szBRName>
 		<szBRDesc>Cold loaded ammo, when you need a small, but authoritative voice from your SMG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>308</ubClassIndex>
+		<ubClassIndex>216</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60277,7 +60275,7 @@
 		<szBRName>7.62x25mm SMG Mag HP Cold</szBRName>
 		<szBRDesc>Quiet and heavy hitting as a Russian blizzard.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>309</ubClassIndex>
+		<ubClassIndex>217</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60399,7 +60397,7 @@
 		<szBRName>7.62x25mm Biz. Mag</szBRName>
 		<szBRDesc>Originally converted PPSh-41/PPS-43 box magazines, these clips are made to fire 7.62 x 25 from a Bizon SMG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>310</ubClassIndex>
+		<ubClassIndex>218</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60521,7 +60519,7 @@
 		<szBRName>7.62x25mm Biz. Mag HP</szBRName>
 		<szBRDesc>Hammer unarmored targets into the ground with a hail of 7.62x25mm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>311</ubClassIndex>
+		<ubClassIndex>219</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60643,7 +60641,7 @@
 		<szBRName>7.62x25mm Biz. Mag Cold</szBRName>
 		<szBRDesc>Quietly deal with hostile incursions with these PP-27 Box mags.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>312</ubClassIndex>
+		<ubClassIndex>220</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60765,7 +60763,7 @@
 		<szBRName>7.62x25mm Biz. Mag HP Cold</szBRName>
 		<szBRDesc>Blast away without noise issues, confident that HP rounds will keep them down and out.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>313</ubClassIndex>
+		<ubClassIndex>221</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -60887,7 +60885,7 @@
 		<szBRName>7.62x25mm Drum</szBRName>
 		<szBRDesc>7.62 Tk drum fits your vintage Russian SMG.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>314</ubClassIndex>
+		<ubClassIndex>222</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61009,7 +61007,7 @@
 		<szBRName>7.62x25mm Drum HP</szBRName>
 		<szBRDesc>Hard hitting HP in a high capacity load-out.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>315</ubClassIndex>
+		<ubClassIndex>223</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61131,7 +61129,7 @@
 		<szBRName>7.62x25mm Drum Cold</szBRName>
 		<szBRDesc>Drum of muted 7.62x25mm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>316</ubClassIndex>
+		<ubClassIndex>224</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61253,7 +61251,7 @@
 		<szBRName>7.62x25mm Drum HP Cold</szBRName>
 		<szBRDesc>What cold loaded ammo loses in stopping power, it regains in HP form.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>317</ubClassIndex>
+		<ubClassIndex>225</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61375,7 +61373,7 @@
 		<szBRName>12.7mm Mag</szBRName>
 		<szBRDesc>Penetrate light armor vehicles from considerable range with a clip full of 12.7mm. </szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>322</ubClassIndex>
+		<ubClassIndex>226</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61497,7 +61495,7 @@
 		<szBRName>9x18mm Mag 8</szBRName>
 		<szBRDesc>9x18mm Makarov fits many more Eastern European made handguns than its namesake.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>325</ubClassIndex>
+		<ubClassIndex>227</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61619,7 +61617,7 @@
 		<szBRName>9x18mm Mag 8 HP</szBRName>
 		<szBRDesc>9x18mm in HP for added stopping power.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>326</ubClassIndex>
+		<ubClassIndex>228</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61741,7 +61739,7 @@
 		<szBRName>9x18mm Mag 12</szBRName>
 		<szBRDesc>9x18mm Makarov is an inexpensive but effective ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>327</ubClassIndex>
+		<ubClassIndex>229</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61863,7 +61861,7 @@
 		<szBRName>9x18mm Mag 12 HP</szBRName>
 		<szBRDesc>This HP 9x18mm ammo will knock a target down without going through.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>328</ubClassIndex>
+		<ubClassIndex>230</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -61985,7 +61983,7 @@
 		<szBRName>9x18mm Mag 20</szBRName>
 		<szBRDesc>20 round clip fits many Russian SMGs and machine pistols.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>329</ubClassIndex>
+		<ubClassIndex>231</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62107,7 +62105,7 @@
 		<szBRName>9x18mm Mag 20 HP</szBRName>
 		<szBRDesc>HP rounds are preferred by law enforcement officials for their low penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>330</ubClassIndex>
+		<ubClassIndex>232</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62229,7 +62227,7 @@
 		<szBRName>9x18mm Mag 30</szBRName>
 		<szBRDesc>30 round clip for a Kashtan or Kiparis.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>331</ubClassIndex>
+		<ubClassIndex>233</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62351,7 +62349,7 @@
 		<szBRName>9x18mm Mag 30 HP</szBRName>
 		<szBRDesc>30 hollow-point bullets will cut a boring conversation short in no time at all.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>332</ubClassIndex>
+		<ubClassIndex>234</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62473,7 +62471,7 @@
 		<szBRName>.40 Mag</szBRName>
 		<szBRDesc>.40S&amp;W is a popular ammunition among many law enforcement officers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>339</ubClassIndex>
+		<ubClassIndex>235</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62595,7 +62593,7 @@
 		<szBRName>.40 Mag HP</szBRName>
 		<szBRDesc>The expansion power of HP adds substance to this powerful pistol ammunition.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>340</ubClassIndex>
+		<ubClassIndex>236</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62717,7 +62715,7 @@
 		<szBRName>.40 Mag AP</szBRName>
 		<szBRDesc>Punch holes in the competition with these handy AP rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>341</ubClassIndex>
+		<ubClassIndex>237</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62839,7 +62837,7 @@
 		<szBRName>.40 Mag AET</szBRName>
 		<szBRDesc>Armored targets will go down and stay down when you tag them with this potent AET round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>342</ubClassIndex>
+		<ubClassIndex>238</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -62961,7 +62959,7 @@
 		<szBRName>.40 Mag Glaser</szBRName>
 		<szBRDesc>Fourteen rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>343</ubClassIndex>
+		<ubClassIndex>239</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63083,7 +63081,7 @@
 		<szBRName>.40 Mag Match</szBRName>
 		<szBRDesc>Competitive shooting or life and death struggle, match ammo extends your reach.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>344</ubClassIndex>
+		<ubClassIndex>240</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63205,7 +63203,7 @@
 		<szBRName>7.62x54R Mag 5</szBRName>
 		<szBRDesc>7.62x54R is an old fashioned heavy hitter.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>351</ubClassIndex>
+		<ubClassIndex>241</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63327,7 +63325,7 @@
 		<szBRName>7.62x54R Mag 5 Tracer</szBRName>
 		<szBRDesc>Light up the battlefield night or day with these tracer rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>352</ubClassIndex>
+		<ubClassIndex>242</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63449,7 +63447,7 @@
 		<szBRName>7.62x54R Box</szBRName>
 		<szBRDesc>Crack open a box of 7.62x54R when its time to reload the squad PKM.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>355</ubClassIndex>
+		<ubClassIndex>245</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63571,7 +63569,7 @@
 		<szBRName>7.62x54R Box Tracer</szBRName>
 		<szBRDesc>Adjusting automatic fire is an easy task with tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>356</ubClassIndex>
+		<ubClassIndex>246</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63693,7 +63691,7 @@
 		<szBRName>.338 Lapua Mag</szBRName>
 		<szBRDesc>If this massive largebore ammo fails to terminate the target, Bobby Ray's offers a fine line of anti-tank weaponry.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>361</ubClassIndex>
+		<ubClassIndex>247</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63815,7 +63813,7 @@
 		<szBRName>.44 S-Load</szBRName>
 		<szBRDesc>Why get pinned behind cover thumbing shells into your gun? Get back in the fight quickly with this speed-loader.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>365</ubClassIndex>
+		<ubClassIndex>248</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -63937,7 +63935,7 @@
 		<szBRName>.44 S-Load HP</szBRName>
 		<szBRDesc>For every aspiring Dirty Harry, or if you've just got a thing for making a big mess, these hollow point .44 rounds will really make your day.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>366</ubClassIndex>
+		<ubClassIndex>249</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64059,7 +64057,7 @@
 		<szBRName>.44 S-Load AP</szBRName>
 		<szBRDesc>The infamous 'Cop Killer' round is now commercially available thanks to a convenient legislation loophole. Although not quite as effective as the NBC would have you believe, these can still pack a fair punch against targets wearing body armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>367</ubClassIndex>
+		<ubClassIndex>250</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64181,7 +64179,7 @@
 		<szBRName>.44 S-Load Glaser</szBRName>
 		<szBRDesc>Six rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>368</ubClassIndex>
+		<ubClassIndex>251</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64303,7 +64301,7 @@
 		<szBRName>.44 Mag</szBRName>
 		<szBRDesc>Unparalleled muzzle velocity and knock down power in this clip of Magnum rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>369</ubClassIndex>
+		<ubClassIndex>252</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64425,7 +64423,7 @@
 		<szBRName>.44 Mag HP</szBRName>
 		<szBRDesc>For every aspiring Dirty Harry, or if you've just got a thing for making a big mess, these hollow point .44 rounds will really make your day.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>370</ubClassIndex>
+		<ubClassIndex>253</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64547,7 +64545,7 @@
 		<szBRName>.44 Mag AP</szBRName>
 		<szBRDesc>The infamous 'Cop Killer' round is now commercially available thanks to a convenient legislation loophole. Although not quite as effective as the NBC would have you believe, these can still pack a fair punch against targets wearing body armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>371</ubClassIndex>
+		<ubClassIndex>254</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64669,7 +64667,7 @@
 		<szBRName>.44 Mag Glaser</szBRName>
 		<szBRDesc>Eight rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>372</ubClassIndex>
+		<ubClassIndex>255</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64791,7 +64789,7 @@
 		<szBRName>10mm Mag</szBRName>
 		<szBRDesc>Developed for its stopping power, 10mm is not an uncommon ordninance for police and counter-terrorist agents.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>377</ubClassIndex>
+		<ubClassIndex>256</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64913,7 +64911,7 @@
 		<szBRName>10mm Mag HP</szBRName>
 		<szBRDesc>10mm HP is perfect for detering persistent foes.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>378</ubClassIndex>
+		<ubClassIndex>257</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65035,7 +65033,7 @@
 		<szBRName>10mm Mag AP</szBRName>
 		<szBRDesc>Targets in armor are no match for an AP round in their 10 ring.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>379</ubClassIndex>
+		<ubClassIndex>258</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65157,7 +65155,7 @@
 		<szBRName>10mm Mag AET</szBRName>
 		<szBRDesc>10mm AET doesn't brake for armor or tough organic matter. Burn down the burliest opponent regardless of ballistic armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>380</ubClassIndex>
+		<ubClassIndex>259</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65279,7 +65277,7 @@
 		<szBRName>10mm Mag Glaser</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>381</ubClassIndex>
+		<ubClassIndex>260</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65401,7 +65399,7 @@
 		<szBRName>10mm Mag Match</szBRName>
 		<szBRDesc>Increased range and performance are features of this hard hitting round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>382</ubClassIndex>
+		<ubClassIndex>261</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65523,7 +65521,7 @@
 		<szBRName>10mm Mag D-U</szBRName>
 		<szBRDesc>If a bad case of lead poisoning doesn't slow the target down, radiation poisoning surely will.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>383</ubClassIndex>
+		<ubClassIndex>262</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65645,7 +65643,7 @@
 		<szBRName>12.3mm Loader</szBRName>
 		<szBRDesc>Owing its dimensions to the 32 gauge shotgun shell, the 12.3mm is a weighty round for a weighty handgun.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>398</ubClassIndex>
+		<ubClassIndex>263</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65767,7 +65765,7 @@
 		<szBRName>9x21mm Mag</szBRName>
 		<szBRDesc>According to its press, 9x21mm's tungsten core enables it to penetrate armored targets from 100 meters away.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>403</ubClassIndex>
+		<ubClassIndex>265</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65889,7 +65887,7 @@
 		<szBRName>7.62x37mm Mag</szBRName>
 		<szBRDesc>Designed so snipers punch through helmets, not the sound barrier.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>407</ubClassIndex>
+		<ubClassIndex>266</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66011,7 +66009,7 @@
 		<szBRName>7.62x37mm Mag D-U</szBRName>
 		<szBRDesc>Deliver a tactical nuclear strike on the smallest possible scale from your silenced sniper rifle.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>408</ubClassIndex>
+		<ubClassIndex>267</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66133,7 +66131,7 @@
 		<szBRName>5.45x18mm Mag</szBRName>
 		<szBRDesc>8 round magazine of 5.45x18mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>412</ubClassIndex>
+		<ubClassIndex>268</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66255,7 +66253,7 @@
 		<szBRName>5.45x18mm Mag HP</szBRName>
 		<szBRDesc>HP bullets augment the stopping power of this small-bore cartridge.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>413</ubClassIndex>
+		<ubClassIndex>269</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66377,7 +66375,7 @@
 		<szBRName>9mm Metal Storm Mag</szBRName>
 		<szBRDesc>Dispensing with mechanical loading and firing, Metal Storm's stacked electronically fired ammunition promises reliable mass firepower at low weight. This bundle is configured for 72 rounds across 6 barrels, in 9mm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>417</ubClassIndex>
+		<ubClassIndex>270</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66499,7 +66497,7 @@
 		<szBRName>12g Shells 2</szBRName>
 		<szBRDesc>Deer hunting or man-hunting, a pair of shotgun slugs will put the quarry down.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>143</ubClassIndex>
+		<ubClassIndex>93</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -66621,7 +66619,7 @@
 		<szBRName>12g Shells 2 Buckshot</szBRName>
 		<szBRDesc>Open up with a shower of buckshot and attackers will dissolve before your eyes.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>144</ubClassIndex>
+		<ubClassIndex>94</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -66743,7 +66741,7 @@
 		<szBRName>.50 Action Express Mag</szBRName>
 		<szBRDesc>Magzine size, accuracy and controlability are a fair trade off for stopping power and coolness, right?  Because if you're going to use a overpriced, impractical and unreliable handgun instead of a perfectly good rifle, you'll need ammunition for it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>422</ubClassIndex>
+		<ubClassIndex>272</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66865,7 +66863,7 @@
 		<szBRName>4.6x30mm Mag AET</szBRName>
 		<szBRDesc>Specialized ammunition uniquely used by the HK MP-7.  Each bullet is about as large as a rifle round, and packs around the same punch.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>297</ubClassIndex>
+		<ubClassIndex>209</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66987,7 +66985,7 @@
 		<szBRName>5.45x39mm Mag, Tracer</szBRName>
 		<szBRDesc>"Walking" burst fire onto a target has never been so easy with this 30-round magazine of 5.45mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>171</ubClassIndex>
+		<ubClassIndex>117</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67109,7 +67107,7 @@
 		<szBRName>7.62x39mm 10 Tracer</szBRName>
 		<szBRDesc>Ranging and shot placement (and detection) are even easier with 10 rounds of 7.62x39mm tracer.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>258</ubClassIndex>
+		<ubClassIndex>183</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67231,7 +67229,7 @@
 		<szBRName>7.62x39mm 30 Tracer</szBRName>
 		<szBRDesc>Have your own private light show (without the aid of psychadelic drugs)when you put 30 rounds of 7.62x39mm tracer in the air.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>261</ubClassIndex>
+		<ubClassIndex>187</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67353,7 +67351,7 @@
 		<szBRName>5.45x39mm Mag, Tracer</szBRName>
 		<szBRDesc>Light up the night (or day) with a whopping 45-round mag of 5.45mm tracer ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>174</ubClassIndex>
+		<ubClassIndex>120</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67475,7 +67473,7 @@
 		<szBRName>7.62x54R 10 Tracer</szBRName>
 		<szBRDesc>Ranging and shot placement are easy with 10 rounds of 7.62 Russian tracer. Tracer ammo adds a bonus to hit in burst and full-auto modes.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>354</ubClassIndex>
+		<ubClassIndex>244</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67597,7 +67595,7 @@
 		<szBRName>7.62x39mm Drum HP</szBRName>
 		<szBRDesc>When killing them is simply not enough. A huge 100-round drum of 7.62mm Hollow Point is a great way to send the point home in true brain splattering style.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>262</ubClassIndex>
+		<ubClassIndex>189</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67719,7 +67717,7 @@
 		<szBRName>.50 Beowulf 7</szBRName>
 		<szBRDesc>7 rounds of the highpowered .50 Beowulf ammo, just the thing for stopping vehicles.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>450</ubClassIndex>
+		<ubClassIndex>285</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67841,7 +67839,7 @@
 		<szBRName>.50 Beowulf 7 HP</szBRName>
 		<szBRDesc>A clip of 7 Hollow Point rounds, perfect for harassing big pussycats.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>449</ubClassIndex>
+		<ubClassIndex>284</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67963,7 +67961,7 @@
 		<szBRName>.50 Beowulf 4</szBRName>
 		<szBRDesc>not for sale at BR</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>448</ubClassIndex>
+		<ubClassIndex>283</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -68085,7 +68083,7 @@
 		<szBRName>.50 Beowulf 4 HP</szBRName>
 		<szBRDesc>not for sale at BR</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>447</ubClassIndex>
+		<ubClassIndex>282</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -68207,7 +68205,7 @@
 		<szBRName>12g Shells 2 Flechette</szBRName>
 		<szBRDesc>There's no better way to tear the opposition to shreds than to tear through their armor with tiny pieces of flying metal.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>145</ubClassIndex>
+		<ubClassIndex>95</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -68329,7 +68327,7 @@
 		<szBRName>12g Shells 4 Flechette</szBRName>
 		<szBRDesc>There's no better way to tear the opposition to shreds than to tear through their armor with tiny pieces of flying metal.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>149</ubClassIndex>
+		<ubClassIndex>99</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -68451,7 +68449,7 @@
 		<szBRName>12g Shells 7 Flechette</szBRName>
 		<szBRDesc>There's no better way to tear the opposition to shreds than to tear through their armor with tiny pieces of flying metal.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>153</ubClassIndex>
+		<ubClassIndex>103</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -68573,7 +68571,7 @@
 		<szBRName>12g Shells 12 Flechette</szBRName>
 		<szBRDesc>There's no better way to tear the opposition to shreds than to tear through their armor with tiny pieces of flying metal.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>157</ubClassIndex>
+		<ubClassIndex>107</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -68695,7 +68693,7 @@
 		<szBRName>12g Drum 20 Flechette</szBRName>
 		<szBRDesc>There's no better way to tear the opposition to shreds than to tear through their armor with tiny pieces of flying metal.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>161</ubClassIndex>
+		<ubClassIndex>111</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -68817,7 +68815,7 @@
 		<szBRName>12.3mm Loader FL</szBRName>
 		<szBRDesc>Open up with a shower of armour piercing metal shards and your opponents will be cut down to size.. Literally.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>399</ubClassIndex>
+		<ubClassIndex>264</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -68939,7 +68937,7 @@
 		<szBRName>.357 S-Load AET</szBRName>
 		<szBRDesc>Penetrate enemy armor without fear of overpenetration with these french made AET rounds..</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>136</ubClassIndex>
+		<ubClassIndex>86</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69061,7 +69059,7 @@
 		<szBRName>.357 Mag AET</szBRName>
 		<szBRDesc>Even if the enemy's armor stops all else, it won't stop these!</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>137</ubClassIndex>
+		<ubClassIndex>91</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69183,7 +69181,7 @@
 		<szBRName>.45 WinMag Mag</szBRName>
 		<szBRDesc>Standard ammo for some of the big-bore pistols.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>439</ubClassIndex>
+		<ubClassIndex>279</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69305,7 +69303,7 @@
 		<szBRName>.45 WinMag Mag HP</szBRName>
 		<szBRDesc>If you're a hunter, then you'll need this for your sidearm if your prey is not as dead as you believed on first sight...</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>440</ubClassIndex>
+		<ubClassIndex>280</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69427,7 +69425,7 @@
 		<szBRName>.45 WinMag Mag AP</szBRName>
 		<szBRDesc>Armor piercing ammo for the Wildey pistol and other .45 WinMag pistols.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>441</ubClassIndex>
+		<ubClassIndex>281</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69549,7 +69547,7 @@
 		<szBRName>.454 C S-Load</szBRName>
 		<szBRDesc>.454 Casull is a round developed for some truly large revolvers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>426</ubClassIndex>
+		<ubClassIndex>276</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69671,7 +69669,7 @@
 		<szBRName>.454 C S-Load HP</szBRName>
 		<szBRDesc>.454 Casull Hollow Point ammunition, if you use your revolver for hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>427</ubClassIndex>
+		<ubClassIndex>277</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69793,7 +69791,7 @@
 		<szBRName>.454 C S-Load AP</szBRName>
 		<szBRDesc>.454 Casull Armor Piercers meet any need for self-defense ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>428</ubClassIndex>
+		<ubClassIndex>278</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69915,7 +69913,7 @@
 		<szBRName>.454 C Cartridge</szBRName>
 		<szBRDesc>A single .454 Casull cartridge.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>429</ubClassIndex>
+		<ubClassIndex>273</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70037,7 +70035,7 @@
 		<szBRName>.454 C Cartridge HP</szBRName>
 		<szBRDesc>.454 Casull Hollow Point ammunition, for hunting game large enough not to be splattered by it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>430</ubClassIndex>
+		<ubClassIndex>274</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70159,7 +70157,7 @@
 		<szBRName>.454 C Cartridge AP</szBRName>
 		<szBRDesc>A .454 Casull Armor Piercer, if you want to shock the rangemaster at your next silhouette-training.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>431</ubClassIndex>
+		<ubClassIndex>275</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70281,7 +70279,7 @@
 		<szBRName>.45 Drum</szBRName>
 		<szBRDesc>Original Thompson M1928 Drum, loaded with standard rounds.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>116</ubClassIndex>
+		<ubClassIndex>77</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70403,7 +70401,7 @@
 		<szBRName>.45 Drum HP</szBRName>
 		<szBRDesc>This drum of hollowpoint ammunition is suitable to saw through a tree, or anything else that stands in your way.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>117</ubClassIndex>
+		<ubClassIndex>78</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70525,7 +70523,7 @@
 		<szBRName>.45 Drum AP</szBRName>
 		<szBRDesc>Armor piercing ammo for serious homedefense. Whoever attacks you will run out of ammo before you do!</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>118</ubClassIndex>
+		<ubClassIndex>79</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70647,7 +70645,7 @@
 		<szBRName>.45 Drum AET</szBRName>
 		<szBRDesc>Not buyable at BR.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>119</ubClassIndex>
+		<ubClassIndex>80</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70769,7 +70767,7 @@
 		<szBRName>.45 Drum Glaser</szBRName>
 		<szBRDesc>Not buyable at BR.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>120</ubClassIndex>
+		<ubClassIndex>81</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70891,7 +70889,7 @@
 		<szBRName>.45 Drum Match</szBRName>
 		<szBRDesc>Not buyable at BR.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>121</ubClassIndex>
+		<ubClassIndex>82</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -71013,7 +71011,7 @@
 		<szBRName>.50 Action Express Mag HP</szBRName>
 		<szBRDesc>Hollowpoint bullets for your .50 AE handcannon. Probably better used for target-practice, if you shoot anything living with these, there will not be much left of it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>423</ubClassIndex>
+		<ubClassIndex>271</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -71135,7 +71133,7 @@
 		<szBRName>7.62x39mm 10 Match</szBRName>
 		<szBRDesc>Scarce and hard to come by, this Match ammo will change your SKS into a Designated Marksman rifle.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>265</ubClassIndex>
+		<ubClassIndex>184</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -71257,7 +71255,7 @@
 		<szBRName>7.62x39mm 30 Match</szBRName>
 		<szBRDesc>Bullets shaped for less air-drag and newly formulated powder make for a straightened ballistic curve and effect greater range.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>266</ubClassIndex>
+		<ubClassIndex>188</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -71379,7 +71377,7 @@
 		<szBRName>7.62x39mm Drum Match</szBRName>
 		<szBRDesc>Not sold by BR.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>267</ubClassIndex>
+		<ubClassIndex>192</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -80838,7 +80836,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1011</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -81133,11 +81131,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>665</uiIndex>
-		<szItemName>G36E</szItemName>
-		<szLongItemName>HK G36E</szLongItemName>
-		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.</szItemDesc>
-		<szBRName>HK G36E</szBRName>
-		<szBRDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.</szBRDesc>
+		<szItemName>G36 Tac</szItemName>
+		<szLongItemName>HK G36 Tactical</szLongItemName>
+		<szItemDesc>The G36 Tactical is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.</szItemDesc>
+		<szBRName>HK G36 Tactical</szBRName>
+		<szBRDesc>The G36 Tactical is a conventional gas operated, selective fire rifle, using mostly modern materials and technologies. Unlike the 'E'-version, the 'Tactical' is outfitted with the Picatinny-sightrail of the G36C.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>665</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -81204,7 +81202,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>1029</DefaultAttachment>
+		<DefaultAttachment>0</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -81255,11 +81253,11 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>666</uiIndex>
-		<szItemName>G36KE</szItemName>
-		<szLongItemName>HK G36KE</szLongItemName>
-		<szItemDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36KE is the carbine version.</szItemDesc>
-		<szBRName>HK G36KE</szBRName>
-		<szBRDesc>The G36E is a conventional gas operated, selective fire rifle, made from mostly modern materials and using mostly modern technologies.  The G36KE is the carbine version.</szBRDesc>
+		<szItemName>G36K Tac</szItemName>
+		<szLongItemName>HK G36K Tactical</szLongItemName>
+		<szItemDesc>The G36 Tactical is a conventional gas operated, selective fire rifle, using mostly modern materials and technologies.  The G36K Tactical is the carbine version.</szItemDesc>
+		<szBRName>HK G36K Tactical</szBRName>
+		<szBRDesc>The G36 Tactical is a conventional gas operated, selective fire rifle, using mostly modern materials and technologies.  The G36K Tactical is the carbine version.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>666</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -81326,7 +81324,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>1029</DefaultAttachment>
+		<DefaultAttachment>0</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -86383,7 +86381,7 @@
 		<szLongItemName>SA vz.58</szLongItemName>
 		<szItemDesc>Those pesky Czechs and their designations. This time, under their term for SMG there hides a full-power assault rifle.</szItemDesc>
 		<szBRName>SA vz.58</szBRName>
-		<szBRDesc>In case you want a 7.62mm WP assault rifle, reconsider your decision to get a cheapo AK clone made in whatever hellhole. This rifle may cost a bit more but it also will offer higher quality.</szBRDesc>
+		<szBRDesc>In case you want a 7.62mm WP assault rifle, reconsider your decision to get a cheap AK clone made in someone's backyard. Take this Czech rifle instead, it may cost a bit more, but it also offers higher quality.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>708</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -87113,9 +87111,9 @@
 		<uiIndex>714</uiIndex>
 		<szItemName>SG551</szItemName>
 		<szLongItemName>SIG SG551 SWAT</szLongItemName>
-		<szItemDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters, especially thanks to its integral Trijicon ACOG sight and flash hider.</szItemDesc>
+		<szItemDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in close quarters.</szItemDesc>
 		<szBRName>SIG SG551 SWAT</szBRName>
-		<szBRDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters, especially thanks to its integral Trijicon ACOG sight and flash suppressor.</szBRDesc>
+		<szBRDesc>The shorter barrel of this SIG 550 variant is a heck of a lot more convenient in closer quarters. Includes flash suppressor.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>714</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -87155,8 +87153,8 @@
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
-		<AimBonus>10</AimBonus>
-		<MinRangeForAimBonus>20</MinRangeForAimBonus>
+		<AimBonus>0</AimBonus>
+		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
@@ -87168,7 +87166,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>20</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -87202,12 +87200,12 @@
 		<RobotRemoteControl>0</RobotRemoteControl>
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
-		<VisionRangeBonus>25</VisionRangeBonus>
+		<VisionRangeBonus>0</VisionRangeBonus>
 		<NightVisionRangeBonus>0</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
-		<PercentTunnelVision>20</PercentTunnelVision>
+		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
 		<GasMask>0</GasMask>
 		<Alcohol>0</Alcohol>
@@ -87235,9 +87233,9 @@
 		<uiIndex>715</uiIndex>
 		<szItemName>SG552</szItemName>
 		<szLongItemName>SIG SG552 Commando</szLongItemName>
-		<szItemDesc>The scaled down version of the SIG 550, this 5.56mm carbine is excellent for CQB, with integrated flash hider, reflex sights and removable bipod.</szItemDesc>
+		<szItemDesc>The scaled down version of the SIG 550, this 5.56mm carbine is excellent for CQB, with integrated flash hider and removable bipod.</szItemDesc>
 		<szBRName>SIG SG552 Commando</szBRName>
-		<szBRDesc>The 552 is a extraordinarily well made carbine. Equipped with a side folding skeletonized stock, flash suppressor and reflex sights.  Order one now and get a free folding bipod with purchase!</szBRDesc>
+		<szBRDesc>The 552 is a extraordinarily well made carbine. Equipped with a side folding skeletonized stock and a flash suppressor.  Order one now and get a free folding bipod with purchase!</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>715</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -87290,7 +87288,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>20</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -97731,7 +97729,7 @@
 		<szBRName>Dyneema Helmet</szBRName>
 		<szBRDesc>"BOOM! Headshot!" Who cares? With this helmet you are protected from bullets and you'll still score with the ladies.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>45</ubClassIndex>
+		<ubClassIndex>55</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -97853,7 +97851,7 @@
 		<szBRName>Dyneema Leggings</szBRName>
 		<szBRDesc>Some wearers describe Dyneema fabric leggings as uncomfortable; however, stopping a bullet with one's unprotected groin would be considerably less enjoyable.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>48</ubClassIndex>
+		<ubClassIndex>56</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -97975,7 +97973,7 @@
 		<szBRName>Dyneema Vest</szBRName>
 		<szBRDesc>Very Light vest that still offers the protection of its Heavy counterparts. Don't leave home without one!</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>51</ubClassIndex>
+		<ubClassIndex>57</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98097,7 +98095,7 @@
 		<szBRName>EOD Helmet</szBRName>
 		<szBRDesc>The EOD helmet is a state-of-the-art garment specifically designed to give the highest level of protection with the maximum comfort and flexibility to the user.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>54</ubClassIndex>
+		<ubClassIndex>58</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98219,7 +98217,7 @@
 		<szBRName>EOD Leggings</szBRName>
 		<szBRDesc>Unless you have a higly skilled explosives expert on your team, or have shares in a wheelchair producing company, this piece is a must for every self respecting merc.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>57</ubClassIndex>
+		<ubClassIndex>59</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98463,7 +98461,7 @@
 		<szBRName>Ghillie Hood</szBRName>
 		<szBRDesc>The finishing touch for your ghillie suit. Also usefull to keep the sun out of your eyes and as mesquito net.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>63</ubClassIndex>
+		<ubClassIndex>61</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98585,7 +98583,7 @@
 		<szBRName>Ghillie Leggings</szBRName>
 		<szBRDesc>Unless you plan to wear jeans under your Ghillie suit, these pants are a must have if you are going for a covert approach.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>64</ubClassIndex>
+		<ubClassIndex>62</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98707,7 +98705,7 @@
 		<szBRName>Ghillie Suit</szBRName>
 		<szBRDesc>Whether you are spying on that cute looking girl next door, or sneaking up to that perfect spot overlooking an enemy base, this vest will make sure nobody sees you.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>65</ubClassIndex>
+		<ubClassIndex>63</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98829,7 +98827,7 @@
 		<szBRName>Twaron Helmet</szBRName>
 		<szBRDesc>One of the best helmets money can buy!  Contact us if you want them in blue for that genuine "UN-look".</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>72</ubClassIndex>
+		<ubClassIndex>64</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -98951,7 +98949,7 @@
 		<szBRName>Twaron Leggings</szBRName>
 		<szBRDesc>Protect your lower half from small arms fire and fragmentation damage with a pair of Twaron trousers. </szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>75</ubClassIndex>
+		<ubClassIndex>65</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -99073,7 +99071,7 @@
 		<szBRName>Twaron Vest</szBRName>
 		<szBRDesc>The use of Twaron CT Microfilament in bullet resistant vests makes protective clothing lighter, more flexible, and easier to wear. In short, the most efficient protection system on the market today.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>78</ubClassIndex>
+		<ubClassIndex>66</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -99195,7 +99193,7 @@
 		<szBRName>Treated Dyneema Helmet</szBRName>
 		<szBRDesc>Catching a bullet high and inside ruins anyone's day. Prevent it with a C-18 treated helmet.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>46</ubClassIndex>
+		<ubClassIndex>67</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -99317,7 +99315,7 @@
 		<szBRName>Treated Dyneema Leggings</szBRName>
 		<szBRDesc>Contrary to what you see in the movies, there really is no 'safe place' on the human body to get shot. These treated trousers are worth the investement.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>49</ubClassIndex>
+		<ubClassIndex>68</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -99439,7 +99437,7 @@
 		<szBRName>Treated Dyneema Vest</szBRName>
 		<szBRDesc>This treated Dyneema vest prohibits painful penetrating trauma.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>52</ubClassIndex>
+		<ubClassIndex>69</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -99561,7 +99559,7 @@
 		<szBRName>Treated EOD Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>55</ubClassIndex>
+		<ubClassIndex>70</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -99683,7 +99681,7 @@
 		<szBRName>Treated EOD Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>58</ubClassIndex>
+		<ubClassIndex>71</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -99805,7 +99803,7 @@
 		<szBRName>Treated EOD Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>61</ubClassIndex>
+		<ubClassIndex>72</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -99927,7 +99925,7 @@
 		<szBRName>Treated SWAT Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>66</ubClassIndex>
+		<ubClassIndex>73</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100049,7 +100047,7 @@
 		<szBRName>Treated SWAT Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>68</ubClassIndex>
+		<ubClassIndex>74</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100171,7 +100169,7 @@
 		<szBRName>Treated SWAT Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>70</ubClassIndex>
+		<ubClassIndex>75</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100293,7 +100291,7 @@
 		<szBRName>Treated Twaron Helmet</szBRName>
 		<szBRDesc>A treated ballistic helmet, because your head is worth it.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>73</ubClassIndex>
+		<ubClassIndex>76</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100415,7 +100413,7 @@
 		<szBRName>Treated Twaron Leggings</szBRName>
 		<szBRDesc>Treatment with C-18 has augmented these leggings' ability to stop career ending knee and hip wounds.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>76</ubClassIndex>
+		<ubClassIndex>77</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100537,7 +100535,7 @@
 		<szBRName>Treated Twaron Vest</szBRName>
 		<szBRDesc>C-18 has vastly improved the protective capacity of this armor.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>79</ubClassIndex>
+		<ubClassIndex>78</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100659,7 +100657,7 @@
 		<szBRName>Coated Dyneema Helmet</szBRName>
 		<szBRDesc>Coating with Crepitus goo makes this item the ultimate in protective head gear.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>79</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100781,7 +100779,7 @@
 		<szBRName>Coated Dyneema Leggings</szBRName>
 		<szBRDesc>Complete saturation with crepitus fluid bolsters the defensive capability of these bonded armor leggings.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>50</ubClassIndex>
+		<ubClassIndex>80</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -100903,7 +100901,7 @@
 		<szBRName>Coated Dyneema Vest</szBRName>
 		<szBRDesc>Ballistic inserts, available seperately from Bobby Ray's, would be the perfect addition to this already formidable coated armor.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>53</ubClassIndex>
+		<ubClassIndex>81</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101025,7 +101023,7 @@
 		<szBRName>Coated EOD Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>56</ubClassIndex>
+		<ubClassIndex>82</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101147,7 +101145,7 @@
 		<szBRName>Coated EOD Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>59</ubClassIndex>
+		<ubClassIndex>83</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101269,7 +101267,7 @@
 		<szBRName>Coated EOD Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>62</ubClassIndex>
+		<ubClassIndex>84</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101391,7 +101389,7 @@
 		<szBRName>Coated SWAT Helmet</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>67</ubClassIndex>
+		<ubClassIndex>85</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101513,7 +101511,7 @@
 		<szBRName>Coated SWAT Leggings</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>69</ubClassIndex>
+		<ubClassIndex>86</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101635,7 +101633,7 @@
 		<szBRName>Coated SWAT Vest</szBRName>
 		<szBRDesc>Not for sale through BR.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>71</ubClassIndex>
+		<ubClassIndex>87</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101757,7 +101755,7 @@
 		<szBRName>Coated Twaron Helmet</szBRName>
 		<szBRDesc>Keep your brains inside your skull where they belong with this coated helmet.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>74</ubClassIndex>
+		<ubClassIndex>88</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -101879,7 +101877,7 @@
 		<szBRName>Coated Twaron Leggings</szBRName>
 		<szBRDesc>Coated leg protectors keep your stock body in mint condition.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>77</ubClassIndex>
+		<ubClassIndex>89</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -102001,7 +101999,7 @@
 		<szBRName>Coated Twaron Vest</szBRName>
 		<szBRDesc>This crepitus coated vest will keep unwanted foreign objects from entering your chest cavity at high speed.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>80</ubClassIndex>
+		<ubClassIndex>90</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>2</ubGraphicType>
@@ -102123,7 +102121,7 @@
 		<szBRName>Titanium Plating</szBRName>
 		<szBRDesc>Can't afford ceramic inserts for your troops? This cost effective alternative might be of interest to you: the T-15 titanium plate comes in different shapes and sizes to fit any ballistic carrier.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>81</ubClassIndex>
+		<ubClassIndex>91</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102245,7 +102243,7 @@
 		<szBRName>Leg Protectors</szBRName>
 		<szBRDesc>Not just for unruly kids with skateboards and spray cans, these kneepads will prevent unwanted damage to your, you guessed it, knees.</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>82</ubClassIndex>
+		<ubClassIndex>92</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102367,7 +102365,7 @@
 		<szBRName>Stealth Ops Helmet</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>83</ubClassIndex>
+		<ubClassIndex>93</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102489,7 +102487,7 @@
 		<szBRName>Stealth Ops Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>84</ubClassIndex>
+		<ubClassIndex>94</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102611,7 +102609,7 @@
 		<szBRName>Stealth Ops Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>85</ubClassIndex>
+		<ubClassIndex>95</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102733,7 +102731,7 @@
 		<szBRName>Recon Kevlar Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>86</ubClassIndex>
+		<ubClassIndex>96</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102855,7 +102853,7 @@
 		<szBRName>Recon Guardian Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>87</ubClassIndex>
+		<ubClassIndex>97</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -102977,7 +102975,7 @@
 		<szBRName>Recon Twaron Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>88</ubClassIndex>
+		<ubClassIndex>98</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103099,7 +103097,7 @@
 		<szBRName>Recon Kevlar Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>89</ubClassIndex>
+		<ubClassIndex>99</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103221,7 +103219,7 @@
 		<szBRName>Recon Twaron Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>90</ubClassIndex>
+		<ubClassIndex>100</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103343,7 +103341,7 @@
 		<szBRName>Medic Kevlar Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>91</ubClassIndex>
+		<ubClassIndex>101</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103465,7 +103463,7 @@
 		<szBRName>Medic Guardian Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>92</ubClassIndex>
+		<ubClassIndex>102</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103587,7 +103585,7 @@
 		<szBRName>Medic Twaron Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>93</ubClassIndex>
+		<ubClassIndex>103</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103709,7 +103707,7 @@
 		<szBRName>Medic Spectra Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>94</ubClassIndex>
+		<ubClassIndex>104</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103831,7 +103829,7 @@
 		<szBRName>Medic Dyneema Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>95</ubClassIndex>
+		<ubClassIndex>105</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -103953,7 +103951,7 @@
 		<szBRName>Medic Kevlar Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>96</ubClassIndex>
+		<ubClassIndex>106</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104075,7 +104073,7 @@
 		<szBRName>Medic Twaron Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>97</ubClassIndex>
+		<ubClassIndex>107</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104197,7 +104195,7 @@
 		<szBRName>Medic Spectra Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>98</ubClassIndex>
+		<ubClassIndex>108</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104319,7 +104317,7 @@
 		<szBRName>Medic Dyneema Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>99</ubClassIndex>
+		<ubClassIndex>109</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104441,7 +104439,7 @@
 		<szBRName>Mechanic Kevlar Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>100</ubClassIndex>
+		<ubClassIndex>110</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104563,7 +104561,7 @@
 		<szBRName>Mechanic Guardian Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>101</ubClassIndex>
+		<ubClassIndex>111</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104685,7 +104683,7 @@
 		<szBRName>Mechanic Twaron Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>102</ubClassIndex>
+		<ubClassIndex>112</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104807,7 +104805,7 @@
 		<szBRName>Mechanic Spectra Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>103</ubClassIndex>
+		<ubClassIndex>113</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -104929,7 +104927,7 @@
 		<szBRName>Mechanic Dyneema Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>104</ubClassIndex>
+		<ubClassIndex>114</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105051,7 +105049,7 @@
 		<szBRName>Mechanic Kevlar Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>105</ubClassIndex>
+		<ubClassIndex>115</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105173,7 +105171,7 @@
 		<szBRName>Mechanic Twaron Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>106</ubClassIndex>
+		<ubClassIndex>116</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105295,7 +105293,7 @@
 		<szBRName>Mechanic Spectra Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>107</ubClassIndex>
+		<ubClassIndex>117</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105417,7 +105415,7 @@
 		<szBRName>Mechanic Dyneema Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>108</ubClassIndex>
+		<ubClassIndex>118</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105539,7 +105537,7 @@
 		<szBRName>Field Operative Kevlar Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>109</ubClassIndex>
+		<ubClassIndex>119</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105661,7 +105659,7 @@
 		<szBRName>Field Operative Guardian Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>110</ubClassIndex>
+		<ubClassIndex>120</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105783,7 +105781,7 @@
 		<szBRName>Field Operative Twaron Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>111</ubClassIndex>
+		<ubClassIndex>121</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -105905,7 +105903,7 @@
 		<szBRName>Field Operative Spectra Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>112</ubClassIndex>
+		<ubClassIndex>122</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -106027,7 +106025,7 @@
 		<szBRName>Field Operative Dyneema Vest</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>113</ubClassIndex>
+		<ubClassIndex>123</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -106149,7 +106147,7 @@
 		<szBRName>Field Ops Kevlar Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>114</ubClassIndex>
+		<ubClassIndex>124</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -106271,7 +106269,7 @@
 		<szBRName>Field Ops Twaron Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>115</ubClassIndex>
+		<ubClassIndex>125</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -106393,7 +106391,7 @@
 		<szBRName>Field Ops Spectra Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>116</ubClassIndex>
+		<ubClassIndex>126</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -106515,7 +106513,7 @@
 		<szBRName>Field Ops Dyneema Leggings</szBRName>
 		<szBRDesc>None</szBRDesc>
 		<usItemClass>2048</usItemClass>
-		<ubClassIndex>117</ubClassIndex>
+		<ubClassIndex>127</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116031,7 +116029,7 @@
 		<szBRName>60mm Mustard Gas Shell</szBRName>
 		<szBRDesc>This Mustard Gas mortar shell features waterproof "horseshoe" snap-off propellant increments and the M734 multi-option fuse. WARNING: this item may release a noxious odour upon detonation.</szBRDesc>
 		<usItemClass>512</usItemClass>
-		<ubClassIndex>33</ubClassIndex>
+		<ubClassIndex>29</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116153,7 +116151,7 @@
 		<szBRName>20mm HE Clip</szBRName>
 		<szBRDesc>A six-shot magazine of 20mm high explosive fragmentation grenades.  Fun for the whole family!</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>34</ubClassIndex>
+		<ubClassIndex>30</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116275,7 +116273,7 @@
 		<szBRName>20mm Mustard Gas Clip</szBRName>
 		<szBRDesc>Take a lesson from the Central Powers in WWI and don't fire these shells into prevailing tradewinds.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>35</ubClassIndex>
+		<ubClassIndex>31</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116397,7 +116395,7 @@
 		<szBRName>20mm Smoke Clip</szBRName>
 		<szBRDesc>Mask your advance or cover your withdrawal with these smoke grenades.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>36</ubClassIndex>
+		<ubClassIndex>32</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116519,7 +116517,7 @@
 		<szBRName>20mm Stun Clip</szBRName>
 		<szBRDesc>These grenades siphon the air out of their blast radius, leaving enemies helpless on the ground.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>37</ubClassIndex>
+		<ubClassIndex>33</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116641,7 +116639,7 @@
 		<szBRName>20mm Tear Gas Clip</szBRName>
 		<szBRDesc>Before deploying these grenades indoors or in a confined space, remember: gas takes the shape of its container.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>38</ubClassIndex>
+		<ubClassIndex>34</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116763,7 +116761,7 @@
 		<szBRName>20mm Thermobaric Clip</szBRName>
 		<szBRDesc>These shells will destroy enemy personnel and material with super-heated blast wave.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>56</ubClassIndex>
+		<ubClassIndex>35</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -116885,7 +116883,7 @@
 		<szBRName>25mm HE Clip</szBRName>
 		<szBRDesc>These 25mm HE grenades arm in mid-air to prevent harm to the user.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>40</ubClassIndex>
+		<ubClassIndex>36</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117007,7 +117005,7 @@
 		<szBRName>25mm Mustard Gas Clip</szBRName>
 		<szBRDesc>These grenades are filled with an invariably fatal blistering agent.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>41</ubClassIndex>
+		<ubClassIndex>37</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117129,7 +117127,7 @@
 		<szBRName>25mm Smoke Clip</szBRName>
 		<szBRDesc>Screen your troop movement or indicate potential LZ's for the medivac with these smoke grenades.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>42</ubClassIndex>
+		<ubClassIndex>38</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117251,7 +117249,7 @@
 		<szBRName>25mm Stun Clip</szBRName>
 		<szBRDesc>Leave them breathless, literally, with a 25mm stun grenade.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>43</ubClassIndex>
+		<ubClassIndex>39</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117373,7 +117371,7 @@
 		<szBRName>25mm Tear Gas Clip</szBRName>
 		<szBRDesc>Nothing stops a riot or stifles enemy fire like a chemical irritant.  Buy it by the clip-full in 25mm.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>44</ubClassIndex>
+		<ubClassIndex>40</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117495,7 +117493,7 @@
 		<szBRName>25mm Thermobaric Clip</szBRName>
 		<szBRDesc>Turn the air in the surrounding atmospheric air into a lethal firestorm with themobaric ordinance.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>57</ubClassIndex>
+		<ubClassIndex>41</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117617,7 +117615,7 @@
 		<szBRName>40mm HE Cylinder</szBRName>
 		<szBRDesc>This is a six-shot grenade cylinder filled with fragmentation grenades.  Each grenade features a time-delayed firing device to ignite its encased TNT. Fired from the MGL Mk.1 grenade launcher, this round can provide great lethal coverage.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>16</ubClassIndex>
+		<ubClassIndex>42</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117739,7 +117737,7 @@
 		<szBRName>40mm Mustard Gas Cylinder</szBRName>
 		<szBRDesc>Disclaimer: This product is classed as a chemical weapon and is banned by the Geneva convention. Sold for pest control purposes only! </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>46</ubClassIndex>
+		<ubClassIndex>43</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117861,7 +117859,7 @@
 		<szBRName>40mm Mustard Gas Grenade</szBRName>
 		<szBRDesc>Disclaimer: This product is classed as a chemical weapon and is banned by the Geneva convention. Sold for pest control purposes only! </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>46</ubClassIndex>
+		<ubClassIndex>44</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -117983,7 +117981,7 @@
 		<szBRName>40mm Smoke Grenade Cylinder</szBRName>
 		<szBRDesc>When fired from a MGL Mk.1, the grenades in this six-shot cylinder will quickly release a cloud of smoke that will aid in battlefield entry or withdrawal.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>19</ubClassIndex>
+		<ubClassIndex>45</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118105,7 +118103,7 @@
 		<szBRName>40mm Stun Grenade Cylinder</szBRName>
 		<szBRDesc>This six-shot MGL Mk.1 grenade cylinder contains projectile rounds that will create a massive vacuum, depriving the surrounding impact area of oxygen. Anyone standing within the detonated area will be left gasping, as waves of air rush back into its core.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>18</ubClassIndex>
+		<ubClassIndex>46</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118227,7 +118225,7 @@
 		<szBRName>40mm Tear Gas Cylinder</szBRName>
 		<szBRDesc>This Tear Gas cylinder contains nasty substance that certainly is not odorless. In fact, after walking through a cloud of this stuff you will smell like you just chopped a million raw onions. No, forget that, it's worse.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>17</ubClassIndex>
+		<ubClassIndex>47</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118349,7 +118347,7 @@
 		<szBRName>40mm Thermobaric Grenade</szBRName>
 		<szBRDesc>Thermobaric grenades provide a better kill probability than standard HE grenades. An overpressure blast uses atmospheric oxygen once the volatile liquid inside the grenade spreads and ignites.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>58</ubClassIndex>
+		<ubClassIndex>48</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118471,7 +118469,7 @@
 		<szBRName>43mm HE Grenades, 4</szBRName>
 		<szBRDesc>High Explosive grenades for the GM-94. Sold only in packs of four since we here at Bobby Ray's want to make sure that you won't go into battle with a half-empty weapon.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>48</ubClassIndex>
+		<ubClassIndex>49</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118593,7 +118591,7 @@
 		<szBRName>43mm Mustard Gas Grenades, 4</szBRName>
 		<szBRDesc>This product is classed as a chemical weapon and is banned by the Geneva convention. Sold for pest control purposes only!</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>49</ubClassIndex>
+		<ubClassIndex>50</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118715,7 +118713,7 @@
 		<szBRName>43mm Smoke Grenades, 4</szBRName>
 		<szBRDesc>Smoke rounds for the GM-94. Sold only in packs of four since we here at Bobby Ray's want to make sure that you won't go into battle with a half-empty weapon. </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>50</ubClassIndex>
+		<ubClassIndex>51</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118837,7 +118835,7 @@
 		<szBRName>43mm Stun Grenades, 4</szBRName>
 		<szBRDesc>Crowd of rioters or room full of hyperactive children (we kid, of course), a stun grenade will take the wind and the fight right out of them.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>51</ubClassIndex>
+		<ubClassIndex>52</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -118959,7 +118957,7 @@
 		<szBRName>43mm Tear Gas Grenades, 4</szBRName>
 		<szBRDesc>Drop 4 CS gas grenades on your target and reduce them to blubbering wrecks.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>52</ubClassIndex>
+		<ubClassIndex>53</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119081,7 +119079,7 @@
 		<szBRName>Fragmentation Rocket</szBRName>
 		<szBRDesc>A rocket propelled grenade is perfect for those times when you need to make a big entrance.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>30</ubClassIndex>
+		<ubClassIndex>54</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119203,7 +119201,7 @@
 		<szBRName>HEAT Rocket</szBRName>
 		<szBRDesc>Works exactly like a can opener, but on tanks.  Oh, and it's a bit louder.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>31</ubClassIndex>
+		<ubClassIndex>55</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119325,7 +119323,7 @@
 		<szBRName>Thermobaric Rocket</szBRName>
 		<szBRDesc>Guaranteed to blow your enemies away.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>32</ubClassIndex>
+		<ubClassIndex>56</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119447,7 +119445,7 @@
 		<szBRName>Molotov Cocktail</szBRName>
 		<szBRDesc>Arguably one of Russia's most deadly exports, next to the Vodka itself, a bottle of alcohol with a cloth fuse is, like a good Vodka, simple and powerful. </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>53</ubClassIndex>
+		<ubClassIndex>57</ubClassIndex>
 		<ubCursor>6</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119569,7 +119567,7 @@
 		<szBRName>VOG-25 40mm Grenade</szBRName>
 		<szBRDesc>40mm HE shell for Russian grenade launchers.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>54</ubClassIndex>
+		<ubClassIndex>58</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119691,7 +119689,7 @@
 		<szBRName>VOG-25P 40mm Jumping Grenade</szBRName>
 		<szBRDesc>This nasty little device contains TNT and a little something extra that makes it explode in mid-air, spreading destruction to a wider range than a regular 40mm grenade.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>55</ubClassIndex>
+		<ubClassIndex>59</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119813,7 +119811,7 @@
 		<szBRName>40mm Thermobaric Cylinder</szBRName>
 		<szBRDesc>This cylinder of 40mm fuel-air grenades transforms the user into a walking, talking WMD. </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>58</ubClassIndex>
+		<ubClassIndex>60</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -119935,7 +119933,7 @@
 		<szBRName>40mm Metal Storm HE</szBRName>
 		<szBRDesc>Take the load off the team grenadier with Metal Storm's 40mm multi shot grenade system. Three rounds of High Explosive (HE) death configured for the AICW's hi-tech integrated launcher.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>16</ubClassIndex>
+		<ubClassIndex>61</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120057,7 +120055,7 @@
 		<szBRName>40mm Metal Storm Tear Gas</szBRName>
 		<szBRDesc>Take the load off the team grenadier with Metal Storm's 40mm multi shot grenade system. Three rounds of tear gas should be enough to quickly pacify any threat</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>17</ubClassIndex>
+		<ubClassIndex>62</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120179,7 +120177,7 @@
 		<szBRName>40mm Metal Storm Smoke</szBRName>
 		<szBRDesc>Quickly lay down a long wall of blinding smoke with a three round stack of 40mm Metal Storm enabled 40mm smoke grenades.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>19</ubClassIndex>
+		<ubClassIndex>63</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120301,7 +120299,7 @@
 		<szBRName>40mm Metal Storm Mustard Gas</szBRName>
 		<szBRDesc>These things shouldn't exist, but here we have a three round stack of 40mm grenades containing what appears to be Mustard Gas. Where in the world did these things come from, we won't tell.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>46</ubClassIndex>
+		<ubClassIndex>64</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120423,7 +120421,7 @@
 		<szBRName>40mm Metal Storm Thermobaric</szBRName>
 		<szBRDesc>Overpressure and heat, instead of shrapnel, is the prime killing effect of Thermobaric explosives. This new way to clear a large space, is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>58</ubClassIndex>
+		<ubClassIndex>65</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120545,7 +120543,7 @@
 		<szBRName>40mm Metal Storm Stun</szBRName>
 		<szBRDesc>Knock the wind out of any line of infantry with this compact 3 round stack of stun grenades made possible by Metal Storm's patented electronic firing system. Caution: these are only stun weapons, they only buy time.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>18</ubClassIndex>
+		<ubClassIndex>66</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120667,7 +120665,7 @@
 		<szBRName>20mm Napalm Clip</szBRName>
 		<szBRDesc>These shells will destroy enemy personnel and material with super-heated napalm.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>39</ubClassIndex>
+		<ubClassIndex>67</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120789,7 +120787,7 @@
 		<szBRName>25mm Napalm Clip</szBRName>
 		<szBRDesc>Turn the surrounding area into a lethal firestorm with napalm ordinance.  Six rounds of superheated fun.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>45</ubClassIndex>
+		<ubClassIndex>68</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -120911,7 +120909,7 @@
 		<szBRName>40mm Napalm Grenade</szBRName>
 		<szBRDesc>Nothing's beats super-heated napalm for burning off some calories.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>69</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -121033,7 +121031,7 @@
 		<szBRName>40mm Napalm Cylinder</szBRName>
 		<szBRDesc>This cylinder of 40mm napalm grenades transforms the user into a walking, talking WMD. </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>70</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -121155,7 +121153,7 @@
 		<szBRName>40mm Metal Storm Napalm</szBRName>
 		<szBRDesc>This super hot way to clear a large space is packaged in the new Metal Storm 40mm multi-shot grenade stack for the AICW.</szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>47</ubClassIndex>
+		<ubClassIndex>71</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -121277,7 +121275,7 @@
 		<szBRName>Flashbang Grenade</szBRName>
 		<szBRDesc>The flash of light from this grenade momentarily activates all sensory pigment in the retina, making vision impossible for approximately five seconds until the eye restores the pigment to its original, unstimulated state. </szBRDesc>
 		<usItemClass>256</usItemClass>
-		<ubClassIndex>59</ubClassIndex>
+		<ubClassIndex>72</ubClassIndex>
 		<ubCursor>6</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
