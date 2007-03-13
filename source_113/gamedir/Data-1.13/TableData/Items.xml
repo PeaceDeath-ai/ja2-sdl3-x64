@@ -15617,32 +15617,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>128</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 128</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
+		<szItemName>A.L.I.C.E.</szItemName>
+		<szLongItemName>A.L.I.C.E. Pack</szLongItemName>
+		<szItemDesc>A buttpack for storing up to 4 different items.</szItemDesc>
+		<szBRName>A.L.I.C.E. Buttpack</szBRName>
+		<szBRDesc>Need more room to store things? This buttpack has enough pockets to carry several items</szBRDesc>
+		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>563</ubGraphicNum>
+		<ubWeight>11</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>1500</usPrice>
+		<ubCoolness>2</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
+		<bRepairEase>3</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
 		<WaterDamages>0</WaterDamages>
 		<Metal>0</Metal>
 		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -15652,8 +15652,8 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
@@ -16009,7 +16009,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -16131,7 +16131,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -16253,7 +16253,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -16375,7 +16375,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -16497,7 +16497,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -17107,7 +17107,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -17229,7 +17229,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -17961,7 +17961,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -18083,7 +18083,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -18183,7 +18183,7 @@
 		<szLongItemName>40mm Stun Grenade</szLongItemName>
 		<szItemDesc>When fired from the 40mm grenade launcher, these projectiles create a massive vacuum that will leave your enemies gasping for air.</szItemDesc>
 		<szBRName>40mm Stun Grenade</szBRName>
-		<szBRDesc>These Talon grenade launcher projectile rounds create a massive vacuum, depriving the surrounding impact area of oxygen. Anyone standing within the detonated area will be left gasping, as waves of air rush back into its core.</szBRDesc>
+		<szBRDesc>These grenade launcher projectile rounds create a massive vacuum, depriving the surrounding impact area of oxygen. Anyone standing within the detonated area will be left gasping, as waves of air rush back into its core.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>18</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -18205,7 +18205,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -18327,7 +18327,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -18449,7 +18449,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
@@ -24305,7 +24305,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>1</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -24427,7 +24427,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>1</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -57957,7 +57957,7 @@
 		<szBRName>.300 WM Mag HP</szBRName>
 		<szBRDesc>The .300 Winchester Magnum can be considered a standard hunting round, especially with expanding hollowpoint bullets.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>286</ubClassIndex>
+		<ubClassIndex>292</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58079,7 +58079,7 @@
 		<szBRName>.300 WM Mag AP</szBRName>
 		<szBRDesc>The .300 Winchester Magnum can be considered a standard hunting round, though these bullets are for the deer with Kevlar vest.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>287</ubClassIndex>
+		<ubClassIndex>293</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58201,7 +58201,7 @@
 		<szBRName>7.92x57mm 5 HP</szBRName>
 		<szBRDesc>Own a vintage Mauser Gewehr 98 or Karabiner 98k? We have the ammo for your old pal!</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>288</ubClassIndex>
+		<ubClassIndex>294</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58323,7 +58323,7 @@
 		<szBRName>7.92x57mm 5 AP</szBRName>
 		<szBRDesc>Our AP ammo for your old Mauser Gewehr 98 or Kar 98k.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>289</ubClassIndex>
+		<ubClassIndex>295</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -58445,7 +58445,7 @@
 		<szBRName>12.7mm Subsonic</szBRName>
 		<szBRDesc>Want to fire a .50 cal round without making noise? These babies are cutdown 12.7mm rounds to fit the Russian VSSK.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>290</ubClassIndex>
+		<ubClassIndex>296</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64783,13 +64783,13 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>531</uiIndex>
-		<szItemName>10mm Mag</szItemName>
-		<szLongItemName>10mm Magazine</szLongItemName>
+		<szItemName>10mm SMG Mag</szItemName>
+		<szLongItemName>10mm SMG Mag</szLongItemName>
 		<szItemDesc>Introduced in 1979 under the design of Jeff Cooper, 10mm ammo shares the dimensions, but not the popularity, of .40 S&amp;W.</szItemDesc>
-		<szBRName>10mm Mag</szBRName>
+		<szBRName>10mm SMG Mag</szBRName>
 		<szBRDesc>Developed for its stopping power, 10mm is not an uncommon ordninance for police and counter-terrorist agents.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>256</ubClassIndex>
+		<ubClassIndex>262</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -64911,7 +64911,7 @@
 		<szBRName>10mm Mag HP</szBRName>
 		<szBRDesc>10mm HP is perfect for detering persistent foes.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>257</ubClassIndex>
+		<ubClassIndex>263</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65033,7 +65033,7 @@
 		<szBRName>10mm Mag AP</szBRName>
 		<szBRDesc>Targets in armor are no match for an AP round in their 10 ring.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>258</ubClassIndex>
+		<ubClassIndex>264</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65155,7 +65155,7 @@
 		<szBRName>10mm Mag AET</szBRName>
 		<szBRDesc>10mm AET doesn't brake for armor or tough organic matter. Burn down the burliest opponent regardless of ballistic armor.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>259</ubClassIndex>
+		<ubClassIndex>265</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65277,7 +65277,7 @@
 		<szBRName>10mm Mag Glaser</szBRName>
 		<szBRDesc>Thirty rounds of frangible fun. All of the man-stopping power, none of the over-penetration.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>260</ubClassIndex>
+		<ubClassIndex>266</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65399,7 +65399,7 @@
 		<szBRName>10mm Mag Match</szBRName>
 		<szBRDesc>Increased range and performance are features of this hard hitting round.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>261</ubClassIndex>
+		<ubClassIndex>267</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65517,11 +65517,11 @@
 		<uiIndex>537</uiIndex>
 		<szItemName>10mm Mag DU</szItemName>
 		<szLongItemName>10mm Magazine, Depleted Uranium</szLongItemName>
-		<szItemDesc>ade from depleted radioactive matter, these bullets will blast through armor with resultant fallout damage.</szItemDesc>
+		<szItemDesc>made from depleted radioactive matter, these bullets will blast through armor with resultant fallout damage.</szItemDesc>
 		<szBRName>10mm Mag D-U</szBRName>
 		<szBRDesc>If a bad case of lead poisoning doesn't slow the target down, radiation poisoning surely will.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>262</ubClassIndex>
+		<ubClassIndex>268</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65643,7 +65643,7 @@
 		<szBRName>12.3mm Loader</szBRName>
 		<szBRDesc>Owing its dimensions to the 32 gauge shotgun shell, the 12.3mm is a weighty round for a weighty handgun.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>263</ubClassIndex>
+		<ubClassIndex>269</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65765,7 +65765,7 @@
 		<szBRName>9x21mm Mag</szBRName>
 		<szBRDesc>According to its press, 9x21mm's tungsten core enables it to penetrate armored targets from 100 meters away.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>265</ubClassIndex>
+		<ubClassIndex>271</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -65887,7 +65887,7 @@
 		<szBRName>7.62x37mm Mag</szBRName>
 		<szBRDesc>Designed so snipers punch through helmets, not the sound barrier.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>266</ubClassIndex>
+		<ubClassIndex>272</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66009,7 +66009,7 @@
 		<szBRName>7.62x37mm Mag D-U</szBRName>
 		<szBRDesc>Deliver a tactical nuclear strike on the smallest possible scale from your silenced sniper rifle.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>267</ubClassIndex>
+		<ubClassIndex>273</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66131,7 +66131,7 @@
 		<szBRName>5.45x18mm Mag</szBRName>
 		<szBRDesc>8 round magazine of 5.45x18mm ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>268</ubClassIndex>
+		<ubClassIndex>274</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66253,7 +66253,7 @@
 		<szBRName>5.45x18mm Mag HP</szBRName>
 		<szBRDesc>HP bullets augment the stopping power of this small-bore cartridge.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>269</ubClassIndex>
+		<ubClassIndex>275</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66375,7 +66375,7 @@
 		<szBRName>9mm Metal Storm Mag</szBRName>
 		<szBRDesc>Dispensing with mechanical loading and firing, Metal Storm's stacked electronically fired ammunition promises reliable mass firepower at low weight. This bundle is configured for 72 rounds across 6 barrels, in 9mm.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>270</ubClassIndex>
+		<ubClassIndex>276</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -66741,7 +66741,7 @@
 		<szBRName>.50 Action Express Mag</szBRName>
 		<szBRDesc>Magzine size, accuracy and controlability are a fair trade off for stopping power and coolness, right?  Because if you're going to use a overpriced, impractical and unreliable handgun instead of a perfectly good rifle, you'll need ammunition for it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>272</ubClassIndex>
+		<ubClassIndex>278</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67717,7 +67717,7 @@
 		<szBRName>.50 Beowulf 7</szBRName>
 		<szBRDesc>7 rounds of the highpowered .50 Beowulf ammo, just the thing for stopping vehicles.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>285</ubClassIndex>
+		<ubClassIndex>291</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67839,7 +67839,7 @@
 		<szBRName>.50 Beowulf 7 HP</szBRName>
 		<szBRDesc>A clip of 7 Hollow Point rounds, perfect for harassing big pussycats.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>284</ubClassIndex>
+		<ubClassIndex>290</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -67961,7 +67961,7 @@
 		<szBRName>.50 Beowulf 4</szBRName>
 		<szBRDesc>not for sale at BR</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>283</ubClassIndex>
+		<ubClassIndex>289</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -68083,7 +68083,7 @@
 		<szBRName>.50 Beowulf 4 HP</szBRName>
 		<szBRDesc>not for sale at BR</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>282</ubClassIndex>
+		<ubClassIndex>288</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -68815,7 +68815,7 @@
 		<szBRName>12.3mm Loader FL</szBRName>
 		<szBRDesc>Open up with a shower of armour piercing metal shards and your opponents will be cut down to size.. Literally.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>264</ubClassIndex>
+		<ubClassIndex>270</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69181,7 +69181,7 @@
 		<szBRName>.45 WinMag Mag</szBRName>
 		<szBRDesc>Standard ammo for some of the big-bore pistols.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>279</ubClassIndex>
+		<ubClassIndex>285</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69303,7 +69303,7 @@
 		<szBRName>.45 WinMag Mag HP</szBRName>
 		<szBRDesc>If you're a hunter, then you'll need this for your sidearm if your prey is not as dead as you believed on first sight...</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>280</ubClassIndex>
+		<ubClassIndex>286</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69425,7 +69425,7 @@
 		<szBRName>.45 WinMag Mag AP</szBRName>
 		<szBRDesc>Armor piercing ammo for the Wildey pistol and other .45 WinMag pistols.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>281</ubClassIndex>
+		<ubClassIndex>287</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69547,7 +69547,7 @@
 		<szBRName>.454 C S-Load</szBRName>
 		<szBRDesc>.454 Casull is a round developed for some truly large revolvers.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>276</ubClassIndex>
+		<ubClassIndex>282</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69669,7 +69669,7 @@
 		<szBRName>.454 C S-Load HP</szBRName>
 		<szBRDesc>.454 Casull Hollow Point ammunition, if you use your revolver for hunting.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>277</ubClassIndex>
+		<ubClassIndex>283</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69791,7 +69791,7 @@
 		<szBRName>.454 C S-Load AP</szBRName>
 		<szBRDesc>.454 Casull Armor Piercers meet any need for self-defense ammo.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>278</ubClassIndex>
+		<ubClassIndex>284</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -69913,7 +69913,7 @@
 		<szBRName>.454 C Cartridge</szBRName>
 		<szBRDesc>A single .454 Casull cartridge.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>273</ubClassIndex>
+		<ubClassIndex>279</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70035,7 +70035,7 @@
 		<szBRName>.454 C Cartridge HP</szBRName>
 		<szBRDesc>.454 Casull Hollow Point ammunition, for hunting game large enough not to be splattered by it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>274</ubClassIndex>
+		<ubClassIndex>280</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -70157,7 +70157,7 @@
 		<szBRName>.454 C Cartridge AP</szBRName>
 		<szBRDesc>A .454 Casull Armor Piercer, if you want to shock the rangemaster at your next silhouette-training.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>275</ubClassIndex>
+		<ubClassIndex>281</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -71011,7 +71011,7 @@
 		<szBRName>.50 Action Express Mag HP</szBRName>
 		<szBRDesc>Hollowpoint bullets for your .50 AE handcannon. Probably better used for target-practice, if you shoot anything living with these, there will not be much left of it.</szBRDesc>
 		<usItemClass>1024</usItemClass>
-		<ubClassIndex>271</ubClassIndex>
+		<ubClassIndex>277</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>1</ubGraphicType>
@@ -71493,42 +71493,42 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>586</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 586</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>10mm Mag</szItemName>
+		<szLongItemName>10mm Mag</szLongItemName>
+		<szItemDesc>A pistol magazine holding 8 rounds of 10mm ammunition</szItemDesc>
+		<szBRName>10mm Mag</szBRName>
+		<szBRDesc>Preferred by the FBI, 10mm Auto ammunition in magazines of 8 rounds each.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>256</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>567</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>14</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -71615,42 +71615,42 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>587</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 587</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>10mm Mag HP</szItemName>
+		<szLongItemName>10mm Mag HP</szLongItemName>
+		<szItemDesc>A pistol magazine holding 8 rounds of 10mm hollowpoints.</szItemDesc>
+		<szBRName>10mm Mag HP</szBRName>
+		<szBRDesc>Hollowpoint ammunition in 10mm Auto, for serious self-defense.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>257</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>568</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>28</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -71737,42 +71737,42 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>588</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 588</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>10mm Mag AP</szItemName>
+		<szLongItemName>10mm Mag AP</szLongItemName>
+		<szItemDesc>A pistol magazine holding 8 rounds of 10mm AP ammunition.</szItemDesc>
+		<szBRName>10mm Mag AP</szBRName>
+		<szBRDesc>10mm Auto armor piercing ammo, for law enforcement and military use.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>258</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>569</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>42</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -71859,42 +71859,42 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>589</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 589</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>10mm Mag AET</szItemName>
+		<szLongItemName>10mm Mag AET</szLongItemName>
+		<szItemDesc>A pistol magazine holding 8 rounds of 10mm AET ammunition.</szItemDesc>
+		<szBRName>10mm Mag AET</szBRName>
+		<szBRDesc>If armor piercing ist not good enough, AET will do.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>259</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>570</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>112</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -71981,42 +71981,42 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>590</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 590</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>10mm Mag G</szItemName>
+		<szLongItemName>10mm Mag Glaser</szLongItemName>
+		<szItemDesc>A pistol magazine holding 8 rounds of 10mm Glaser frangible ammunition.</szItemDesc>
+		<szBRName>10mm Mag Glaser</szBRName>
+		<szBRDesc>Glaser ammo in the much underestimated 10mm Auto caliber.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>260</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>571</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>98</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
@@ -72103,48 +72103,48 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>591</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 591</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
+		<szItemName>10mm Mag M</szItemName>
+		<szLongItemName>10mm Mag Match</szLongItemName>
+		<szItemDesc>A pistol magazine holding 8 rounds of 10mm match ammunition.</szItemDesc>
+		<szBRName>10mm Mag Match</szBRName>
+		<szBRDesc>This 10mm Auto match ammunition is intended for the serious gun enthusiast.</szBRDesc>
+		<usItemClass>1024</usItemClass>
+		<ubClassIndex>261</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>572</ubGraphicNum>
+		<ubWeight>2</ubWeight>
+		<ubPerPocket>8</ubPerPocket>
+		<usPrice>84</usPrice>
+		<ubCoolness>3</ubCoolness>
 		<bReliability>0</bReliability>
 		<bRepairEase>0</bRepairEase>
 		<Damageable>0</Damageable>
 		<Repairable>0</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
+		<BR_NewInventory>3</BR_NewInventory>
 		<BR_UsedInventory>0</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
-		<RangeBonus>0</RangeBonus>
+		<RangeBonus>70</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
@@ -89429,9 +89429,9 @@
 		<uiIndex>733</uiIndex>
 		<szItemName>SV-98</szItemName>
 		<szLongItemName>SV-98</szLongItemName>
-		<szItemDesc>This is the Yugo of sniper rifles, while fairly versatile to upgrade, it's cheap construction leaves something to be desired. </szItemDesc>
+		<szItemDesc>A new Russian military sniper rifle intended for elite units. It has an integral bipod. Maintenance on the barrel is important on this one!</szItemDesc>
 		<szBRName>SV-98</szBRName>
-		<szBRDesc>It would seem as if the free market hasn't changed Russia too much, this is the Yugo of sniper rifles, while fairly versatile to upgrade, it's cheap construction leaves something to be desired. </szBRDesc>
+		<szBRDesc>We were able to get a few of these new Russian sniper rifles. Please state if you want a wooden or fiberglass stock. The Bipod is integral.</szBRDesc>
 		<usItemClass>2</usItemClass>
 		<ubClassIndex>733</ubClassIndex>
 		<ubCursor>3</ubCursor>
@@ -89467,7 +89467,7 @@
 		<BR_ROF>22</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
-		<Bipod>0</Bipod>
+		<Bipod>10</Bipod>
 		<RangeBonus>0</RangeBonus>
 		<ToHitBonus>0</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
@@ -94730,7 +94730,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>-7</PercentAPReduction>
+		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -95649,32 +95649,32 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>784</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 784</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>Mauser M-03</szItemName>
+		<szLongItemName>Mauser M-03</szLongItemName>
+		<szItemDesc>A hunting rifle using Germany's WW-II rifle caliber.</szItemDesc>
+		<szBRName>Mauser M-03</szBRName>
+		<szBRDesc>The bolt-action system of the old Mauser Kar98k lives on in this hunting rifle. Comes with a 7x magnification scope.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>784</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>296</ubGraphicNum>
+		<ubWeight>39</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<usPrice>2700</usPrice>
+		<ubCoolness>5</ubCoolness>
+		<bReliability>1</bReliability>
+		<bRepairEase>1</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
@@ -95684,9 +95684,9 @@
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>3</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>26</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
@@ -95720,7 +95720,7 @@
 		<DiscardedLauncherItem>0</DiscardedLauncherItem>
 		<RocketRifle>0</RocketRifle>
 		<Cannon>0</Cannon>
-		<DefaultAttachment>0</DefaultAttachment>
+		<DefaultAttachment>1007</DefaultAttachment>
 		<BrassKnuckles>0</BrassKnuckles>
 		<Crowbar>0</Crowbar>
 		<BloodiedItem>0</BloodiedItem>
@@ -95771,49 +95771,49 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>785</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 785</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
-		<ubClassIndex>0</ubClassIndex>
-		<ubCursor>0</ubCursor>
+		<szItemName>AKMSU</szItemName>
+		<szLongItemName>AKMSU</szLongItemName>
+		<szItemDesc>Variant of the AKMS, which is a variant of the standard AKM. Was made shorter for special units and paratroopers. U-shaped buttplate of folding stock allows folding/unfolding while a magazine is inserted.</szItemDesc>
+		<szBRName>AKMSU</szBRName>
+		<szBRDesc>This even more shortened variant of the AKM comes with a folding stock that allows folding/unfolding while a magazine is in the gun. It was developed for paratroopers and special units, and is quite functional despite the rather unusual foregrip.</szBRDesc>
+		<usItemClass>2</usItemClass>
+		<ubClassIndex>785</ubClassIndex>
+		<ubCursor>3</ubCursor>
 		<bSoundType>0</bSoundType>
 		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicNum>298</ubGraphicNum>
+		<ubWeight>28</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
-		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
-		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
-		<Sinks>0</Sinks>
-		<ShowStatus>0</ShowStatus>
+		<usPrice>2340</usPrice>
+		<ubCoolness>5</ubCoolness>
+		<bReliability>2</bReliability>
+		<bRepairEase>2</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
+		<WaterDamages>1</WaterDamages>
+		<Metal>1</Metal>
+		<Sinks>1</Sinks>
+		<ShowStatus>1</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
-		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
+		<TwoHanded>1</TwoHanded>
+		<NotBuyable>0</NotBuyable>
 		<Attachment>0</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
-		<BigGunList>0</BigGunList>
+		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
 		<Electronic>0</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
-		<BR_ROF>0</BR_ROF>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
+		<BR_ROF>650</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
+		<ToHitBonus>-1</ToHitBonus>
 		<BestLaserRange>0</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
@@ -95821,12 +95821,12 @@
 		<RateOfFireBonus>0</RateOfFireBonus>
 		<BulletSpeedBonus>0</BulletSpeedBonus>
 		<BurstSizeBonus>0</BurstSizeBonus>
-		<BurstToHitBonus>0</BurstToHitBonus>
-		<AutoFireToHitBonus>0</AutoFireToHitBonus>
+		<BurstToHitBonus>5</BurstToHitBonus>
+		<AutoFireToHitBonus>5</AutoFireToHitBonus>
 		<APBonus>0</APBonus>
 		<PercentBurstFireAPReduction>0</PercentBurstFireAPReduction>
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
-		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
+		<PercentReadyTimeAPReduction>30</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
 		<PercentAPReduction>0</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
@@ -115657,50 +115657,50 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>948</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 948</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
+		<szItemName>Aimpoint</szItemName>
+		<szLongItemName>Old Aimpoint Projector</szLongItemName>
+		<szItemDesc>This old laser aiming device weighs enough to be a weapon (club) in its own right. Fits older HK rifles.</szItemDesc>
+		<szBRName>Aimpoint Projector</szBRName>
+		<szBRDesc>Hard to find these days, the eye safety warning on this Aim Point Projector is indicative of its useful range. Fits older HK rifles.</szBRDesc>
+		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>564</ubGraphicNum>
+		<ubWeight>10</ubWeight>
 		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<usPrice>1500</usPrice>
+		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
+		<bRepairEase>-4</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
+		<Metal>1</Metal>
 		<Sinks>0</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
-		<Attachment>0</Attachment>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
-		<Electronic>0</Electronic>
+		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_NewInventory>1</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
-		<BestLaserRange>0</BestLaserRange>
+		<ToHitBonus>25</ToHitBonus>
+		<BestLaserRange>400</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
@@ -115714,7 +115714,7 @@
 		<PercentAutofireAPReduction>0</PercentAutofireAPReduction>
 		<PercentReadyTimeAPReduction>0</PercentReadyTimeAPReduction>
 		<PercentReloadTimeAPReduction>0</PercentReloadTimeAPReduction>
-		<PercentAPReduction>0</PercentAPReduction>
+		<PercentAPReduction>10</PercentAPReduction>
 		<PercentStatusDrainReduction>0</PercentStatusDrainReduction>
 		<DamageBonus>0</DamageBonus>
 		<MeleeDamageBonus>0</MeleeDamageBonus>
@@ -115779,50 +115779,50 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>949</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 949</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
+		<szItemName>Rifle LAM</szItemName>
+		<szLongItemName>Rifle LAM</szLongItemName>
+		<szItemDesc>This Laser Aiming Module is meant to fit on modern rifle rail interface systems. Though larger and heavier, it has a longer useful range than (Pistol) Trigger Guard mounted types.</szItemDesc>
+		<szBRName>Rifle LAM</szBRName>
+		<szBRDesc>This Laser Aiming Module is meant to fit on modern rifle rail interface systems. Though larger and heavier, it has a longer useful range than (Pistol) Trigger Guard mounted types.</szBRDesc>
+		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>565</ubGraphicNum>
+		<ubWeight>4</ubWeight>
+		<ubPerPocket>2</ubPerPocket>
+		<usPrice>1500</usPrice>
+		<ubCoolness>7</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
+		<bRepairEase>-2</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
+		<Metal>1</Metal>
 		<Sinks>0</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
-		<Attachment>0</Attachment>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
-		<Electronic>0</Electronic>
+		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_NewInventory>1</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
-		<BestLaserRange>0</BestLaserRange>
+		<ToHitBonus>20</ToHitBonus>
+		<BestLaserRange>300</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
@@ -115901,50 +115901,50 @@
 	</ITEM>
 	<ITEM>
 		<uiIndex>950</uiIndex>
-		<szItemName>Nada</szItemName>
-		<szLongItemName>Nothing</szLongItemName>
-		<szItemDesc>Index 950</szItemDesc>
-		<szBRName>Nothing</szBRName>
-		<szBRDesc>Nothing</szBRDesc>
-		<usItemClass>1</usItemClass>
+		<szItemName>LAM-Flashlight</szItemName>
+		<szLongItemName>Rifle LAM-Flashlight Combo</szLongItemName>
+		<szItemDesc>This Laser Aiming Module and tactical flashlight combination is meant to fit on modern rifle rail interface systems.</szItemDesc>
+		<szBRName>Rifle LAM-Flashlight</szBRName>
+		<szBRDesc>This Laser Aiming Module and tactical flashlight combination is meant to fit on modern rifle rail interface systems.</szBRDesc>
+		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
 		<bSoundType>0</bSoundType>
-		<ubGraphicType>0</ubGraphicType>
-		<ubGraphicNum>0</ubGraphicNum>
-		<ubWeight>0</ubWeight>
-		<ubPerPocket>0</ubPerPocket>
-		<usPrice>0</usPrice>
-		<ubCoolness>0</ubCoolness>
+		<ubGraphicType>1</ubGraphicType>
+		<ubGraphicNum>566</ubGraphicNum>
+		<ubWeight>6</ubWeight>
+		<ubPerPocket>2</ubPerPocket>
+		<usPrice>2500</usPrice>
+		<ubCoolness>9</ubCoolness>
 		<bReliability>0</bReliability>
-		<bRepairEase>0</bRepairEase>
-		<Damageable>0</Damageable>
-		<Repairable>0</Repairable>
+		<bRepairEase>-2</bRepairEase>
+		<Damageable>1</Damageable>
+		<Repairable>1</Repairable>
 		<WaterDamages>0</WaterDamages>
-		<Metal>0</Metal>
+		<Metal>1</Metal>
 		<Sinks>0</Sinks>
 		<ShowStatus>0</ShowStatus>
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
-		<NotBuyable>1</NotBuyable>
-		<Attachment>0</Attachment>
+		<NotBuyable>0</NotBuyable>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>0</BigGunList>
 		<SciFi>0</SciFi>
 		<NotInEditor>0</NotInEditor>
 		<DefaultUndroppable>0</DefaultUndroppable>
 		<Unaerodynamic>0</Unaerodynamic>
-		<Electronic>0</Electronic>
+		<Electronic>1</Electronic>
 		<Inseparable>0</Inseparable>
-		<BR_NewInventory>0</BR_NewInventory>
-		<BR_UsedInventory>0</BR_UsedInventory>
+		<BR_NewInventory>2</BR_NewInventory>
+		<BR_UsedInventory>1</BR_UsedInventory>
 		<BR_ROF>0</BR_ROF>
 		<PercentNoiseReduction>0</PercentNoiseReduction>
 		<HideMuzzleFlash>0</HideMuzzleFlash>
 		<Bipod>0</Bipod>
 		<RangeBonus>0</RangeBonus>
-		<ToHitBonus>0</ToHitBonus>
-		<BestLaserRange>0</BestLaserRange>
+		<ToHitBonus>20</ToHitBonus>
+		<BestLaserRange>300</BestLaserRange>
 		<AimBonus>0</AimBonus>
 		<MinRangeForAimBonus>0</MinRangeForAimBonus>
 		<MagSizeBonus>0</MagSizeBonus>
@@ -115993,9 +115993,9 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>0</NightVisionRangeBonus>
+		<NightVisionRangeBonus>25</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
-		<CaveVisionRangeBonus>0</CaveVisionRangeBonus>
+		<CaveVisionRangeBonus>10</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
 		<PercentTunnelVision>0</PercentTunnelVision>
 		<ThermalOptics>0</ThermalOptics>
@@ -116049,7 +116049,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -117635,7 +117635,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -117757,7 +117757,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -117879,7 +117879,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -118001,7 +118001,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -118123,7 +118123,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -118245,7 +118245,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -118367,7 +118367,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>1</SciFi>
@@ -119563,7 +119563,7 @@
 		<uiIndex>980</uiIndex>
 		<szItemName>40mm VOG-25</szItemName>
 		<szLongItemName>VOG-25 40mm Grenade</szLongItemName>
-		<szItemDesc>This 40mm HE grenade will fit the GP-30 launcher on your Kalishnikov.</szItemDesc>
+		<szItemDesc>This 40mm HE grenade will fit the GP-30 launcher on your Kalashnikov.</szItemDesc>
 		<szBRName>VOG-25 40mm Grenade</szBRName>
 		<szBRDesc>40mm HE shell for Russian grenade launchers.</szBRDesc>
 		<usItemClass>256</usItemClass>
@@ -119587,7 +119587,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -119685,9 +119685,9 @@
 		<uiIndex>981</uiIndex>
 		<szItemName>40mm VOG-25P</szItemName>
 		<szLongItemName>VOG-25P 40mm Jumping Grenade</szLongItemName>
-		<szItemDesc>40mm jumping grenade - a few hundred bucks. Grenade launcher - a few thousand. Seeing your enemies' expression once they see this little bugger merrily hopping towards them - priceless.</szItemDesc>
+		<szItemDesc>This nasty little device contains TNT and a little something extra that makes it explode in mid-air, spreading destruction to a wider range than a regular 40mm grenade.</szItemDesc>
 		<szBRName>VOG-25P 40mm Jumping Grenade</szBRName>
-		<szBRDesc>This nasty little device contains TNT and a little something extra that makes it explode in mid-air, spreading destruction to a wider range than a regular 40mm grenade.</szBRDesc>
+		<szBRDesc>40mm jumping grenade - a few hundred bucks. Grenade launcher - a few thousand. Seeing your enemies' expression once they see this little bugger merrily hopping towards them - priceless.</szBRDesc>
 		<usItemClass>256</usItemClass>
 		<ubClassIndex>59</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -119709,7 +119709,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -119831,7 +119831,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>1</SciFi>
@@ -121295,7 +121295,7 @@
 		<HiddenAddon>0</HiddenAddon>
 		<TwoHanded>0</TwoHanded>
 		<NotBuyable>0</NotBuyable>
-		<Attachment>0</Attachment>
+		<Attachment>1</Attachment>
 		<HiddenAttachment>0</HiddenAttachment>
 		<BigGunList>1</BigGunList>
 		<SciFi>0</SciFi>
@@ -121881,9 +121881,9 @@
 		<uiIndex>999</uiIndex>
 		<szItemName>PSO-1</szItemName>
 		<szLongItemName>PSO-1 Scope</szLongItemName>
-		<szItemDesc>Russian standard scope that fits many AK-type rifles.</szItemDesc>
+		<szItemDesc>Russian standard scope that fits many AK-type rifles. Magnification is 4x.</szItemDesc>
 		<szBRName>PSO-1 Scope</szBRName>
-		<szBRDesc>The Russian PSO-1 fits only on rifles with an AK-style receiver, due to the unique side-mount.</szBRDesc>
+		<szBRDesc>The Russian PSO-1 fits only on rifles with an AK-style receiver, due to the unique side-mount. It has a 4x magnification.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -122003,9 +122003,9 @@
 		<uiIndex>1000</uiIndex>
 		<szItemName>PSO-P</szItemName>
 		<szLongItemName>PSO-P Scope</szLongItemName>
-		<szItemDesc>Better than the PSO-1, this scope is often used on Russian DMRs and sniper rifles.</szItemDesc>
+		<szItemDesc>Better than the PSO-1 (Magnification is 8x), this scope is often used on Russian DMRs and sniper rifles.</szItemDesc>
 		<szBRName>PSO-P Scope</szBRName>
-		<szBRDesc>If you have an older style Russian rifle and need a highpower scope, than this is your best choice.</szBRDesc>
+		<szBRDesc>If you have an older style Russian rifle and need a highpower scope, than this is your best choice. Magnification is 8x.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -122615,7 +122615,7 @@
 		<szLongItemName>Insight LAM-200</szLongItemName>
 		<szItemDesc>When a standard laser sight isn't enough, the LAM-200 adds Infrared to increase nighttime visibility.</szItemDesc>
 		<szBRName>Insight LAM-200</szBRName>
-		<szBRDesc>The LAM-200 is a combination of Laser, IR-Laser, visible Combat-Light and IR-Combat-Light.  Essential for night operations specialists.</szBRDesc>
+		<szBRDesc>The LAM-200 is a combination of Laser, IR-Laser, visible Combat-Light and IR-Combat-Light. Essential for night operations specialists.</szBRDesc>
 		<usItemClass>268435456</usItemClass>
 		<ubClassIndex>0</ubClassIndex>
 		<ubCursor>0</ubCursor>
@@ -122703,7 +122703,7 @@
 		<Walkman>0</Walkman>
 		<HearingRangeBonus>0</HearingRangeBonus>
 		<VisionRangeBonus>0</VisionRangeBonus>
-		<NightVisionRangeBonus>8</NightVisionRangeBonus>
+		<NightVisionRangeBonus>10</NightVisionRangeBonus>
 		<DayVisionRangeBonus>0</DayVisionRangeBonus>
 		<CaveVisionRangeBonus>8</CaveVisionRangeBonus>
 		<BrightLightVisionRangeBonus>0</BrightLightVisionRangeBonus>
