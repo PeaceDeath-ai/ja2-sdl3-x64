@@ -80,4 +80,16 @@
 		<pIndex>19</pIndex>
 		<pName>Б. обойма </pName>
 	</POCKET>
+	<POCKET>
+		<pIndex>20</pIndex>
+		<pName>Мед. карман </pName>
+	</POCKET>
+	<POCKET>
+		<pIndex>21</pIndex>
+		<pName>Карман шприца</pName>
+	</POCKET>
+	<POCKET>
+		<pIndex>22</pIndex>
+		<pName>Двойная лента</pName>
+	</POCKET>
 </POCKETLIST>
