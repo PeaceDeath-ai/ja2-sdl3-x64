@@ -91,4 +91,54 @@ The other tags determine in what category this hint falls, and will be displayed
     <keybind>1</keybind>
     <lore>1</lore>
   </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>14</uiIndex>
+    <szName>EOD flag signals. Mind you, the blue flag you may put in a tile on ground to mark a mine or trap you've spotted is also seen and reacted to by the enemy.</szName>
+    <lore>1</lore>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>15</uiIndex>
+    <szName>Colour your vision! Holding [END] in tactical shows currently selected merc's detailed field of vision, ranging from red (don't spot nobody) to green (spot even somebody lying in the grass).</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>16</uiIndex>
+    <szName>Red Alert! Holding [DEL] in tactical shows where enemies you know of may see currently selected merc, ranging from red (will be seen even prone) to green (perfect concealment).</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>17</uiIndex>
+    <szName>Jagged windowing. Shoot the glass (where necessary), face the open window and climb through it with [SHIFT]+[J].</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>18</uiIndex>
+    <szName>While in sector inventory, click empty inventory slots for a list of items you may want to put there.</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>19</uiIndex>
+    <szName>While in sector inventory, click empty attachment slots for a list of compatible attachments.</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>20</uiIndex>
+    <szName>While in sector inventory, [ctrl]-click empty inventory slots for a categorized list of items in that sector.</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>21</uiIndex>
+    <szName>When choosing items via popup menus (accessible through clicking empty inventory/attachment slots), least damaged items are used.</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>22</uiIndex>
+    <szName>Press [ctrl]-[shift]-[x] to enable real-time sneaking. When active, you won't enter turn-based mode when you spot enemy soldiers - as long as they are not alerted of your presence.</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
+  <LOADSCREENHINT>
+    <uiIndex>23</uiIndex>
+    <szName>Press [ctrl]-[x] to enter turn-based mode while real-time sneaking is active. Only works when you see enemy soldiers.</szName>
+    <keybind>1</keybind>
+  </LOADSCREENHINT>
 </LOADSCREENHINTS>
