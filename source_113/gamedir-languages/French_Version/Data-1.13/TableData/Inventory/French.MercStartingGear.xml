@@ -7,7 +7,7 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Mechanic</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
@@ -16,7 +16,7 @@
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -26,16 +26,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Couteau</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Martial Arts</mGearKitName>
+      <mGearKitName>Arts martiaux</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -45,16 +45,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Recon</mGearKitName>
+      <mGearKitName>Recon.</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -64,16 +64,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>HTH</mGearKitName>
+      <mGearKitName>Corps/corps</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Machette</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -83,7 +83,7 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Slinger</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
@@ -92,7 +92,7 @@
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -102,16 +102,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Déminage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Breach</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -121,16 +121,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -140,16 +140,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Auto WPNS</mGearKitName>
+      <mGearKitName>CQC 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Heavy WPNS</mGearKitName>
+      <mGearKitName>A/Lourde</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -159,16 +159,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Engineer</mGearKitName>
+      <mGearKitName>Fortification</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -178,16 +178,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Hunter</mGearKitName>
+      <mGearKitName>Chasse</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -197,7 +197,7 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Laser</mGearKitName>
@@ -206,7 +206,7 @@
       <mGearKitName>ACOG</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ranger</mGearKitName>
+      <mGearKitName>Sniper</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -216,16 +216,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Fortification</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Breach</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -235,13 +235,13 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Burst Fire</mGearKitName>
+      <mGearKitName>Bloc détente</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Sniper</mGearKitName>
@@ -254,7 +254,7 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Déminage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
@@ -263,7 +263,7 @@
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -273,16 +273,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Field Medic</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -292,16 +292,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gunfighter</mGearKitName>
+      <mGearKitName>Gros calibre</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -311,13 +311,13 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Heavy WPNS</mGearKitName>
+      <mGearKitName>A/Lourde</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>LMG</mGearKitName>
+      <mGearKitName>FM</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Bombardier</mGearKitName>
@@ -330,7 +330,7 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Markswoman</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
@@ -339,7 +339,7 @@
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -349,16 +349,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 1</mGearKitName>
+      <mGearKitName>Calibre 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 2</mGearKitName>
+      <mGearKitName>Calibre 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 3</mGearKitName>
+      <mGearKitName>Calibre 3</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -368,16 +368,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Covert</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -387,16 +387,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 1</mGearKitName>
+      <mGearKitName>Médical 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 2</mGearKitName>
+      <mGearKitName>Médical 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -406,16 +406,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>MP</mGearKitName>
+      <mGearKitName>PM</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Standart 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -425,16 +425,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Deputy</mGearKitName>
+      <mGearKitName>Amplificateur</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Couteau</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -444,16 +444,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Auto WPNS</mGearKitName>
+      <mGearKitName>CQC 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Heavy WPNS</mGearKitName>
+      <mGearKitName>A/Lourde</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -463,16 +463,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Squadleader</mGearKitName>
+      <mGearKitName>Amplificateur</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Breach</mGearKitName>
+      <mGearKitName>SWAT</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -482,16 +482,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Standart 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sharp Shooter</mGearKitName>
+      <mGearKitName>SWAT</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -504,13 +504,13 @@
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Smith</mGearKitName>
+      <mGearKitName>Kit nettoyage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -520,16 +520,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Deputy</mGearKitName>
+      <mGearKitName>Amplificateur</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -539,16 +539,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Doctor</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -558,16 +558,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Thief</mGearKitName>
+      <mGearKitName>Cambriolage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -577,16 +577,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Deputy</mGearKitName>
+      <mGearKitName>Amplificateur</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -596,13 +596,13 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun choice</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Déminage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Finisher</mGearKitName>
@@ -615,35 +615,35 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 1</mGearKitName>
+      <mGearKitName>Machette</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 2</mGearKitName>
+      <mGearKitName>Corps/corps</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 3</mGearKitName>
+      <mGearKitName>Grenade</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
     <mIndex>33</mIndex>
     <mName>Dr. Q</mName>
     <GEARKIT>
-      <mGearKitName>Standard</mGearKitName>
+      <mGearKitName>Médical 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Médical 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -653,16 +653,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Combat</mGearKitName>
+      <mGearKitName>Blouson 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Breach</mGearKitName>
+      <mGearKitName>Blouson 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Blouson 3</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -675,13 +675,13 @@
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Go Loud</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -691,16 +691,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>SKS Rifle</mGearKitName>
+      <mGearKitName>Carabine SKS</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>M1 Carbine</mGearKitName>
+      <mGearKitName>Carabine M1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -710,16 +710,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -732,13 +732,13 @@
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun choice</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -748,7 +748,7 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gunslinger</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
@@ -757,7 +757,7 @@
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3234,16 +3234,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>CQC</mGearKitName>
+      <mGearKitName>CQC 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>CQC 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3253,16 +3253,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 1</mGearKitName>
+      <mGearKitName>Mécanique 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Combat</mGearKitName>
+      <mGearKitName>Grenade</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice 2</mGearKitName>
+      <mGearKitName>Mécanique 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3272,16 +3272,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo Type</mGearKitName>
+      <mGearKitName>CQC 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo Type</mGearKitName>
+      <mGearKitName>CQC 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3291,16 +3291,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Foregrip</mGearKitName>
+      <mGearKitName>Poignée</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo Type</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Heavy WPNS</mGearKitName>
+      <mGearKitName>A/Lourde</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3310,16 +3310,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo Type</mGearKitName>
+      <mGearKitName>CQC 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>CQC 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo Type</mGearKitName>
+      <mGearKitName>CQC 3</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3329,16 +3329,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Field Medic</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3348,16 +3348,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Grenades</mGearKitName>
+      <mGearKitName>Grenade</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3367,16 +3367,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Marksman</mGearKitName>
+      <mGearKitName>Chasse</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3538,16 +3538,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Doctor</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -3557,16 +3557,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Arme/poing 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Arme/poing 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4241,16 +4241,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Grenades</mGearKitName>
+      <mGearKitName>Grenade</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4336,16 +4336,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4374,16 +4374,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Déminage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4393,16 +4393,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Covert</mGearKitName>
+      <mGearKitName>Couteau</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4412,16 +4412,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Mechanic</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Field Medic</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4434,13 +4434,13 @@
       <mGearKitName>Recon</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Marksman</mGearKitName>
+      <mGearKitName>Carabine SKS</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Fast Rope</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4453,13 +4453,13 @@
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Thief</mGearKitName>
+      <mGearKitName>Cambriolage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4469,16 +4469,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Chasse</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Marksman</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4488,16 +4488,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>LBE 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Auto WPNS</mGearKitName>
+      <mGearKitName>LBE 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4510,13 +4510,13 @@
       <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Heavy WPNS</mGearKitName>
+      <mGearKitName>A/Lourde</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Marksman</mGearKitName>
+      <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4526,16 +4526,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun choice</mGearKitName>
+      <mGearKitName>Blouson 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Thief</mGearKitName>
+      <mGearKitName>Blouson 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>LBE</mGearKitName>
+      <mGearKitName>Blouson 3</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4545,16 +4545,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Fortification</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>LBE</mGearKitName>
+      <mGearKitName>Déminage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4564,16 +4564,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Marksman</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Night Ops</mGearKitName>
+      <mGearKitName>Opération nuit</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4583,16 +4583,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Déminage 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Sapper</mGearKitName>
+      <mGearKitName>Déminage 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4602,16 +4602,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Paramedic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Doctor</mGearKitName>
+      <mGearKitName>Médical</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4624,13 +4624,13 @@
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Smith</mGearKitName>
+      <mGearKitName>Kit nettoyage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4659,16 +4659,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Arme/poing 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Covert</mGearKitName>
+      <mGearKitName>Arme/poing 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4678,16 +4678,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Ammo</mGearKitName>
+      <mGearKitName>Arme/poing</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Machette</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4716,16 +4716,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Médical 1</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Field Medic</mGearKitName>
+      <mGearKitName>1er secours</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Doctor</mGearKitName>
+      <mGearKitName>Médical 2</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4757,13 +4757,13 @@
       <mGearKitName>Combat</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Mécanique</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Breach</mGearKitName>
+      <mGearKitName>CQC</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
@@ -4773,16 +4773,16 @@
       <mGearKitName>Standard</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Combat</mGearKitName>
+      <mGearKitName>Grenade</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Gun Choice</mGearKitName>
+      <mGearKitName>Déminage</mGearKitName>
     </GEARKIT>
     <GEARKIT>
       <mGearKitName>LBE</mGearKitName>
     </GEARKIT>
     <GEARKIT>
-      <mGearKitName>Premium</mGearKitName>
+      <mGearKitName>Prémium</mGearKitName>
     </GEARKIT>
   </MERCGEAR>
   <MERCGEAR>
