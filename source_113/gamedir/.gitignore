@@ -13,6 +13,7 @@ telemetry.consent
 vfs.log
 game_log.log
 sound.log
+debug_console.log
 
 # Generated files
 Ja2_Features.ini

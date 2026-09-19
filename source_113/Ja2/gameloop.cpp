@@ -6,6 +6,7 @@
 	#include "Init.h"
 	#include "Music Control.h"
 	#include "Sys Globals.h"
+	#include "DebugConsole.h"
 	#include "laptop.h"
 	#include "mapscreen.h"
 	#include "Game Clock.h"
@@ -514,6 +515,9 @@ extern UINT32 guiCurrentSteadyStateSoundHandle;
 // Gets called when the screen changes, place any needed in code in here
 void HandleNewScreenChange( UINT32 uiNewScreen, UINT32 uiOldScreen )
 {
+	// SDL3-migration marker: navigation breadcrumb (e.g. MAINMENU->GAME etc).
+	DBGC(0, "[SCR] HandleNewScreenChange %u -> %u", uiOldScreen, uiNewScreen);
+
 	//if we are not going into the message box screen, and we didnt just come from it
 	if( ( uiNewScreen != MSG_BOX_SCREEN && uiOldScreen != MSG_BOX_SCREEN && uiNewScreen != MP_CHAT_SCREEN && uiOldScreen != MP_CHAT_SCREEN ) )
 	{

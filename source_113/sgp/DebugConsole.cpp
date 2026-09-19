@@ -1,0 +1,280 @@
+// ============================================================================
+// DebugConsole.cpp  (SDL3 migration diagnostics)
+// See DebugConsole.h for the API and ini keys.
+// ============================================================================
+
+#include "DebugConsole.h"
+
+#include <windows.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
+
+// ----------------------------------------------------------------------------
+// Module state
+// ----------------------------------------------------------------------------
+
+static FILE* g_LogFile    = NULL;   // debug_console.log (exe dir == gamedir)
+static int   g_Level      = 0;      // verbosity read from the ini
+static int   g_Enabled    = 0;      // master switch from the ini (file logging gate)
+static int   g_ConsoleOn  = 0;      // AllocConsole attached? affects only the window, NOT the log
+static DWORD g_StartTicks = 0;      // process-relative time base for markers
+static CRITICAL_SECTION g_CS;       // WinMain is single-threaded, but be safe
+
+// ----------------------------------------------------------------------------
+// Tiny ini helper: find  DEBUG_X = value  inside  [Ja2 Settings]  section of gamedir/Ja2.ini
+// Plain C on purpose: this runs before ANY game system (files/VFS/logging) exists.
+// The ini is looked up next to the executable (same folder as the exe copy).
+// ----------------------------------------------------------------------------
+
+static void GetExeDir(char* aBuf, size_t aBufSize)
+{
+	aBuf[0] = 0;
+	DWORD n = GetModuleFileNameA(NULL, aBuf, (DWORD)aBufSize);
+	if (n == 0 || n >= aBufSize)
+	{
+		aBuf[0] = 0;
+		return;
+	}
+	// strip trailing "\\file.exe"
+	char* slash = strrchr(aBuf, '\\');
+	if (slash)
+		*slash = 0;
+}
+
+static int IniReadBool(const char* aKey, int aDefault)
+{
+	char exeDir[MAX_PATH];
+	GetExeDir(exeDir, sizeof(exeDir));
+
+	char iniPath[MAX_PATH];
+	_snprintf_s(iniPath, sizeof(iniPath), _TRUNCATE, "%s\\Ja2.ini", exeDir);
+
+	FILE* f = fopen(iniPath, "rt");
+	if (!f)
+		return aDefault;
+
+	char line[1024];
+	int  inSettingsSection = 0;
+	int  result            = aDefault;
+
+	while (fgets(line, sizeof(line), f))
+	{
+		// strip trailing newline
+		size_t len = strlen(line);
+		while (len > 0 && (line[len-1] == '\n' || line[len-1] == '\r'))
+			line[--len] = 0;
+
+		// track which section we are in
+		const char* p = line;
+		while (*p == ' ' || *p == '\t') ++p;
+
+		if (*p == '[')
+		{
+			inSettingsSection = (_strnicmp(p, "[Ja2 Settings]", 14) == 0);
+			continue;
+		}
+		if (!inSettingsSection)
+			continue;
+
+		// skip comments / blank lines
+		if (*p == ';' || *p == '#' || *p == 0)
+			continue;
+
+		// find '=' inside the line
+		const char* eq = strchr(p, '=');
+		if (!eq)
+			continue;
+
+		// trim key
+		char key[128];
+		size_t keyLen = (size_t)(eq - p);
+		if (keyLen >= sizeof(key)) keyLen = sizeof(key) - 1;
+		memcpy(key, p, keyLen);
+		key[keyLen] = 0;
+		// trim key whitespace
+		while (keyLen > 0 && (key[keyLen-1] == ' ' || key[keyLen-1] == '\t'))
+			key[--keyLen] = 0;
+
+		if (_stricmp(key, aKey) != 0)
+			continue;
+
+		// trim value
+		const char* v = eq + 1;
+		while (*v == ' ' || *v == '\t') ++v;
+
+		if (_stricmp(v, "TRUE") == 0 || _stricmp(v, "1") == 0)
+			result = 1;
+		else if (_stricmp(v, "FALSE") == 0 || _stricmp(v, "0") == 0)
+			result = 0;
+		else
+			result = atoi(v);
+		break;
+	}
+
+	fclose(f);
+	return result;
+}
+
+static int IniReadInt(const char* aKey, int aDefault)
+{
+	char exeDir[MAX_PATH];
+	GetExeDir(exeDir, sizeof(exeDir));
+
+	char iniPath[MAX_PATH];
+	_snprintf_s(iniPath, sizeof(iniPath), _TRUNCATE, "%s\\Ja2.ini", exeDir);
+
+	FILE* f = fopen(iniPath, "rt");
+	if (!f)
+		return aDefault;
+
+	char line[1024];
+	int  inSettingsSection = 0;
+	int  result            = aDefault;
+
+	while (fgets(line, sizeof(line), f))
+	{
+		size_t len = strlen(line);
+		while (len > 0 && (line[len-1] == '\n' || line[len-1] == '\r'))
+			line[--len] = 0;
+
+		const char* p = line;
+		while (*p == ' ' || *p == '\t') ++p;
+
+		if (*p == '[')
+		{
+			inSettingsSection = (_strnicmp(p, "[Ja2 Settings]", 14) == 0);
+			continue;
+		}
+		if (!inSettingsSection)
+			continue;
+
+		if (*p == ';' || *p == '#' || *p == 0)
+			continue;
+
+		const char* eq = strchr(p, '=');
+		if (!eq)
+			continue;
+
+		char key[128];
+		size_t keyLen = (size_t)(eq - p);
+		if (keyLen >= sizeof(key)) keyLen = sizeof(key) - 1;
+		memcpy(key, p, keyLen);
+		key[keyLen] = 0;
+		while (keyLen > 0 && (key[keyLen-1] == ' ' || key[keyLen-1] == '\t'))
+			key[--keyLen] = 0;
+
+		if (_stricmp(key, aKey) != 0)
+			continue;
+
+		result = atoi(eq + 1);
+		break;
+	}
+
+	fclose(f);
+	return result;
+}
+
+// ----------------------------------------------------------------------------
+// Public API
+// ----------------------------------------------------------------------------
+
+void DebugConsole_Init(void)
+{
+	// Static-name collision guard: putenv/atexit style. We only ever init once.
+	static int s_wasInit = 0;
+	if (s_wasInit)
+		return;
+	s_wasInit = 1;
+
+	InitializeCriticalSection(&g_CS);
+	g_StartTicks = GetTickCount();
+
+	// 1) Master switch. Default OFF: a polished/retail build must not create the file either.
+	g_Enabled = IniReadBool("DEBUG_CONSOLE", 0);
+	if (!g_Enabled)
+		return;
+
+	// 2) Verbosity: 0 = key steps only, 2 = everything (sensible default for migration work).
+	g_Level = IniReadInt("DEBUG_CONSOLE_LEVEL", 2);
+
+	// 3) Mirror file FIRST, unconditionally w.r.t. the console window. The file IS the
+	//    primary diagnostics: The SDL3 migration must be debuggable even if no console
+	//    window can be created (e.g. started from a console that is already attached, or
+	//    an exotic display mode). The window is a convenience mirror only.
+	char exeDir[MAX_PATH];
+	GetExeDir(exeDir, sizeof(exeDir));
+	char logPath[MAX_PATH];
+	_snprintf_s(logPath, sizeof(logPath), _TRUNCATE, "%s\\debug_console.log", exeDir);
+	g_LogFile = fopen(logPath, "w");
+	if (g_LogFile)
+		setvbuf(g_LogFile, NULL, _IONBF, 0); // line-buffered: always up to date
+
+	// 4) Attach a real console to this GUI app and point CRT streams at it.
+	//    Failure here must NOT kill the log file above (that's the whole point).
+	if (AllocConsole())
+	{
+		g_ConsoleOn = 1;
+		SetConsoleTitleA("JA2 1.13 - Debug Console (SDL3 migration)");
+
+		// Redirect C stdout/stderr to the new CONOUT$ handle.
+		FILE* ignored_stdout = NULL;
+		FILE* ignored_stderr = NULL;
+		freopen_s(&ignored_stdout, "CONOUT$", "w", stdout);
+		freopen_s(&ignored_stderr, "CONOUT$", "w", stderr);
+	}
+
+	DebugConsole_Log(0, "[BOOT] DebugConsole attached (level=%d, console=%d)",
+		g_Level, g_ConsoleOn);
+}
+
+void DebugConsole_Shutdown(void)
+{
+	if (g_LogFile)
+	{
+		fclose(g_LogFile);
+		g_LogFile = NULL;
+	}
+	g_Enabled = 0;
+	DeleteCriticalSection(&g_CS);
+}
+
+int DebugConsole_Enabled(void)
+{
+	return g_Enabled;
+}
+
+int DebugConsole_Level(void)
+{
+	return g_Level;
+}
+
+void DebugConsole_Log(int level, const char* fmt, ...)
+{
+	// The FILE is the source of truth when the console window is unavailable
+	// (the SDL3 migration scenario!). Only the master switch stops it.
+	if (!g_Enabled || !g_LogFile || !fmt)
+		return;
+
+	char buf[2048];
+
+	// process-relative ms timestamp
+	unsigned ms = (unsigned)(GetTickCount() - g_StartTicks);
+
+	va_list args;
+	va_start(args, fmt);
+	vsnprintf(buf, sizeof(buf), fmt, args);
+	va_end(args);
+	buf[sizeof(buf) - 1] = 0;
+
+	EnterCriticalSection(&g_CS);
+
+	// always to the mirror file
+	fprintf(g_LogFile, "[+%8u][L%d] %s\n", ms, level, buf);
+
+	// to the OS console only if we actually own a console window
+	if (g_ConsoleOn && stdout)
+		fprintf(stdout, "[+%8u][L%d] %s\n", ms, level, buf);
+
+	LeaveCriticalSection(&g_CS);
+}

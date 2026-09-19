@@ -43,7 +43,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   add_compile_options(-fno-delete-null-pointer-checks)
 endif()
 
-# whether we are using MSBuild as a generator
+# Whether we are using MSBuild as a generator
 set(usingMsBuild $<STREQUAL:${CMAKE_VS_PLATFORM_NAME},Win32>)
 
 # RakNetLibStatic.lib carries /DEFAULTLIB:LIBCMT and /DEFAULTLIB:libcpmt, so the
@@ -53,6 +53,19 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<AND:$<CONFIG:Debug>,$<NOT:${_as
 # make Debug builds /Z7 instead of /Zi so they can be sccache'd
 set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
   "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
+
+# SDL3 — единственный видео/аудио/ввода-бэкенд после миграции с DirectDraw.
+# ОБЯЗАТЕЛЬНО добавлять ДО add_compile_definitions(CINTERFACE ...) ниже:
+# CINTERFACE переключает COM-заголовки Windows в C-режим и ломает сборку SDL3
+# (GameInput/DirectSound интерфейсы в C++-файлах). Сборка из исходников даёт
+# статик-либу, не зависящую от системной SDL3.dll. SDL3 сам раскрывает системные
+# зависимости (dxgi, d3d11/12, winmm, dsound, xinput и т.д.).
+set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+set(SDL_STATIC ON CACHE BOOL "" FORCE)
+set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+add_subdirectory("ext/sdl/SDL3-3.4.16")
 
 add_compile_definitions(CINTERFACE XML_STATIC VFS_STATIC VFS_WITH_SLF VFS_WITH_7ZIP)
 include_directories(
@@ -260,8 +273,11 @@ foreach(app IN LISTS ApplicationTargets)
   # for Utils only
   target_link_libraries(${app}_Utils PRIVATE smacker)
 
-  # for SGP only
+  # For SGP only
+  # ddraw.lib уйдёт, когда video-слой будет переписан на SDL3; сейчас SDL3-static
+  # линкуется параллельно, чтобы слой мигрировал файл за файлом не ломая линковку.
   target_link_libraries(${app}_sgp PRIVATE "ddraw.lib" "${PROJECT_SOURCE_DIR}/fmodvc.lib")
+  target_link_libraries(${app}_sgp PRIVATE SDL3::SDL3-static)
   target_link_libraries(${app}_sgp PRIVATE libpng)
   target_compile_definitions(${app}_sgp PRIVATE ${compilationFlags} ${debugFlags} NO_ZLIB_COMPRESSION)
 endforeach()

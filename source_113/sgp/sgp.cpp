@@ -22,6 +22,7 @@
 #include <vfs/Core/vfs_init.h>
 #include <vfs/Tools/vfs_log.h>
 #include "sgp_logger.h"
+#include "DebugConsole.h"
 #include "Text.h"
 #include "ExportStrings.h"
 #include "ImportStrings.h"
@@ -377,6 +378,7 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 
 	// Second, read in settings
 	GetRuntimeSettings( );
+	DBGC(0, "[SGP] GetRuntimeSettings done (res=%dx%d, screenMode=%d)", SCREEN_WIDTH, SCREEN_HEIGHT, iScreenMode);
 
 	// Initialize the Debug Manager - success doesn't matter
 	InitializeDebugManager();
@@ -417,12 +419,15 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 
 	FastDebugMsg("Initializing Video Manager");
 	// Initialize DirectDraw (DirectX 2)
+	DBGC(0, "[SGP] InitializeVideoManager (windowed=%d) ...", 1==iScreenMode);
 	if (InitializeVideoManager(hInstance, (UINT16) sCommandShow, (void *) WindowProcedure) == FALSE)
 	{
 		// We were unable to initialize the video manager
 		FastDebugMsg("FAILED : Initializing Video Manager");
+		DBGC(0, "[SGP] InitializeVideoManager FAILED");
 		return FALSE;
 	}
+	DBGC(0, "[SGP] InitializeVideoManager OK");
 
 	// Initialize Video Object Manager
 	FastDebugMsg("Initializing Video Object Manager");
@@ -439,6 +444,7 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 		FastDebugMsg("FAILED : Initializing Video Surface Manager");
 		return FALSE;
 	}
+	DBGC(0, "[SGP] Video Object + Surface Managers OK");
 
 	//vfs::Path exe_dir, exe_file;
 	//os::getExecutablePath(exe_dir, exe_file);
@@ -696,6 +702,12 @@ static LONG CALLBACK VectoredCrashHandler(EXCEPTION_POINTERS* pExceptInfo)
 
 int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandLine, int sCommandShow)
 {
+	// SDL3-migration diagnostics: attach an OS console (AllocConsole) and start
+	// mirroring DBGC() markers to debug_console.log. Controlled by Ja2.ini:
+	//   [Ja2 Settings]  DEBUG_CONSOLE = TRUE / FALSE (see PLAN.md).
+	DebugConsole_Init();
+	DBGC(0, "[BOOT] WinMain enter (hInstance=%p, cmd='%s')", hInstance, pCommandLine ? pCommandLine : "");
+
 	AddVectoredExceptionHandler(1, VectoredCrashHandler); // 1 = call first
 	sgp::setCrashBuildId(czVersionString); // packaged: the commit SHA whose PDB we kept
 
@@ -888,6 +900,9 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 
 	// This is the normal exit point
 	FastDebugMsg("Exiting Game");
+
+	// SDL3-migration diagnostics: remember when the message loop ended.
+	DBGC(0, "[BOOT] message loop ended, exiting");
 	PostQuitMessage(0);
 
 	// SGPExit() will be called next through the atexit() mechanism...	This way we correctly process both normal exits and

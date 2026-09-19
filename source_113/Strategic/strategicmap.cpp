@@ -4,6 +4,7 @@
 #include "Strategic Mines.h"
 #include "types.h"
 #include <stdio.h>
+#include "DebugConsole.h"
 #include "jascreens.h"
 #include "worlddef.h"
 #include "Soldier Control.h"
@@ -2934,6 +2935,10 @@ BOOLEAN EnterSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 {
 	UNDERGROUND_SECTORINFO *pNode = NULL;
 	CHAR8 bFilename[50];
+
+	// SDL3-migration marker: sector entry. Map file = pVertStrings[sMapY] + pHortStrings[sMapX],
+	// e.g. A9 => sSectorY=1 (letter "A"), sSectorX=9 (number "9").
+	DBGC(0, "[SECTOR] EnterSector(x=%d,y=%d,z=%d) -> map %s%s", sSectorX, sSectorY, bSectorZ, pVertStrings[sSectorY], pHortStrings[sSectorX]);
 
 	// Reset
 	//ResetLoadScreenHint();

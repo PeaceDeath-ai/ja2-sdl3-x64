@@ -13,6 +13,8 @@
 #include "input.h"
 #include "GameSettings.h"
 #include "sgp_logger.h"
+#include "DebugConsole.h"
+#include "SDL3/SDL.h"
 
 #include "resource.h"
 #include <vfs/Core/vfs.h>
@@ -204,6 +206,131 @@ void SnapshotSmall( void );
 void VideoMovieCapture( BOOLEAN fEnable );
 void RefreshMovieCache( );
 
+// SDL3-migration bridge (step 3): DirectDraw is still the pixel source, but every presented
+// frame is ALSO pushed into an SDL3 streaming texture and presented through SDL3. This proves
+// the SDL3 path works end-to-end while DD remains intact, and keeps the picture alive even
+// if the DD present path is broken.
+static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
+static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
+static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
+static BOOLEAN         gfSDL3BridgeActive    = FALSE;
+static UINT32          guiSDL3BridgePresent  = 0;
+static INT32           g_iSDL3BridgeMonitorW = 0;
+static INT32           g_iSDL3BridgeMonitorH = 0;
+
+static BOOLEAN SDL3BridgeInit(void)
+{
+	SDL_PixelFormat fmt;
+
+	if (SDL_Init(SDL_INIT_VIDEO) == FALSE)
+	{
+		DBGC(0, "[SDL] bridge SDL_Init failed: %s", SDL_GetError());
+		return FALSE;
+	}
+
+	g_pSDL3BridgeWindow = SDL_CreateWindow("JA2 SDL3 bridge", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
+	if (g_pSDL3BridgeWindow == NULL)
+	{
+		DBGC(0, "[SDL] bridge SDL_CreateWindow failed: %s", SDL_GetError());
+		SDL_Quit();
+		return FALSE;
+	}
+	// DD window lives at (0,0) sized SCREEN_WIDTHxSCREEN_HEIGHT (even when "fullscreen"),
+	// so park the bridge window at exactly the same place to keep ScreenToClient(ghWindow)
+	// coordinates in sync and avoid the double/misplaced cursor.
+	SDL_SetWindowPosition(g_pSDL3BridgeWindow, 0, 0);
+	SDL_RaiseWindow(g_pSDL3BridgeWindow);
+	// One cursor only: hide the Windows pointer and lock it inside the game window so
+	// GameLoop's GetCursorPos()+ScreenToClient(ghWindow) always stays in 0..SCREEN_*.
+	SDL_HideCursor();
+	SDL_SetWindowMouseGrab(g_pSDL3BridgeWindow, true);
+	SDL_WarpMouseInWindow(g_pSDL3BridgeWindow, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
+	const SDL_DisplayMode *pCurrentMode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(g_pSDL3BridgeWindow));
+	if (pCurrentMode != NULL)
+	{
+		g_iSDL3BridgeMonitorW = pCurrentMode->w;
+		g_iSDL3BridgeMonitorH = pCurrentMode->h;
+	}
+	DBGC(0, "[SDL] bridge cursor: hidden+grabbed, monitor=%dx%d window=%dx%d",
+		g_iSDL3BridgeMonitorW, g_iSDL3BridgeMonitorH, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+	g_pSDL3BridgeRenderer = SDL_CreateRenderer(g_pSDL3BridgeWindow, NULL);
+	if (g_pSDL3BridgeRenderer == NULL)
+	{
+		DBGC(0, "[SDL] bridge SDL_CreateRenderer failed: %s", SDL_GetError());
+		SDL_DestroyWindow(g_pSDL3BridgeWindow);
+		g_pSDL3BridgeWindow = NULL;
+		SDL_Quit();
+		return FALSE;
+	}
+
+	// Game buffers are 16bpp; choose exact SDL pixel format from the DD masks that
+	// GetRGBDistribution() already filled in (RGB565=0xf800/0x07e0/0x001f).
+	fmt = SDL_GetPixelFormatForMasks(PIXEL_DEPTH, gusRedMask, gusGreenMask, gusBlueMask, 0);
+	if (fmt == SDL_PIXELFORMAT_UNKNOWN)
+	{
+		DBGC(0, "[SDL] bridge pixel format fallback to RGB565 (masks %04x/%04x/%04x)", gusRedMask, gusGreenMask, gusBlueMask);
+		fmt = SDL_PIXELFORMAT_RGB565;
+	}
+
+	g_pSDL3BridgeTexture = SDL_CreateTexture(g_pSDL3BridgeRenderer, fmt, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
+	if (g_pSDL3BridgeTexture == NULL)
+	{
+		DBGC(0, "[SDL] bridge SDL_CreateTexture failed: %s", SDL_GetError());
+		SDL_DestroyRenderer(g_pSDL3BridgeRenderer);
+		SDL_DestroyWindow(g_pSDL3BridgeWindow);
+		g_pSDL3BridgeRenderer = NULL;
+		g_pSDL3BridgeWindow = NULL;
+		SDL_Quit();
+		return FALSE;
+	}
+
+	gfSDL3BridgeActive = TRUE;
+	DBGC(0, "[SDL] bridge init ok: window=%p renderer=%s(%s) texture=%p fmt=0x%x (%dx%d)",
+		(void*)g_pSDL3BridgeWindow, SDL_GetRendererName(g_pSDL3BridgeRenderer),
+		g_pSDL3BridgeTexture == NULL ? "?" : "ok",
+		(void*)g_pSDL3BridgeTexture, (UINT32)fmt, SCREEN_WIDTH, SCREEN_HEIGHT);
+	return TRUE;
+}
+
+static void SDL3BridgePresent(void)
+{
+	UINT32 uiPitch = 0;
+	BYTE  *pSurface;
+
+	if (!gfSDL3BridgeActive)
+		return;
+
+	// Reuse the existing DD lock path (bpp/pitch known good): source of pixels stays DD.
+	pSurface = (BYTE *)LockBackBuffer(&uiPitch);
+	if (pSurface == NULL)
+		return;
+
+	SDL_UpdateTexture(g_pSDL3BridgeTexture, NULL, pSurface, (INT32)uiPitch);
+	UnlockBackBuffer();
+
+	SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, NULL);
+	SDL_RenderPresent(g_pSDL3BridgeRenderer);
+
+	guiSDL3BridgePresent++;
+	if (guiSDL3BridgePresent == 1)
+		DBGC(0, "[SDL] FIRST PRESENT (bridge backbuffer->texture) frame=1");
+	else if ((guiSDL3BridgePresent & 0x3F) == 0)
+		DBGC(2, "[SDL] present frame=%u (bridge backbuffer->texture)", guiSDL3BridgePresent);
+}
+
+static void SDL3BridgeShutdown(void)
+{
+	if (!gfSDL3BridgeActive)
+		return;
+	if (g_pSDL3BridgeTexture != NULL)  { SDL_DestroyTexture(g_pSDL3BridgeTexture);  g_pSDL3BridgeTexture  = NULL; }
+	if (g_pSDL3BridgeRenderer != NULL) { SDL_DestroyRenderer(g_pSDL3BridgeRenderer); g_pSDL3BridgeRenderer = NULL; }
+	if (g_pSDL3BridgeWindow  != NULL)  { SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
+	SDL_Quit();
+	gfSDL3BridgeActive = FALSE;
+	DBGC(0, "[SDL] bridge shutdown");
+}
+
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -226,6 +353,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 
 	RegisterDebugTopic(TOPIC_VIDEO, "Video");
 	DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Initializing the video manager");
+	DBGC(0, "[VID] InitializeVideoManager start");
 
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 	//
@@ -285,6 +413,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 		DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Failed to create window frame for Direct Draw");
 		return FALSE;
 	}
+	DBGC(0, "[VID] window created hwnd=%p (mode=%s, %dx%d)", hWindow, 1==iScreenMode ? "windowed" : "fullscreen", SCREEN_WIDTH, SCREEN_HEIGHT);
 
 	//
 	// Okay, now hide the cursor for the window.
@@ -630,8 +759,19 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 
 	if (GetRGBDistribution() == FALSE)
+	{
+		DBGC(0, "[VID] InitializeVideoManager FAILED (GetRGBDistribution)");
 		return FALSE;
+	}
 
+	DBGC(0, "[VID] InitializeVideoManager OK: primary=%p back=%p frame=%p depth=%u",
+		(void*)gpPrimarySurface, (void*)gpBackBuffer, (void*)gpFrameBuffer, PIXEL_DEPTH);
+
+	// SDL3-migration bridge: start SDL3 alongside DirectDraw (step 3 of the plan).
+	if (SDL3BridgeInit())
+	{
+		DBGC(0, "[VID] SDL3 bridge ACTIVE (sole present; DD Blt/Flip bypassed)");
+	}
 	return TRUE;
 }
 
@@ -640,6 +780,7 @@ void ShutdownVideoManager(void)
 {
 	//UINT32	uiRefreshThreadState;
 
+	DBGC(0, "[VID] ShutdownVideoManager");
 	DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Shutting down the video manager");
 
 	//
@@ -696,6 +837,9 @@ void ShutdownVideoManager(void)
 	FreeMouseCursor( FALSE );
 
 	UnRegisterDebugTopic(TOPIC_VIDEO, "Video");
+
+	// SDL3-migration bridge teardown
+	SDL3BridgeShutdown();
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1616,7 +1760,12 @@ void RefreshScreen(void *DummyVariable)
 	static POINT	MousePos;
 	static BOOLEAN fFirstTime = TRUE;
 	UINT32						uiTime;
-	INT32 iDXLoopCount = 0; 
+	INT32 iDXLoopCount = 0;
+
+	// SDL3-migration diagnostics: count presents. The FIRST present is the moment
+	// we know the whole pipeline (init->render->flip) reached the screen at least once.
+	static UINT32 uiPresentFrame = 0;
+	uiPresentFrame++;
 
 	usScreenWidth = usScreenHeight = 0;
 
@@ -2259,6 +2408,28 @@ void RefreshScreen(void *DummyVariable)
 	Region.left = 0;
 	Region.right = rcWindow.right - rcWindow.left;
 	Region.bottom = rcWindow.bottom - rcWindow.top;
+
+	// SDL3-migration bridge: mirror the already-composed backbuffer into SDL3.
+	// Image survives even if DD present fails.
+	SDL3BridgePresent();
+
+	/* SDL3-migration (step B): when the SDL bridge is up it is the ONLY present path;
+	   the DD Blt/Flip and its post-flip primary->back resync are bypassed entirely,
+	   since without Flip the backbuffer already equals the displayed frame. */
+	if ( gfSDL3BridgeActive )
+	{
+		if (uiPresentFrame == 1)
+			DBGC(0, "[VID] FIRST PRESENT (SDL3 only) frame=1");
+		else if ((uiPresentFrame & 0x3F) == 0)
+			DBGC(2, "[VID] present frame=%u (SDL3 only)", uiPresentFrame);
+
+		gfRenderScroll = FALSE;
+		gfScrollStart	= FALSE;
+		guiDirtyRegionCount = 0;
+		guiDirtyRegionExCount = 0;
+		gfForceFullScreenRefresh = FALSE;
+	}
+	else
 	if( 1==iScreenMode ) /* Windowed mode */
 	{
 		do
@@ -2285,6 +2456,12 @@ void RefreshScreen(void *DummyVariable)
 				}
 			}
 		} while (ReturnCode != DD_OK);
+
+		// SDL3-migration: first present == windowed path Blt(primary, backbuffer) succeeded.
+		if (uiPresentFrame == 1)
+			DBGC(0, "[VID] FIRST PRESENT (windowed blt) frame=1");
+		else if ((uiPresentFrame & 0x3F) == 0)
+			DBGC(2, "[VID] present frame=%u (windowed blt)", uiPresentFrame);
 
 		gfRenderScroll = FALSE;
 		gfScrollStart	= FALSE;
@@ -2317,6 +2494,12 @@ void RefreshScreen(void *DummyVariable)
 				}
 			}
 		} while (ReturnCode != DD_OK);
+
+		// SDL3-migration: first present == fullscreen Flip succeeded.
+		if (uiPresentFrame == 1)
+			DBGC(0, "[VID] FIRST PRESENT (fullscreen flip) frame=1");
+		else if ((uiPresentFrame & 0x3F) == 0)
+			DBGC(2, "[VID] present frame=%u (fullscreen flip)", uiPresentFrame);
 
 		//
 		// Step (2) - Copy Primary Surface to the Back Buffer

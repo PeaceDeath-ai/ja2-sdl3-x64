@@ -3,6 +3,7 @@
 	#include "WorldDat.h"
 	#include "WCheck.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"
 	#include "worldman.h"
 	#include "Sys Globals.h"
 	#include "Render Fun.h"
@@ -2824,6 +2825,9 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	UINT8					ubSubIndex;
 	CHAR8					aFilename[2*FILENAME_BUFLEN];//dnl ch81 021213
 	UINT8					ubCombine;
+
+	// SDL3-migration marker: actual map data load. puiFilename is the map file.
+	DBGC(0, "[WORLD] LoadWorld('%s') enter", puiFilename);
 	UINT8					(*bCounts)[8] = NULL;
 	INT8					*pBuffer;
 	INT8					*pBufferHead;

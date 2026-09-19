@@ -1,0 +1,5 @@
+# Downloaded release artifacts - not needed in-tree (source tarball and win32 runtime
+# DLL are only used when bootstrapping/extracting the SDL3 source).
+*.tar.gz
+*.zip
+*.dll
