@@ -78,6 +78,7 @@ elseif(MSVC)
   # CMake stopped injecting /W3 of its own (policy CMP0092), which left us on
   # the /W1 default, so pick a level deliberately.
   add_compile_options(/W4 /WX
+    /wd4127  # conditional expression is constant (VS 2022 17.14+, e.g. OVERHEATING_MAX_TEMPERATURE)
     /wd4244  # 35075 conversion, possible loss of data
     /wd4201  # 32106 nonstandard extension: nameless struct/union
     /wd4099  #  8788 type first seen as 'struct' now seen as 'class'

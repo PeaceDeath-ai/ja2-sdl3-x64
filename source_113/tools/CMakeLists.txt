@@ -4,9 +4,14 @@
 # Reads a crash report written by sgp::writeExceptionBacktrace and resolves its
 # addresses against a build's PDB. Wants C++23 (std::print, std::format); the game
 # itself is C++17, hence the per-target standard.
-add_executable(symbolize_crash symbolize_crash.cpp)
-target_link_libraries(symbolize_crash PRIVATE "dbghelp.lib")
-set_target_properties(symbolize_crash PROPERTIES
-  CXX_STANDARD 23
-  CXX_STANDARD_REQUIRED ON
-)
+#
+# MSVC's std::regex never implemented the multiline flag that both capture helpers
+# rely on, so this console tool is built for clang-cl/Linux only.
+if(NOT MSVC)
+  add_executable(symbolize_crash symbolize_crash.cpp)
+  target_link_libraries(symbolize_crash PRIVATE "dbghelp.lib")
+  set_target_properties(symbolize_crash PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+  )
+endif()
