@@ -1362,6 +1362,7 @@ static void SGPGameLoop()
 {
 	try
 	{
+		PollMouseAndQueueEvents(); // WH_MOUSE hook is inert over the SDL window; poll instead
 		GameLoop();
 	}
 	catch(sgp::Exception &ex)

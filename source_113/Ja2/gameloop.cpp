@@ -239,6 +239,7 @@ void GameLoop(void)
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: get mouse position");
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	// Hook into mouse stuff for MOVEMENT MESSAGES
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: get mouse hook");
@@ -257,6 +258,10 @@ void GameLoop(void)
 	{
 		// HOOK INTO MOUSE HOOKS
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,String("GameLoop: mouse event %d", InputEvent.usEvent ));
+		if (InputEvent.usEvent == LEFT_BUTTON_DOWN)
+			DBGC(2, "[GL] LEFT_BUTTON_DOWN consumed game=(%d,%d)", (int)MousePos.x, (int)MousePos.y);
+		else if (InputEvent.usEvent == LEFT_BUTTON_UP)
+			DBGC(2, "[GL] LEFT_BUTTON_UP consumed game=(%d,%d)", (int)MousePos.x, (int)MousePos.y);
 		MouseSystemHook(InputEvent.usEvent, (UINT16)MousePos.x ,(UINT16)MousePos.y ,_LeftButtonDown, _RightButtonDown);
 		
 
@@ -379,6 +384,9 @@ void GameLoop(void)
 		guiCurrentScreen = guiPendingScreen;
 		guiPendingScreen = NO_PENDING_SCREEN;
 
+		// Tactical sector (tile map) renders edge-to-edge; all other screens get the
+		// centered 16:9 "square" over a fullscreen backdrop (no letterbox bars).
+		SDL3BridgeSetContentFullscreen(guiCurrentScreen == GAME_SCREEN);
 	}
 
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: screen changed");
@@ -391,6 +399,10 @@ void GameLoop(void)
 		HandleNewScreenChange( uiOldScreen, guiCurrentScreen );
 		guiPreviousScreen = guiCurrentScreen;
 		guiCurrentScreen = uiOldScreen;
+
+		// Keep the backdrop/full-frame layer model in sync for screens that change without
+		// going through the pending-screen path (see guiPendingScreen block above).
+		SDL3BridgeSetContentFullscreen( guiCurrentScreen == GAME_SCREEN );
 	}
 
 	// rain
@@ -496,6 +508,7 @@ void GameLoop(void)
 void SetCurrentScreen( UINT32 uiNewScreen )
 {
 	guiCurrentScreen = uiNewScreen;
+	SDL3BridgeSetContentFullscreen( guiCurrentScreen == GAME_SCREEN );
  (*(GameScreens[guiCurrentScreen].HandleScreen))();
 
 }
@@ -656,6 +669,7 @@ void HandleDefaultEvent(InputAtom *Event)
 		POINT		MousePos;
 		GetCursorPos(&MousePos);
 		ScreenToClient(ghWindow, &MousePos); // In window coords!
+		SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 		MouseSystemHook(Event->usEvent, (UINT16)MousePos.x ,(UINT16)MousePos.y ,_LeftButtonDown, _RightButtonDown);
 	}
 }

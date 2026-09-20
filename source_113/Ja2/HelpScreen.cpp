@@ -974,6 +974,7 @@ void	GetHelpScreenUserInput()
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	while( DequeueEvent( &Event ) )
 	{

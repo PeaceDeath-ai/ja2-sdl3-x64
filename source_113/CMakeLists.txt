@@ -274,9 +274,9 @@ foreach(app IN LISTS ApplicationTargets)
   target_link_libraries(${app}_Utils PRIVATE smacker)
 
   # For SGP only
-  # ddraw.lib уйдёт, когда video-слой будет переписан на SDL3; сейчас SDL3-static
-  # линкуется параллельно, чтобы слой мигрировал файл за файлом не ломая линковку.
-  target_link_libraries(${app}_sgp PRIVATE "ddraw.lib" "${PROJECT_SOURCE_DIR}/fmodvc.lib")
+  # ddraw.lib is gone: direct-draw entry points are served by DDStub.cpp (in-exe stub),
+  # so the engine no longer links the platform ddraw.dll at all.
+  target_link_libraries(${app}_sgp PRIVATE "${PROJECT_SOURCE_DIR}/fmodvc.lib")
   target_link_libraries(${app}_sgp PRIVATE SDL3::SDL3-static)
   target_link_libraries(${app}_sgp PRIVATE libpng)
   target_compile_definitions(${app}_sgp PRIVATE ${compilationFlags} ${debugFlags} NO_ZLIB_COMPRESSION)

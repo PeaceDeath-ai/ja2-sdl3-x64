@@ -11,7 +11,8 @@
 	#include <windows.h>
 	#include <stdio.h>
 	#include <memory.h>
-	#include "DEBUG.H"
+#include "DEBUG.H"  
+	#include "DebugConsole.h"
 	#include "input.h"
 	#include "MemMan.h"
 	#include "english.h"
@@ -130,11 +131,20 @@ LRESULT CALLBACK MouseHandler(int Code, WPARAM wParam, LPARAM lParam)
 
 	if (Code < 0) // Do not handle this message, pass it on to another window
 		return CallNextHookEx(ghMouseHook, Code, wParam, lParam);
-	
+
+	// Probe: does the thread-specific WH_MOUSE hook ever fire over the SDL bridge window?
+	{
+		static UINT32 guiHookEvents = 0;
+		if ((guiHookEvents & 0x1FF) == 0)
+			DBGC(2, "[IN] hook fired #%u wParam=%u", guiHookEvents, (UINT32)wParam);
+		guiHookEvents++;
+	}
+
 	p_mhs = (MOUSEHOOKSTRUCTEX*)lParam;
 
 	mpos = ((MOUSEHOOKSTRUCT *)lParam)->pt;
 	ScreenToClient( ghWindow, &mpos);
+	SDL3BridgeClientToGame(&mpos); // native-res window -> game coords
 	gusMouseXPos = (INT16)mpos.x;
 	gusMouseYPos = (INT16)mpos.y;
 	uiParam = gusMouseYPos;
@@ -950,6 +960,7 @@ void KeyChange(UINT32 usParam, UINT32 uiParam, UINT8 ufKeyState)
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	uiTmpLParam = ((MousePos.y << 16) & 0xffff0000) | (MousePos.x & 0x0000ffff);
 
@@ -1117,11 +1128,119 @@ void GetMousePos(SGPPoint *Point)
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	Point->iX = (UINT32) MousePos.x;
 	Point->iY = (UINT32) MousePos.y;
 
 	return;
+}
+
+// The thread-specific WH_MOUSE hook does not fire while the SDL bridge window is active
+// (see the [IN] hook probe), so drive the game mouse entirely from real system state every
+// frame: position -> gusMouseXPos/YPos and button transitions -> the same InputAtoms the
+// hook used to queue. Gated on the bridge window being the foreground window so clicking on
+// other applications while the game is in the background can't feed the game.
+void PollMouseAndQueueEvents(void)
+{
+	POINT mpos;
+	UINT32 uiParam;
+	static BOOLEAN s_bMouseBound = FALSE;
+
+	if (ghWindow == NULL)
+		return;
+	{
+		HWND fg = GetForegroundWindow();
+		if (fg != NULL && fg != ghWindow)
+		{
+			// Game is not the foreground window: never feed it input and release the
+			// cursor so other applications can use the desktop normally.
+			if (s_bMouseBound) { ClipCursor(NULL); s_bMouseBound = FALSE; }
+			return;
+		}
+	}
+
+	// Bind the system pointer to the game viewport (native-res letterbox) while the game
+	// window is active, so GameLoop's GetCursorPos()+ScreenToClient(ghWindow) mapping is
+	// always 1:1 and the pointer cannot roam onto other monitors or get pinned elsewhere.
+	{
+		POINT org;
+		RECT bound;
+		INT32 iOffX, iOffY, iViewW, iViewH;
+
+		org.x = 0; org.y = 0;
+		ClientToScreen(ghWindow, &org);
+		SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
+		bound.left   = org.x + iOffX;
+		bound.top    = org.y + iOffY;
+		bound.right  = org.x + iOffX + iViewW;
+		bound.bottom = org.y + iOffY + iViewH;
+		if (bound.right > bound.left && bound.bottom > bound.top)
+		{
+			ClipCursor(&bound);
+			s_bMouseBound = TRUE;
+		}
+	}
+
+	GetCursorPos(&mpos);
+	ScreenToClient(ghWindow, &mpos);
+	SDL3BridgeClientToGame(&mpos); // native-res window -> game coords
+
+	if ((INT16)mpos.x != gusMouseXPos || (INT16)mpos.y != gusMouseYPos)
+	{
+		gusMouseXPos = (INT16)mpos.x;
+		gusMouseYPos = (INT16)mpos.y;
+		if (gfTrackMousePos == TRUE)
+			QueueEvent(MOUSE_POS, 0, ((UINT32)(UINT16)gusMouseYPos << 16) | (UINT16)gusMouseXPos);
+		gfSGPInputReceived = TRUE;
+	}
+
+	// Mirror the hook's button handling (input.cpp MouseHandler) from async state.
+	uiParam = gusMouseYPos;
+	uiParam = uiParam << 16;
+	uiParam = uiParam | gusMouseXPos;
+
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000)
+	{
+		if (!gfLeftButtonState) { gfLeftButtonState = TRUE; gfSGPInputReceived = TRUE; QueueEvent(LEFT_BUTTON_DOWN, 0, uiParam); DBGC(2, "[IN] click LBDOWN queued game=(%d,%d)", (int)gusMouseXPos, (int)gusMouseYPos); }
+	}
+	else if (gfLeftButtonState)
+	{
+		gfLeftButtonState = FALSE; gfSGPInputReceived = TRUE; QueueEvent(LEFT_BUTTON_UP, 0, uiParam); DBGC(2, "[IN] click LBUP queued game=(%d,%d)", (int)gusMouseXPos, (int)gusMouseYPos);
+	}
+
+	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
+	{
+		if (!gfRightButtonState) { gfRightButtonState = TRUE; gfSGPInputReceived = TRUE; QueueEvent(RIGHT_BUTTON_DOWN, 0, uiParam); }
+	}
+	else if (gfRightButtonState)
+	{
+		gfRightButtonState = FALSE; gfSGPInputReceived = TRUE; QueueEvent(RIGHT_BUTTON_UP, 0, uiParam);
+	}
+
+	if (GetAsyncKeyState(VK_MBUTTON) & 0x8000)
+	{
+		if (!gfMiddleButtonState) { gfMiddleButtonState = TRUE; gfSGPInputReceived = TRUE; QueueEvent(MIDDLE_BUTTON_DOWN, 0, uiParam); }
+	}
+	else if (gfMiddleButtonState)
+	{
+		gfMiddleButtonState = FALSE; gfSGPInputReceived = TRUE; QueueEvent(MIDDLE_BUTTON_UP, 0, uiParam);
+	}
+
+	// Mouse wheel: the WH_MOUSE hook is dead over the bridge window, so wheel input now
+	// arrives as WM_MOUSEWHEEL handled by SDL3BridgeSubclassProc. Mirror the old hook
+	// exactly: gsMouseWheelDeltaValue carries the signed step count for the user handlers,
+	// one MOUSE_WHEEL_UP/DOWN event drives MSYS_WheelState for the hovered region.
+	{
+		INT32 iWheelSteps = 0;
+		SDL3BridgeGetWheelDelta(&iWheelSteps);
+		if (iWheelSteps != 0)
+		{
+			gfSGPInputReceived = TRUE;
+			QueueEvent(iWheelSteps > 0 ? MOUSE_WHEEL_UP : MOUSE_WHEEL_DOWN, 0, uiParam);
+			gsMouseWheelDeltaValue = (INT16)iWheelSteps;
+		}
+	}
 }
 
 // These functions will be used for string input
@@ -1562,6 +1681,9 @@ void RestrictMouseCursor(SGPRect *pRectangle)
 {
 	// Make a copy of our rect....
 	memcpy( &gCursorClipRect, pRectangle, sizeof( gCursorClipRect ) );
+	// Game rect -> window client rect (native-res letterbox) -> screen rect.
+	SDL3BridgeGameToClient((LPPOINT)&gCursorClipRect);
+	SDL3BridgeGameToClient(((LPPOINT)&gCursorClipRect)+1);
 	ClientToScreen( ghWindow, (LPPOINT)&gCursorClipRect);
 	ClientToScreen( ghWindow, ((LPPOINT)&gCursorClipRect)+1);
 	ClipCursor(&gCursorClipRect);
@@ -1600,6 +1722,9 @@ void GetRestrictedClipCursor( SGPRect *pRectangle )
 	GetClipCursor((RECT *) pRectangle );
 	ScreenToClient( ghWindow, (LPPOINT)pRectangle);
 	ScreenToClient( ghWindow, ((LPPOINT)pRectangle)+1);
+	// window client -> game coords (native-res letterbox inverse).
+	SDL3BridgeClientToGame((LPPOINT)pRectangle);
+	SDL3BridgeClientToGame(((LPPOINT)pRectangle)+1);
 }
 
 BOOLEAN IsCursorRestricted( void )
@@ -1612,6 +1737,8 @@ void SimulateMouseMovement( UINT32 uiNewXPos, UINT32 uiNewYPos )
 	POINT newmouse;
 	newmouse.x = uiNewXPos;
 	newmouse.y = uiNewYPos;
+	// game coords -> window client rect (native-res letterbox) -> screen.
+	SDL3BridgeGameToClient(&newmouse);
 	ClientToScreen( ghWindow, &newmouse);
 	SetCursorPos( newmouse.x, newmouse.y);
 }
@@ -1669,6 +1796,7 @@ void HandleSingleClicksAndButtonRepeats( void )
 
 			GetCursorPos(&MousePos);
 			ScreenToClient(ghWindow, &MousePos); // In window coords!
+			SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 			uiTmpLParam = ((MousePos.y << 16) & 0xffff0000) | (MousePos.x & 0x0000ffff);
 			QueueEvent(LEFT_BUTTON_REPEAT, 0, uiTmpLParam);
 			guiLeftButtonRepeatTimer = uiTimer + BUTTON_REPEAT_TIME;
@@ -1690,6 +1818,7 @@ void HandleSingleClicksAndButtonRepeats( void )
 
 			GetCursorPos(&MousePos);
 			ScreenToClient(ghWindow, &MousePos); // In window coords!
+			SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 			uiTmpLParam = ((MousePos.y << 16) & 0xffff0000) | (MousePos.x & 0x0000ffff);
 			QueueEvent(RIGHT_BUTTON_REPEAT, 0, uiTmpLParam);
 			guiRightButtonRepeatTimer = uiTimer + BUTTON_REPEAT_TIME;

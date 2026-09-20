@@ -2623,7 +2623,8 @@ BOOLEAN DrawCTHIndicator()
 
 	POINT	MousePos;
 	GetCursorPos(&MousePos);
-	ScreenToClient(ghWindow, &MousePos); // In window coords!	
+	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	sStartScreenX = (INT16)MousePos.x - 1;	// sevenfm: fix (-1) for cursor mismatch
 	sStartScreenY = (INT16)MousePos.y - 1;

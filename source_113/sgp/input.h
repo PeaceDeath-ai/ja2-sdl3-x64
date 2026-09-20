@@ -86,6 +86,7 @@ extern void					KeyUp(UINT32 usParam, UINT32 uiParam);
 extern void					EnableDoubleClk(void);
 extern void					DisableDoubleClk(void);
 extern void					GetMousePos(SGPPoint *Point);
+extern void					PollMouseAndQueueEvents(void);
 
 extern StringInput *InitStringInput(UINT16 *pInputString, UINT16 usLength, UINT16 *pFilter);
 extern void		 LinkPreviousString(StringInput *pCurrentString, StringInput *pPreviousString);

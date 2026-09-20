@@ -436,6 +436,7 @@ void GetPlayerKeyBoardInputForIMPBeginScreen( void )
 	// get the current curosr position, might just need it.
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	// handle input events
 	while (DequeueSpecificEvent(&InputEvent, KEY_DOWN|KEY_UP|KEY_REPEAT))
@@ -560,7 +561,7 @@ if(g_lang == i18n::Lang::ru) {
 		if( layout == 0x419 ) // Russian
 		{
 			unsigned char TranslationTable[] = 
-				" #İ####ı####á-ş.0123456789ÆæÁ#Ş,#ÔÈÑÂÓÀÏĞØÎËÄÜÒÙÇÉÊÛÅÃÌÖ×Íßõ#ú#_¸ôèñâóàïğøîëäüòùçéêûåãìö÷íÿÕ#Ú¨ ";
+				" #ï¿½####ï¿½####ï¿½-ï¿½.0123456789ï¿½ï¿½ï¿½#ï¿½,#ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½#ï¿½#_ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½#Ú¨ ";
 
 			uiKey = TranslateKey( uiKey, TranslationTable );
 			uiKey = GetCyrillicUnicodeChar( uiKey );
@@ -568,7 +569,7 @@ if(g_lang == i18n::Lang::ru) {
 		else if( layout == 0x423 ) // Belarussian
 		{
 			unsigned char TranslationTable[] = 
-				" #İ####ı####á-ş.0123456789ÆæÁ#Ş,#Ô²ÑÂÓÀÏĞØÎËÄÜÒ¡ÇÉÊÛÅÃÌÖ×Íßõ#'#_¸ô³ñâóàïğøîëäüò¢çéêûåãìö÷íÿÕ#'¨ ";
+				" #ï¿½####ï¿½####ï¿½-ï¿½.0123456789ï¿½ï¿½ï¿½#ï¿½,#Ô²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½#'#_ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½#'ï¿½ ";
 
 			uiKey = TranslateKey( uiKey, TranslationTable );
 			uiKey = GetCyrillicUnicodeChar( uiKey );
@@ -664,31 +665,31 @@ if(g_lang == i18n::Lang::ru) {
 
 UINT32 GetCyrillicUnicodeChar( UINT32 uiKey )
 {
-	// À - ÿ
+	// ï¿½ - ï¿½
 	if (uiKey >= 192 && uiKey <= 255)
 		uiKey += 0x0350;
 
-	// ¨
+	// ï¿½
 	if (uiKey == 168)
 		uiKey = 0x0401;
 
-	// ¸
+	// ï¿½
 	if (uiKey == 184)
 		uiKey = 0x0451;
 
-	// ¡
+	// ï¿½
 	if (uiKey == 161)
 		uiKey = 0x040E;
 
-	// ¢
+	// ï¿½
 	if (uiKey == 162)
 		uiKey = 0x045E;
 
-	// ²
+	// ï¿½
 	if (uiKey == 178)
 		uiKey = 0x0406;
 
-	// ³
+	// ï¿½
 	if (uiKey == 179)
 		uiKey = 0x0456;
 

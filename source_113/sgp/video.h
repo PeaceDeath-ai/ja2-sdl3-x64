@@ -23,6 +23,26 @@
 
 extern HWND										ghWindow;
 extern UINT32				 guiMouseBufferState;	// BUFFER_READY, BUFFER_DIRTY, BUFFER_DISABLED
+
+// SDL3 bridge coordinate mapping (native-resolution window with letterboxed game viewport).
+// Use these instead of raw GetCursorPos()+ScreenToClient(ghWindow) so mouse coords always
+// come back in game space regardless of window size.
+extern void SDL3BridgeClientToGame(POINT *pt);
+extern void SDL3BridgeGameToClient(POINT *pt);
+extern void SDL3BridgeGetViewport(INT32 *piOffX, INT32 *piOffY, INT32 *piViewW, INT32 *piViewH);
+// Backdrop presentation: "square content + fullscreen backdrop" layer model (menus, strategy,
+// laptop) vs full-frame rendering (tactical sector / GAME_SCREEN). The bridge stacks a fullscreen
+// backdrop image (BACKDROP.bmp in the game dir, or a generated gradient) under the centered
+// 16:9 game content so there are never letterbox bars on ultrawide monitors.
+extern void SDL3BridgeSetContentFullscreen(BOOLEAN fFull);
+// Paints the configured backdrop (BACKDROP.bmp or the generated gradient) into FRAME_BUFFER
+// at SCREEN size. Screens that have no artwork of their own (difficulty setup, options...)
+// call this instead of filling the frame buffer with flat black, so the backdrop shows
+// behind their UI instead of a black void.
+extern void SDL3BridgeBackdropToFrameBuffer(void);
+// Drains the mouse-wheel steps accumulated since the last frame (WM_MOUSEWHEEL over the bridge
+// window, replacing the dead WH_MOUSE hook). *piSteps > 0 = wheel forward, < 0 = backward.
+extern void SDL3BridgeGetWheelDelta(INT32 *piSteps);
 //#ifdef WINFONTS
 extern UINT32 CurrentSurface;
 //#endif

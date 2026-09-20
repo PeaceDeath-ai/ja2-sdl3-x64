@@ -213,10 +213,304 @@ void RefreshMovieCache( );
 static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
 static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
 static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
+static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
 static BOOLEAN         gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
 static INT32           g_iSDL3BridgeMonitorW = 0;
 static INT32           g_iSDL3BridgeMonitorH = 0;
+// Presentation layer model: FALSE (default) = centered content square over a fullscreen
+// backdrop (no letterbox bars); TRUE = full-frame pass (tactical/GAME_SCREEN).
+// The tactical sector draws the tile map edge-to-edge, so it switches to full-frame.
+static BOOLEAN         gfSDL3BridgeContentFullscreen = FALSE;
+
+// Backdrop pixel data: kept as the original ARGB surface plus a cached 16bpp scaled copy
+// (game frame-buffer format) so the game can paint the backdrop INTO the frame buffer. This
+// fills the black background of non-tactical screens that have no artwork of their own
+// (difficulty setup etc.) with the same fullscreen image the bridge draws around the square.
+static SDL_PixelFormat  g_SDL3BridgeFrameFmt      = SDL_PIXELFORMAT_UNKNOWN;
+static SDL_Surface     *g_pSDL3BridgeBackdropSrf  = NULL;
+static SDL_Surface     *g_pSDL3BridgeBackdropBlt  = NULL;
+
+// Cumulative mouse-wheel delta (in WHEEL_DELTA steps) collected from WM_MOUSEWHEEL over the
+// bridge window. The old WH_MOUSE hook that used to feed wheel input is dead (the bridge
+// window ignores it), so its job moved here; SDL3BridgeGetWheelDelta() drains it each frame.
+static INT32            g_iSDL3BridgeWheelSteps  = 0;
+
+//
+// Step 1 (single window): the bridge window becomes ghWindow. We subclass the native
+// window proc of the SDL window so the game's WindowProcedure still receives keyboard,
+// focus and timer messages while SDL3 itself keeps its own internal processing.
+//
+
+static WNDPROC         g_pfSDL3OrigWndProc   = NULL;
+static WNDPROC         g_pfGameWindowProc    = NULL;
+static HWND            g_hSDL3BridgeNative   = NULL;
+static BOOLEAN         gfSDL3BridgeOwnsGhWindow = FALSE;
+
+static HCURSOR         g_hSDL3BridgeInvisibleCursor = NULL;
+
+// Defined in sgp.cpp; called explicitly here because the SDL window's WM_CREATE is consumed
+// inside SDL_CreateWindow (before our subclass exists), so WindowProcedure never receives it.
+void CreateStandardGamingPlatform(HWND hWindow);
+
+// Native-resolution window with letterboxed (aspect-fit, centered) game content.
+// The fullscreen bridge window is e.g. 3440x1440 while the game renders 1366x768, so
+// every client->game mouse conversion has to go through the viewport math below.
+void SDL3BridgeGetViewport(INT32 *piOffX, INT32 *piOffY, INT32 *piViewW, INT32 *piViewH)
+{
+	INT32 iWinW = SCREEN_WIDTH;
+	INT32 iWinH = SCREEN_HEIGHT;
+	RECT  WindowRect;
+
+	if ((ghWindow != NULL) && GetClientRect(ghWindow, &WindowRect))
+	{
+		if (WindowRect.right  > 0) iWinW = WindowRect.right;
+		if (WindowRect.bottom > 0) iWinH = WindowRect.bottom;
+	}
+
+	if ((SCREEN_WIDTH <= 0) || (SCREEN_HEIGHT <= 0) || (iWinW <= 0) || (iWinH <= 0))
+	{
+		*piOffX = 0; *piOffY = 0; *piViewW = iWinW; *piViewH = iWinH;
+		return;
+	}
+
+	// Aspect-fit: scale by the smaller ratio; the leftover width/height becomes
+	// the centered letterbox bar, exactly what SDL3BridgePresent draws.
+	{
+		float fScaleX = (float)iWinW / (float)SCREEN_WIDTH;
+		float fScaleY = (float)iWinH / (float)SCREEN_HEIGHT;
+		float fScale  = (fScaleX < fScaleY) ? fScaleX : fScaleY;
+
+		*piViewW = (INT32)(SCREEN_WIDTH  * fScale);
+		*piViewH = (INT32)(SCREEN_HEIGHT * fScale);
+		*piOffX  = (iWinW - *piViewW) / 2;
+		*piOffY  = (iWinH - *piViewH) / 2;
+	}
+}
+
+// Window client coords -> game coords (clamped to the game resolution).
+void SDL3BridgeClientToGame(POINT *pt)
+{
+	INT32 iOffX, iOffY, iViewW, iViewH;
+	INT32 gx, gy;
+
+	SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
+	if ((iViewW <= 0) || (iViewH <= 0) || (SCREEN_WIDTH <= 0) || (SCREEN_HEIGHT <= 0))
+	{
+		pt->x = 0; pt->y = 0;
+		return;
+	}
+
+	gx = ((pt->x - iOffX) * SCREEN_WIDTH)  / iViewW;
+	gy = ((pt->y - iOffY) * SCREEN_HEIGHT) / iViewH;
+	if (gx < 0) gx = 0; else if (gx >= SCREEN_WIDTH)  gx = SCREEN_WIDTH  - 1;
+	if (gy < 0) gy = 0; else if (gy >= SCREEN_HEIGHT) gy = SCREEN_HEIGHT - 1;
+	pt->x = gx;
+	pt->y = gy;
+}
+
+// Game coords -> window client coords (inverse of SDL3BridgeClientToGame).
+void SDL3BridgeGameToClient(POINT *pt)
+{
+	INT32 iOffX, iOffY, iViewW, iViewH;
+
+	SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
+	if ((iViewW <= 0) || (iViewH <= 0) || (SCREEN_WIDTH <= 0) || (SCREEN_HEIGHT <= 0))
+	{
+		pt->x = 0; pt->y = 0;
+		return;
+	}
+
+	pt->x = iOffX + ((INT32)pt->x * iViewW) / SCREEN_WIDTH;
+	pt->y = iOffY + ((INT32)pt->y * iViewH) / SCREEN_HEIGHT;
+}
+
+// Drop-in replacement for the old "GetCursorPos + ScreenToClient(ghWindow)" idiom that
+// every in-game hover/click check uses. Returns GAME coords already.
+void SDL3BridgeGetCursorPos(POINT *pt)
+{
+	GetCursorPos(pt);
+	if (ghWindow != NULL)
+		ScreenToClient(ghWindow, pt);
+	SDL3BridgeClientToGame(pt);
+}
+
+// The game draws its own software cursor into the backbuffer, so the OS pointer is kept
+// fully functional (position tracking, hover, clicks) but rendered invisible over the game
+// window - like a Windows theme replacing the cursor shape. SDL_HideCursor() cannot be
+// used here: it withdraws the desktop cursor and SDL's grab/hidden-cursor management warps
+// the pointer back to (0,0) the moment a click lands.
+static void SDL3BridgeCreateInvisibleCursor(void)
+{
+	if (g_hSDL3BridgeInvisibleCursor != NULL)
+		return;
+	// 32x32 monochrome cursor: AND mask all 1s keeps the screen pixel, XOR mask all 0s
+	// leaves it untouched -> the cursor draws nothing, i.e. is fully transparent.
+	BYTE bAND[128], bXOR[128];
+	for (UINT32 i = 0; i < 128; i++) { bAND[i] = 0xFF; bXOR[i] = 0x00; }
+	g_hSDL3BridgeInvisibleCursor = CreateCursor(GetModuleHandle(NULL), 0, 0, 32, 32, bAND, bXOR);
+}
+
+static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARAM wParam, LPARAM lParam)
+{
+	// Let SDL3's own window proc see the message first so its internal state stays
+	// consistent (focus, resize, activation, raw input).
+	LRESULT lResult = 0;
+	if (g_pfSDL3OrigWndProc != NULL)
+		lResult = CallWindowProc(g_pfSDL3OrigWndProc, hWindow, Message, wParam, lParam);
+
+	// Mirror the messages the game engine itself needs. WM_DESTROY is deliberately NOT
+	// forwarded: window teardown is handled by SDL3BridgeShutdown and the atexit chain,
+	// forwarding it here would double-run ShutdownStandardGamingPlatform().
+	// WM_MOVE / WM_GETMINMAXINFO are NOT forwarded either: the bridge window is managed by
+	// SDL3 (fixed borderless size), and the game's position clamping / ptWindowSize (0 in
+	// fullscreen) would fight SDL's internal window handling.
+	switch (Message)
+	{
+	case WM_SETCURSOR:
+		// The game draws its own software cursor into the backbuffer, so render the OS
+		// pointer invisible over the game window (transparent theme cursor) instead of
+		// hiding it: hover/clicks driven by the real pointer keep working.
+		if (g_hSDL3BridgeInvisibleCursor != NULL)
+			SetCursor(g_hSDL3BridgeInvisibleCursor);
+		return TRUE;
+	case WM_MOUSEWHEEL:
+		// Dead-hook replacement: mirror the old MouseHandler wheel branch. Float the raw
+		// delta (positive = wheel forward) for the per-frame input poll and do NOT forward
+		// to the game's WindowProcedure, which has no WM_MOUSEWHEEL handler.
+	{
+		const INT16 sSteps = (INT16)(HIWORD(wParam)) / WHEEL_DELTA;
+		if (sSteps != 0)
+			g_iSDL3BridgeWheelSteps += sSteps;
+	}
+	break;
+	case WM_KEYDOWN:
+	case WM_KEYUP:
+	case WM_SYSKEYDOWN:
+	case WM_SYSKEYUP:
+	case WM_CHAR:
+	case WM_TIMER:
+	case WM_ACTIVATEAPP:
+	case WM_SETFOCUS:
+	case WM_KILLFOCUS:
+	case WM_CLOSE:
+	case WM_DEVICECHANGE:
+	case WM_USER:
+		if (g_pfGameWindowProc != NULL)
+		{
+			g_pfGameWindowProc(hWindow, Message, wParam, lParam);
+			if (Message == WM_KEYDOWN)
+				DBGC(2, "[SDL] bridge key 0x%X via subclass", (UINT)wParam);
+		}
+		break;
+	default:
+		break;
+	}
+	return lResult;
+}
+
+// Loads the fullscreen backdrop texture used behind the centered 16:9 "square":
+// BACKDROP.bmp in the game directory (native monitor size, any aspect) takes priority;
+// otherwise a dark vertical gradient is generated so ultrawide monitors never show
+// black letterbox bars.
+void SDL3BridgeSetContentFullscreen( BOOLEAN fFull )
+{
+	gfSDL3BridgeContentFullscreen = fFull;
+}
+
+// Paints the backdrop into FRAME_BUFFER (game buffer, 16bpp) so screens without their own
+// background artwork (difficulty setup, options...) get the same fullscreen image instead of
+// a black void. Scaled to the actual SCREEN size; call once when (re)setting up a screen's
+// background, in place of "ColorFillVideoSurfaceArea(FRAME_BUFFER, 0,0,SCREEN_W,SCREEN_H, 0)".
+extern void SDL3BridgeBackdropToFrameBuffer(void)
+{
+	if (!gfSDL3BridgeActive || g_pSDL3BridgeBackdropSrf == NULL)
+		return;
+
+	if (g_pSDL3BridgeBackdropBlt == NULL)
+	{
+		g_pSDL3BridgeBackdropBlt = SDL_CreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, g_SDL3BridgeFrameFmt);
+		if (g_pSDL3BridgeBackdropBlt == NULL)
+		{
+			DBGC(0, "[SDL] bridge backdrop 16bpp cache failed: %s", SDL_GetError());
+			return;
+		}
+	}
+
+	// BlitScaled converts colors (ARGB32 -> game 16bpp) and scales to SCREEN size in one pass.
+	if (!SDL_BlitSurfaceScaled(g_pSDL3BridgeBackdropSrf, NULL, g_pSDL3BridgeBackdropBlt, NULL, SDL_SCALEMODE_LINEAR))
+		return;
+
+	UINT32 uiPitch = 0;
+	BYTE  *pBuf = (BYTE *)LockFrameBuffer(&uiPitch);
+	if (pBuf == NULL)
+		return;
+
+	const UINT32 uiSrcPitch = g_pSDL3BridgeBackdropBlt->pitch;
+	const UINT32 uiRowBytes = (UINT32)g_pSDL3BridgeBackdropBlt->w * 2; // 16bpp frame buffer
+	for (INT32 y = 0; y < g_pSDL3BridgeBackdropBlt->h; ++y)
+	{
+		memcpy(pBuf + (size_t)y * uiPitch,
+			(BYTE *)g_pSDL3BridgeBackdropBlt->pixels + (size_t)y * uiSrcPitch,
+			uiRowBytes);
+	}
+	UnlockFrameBuffer();
+}
+
+// Drains the wheel steps accumulated by WM_MOUSEWHEEL handling (SDL3BridgeSubclassProc) since
+// the last frame. The per-frame input poll (PollMouseAndQueueEvents) turns them into the same
+// MOUSE_WHEEL_UP/DOWN events and gsMouseWheelDeltaValue the old WH_MOUSE hook produced.
+extern void SDL3BridgeGetWheelDelta( INT32 *piSteps )
+{
+	*piSteps = g_iSDL3BridgeWheelSteps;
+	g_iSDL3BridgeWheelSteps = 0;
+}
+
+static void SDL3BridgeLoadBackdrop(void)
+{
+	if (g_iSDL3BridgeMonitorW <= 0 || g_iSDL3BridgeMonitorH <= 0)
+		return;
+
+	SDL_Surface *pSurface = SDL_LoadBMP("BACKDROP.bmp");
+	if (pSurface == NULL)
+	{
+		pSurface = SDL_CreateSurface(g_iSDL3BridgeMonitorW, g_iSDL3BridgeMonitorH, SDL_PIXELFORMAT_ARGB8888);
+		if (pSurface == NULL)
+		{
+			DBGC(0, "[SDL] bridge backdrop fallback surface failed: %s", SDL_GetError());
+			return;
+		}
+		// Dark vertical gradient (top slightly bluish -> bottom near-black), subtle and
+		// calm behind menus. Replace by dropping a BACKDROP.bmp next to the exe.
+		UINT32 *pPix = (UINT32 *)pSurface->pixels;
+		for (INT32 y = 0; y < pSurface->h; ++y)
+		{
+			const FLOAT fT = (FLOAT)y / (FLOAT)(pSurface->h - 1);
+			const UINT32 ubR = (UINT32)(24.0f + (0.0f - 24.0f) * fT);
+			const UINT32 ubG = (UINT32)(26.0f + (2.0f - 26.0f) * fT);
+			const UINT32 ubB = (UINT32)(34.0f + (6.0f - 34.0f) * fT);
+			const UINT32 ubVal = (ubR << 16) | (ubG << 8) | (ubB << 0);
+			for (INT32 x = 0; x < pSurface->w; ++x)
+				pPix[x] = ubVal;
+			pPix += pSurface->pitch / sizeof(UINT32);
+		}
+		DBGC(0, "[SDL] bridge backdrop: generated gradient %dx%d (no BACKDROP.bmp found)",
+			pSurface->w, pSurface->h);
+	}
+	else
+	{
+		DBGC(0, "[SDL] bridge backdrop: loaded BACKDROP.bmp %dx%d", pSurface->w, pSurface->h);
+	}
+
+	g_pSDL3BridgeBackdrop = SDL_CreateTextureFromSurface(g_pSDL3BridgeRenderer, pSurface);
+	// Keep the raw ARGB surface around: SDL3BridgeBackdropToFrameBuffer() blits it into the
+	// game frame buffer to cover screens that would otherwise paint a flat black background.
+	g_pSDL3BridgeBackdropSrf = pSurface;
+	if (g_pSDL3BridgeBackdrop != NULL)
+	{
+		DBGC(0, "[SDL] bridge backdrop texture ready (%s)", SDL_GetError());
+	}
+}
 
 static BOOLEAN SDL3BridgeInit(void)
 {
@@ -235,24 +529,59 @@ static BOOLEAN SDL3BridgeInit(void)
 		SDL_Quit();
 		return FALSE;
 	}
+	// Native resolution: the bridge window covers the whole monitor; the game content
+	// (SCREEN_WxH) is aspect-fitted into a centered letterboxed viewport of that window.
+	{
+		SDL_DisplayID DisplayID = SDL_GetDisplayForWindow(g_pSDL3BridgeWindow);
+		const SDL_DisplayMode *pCurrentMode = SDL_GetCurrentDisplayMode(DisplayID);
+		if (pCurrentMode != NULL && pCurrentMode->w > 0 && pCurrentMode->h > 0)
+		{
+			g_iSDL3BridgeMonitorW = pCurrentMode->w;
+			g_iSDL3BridgeMonitorH = pCurrentMode->h;
+			SDL_SetWindowSize(g_pSDL3BridgeWindow, g_iSDL3BridgeMonitorW, g_iSDL3BridgeMonitorH);
+		}
+	}
 	// DD window lives at (0,0) sized SCREEN_WIDTHxSCREEN_HEIGHT (even when "fullscreen"),
 	// so park the bridge window at exactly the same place to keep ScreenToClient(ghWindow)
 	// coordinates in sync and avoid the double/misplaced cursor.
 	SDL_SetWindowPosition(g_pSDL3BridgeWindow, 0, 0);
 	SDL_RaiseWindow(g_pSDL3BridgeWindow);
-	// One cursor only: hide the Windows pointer and lock it inside the game window so
-	// GameLoop's GetCursorPos()+ScreenToClient(ghWindow) always stays in 0..SCREEN_*.
-	SDL_HideCursor();
-	SDL_SetWindowMouseGrab(g_pSDL3BridgeWindow, true);
-	SDL_WarpMouseInWindow(g_pSDL3BridgeWindow, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
-	const SDL_DisplayMode *pCurrentMode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(g_pSDL3BridgeWindow));
-	if (pCurrentMode != NULL)
-	{
-		g_iSDL3BridgeMonitorW = pCurrentMode->w;
-		g_iSDL3BridgeMonitorH = pCurrentMode->h;
-	}
-	DBGC(0, "[SDL] bridge cursor: hidden+grabbed, monitor=%dx%d window=%dx%d",
+	// Keep the Windows pointer alive but invisible over the game window: the game draws
+	// its own cursor image on top ("decoration"), while position/hover/clicks ride the
+	// real system pointer. No mouse grab: SDL's grab+hidden management warps the pointer
+	// away on every click.
+	SDL3BridgeCreateInvisibleCursor();
+	// ghWindow is still the DD window here, so warp to the center of the monitor-sized
+	// bridge window directly (the game content is centered in it anyway).
+	SDL_WarpMouseInWindow(g_pSDL3BridgeWindow, g_iSDL3BridgeMonitorW / 2, g_iSDL3BridgeMonitorH / 2);
+	DBGC(0, "[SDL] bridge cursor: invisible theme cursor (no grab), monitor=%dx%d window=%dx%d",
 		g_iSDL3BridgeMonitorW, g_iSDL3BridgeMonitorH, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+	//
+	// Step 1 (single window): adopt the bridge window as ghWindow.
+	// - capture the native Win32 HWND of the SDL window;
+	// - subclass its window proc so the game's WindowProcedure still gets keyboard/focus;
+	// - point ghWindow at it so GetCursorPos()+ScreenToClient(ghWindow) stays correct and
+	//   the 10ms clock timer (SetTimer on ghWindow) targets the live window.
+	//
+	g_hSDL3BridgeNative = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(g_pSDL3BridgeWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+	if (g_hSDL3BridgeNative != NULL)
+	{
+		g_pfSDL3OrigWndProc = (WNDPROC)GetWindowLongPtrW(g_hSDL3BridgeNative, GWLP_WNDPROC);
+		SetWindowLongPtrW(g_hSDL3BridgeNative, GWLP_WNDPROC, (LONG_PTR)SDL3BridgeSubclassProc);
+		// Make the transparent cursor the window CLASS cursor: the OS then applies it
+		// automatically whenever the pointer enters the window, without waiting for a
+		// WM_SETCURSOR (which only fires while the mouse is moving). This closes the
+		// "windows cursor flashes through" gaps (SDL fast cursor switches, dialog re-sets).
+		SetClassLongPtrW(g_hSDL3BridgeNative, GCLP_HCURSOR, (LONG_PTR)g_hSDL3BridgeInvisibleCursor);
+		SetCursor(g_hSDL3BridgeInvisibleCursor);
+		gfSDL3BridgeOwnsGhWindow = TRUE;
+		DBGC(0, "[SDL] bridge owns ghWindow: hwnd=%p subclass=%p oldprocs=%p", (void*)g_hSDL3BridgeNative, (void*)SDL3BridgeSubclassProc, (void*)g_pfSDL3OrigWndProc);
+	}
+	else
+	{
+		DBGC(0, "[SDL] bridge own ghWindow FAILED (no native HWND), keeping DD window as ghWindow");
+	}
 
 	g_pSDL3BridgeRenderer = SDL_CreateRenderer(g_pSDL3BridgeWindow, NULL);
 	if (g_pSDL3BridgeRenderer == NULL)
@@ -263,6 +592,14 @@ static BOOLEAN SDL3BridgeInit(void)
 		SDL_Quit();
 		return FALSE;
 	}
+	// No vsync: the game loop paces itself (DD never vsynced either) and vsync on the
+	// wide monitor caps presentation around 57fps which reads as "low fps flicker".
+	SDL_SetRenderVSync(g_pSDL3BridgeRenderer, 0);
+	DBGC(0, "[SDL] bridge renderer vsync=off (%s)", SDL_GetRendererName(g_pSDL3BridgeRenderer));
+
+	// Load the fullscreen backdrop ("BACKDROP.bmp" next to the game exe, or a generated
+	// dark gradient as fallback). It fill the monitor behind the centered 16:9 square.
+	SDL3BridgeLoadBackdrop();
 
 	// Game buffers are 16bpp; choose exact SDL pixel format from the DD masks that
 	// GetRGBDistribution() already filled in (RGB565=0xf800/0x07e0/0x001f).
@@ -272,6 +609,7 @@ static BOOLEAN SDL3BridgeInit(void)
 		DBGC(0, "[SDL] bridge pixel format fallback to RGB565 (masks %04x/%04x/%04x)", gusRedMask, gusGreenMask, gusBlueMask);
 		fmt = SDL_PIXELFORMAT_RGB565;
 	}
+	g_SDL3BridgeFrameFmt = fmt;
 
 	g_pSDL3BridgeTexture = SDL_CreateTexture(g_pSDL3BridgeRenderer, fmt, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
 	if (g_pSDL3BridgeTexture == NULL)
@@ -309,14 +647,83 @@ static void SDL3BridgePresent(void)
 	SDL_UpdateTexture(g_pSDL3BridgeTexture, NULL, pSurface, (INT32)uiPitch);
 	UnlockBackBuffer();
 
-	SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, NULL);
+	SDL_SetRenderDrawColor(g_pSDL3BridgeRenderer, 0, 0, 0, 255);
+	SDL_RenderClear(g_pSDL3BridgeRenderer);
+
+	if (!gfSDL3BridgeContentFullscreen)
+	{
+		// "Pie" layer model: fullscreen backdrop on the bottom, the actual 1.13 content
+		// square on top (xResSize x yResSize, the real logical canvas of UI screens, centered
+		// by xResOffset/yResOffset - e.g. 1024x768 at 1208,336 on a 3440x1440 canvas), never
+		// any letterbox bars. The square scales by vertical height only, so proportions are
+		// kept while the surrounding monitor area shows the backdrop.
+		//
+		// These are the same values every non-tactical screen renders into (menus, difficulty
+		// setup, laptop - which paints over them -, options); the tactical sector switches to
+		// gfSDL3BridgeContentFullscreen and presents the full canvas instead.
+		INT32 iSquareX = (INT32)xResOffset;
+		INT32 iSquareY = (INT32)yResOffset;
+		INT32 iSquareW = (INT32)xResSize;
+		INT32 iSquareH = (INT32)yResSize;
+		SDL_FRect SrcRect, DstRect;
+
+		if (g_pSDL3BridgeBackdrop != NULL)
+		{
+			DstRect.x = 0; DstRect.y = 0;
+			DstRect.w = (FLOAT)g_iSDL3BridgeMonitorW;
+			DstRect.h = (FLOAT)g_iSDL3BridgeMonitorH;
+			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeBackdrop, NULL, &DstRect);
+		}
+
+		if (iSquareW >= SCREEN_WIDTH - 1 && iSquareH >= SCREEN_HEIGHT - 1)
+		{
+			// 16:9 (or ~square) canvas already covers the full window; the backdrop is
+			// hidden behind it and the texture is presented as-is.
+			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, NULL);
+		}
+		else
+		{
+			const FLOAT fScale = (FLOAT)g_iSDL3BridgeMonitorH / (FLOAT)SCREEN_HEIGHT;
+			SrcRect.x = (FLOAT)iSquareX; SrcRect.y = (FLOAT)iSquareY;
+			SrcRect.w = (FLOAT)iSquareW; SrcRect.h = (FLOAT)iSquareH;
+			DstRect.w = (FLOAT)iSquareW * fScale;
+			DstRect.h = (FLOAT)iSquareH * fScale;
+			DstRect.x = ((FLOAT)g_iSDL3BridgeMonitorW - DstRect.w) / 2.0f;
+			DstRect.y = ((FLOAT)g_iSDL3BridgeMonitorH - DstRect.h) / 2.0f;
+			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, &SrcRect, &DstRect);
+		}
+	}
+	else
+	{
+		// Full-frame pass (tactical sector): tile map edge-to-edge. On a native-resolution
+		// window this is 1:1 with the monitor; the letterbox viewport still guards the case
+		// of a smaller canvas inside a bigger window.
+		INT32 iOffX = 0, iOffY = 0, iViewW = 0, iViewH = 0;
+		SDL_FRect DstRect;
+
+		SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
+		DstRect.x = (FLOAT)iOffX; DstRect.y = (FLOAT)iOffY;
+		DstRect.w = (FLOAT)iViewW; DstRect.h = (FLOAT)iViewH;
+		SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, &DstRect);
+	}
+
 	SDL_RenderPresent(g_pSDL3BridgeRenderer);
 
 	guiSDL3BridgePresent++;
 	if (guiSDL3BridgePresent == 1)
 		DBGC(0, "[SDL] FIRST PRESENT (bridge backbuffer->texture) frame=1");
 	else if ((guiSDL3BridgePresent & 0x3F) == 0)
-		DBGC(2, "[SDL] present frame=%u (bridge backbuffer->texture)", guiSDL3BridgePresent);
+	{
+		POINT CurPos;
+		RECT  CurClip;
+		CurPos.x = CurPos.y = 0;
+		CurClip.left = CurClip.top = CurClip.right = CurClip.bottom = 0;
+		GetCursorPos(&CurPos);
+		GetClipCursor(&CurClip);
+		DBGC(2, "[SDL] present frame=%u cursorScreen=(%d,%d) game=(%d,%d) clip=(%ld,%ld)-(%ld,%ld)",
+			guiSDL3BridgePresent, (int)CurPos.x, (int)CurPos.y, (int)gusMouseXPos, (int)gusMouseYPos,
+			CurClip.left, CurClip.top, CurClip.right, CurClip.bottom);
+	}
 }
 
 static void SDL3BridgeShutdown(void)
@@ -324,8 +731,14 @@ static void SDL3BridgeShutdown(void)
 	if (!gfSDL3BridgeActive)
 		return;
 	if (g_pSDL3BridgeTexture != NULL)  { SDL_DestroyTexture(g_pSDL3BridgeTexture);  g_pSDL3BridgeTexture  = NULL; }
+	if (g_pSDL3BridgeBackdrop != NULL) { SDL_DestroyTexture(g_pSDL3BridgeBackdrop); g_pSDL3BridgeBackdrop = NULL; }
+	if (g_pSDL3BridgeBackdropBlt != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
+	if (g_pSDL3BridgeBackdropSrf != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
 	if (g_pSDL3BridgeRenderer != NULL) { SDL_DestroyRenderer(g_pSDL3BridgeRenderer); g_pSDL3BridgeRenderer = NULL; }
 	if (g_pSDL3BridgeWindow  != NULL)  { SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
+	// Drop the transparent class cursor before destroying the cursor handle it references.
+	if (g_hSDL3BridgeNative != NULL) { SetClassLongPtrW(g_hSDL3BridgeNative, GCLP_HCURSOR, 0L); g_hSDL3BridgeNative = NULL; }
+	if (g_hSDL3BridgeInvisibleCursor != NULL) { DestroyCursor(g_hSDL3BridgeInvisibleCursor); g_hSDL3BridgeInvisibleCursor = NULL; }
 	SDL_Quit();
 	gfSDL3BridgeActive = FALSE;
 	DBGC(0, "[SDL] bridge shutdown");
@@ -355,15 +768,39 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Initializing the video manager");
 	DBGC(0, "[VID] InitializeVideoManager start");
 
+	// Step 1 (single window): remember the game's window proc so the bridge-window
+	// subclass can forward keyboard/focus/timer messages to it.
+	g_pfGameWindowProc = (WNDPROC) WindowProc;
+
+	//
+	// SDL3 is the video backend now. Create the SDL window FIRST and make it the single,
+	// real window (owner of ghWindow). DirectDraw gets NO window of its own anymore - it is
+	// bound to this HWND below and used purely as a headless pixel backend. This removes the
+	// DD window from the desktop, which is what made the OS cursor and the mouse coordinates
+	// fight with the game window.
+	//
+	hWindow = NULL;
+	if (SDL3BridgeInit() && gfSDL3BridgeOwnsGhWindow)
+	{
+		hWindow = g_hSDL3BridgeNative;
+		DBGC(0, "[VID] SDL3 window is the sole window (no DD window): hwnd=%p", (void*)hWindow);
+	}
+	else
+	{
+		DBGC(0, "[VID] SDL3 window unavailable: falling back to a legacy DirectDraw window");
+	}
+
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 	//
-	// Register and Realize our display window. The DirectX surface will eventually overlay on top
-	// of this surface.
+	// Legacy fallback: only reached if the SDL3 window could not be created. The DirectX surface
+	// would overlay on top of this window. Otherwise it is not created at all.
 	//
 	// <<<<<<<<< Don't change this >>>>>>>>
 	//
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 
+	if (hWindow == NULL)
+	{
 	WindowClass.style = CS_HREDRAW | CS_VREDRAW;
 	WindowClass.lpfnWndProc = (WNDPROC) WindowProc;
 	WindowClass.cbClsExtra = 0;
@@ -408,6 +845,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	{
 		hWindow = CreateWindowEx(WS_EX_TOPMOST, (LPCSTR) ClassName, "Jagged Alliance 2", WS_POPUP | WS_VISIBLE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, NULL, NULL, hInstance, NULL);
 	}
+	} // if (hWindow == NULL) legacy DirectDraw window
 	if (hWindow == NULL)
 	{
 		DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Failed to create window frame for Direct Draw");
@@ -438,6 +876,14 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	UpdateWindow(hWindow);
 	SetFocus(hWindow);
 
+	// When SDL3 owns the window, its WM_CREATE was consumed inside SDL_CreateWindow before our
+	// subclass existed, so WindowProcedure never saw it. Run the platform clock/timer setup (the
+	// old WM_CREATE body) explicitly on the live window.
+	if (gfSDL3BridgeActive)
+	{
+		CreateStandardGamingPlatform(hWindow);
+	}
+
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 	//
 	// Start up Direct Draw
@@ -465,7 +911,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 	// Set the exclusive mode
 	//
-	if( 1==iScreenMode ) /* Windowed mode */
+	if( 1==iScreenMode || gfSDL3BridgeActive ) /* Windowed mode (SDL3 always drives the window) */
 		ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL );
 	else
 		ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN );
@@ -479,7 +925,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 	// Set the display mode
 	//
-	if( 0==iScreenMode ) /* Fullscreen mode */
+	if( 0==iScreenMode && !gfSDL3BridgeActive ) /* Real DD exclusive fullscreen only */
 	{
 		ReturnCode = IDirectDraw2_SetDisplayMode( gpDirectDrawObject, SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH, 0, 0 );
 		if (ReturnCode != DD_OK)
@@ -510,7 +956,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 
 	ZEROMEM(SurfaceDescription);
-	if( 1==iScreenMode ) /* Windowed mode */
+	if( 1==iScreenMode || gfSDL3BridgeActive ) /* Windowed-mode surfaces (SDL3 presents) */
 	{
 		LPDIRECTDRAWCLIPPER clip;
 
@@ -767,8 +1213,9 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	DBGC(0, "[VID] InitializeVideoManager OK: primary=%p back=%p frame=%p depth=%u",
 		(void*)gpPrimarySurface, (void*)gpBackBuffer, (void*)gpFrameBuffer, PIXEL_DEPTH);
 
-	// SDL3-migration bridge: start SDL3 alongside DirectDraw (step 3 of the plan).
-	if (SDL3BridgeInit())
+	// SDL3 was started at the top of this function (it owns the only window); DirectDraw is
+	// bound to that same HWND as a headless pixel backend.
+	if (gfSDL3BridgeActive)
 	{
 		DBGC(0, "[VID] SDL3 bridge ACTIVE (sole present; DD Blt/Flip bypassed)");
 	}
@@ -1834,6 +2281,7 @@ void RefreshScreen(void *DummyVariable)
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	/////////////////////////////////////////////////////////////////////////////////////////////
 	//
@@ -3074,6 +3522,9 @@ BOOLEAN EraseMouseCursor( )
 
 BOOLEAN SetMouseCursorProperties( INT16 sOffsetX, INT16 sOffsetY, UINT16 usCursorHeight, UINT16 usCursorWidth )
 {
+	// TODO(HW-cursor/SDL3): these offsets are the cursor hotspot. When this surface is exported to
+	// SDL_CreateColorCursor, scale the exported bitmap AND these offsets by the letterbox viewport
+	// scale (plus an optional user cursor-size multiplier) before using them as the hotspot.
 	gsMouseCursorXOffset = sOffsetX;
 	gsMouseCursorYOffset = sOffsetY;
 	gusMouseCursorWidth	= usCursorWidth;

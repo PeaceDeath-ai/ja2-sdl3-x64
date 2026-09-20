@@ -199,9 +199,12 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
 - Игровой smoke-тест на DD: доходя до A9 (IMP «Testo», 2 сейва), чистый Alt+X.
 - Исследование вариантов: выбран SDL3 (прецедент ja2-stracciatella; SDL2 — maintenance-режим,
   GLFW/Raylib/Sokol — нет палитры/colorkey first-class; native Vk разжевывать рано).
-- `M1` (не коммичен): debug-консоль `DEBUG_CONSOLE` + `DEBUG_CONSOLE_LEVEL` в `gamedir/Ja2.ini`,
-  `sgp/DebugConsole.{h,cpp}`, DBGC-маркеры в `sgp.cpp`, `video.cpp`, `gameloop.cpp`,
-  `strategicmap.cpp` (EnterSector), `TileEngine/worlddef.cpp` (LoadWorld).
+- `M1` — **закоммичен** коммитом `0831a710e` (2026-09-19): debug-консоль `DEBUG_CONSOLE` +
+  `DEBUG_CONSOLE_LEVEL` в `gamedir/Ja2.ini`, `sgp/DebugConsole.{h,cpp}`, DBGC-маркеры в
+  `sgp.cpp`, `video.cpp`, `gameloop.cpp`, `strategicmap.cpp` (EnterSector),
+  `TileEngine/worlddef.cpp` (LoadWorld), SDL3 3.4.16 (вендор в `ext/sdl/SDL3-3.4.16`,
+  статик, `SDL3::SDL3-static` параллельно `ddraw.lib`), SDL3-мост (sole present,
+  окно-мост в (0,0) поверх DD-окна, grab+hide курсора, фикс ввода/координат).
 - Smoke-тест `M1` (20 с, DEBUGCONSOLE=TRUE): `[BOOT] WinMain enter` → `[VID] window created`
   → `[VID] InitializeVideoManager OK` (16 bpp) → **`[VID] FIRST PRESENT`** → `[SCR]` 4→23→4→15.
   **DD-пайплайн подтверждён до первого презента.**
@@ -222,8 +225,112 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   опции `SDL_SHARED=OFF, SDL_STATIC=ON`; `SDL3::SDL3-static` линкуется в `JA2_sgp` параллельно
   `ddraw.lib` (обнулится после миграции video-слоя). Полная пересборка 302/302, smoke 12 с —
   DD-цепочка не порвана: `[VID] window created` → `INIT OK (16bpp)` → `FIRST PRESENT` → present-кадры.
-- [Текущий этап] SDL3-миграция: замена слоя рендера в `sgp/video.cpp` + `vsurface/vobject`
-  при сохранении маркерной цепочки. Детали — в разделе «План миграции».
+- [Текущий этап] SDL3-миграция: SDL3-мост работает (окно/курсор/клики/старт кампании —
+  подтверждено пользователем), DD Blt/Flip в обходе. Следующий шаг — **убрать DD-окно**:
+  SDL3-окно как единственное окно и владелец `ghWindow`/координат ввода, затем выпил
+  DD-кода и `ddraw.lib`. Детали — в разделе «План миграции».
+- [Шаг 1 — в процессе] SDL-окно становится владельцем `ghWindow`: `SDL3BridgeInit` берёт
+  нативный HWND (`SDL_GetPointerProperty(SDL_PROP_WINDOW_WIN32_HWND_POINTER)`, окно-мост
+  borderless в (0,0)), ставит субкласс `SDL3BridgeSubclassProc` (CallWindowProc→исходный
+  SDL-проц, затем зеркалирование WM_KEYDOWN/UP/SYSKEY*/CHAR/TIMER/ACTIVATEAPP/SETFOCUS/
+  KILLFOCUS/SETCURSOR/CLOSE/DEVICECHANGE/USER в игровой `WindowProcedure`; WM_DESTROY,
+  WM_MOVE, WM_GETMINMAXINFO НЕ форвардятся), `ghWindow` переключается на HWND SDL-окна.
+  Клавиатура идёт в игру через субкласс, координаты — `ScreenToClient(ghWindow)` по
+  SDL-окну. Собрано, сборка зелёная; ждёт игрового smoke-теста.
+- Smoke-тест Шага 1: **клавиатура и мышь работают** (регрессия ввода закрыта). Осталось:
+  «windows-курсор просвечивает» и «блики как будто низкий фпс» (~57 fps в логе).
+- [Шаг 2 — нативное разрешение + курсор] Окно-мост переведено в **нативное разрешение монитора**
+  (3440x1440), контент 1366x768 масштабируется **пропорционально и центрируется** (letterbox,
+  без растяжения) — `SDL3BridgeGetViewport` в `video.cpp` считает aspect-fit вьюпорт;
+  `SDL3BridgePresent` заливает фон чёрным и рисует текстуру в этот вьюпорт (`SDL_RenderTexture`
+  с dst-rect). Vsync у SDL-рендерера выключен (`SDL_SetRenderVSync(0)`) — убирает кап ~57 fps.
+  Системный курсор жёстко скрыт: `WM_SETCURSOR` в субклассе теперь `SetCursor(NULL); return TRUE`
+  (не форвардится), плюс `SDL_HideCursor()`.
+- [Шаг 2 — маппинг мыши] Введены хелперы `SDL3BridgeClientToGame` / `SDL3BridgeGameToClient` /
+  `SDL3BridgeGetCursorPos` (прототипы в `video.h`). Клиент->игра применён во **всех** местах
+  чтения мыши: `input.cpp` (MouseHandler, KeyDown, GetMousePos, button-repeat),
+  `video.cpp` RefreshScreen (отрисовка программного курсора) и **25 мест** `GetCursorPos+
+  ScreenToClient(ghWindow)` в UI-файлах (Tactical/Strategic/Laptop/Ja2) — массовая замена.
+  Обратный маппинг игра->клиент применён в `RestrictMouseCursor`, `GetRestrictedClipCursor`,
+  `SimulateMouseMovement` (ClipCursor/SetCursorPos работают в screen-координатах letterbox-региона).
+  Сборка зелёная, `gamedir/JA2.exe` обновлён; ждёт игрового smoke-теста (курсор, клики, «блики»).
+- Smoke-тест Шага 2 выявил два известных бага: (1) игровой курсор зажат в левый верхний
+  квадрант, windows-указатель быстрее и упирается в правый край монитора — меню недостижимо;
+  (2) windows-курсор всё ещё просвечивает. DPI проверен: 100% (не причина), мониторов два.
+  **Решение (пользователь):** не латать маппинг, а довести вынос DD-окна — SDL3-окно
+  становится единственным, и оба бага уходят сами.
+- [Шаг 3 — DD-окно удалено] `InitializeVideoManager` теперь создаёт **SDL3-окно первым**
+  (`SDL3BridgeInit()` в начале функции) и делает его единственным реальным окном; DD-окно
+  `CreateWindowEx` больше **не создаётся** (осталось только как fallback, если SDL-окно не
+  поднялось). DirectDraw привязывается к HWND SDL-окна как headless пиксельный бэкенд:
+  `SetCooperativeLevel(ghWindow, DDSCL_NORMAL)` и windowed-ветка поверхностей
+  (primary+backbuffer) при `gfSDL3BridgeActive`; `SetDisplayMode` не вызывается. Поскольку
+  `WM_CREATE` SDL-окна проглатывается внутри `SDL_CreateWindow` (до установки субкласса),
+  платформенный таймер поднимается явно: `CreateStandardGamingPlatform(ghWindow)`.
+  Сборка зелёная, `gamedir/JA2.exe` пересобран; ждёт smoke-теста (один курсор, достижимость
+  меню, совпадение кликов по всему экрану).
+- [ФИКС КУРСОРА И КЛИКОВ (2026-09-20)] Симптомы: при активном окне игровой `gusMouseXPos`
+  не обновлялся (мёртвый thread-specific `WH_MOUSE`-хук `input.cpp:271` — срабатывал один раз
+  и больше никогда), а при клике системный указатель улетал в (0,0) вместе с дегенеративным
+  `ClipCursor((0,0)-(0,0))` — кнопка не нажималась. **ROOT CAUSE падения в (0,0): cnc-ddraw
+  (gamedir/ddraw.dll)** — его «cursor lock» паркует указатель при клике. **ФИКС:** в
+  `gamedir/ddraw.ini` раздел `[ddraw]`: `devmode=true` (developer mode = don't lock the cursor).
+- [МОДЕЛЬ КУРСОРА (директива пользователя)] Системный указатель **живой, но невидимый** (как
+  курсор-тема Windows): в `SDL3BridgeInit` создаётся полностью прозрачный `HCURSOR`
+  (`CreateCursor` 32x32, AND-маска 0xFF, XOR-маска 0x00, глобал `g_hSDL3BridgeInvisibleCursor`),
+  `WM_SETCURSOR` в субклассе делает `SetCursor(прозрачный); return TRUE` вместо `SetCursor(NULL)`.
+  `SDL_HideCursor()` и `SDL_SetWindowMouseGrab(true)` **убраны** (их grab+hidden-механизм воевал
+  с указателем и периодически уводил его в (0,0)). Игровой софтверный курсор — «декорация»,
+  вся функциональность (hover/клики) едет на системе.
+- [ОПРАШИВАЮЩИЙ МОСТ] `input.cpp PollMouseAndQueueEvents()` (вызов в `sgp.cpp SGPGameLoop`
+  перед `GameLoop`) — замена мёртвому хуку: `GetCursorPos -> ScreenToClient(ghWindow) ->
+  SDL3BridgeClientToGame`, пишет `gusMouseXPos/YPos`, шлёт `MOUSE_POS` при `gfTrackMousePos`+изменении,
+  зеркалит кнопки через `GetAsyncKeyState` (`LEFT/RIGHT/MIDDLE_BUTTON_DOWN/UP`, `uiParam=(y<<16)|x`),
+  гейт по `GetForegroundWindow()==ghWindow`. Плюс letterbox-клип каждый кадр (`ClipCursor` по
+  `SDL3BridgeGetViewport + ClientToScreen`), при потере фокуса — `ClipCursor(NULL)`.
+  `SDL3BridgeGetViewport` экспортирован из `static` в `video.h`. Декларация в `input.h`.
+- [ПРОВЕРЕНО автодиагностикой, меню работает] hover-анимация следует за указателем
+  (game=(683,341) над New Game), клики приходят с верными координатами и нажимают кнопки:
+  «Options» game=(683,465) -> экран `15->18`; «Credits» game=(683,502) -> экран `15->24`.
+  Увода в (0,0) нет. НЕ ПРОВЕРЕНО вручную (нет возможности запустить игру).
+
+## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
+
+1. **Колёсико (MOUSE_WHEEL) мертво.** Хук не работает, а обработчик `WM_MOUSEWHEEL` в
+   `sgp.cpp WindowProcedure` (строки 205-211) **закомментирован**. Мост колесо не ползывает.
+   Это ломает тактический зум, листы сейвов, лэптоп-скроллы. **Фикс (на следующем запуске):**
+   в `SDL3BridgeSubclassProc` добавить `case WM_MOUSEWHEEL:` -> `QueueEvent(MOUSE_WHEEL, wParam, lParam);`
+   (не форвардить в игровой WindowProcedure, чтобы не задвоить).
+2. **LEFT_BUTTON_REPEAT не генерируется.** Хук при удержании кнопки ставил repeat-события.
+   Мост — нет. Может не работать удержание (скролл-стрелки, repeat-кнопки). Опционально:
+   в poll при удержании кнопки ставить repeat каждые N кадров.
+3. **Потеря фокуса не сбрасывает состояния кнопок.** При уходе в фоновый режим poll выходит
+   рано, `gfLeftButtonState/gfRightButtonState` не сбрасываются. После alt-tab при возврате,
+   если кнопка уже отпущена, может прийти «призрачный» UP (клик без нажатия). Хардненинг:
+   в ветке «не foreground» явно обнулять состояния кнопок (без очереди событий).
+4. **Классовый курсор не задан.** Штатный путь (ShowCursor(TRUE) в MessageBox, default-proc)
+   может показать стрелку, если окно долго не получает WM_SETCURSOR. Хардненинг:
+   `SetClassLongPtr(ghWindow, GCLP_HCURSOR, (LONG_PTR)g_hSDL3BridgeInvisibleCursor)` при ините —
+   тогда любой defproc-путь рисует прозрачный курсор.
+5. **Single-instance-гвардия сломана** (от прошлых шагов): `FindWindowEx` ищет окно класса
+   `APPLICATION_NAME`, а реальное окно теперь имеет другой класс. Второй запуск игры не
+   отсекается. Фикс: named mutex или `FindWindow` по заголовку «JA2 SDL3 bridge».
+6. **fps ~55-59 против ~117 у DD** (открытый вопрос). Кандидаты: полный
+   `SDL_UpdateTexture(1366x768 RGB565)` каждый кадр + `RenderPresent`; путь WM_TIMER 10мс.
+   Замерять `UpdateTexture` vs `RenderPresent` при следующем запуске; опции — dirty-регионы,
+   `SDL_LockTexture`, present без vsync (vsync уже off).
+7. **Координаты клика в gameloop.cpp:261-265** обрабатываются `MousePos` текущего кадра, а не
+   координатами события (`InputEvent.usParam`). Сейчас согласованно (короткое окно), но при
+   введении инпут-лаг клики могут «плавать». Для полного соответствия DD-эре — использовать
+   в `MouseSystemHook` координаты события (usParam), не свежий MousePos.
+8. **Прозрачный курсор создаётся один раз** (CreateCursor, хостянин GetModuleHandle(NULL)).
+   При неудаче глобал NULL и `WM_SETCURSOR` просто `return TRUE` (стрелка не появится, но и
+   прозрачности не будет). Скорее всего не случится; при желании — fallback на
+   `SetCursor(NULL)`.
+9. **cnc-ddraw `devmode=true`** отключает lock курсора. При других машинах проверить, что
+   headless-пиксельный путь и вывод картинки не изменились (рендер всё равно SDL).
+10. **Диагностика, которую можно удалить/снизить** при стабилизации: `[SDL] present cursorScreen=`
+    каждые 64 кадра, `[IN] click ... queued`, `[GL] ... consumed` (все уровня L2).
 
 ## 8. Правила веток и коммитов
 

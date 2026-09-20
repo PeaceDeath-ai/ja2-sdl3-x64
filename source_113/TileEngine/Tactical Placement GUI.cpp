@@ -400,6 +400,7 @@ static void TacticalPlacementScrollBarCallBack( MOUSE_REGION *pRegion, INT32 iRe
 			// where is the mouse?
 			GetCursorPos( &MousePos );
 			ScreenToClient( ghWindow, &MousePos ); // In window coords!
+			SDL3BridgeClientToGame(&MousePos);     // native-res window -> game coords
 
 			const UINT16 ubMouseXOffset = (UINT16)MousePos.x - gScrollAreaXStart;
 

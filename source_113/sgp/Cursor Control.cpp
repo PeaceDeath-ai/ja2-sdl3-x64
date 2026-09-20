@@ -537,6 +537,12 @@ BOOLEAN SetCurrentCursorFromDatabase( UINT32 uiCursorIndex	)
 				sCenterValY = pCurData->sOffsetY;
 
 				SetMouseCursorProperties( sCenterValX, (INT16)( sCenterValY + gsGlobalCursorYOffset ), 	pCurData->usHeight, 	pCurData->usWidth );
+				// TODO(HW-cursor/SDL3): when the per-frame save/restore blit of gpMouseCursor into the
+				// backbuffer is replaced by a hardware cursor (SDL_CreateColorCursor on MOUSE_BUFFER
+				// capture, cached by generation counter through DirtyCursor), scale the exported bitmap
+				// AND the hotspot by the letterbox viewport scale so the cursor keeps the same on-screen
+				// size as the scaled game frame, plus a user-facing cursor-size multiplier (accessibility,
+				// like DOOM/Windows cursor size). Clamp the hotspot to the rendered bitmap bounds.
 				DirtyCursor( );
 			}
 		}

@@ -1697,6 +1697,7 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	GetMouseMapPos( &usMapPos );
 

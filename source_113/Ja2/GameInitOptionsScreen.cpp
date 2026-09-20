@@ -3044,7 +3044,9 @@ BOOLEAN		EnterGIOScreen()
 	SetCurrentCursorFromDatabase( CURSOR_NORMAL );
 
 	// load the Main trade screen backgroiund image
-	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Get16BPPColor( FROMRGB( 0, 0, 0 ) ) );
+	// BG: fill the frame buffer with the fullscreen backdrop (BACKDROP.bmp / gradient) so the
+	// screen never shows a black void; the in-game artwork (1024x768) is drawn on top later.
+	SDL3BridgeBackdropToFrameBuffer();
 	VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
 
 	if (iResolution >= _640x480 && iResolution < _800x600)

@@ -766,7 +766,7 @@ void RenderPersonnelStats( INT32 iId, INT32 iSlot )
 
 // ID -> fortlaufende ID, und nicht die mercID
 // -> bei aktuellen Merc passt es
-// -> bei departed Merc wird die MercId anstatt der fortlaufenden ID übergeben!!
+// -> bei departed Merc wird die MercId anstatt der fortlaufenden ID ï¿½bergeben!!
 void RenderPersonnelFace(SoldierID iId, INT32 iSlot, BOOLEAN fDead, BOOLEAN fFired, BOOLEAN fOther )
 {
 	// Get the profile id (from profileId or slotId)
@@ -2673,7 +2673,7 @@ void DisplayFaceOfDisplayedMerc( )
 
 		DisplayHighLightBox();
 
-		// Hier dürfte der Aufruf falsch sein
+		// Hier dï¿½rfte der Aufruf falsch sein
 
 		RenderPersonnelFace(	GetIdOfPastMercInSlot( iCurrentPersonSelectedId ), 0, IsPastMercDead( iCurrentPersonSelectedId ), IsPastMercFired( iCurrentPersonSelectedId ), IsPastMercOther( iCurrentPersonSelectedId ) );
 		DisplayDepartedCharName(	GetIdOfPastMercInSlot( iCurrentPersonSelectedId ), 0, GetTheStateOfDepartedMerc( GetIdOfPastMercInSlot( iCurrentPersonSelectedId	) ) );
@@ -5795,6 +5795,7 @@ void HandleSliderBarClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 		// find the x,y on the slider bar
 		GetCursorPos(&MousePos);
 		ScreenToClient(ghWindow, &MousePos); // In window coords!
+		SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 		// get the subregion sizes
 		sSizeOfEachSubRegion = ( INT16 )( ( INT32 )( Y_SIZE_OF_PERSONNEL_SCROLL_REGION - SIZE_OF_PERSONNEL_CURSOR ) / ( INT32 )( iNumberOfItems	) );
@@ -5959,6 +5960,7 @@ void HandlePersonnelKeyboard( void )
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	//while (DequeueSpecificEvent(&InputEvent, KEY_DOWN|KEY_UP|KEY_REPEAT))
 	while (DequeueEvent(&InputEvent) == TRUE)

@@ -8,6 +8,7 @@ set(sgpSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/DebugConsole.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/crash_report.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/DirectDraw Calls.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/DDStub.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/DirectX Common.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/English.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/FileMan.cpp"

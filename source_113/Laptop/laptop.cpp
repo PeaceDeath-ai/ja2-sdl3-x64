@@ -701,6 +701,7 @@ void GetLaptopKeyboardInput()
 
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 
 	fTabHandled = FALSE;
 
@@ -3833,6 +3834,7 @@ CheckIfMouseLeaveScreen()
  	POINT	MousePos;
 	GetCursorPos(&MousePos);
 	ScreenToClient(ghWindow, &MousePos); // In window coords!
+	SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
 	if((MousePos.x >LAPTOP_SCREEN_LR_X )||(MousePos.x<LAPTOP_UL_X)||(MousePos.y<LAPTOP_UL_Y )||(MousePos.y >LAPTOP_SCREEN_LR_Y))
 	{
 		guiCurrentLapTopCursor=LAPTOP_PANEL_CURSOR;
