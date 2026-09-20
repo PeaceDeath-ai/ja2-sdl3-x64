@@ -956,7 +956,32 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 
 	ZEROMEM(SurfaceDescription);
-	if( 1==iScreenMode || gfSDL3BridgeActive ) /* Windowed-mode surfaces (SDL3 presents) */
+	if (gfSDL3BridgeActive)
+	{
+		// SDL3 bridge: the DD primary is a placeholder (kept so SetPrimaryVideoSurfaces() /
+		// GetPrimarySurfaceObject() keep resolving); the clipper and its HWND hookup are
+		// pointless here because the legacy windowed Blt never runs - SDL3BridgePresent()
+		// is the only present path and it uploads straight from the backbuffer.
+		SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
+		SurfaceDescription.dwFlags = DDSD_CAPS;
+		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+
+		ReturnCode = IDirectDraw2_CreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpPrimarySurface, NULL );
+		if (ReturnCode != DD_OK)
+		{
+			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+			return FALSE;
+		}
+
+		ReturnCode = IDirectDrawSurface_QueryInterface(_gpPrimarySurface, /*&*/IID_IDirectDrawSurface2, (LPVOID *)&gpPrimarySurface); // (jonathanl)
+		if (ReturnCode != DD_OK)
+		{
+			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+			return FALSE;
+		}
+	}
+	else
+	if( 1==iScreenMode ) /* Legacy windowed-mode surfaces (pre-bridge) */
 	{
 		LPDIRECTDRAWCLIPPER clip;
 
@@ -999,28 +1024,6 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
 			return FALSE;
 		}
-
-		// Backbuffer
-		ZEROMEM(SurfaceDescription);
-		SurfaceDescription.dwSize		 = sizeof(DDSURFACEDESC);
-		SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-		SurfaceDescription.dwWidth		= SCREEN_WIDTH;
-		SurfaceDescription.dwHeight		= SCREEN_HEIGHT;
-		ReturnCode = IDirectDraw2_CreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpBackBuffer, NULL );
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-
-
-		ReturnCode = IDirectDrawSurface_QueryInterface(_gpBackBuffer, /*&*/IID_IDirectDrawSurface2, (LPVOID *)&gpBackBuffer); // (jonathanl)
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
 	}
 	else /* iScreenMode = FULLSCREEN */
 	{
@@ -1052,6 +1055,31 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 			return FALSE;
 		}
 	} /* endif iScreenMode */
+
+	if (1 == iScreenMode || gfSDL3BridgeActive)
+	{
+		// Staging backbuffer: the SDL3 bridge and the legacy windowed path both present
+		// from this surface. The fullscreen chain gets its own via GetAttachedSurface above.
+		ZEROMEM(SurfaceDescription);
+		SurfaceDescription.dwSize		= sizeof(DDSURFACEDESC);
+		SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+		SurfaceDescription.dwWidth		= SCREEN_WIDTH;
+		SurfaceDescription.dwHeight		= SCREEN_HEIGHT;
+		ReturnCode = IDirectDraw2_CreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpBackBuffer, NULL );
+		if (ReturnCode != DD_OK)
+		{
+			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+			return FALSE;
+		}
+
+		ReturnCode = IDirectDrawSurface_QueryInterface(_gpBackBuffer, /*&*/IID_IDirectDrawSurface2, (LPVOID *)&gpBackBuffer); // (jonathanl)
+		if (ReturnCode != DD_OK)
+		{
+			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+			return FALSE;
+		}
+	}
 
 	//
 	// Initialize the frame buffer
