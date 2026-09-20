@@ -156,8 +156,148 @@ static HRESULT STDMETHODCALLTYPE DDStubSurf_AddOverlayDirtyRect(IDirectDrawSurfa
 static HRESULT STDMETHODCALLTYPE DDStubSurf_Blt(IDirectDrawSurface2 *pThis, LPRECT pDstRect,
 	LPDIRECTDRAWSURFACE2 pSrc, LPRECT pSrcRect, DWORD dwFlags, LPDDBLTFX pDDBltFx)
 {
-	// Real blits are diverted to the engine's software path before reaching the vtbl
-	// (IDirectDrawSurface2_SGPBlt). Keep the entry point alive for defensive callers.
+	DDSTUB_SURFACE *sDst = DDStub_GetSurfaceCtx(pThis);
+	if (sDst == NULL || sDst->pbPixels == NULL)
+		return DD_OK;
+
+	// (1) Color fill: DDBLT_COLORFILL fills the destination rectangle with a solid 16bpp value
+	if (dwFlags & DDBLT_COLORFILL)
+	{
+		RECT dstR;
+		if (pDstRect != NULL)
+			dstR = *pDstRect;
+		else
+		{
+			dstR.left = 0; dstR.top = 0;
+			dstR.right = sDst->iWidth; dstR.bottom = sDst->iHeight;
+		}
+
+		if (dstR.left < 0) dstR.left = 0;
+		if (dstR.top < 0) dstR.top = 0;
+		if (dstR.right > sDst->iWidth) dstR.right = sDst->iWidth;
+		if (dstR.bottom > sDst->iHeight) dstR.bottom = sDst->iHeight;
+
+		if (dstR.right > dstR.left && dstR.bottom > dstR.top)
+		{
+			const UINT16 usColor = pDDBltFx ? (UINT16)pDDBltFx->dwFillColor : 0;
+			for (INT32 y = dstR.top; y < dstR.bottom; ++y)
+			{
+				UINT16 *pLine = (UINT16 *)(sDst->pbPixels + (size_t)y * sDst->iPitch);
+				for (INT32 x = dstR.left; x < dstR.right; ++x)
+					pLine[x] = usColor;
+			}
+		}
+		return DD_OK;
+	}
+
+	// (2) Source blit (1:1 or stretched, with optional color key)
+	if (pSrc != NULL)
+	{
+		DDSTUB_SURFACE *sSrc = DDStub_GetSurfaceCtx(pSrc);
+		if (sSrc == NULL || sSrc->pbPixels == NULL)
+			return DD_OK;
+
+		RECT srcR;
+		if (pSrcRect != NULL)
+			srcR = *pSrcRect;
+		else
+		{
+			srcR.left = 0; srcR.top = 0;
+			srcR.right = sSrc->iWidth; srcR.bottom = sSrc->iHeight;
+		}
+
+		RECT dstR;
+		if (pDstRect != NULL)
+			dstR = *pDstRect;
+		else
+		{
+			dstR.left = 0; dstR.top = 0;
+			dstR.right = sDst->iWidth; dstR.bottom = sDst->iHeight;
+		}
+
+		const INT32 srcW = srcR.right - srcR.left;
+		const INT32 srcH = srcR.bottom - srcR.top;
+		const INT32 dstW = dstR.right - dstR.left;
+		const INT32 dstH = dstR.bottom - dstR.top;
+		if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0)
+			return DD_OK;
+
+		const BOOL useKey = (dwFlags & DDBLT_KEYSRC) != 0;
+		const UINT16 keyColor = (UINT16)sSrc->ddckSrcBlt.dwColorSpaceLowValue;
+
+		// Case A: 1:1 blit (most common path: frame buffer -> backbuffer, dirty regions, cursor)
+		if (srcW == dstW && srcH == dstH)
+		{
+			INT32 sx = srcR.left, sy = srcR.top;
+			INT32 dx = dstR.left, dy = dstR.top;
+			INT32 w = srcW, h = srcH;
+
+			if (dx < 0) { sx -= dx; w += dx; dx = 0; }
+			if (dy < 0) { sy -= dy; h += dy; dy = 0; }
+			if (sx < 0) { dx -= sx; w += sx; sx = 0; }
+			if (sy < 0) { dy -= sy; h += sy; sy = 0; }
+			if (dx + w > sDst->iWidth) w = sDst->iWidth - dx;
+			if (dy + h > sDst->iHeight) h = sDst->iHeight - dy;
+			if (sx + w > sSrc->iWidth) w = sSrc->iWidth - sx;
+			if (sy + h > sSrc->iHeight) h = sSrc->iHeight - sy;
+			if (w <= 0 || h <= 0)
+				return DD_OK;
+
+			if (!useKey)
+			{
+				const size_t rowBytes = (size_t)w * 2;
+				for (INT32 y = 0; y < h; ++y)
+				{
+					memcpy(sDst->pbPixels + (size_t)(dy + y) * sDst->iPitch + (size_t)dx * 2,
+					       sSrc->pbPixels + (size_t)(sy + y) * sSrc->iPitch + (size_t)sx * 2,
+					       rowBytes);
+				}
+			}
+			else
+			{
+				for (INT32 y = 0; y < h; ++y)
+				{
+					const UINT16 *pS = (const UINT16 *)(sSrc->pbPixels + (size_t)(sy + y) * sSrc->iPitch) + sx;
+					UINT16 *pD = (UINT16 *)(sDst->pbPixels + (size_t)(dy + y) * sDst->iPitch) + dx;
+					for (INT32 x = 0; x < w; ++x)
+					{
+						const UINT16 px = pS[x];
+						if (px != keyColor)
+							pD[x] = px;
+					}
+				}
+			}
+		}
+		else
+		{
+			// Case B: Arbitrary stretch blit (e.g. main menu background scaling to screen size)
+			for (INT32 dy = 0; dy < dstH; ++dy)
+			{
+				const INT32 curDstY = dstR.top + dy;
+				if (curDstY < 0 || curDstY >= sDst->iHeight) continue;
+
+				const INT32 curSrcY = srcR.top + (dy * srcH) / dstH;
+				if (curSrcY < 0 || curSrcY >= sSrc->iHeight) continue;
+
+				const UINT16 *pS = (const UINT16 *)(sSrc->pbPixels + (size_t)curSrcY * sSrc->iPitch);
+				UINT16 *pD = (UINT16 *)(sDst->pbPixels + (size_t)curDstY * sDst->iPitch);
+
+				for (INT32 dx = 0; dx < dstW; ++dx)
+				{
+					const INT32 curDstX = dstR.left + dx;
+					if (curDstX < 0 || curDstX >= sDst->iWidth) continue;
+
+					const INT32 curSrcX = srcR.left + (dx * srcW) / dstW;
+					if (curSrcX < 0 || curSrcX >= sSrc->iWidth) continue;
+
+					const UINT16 px = pS[curSrcX];
+					if (!useKey || px != keyColor)
+						pD[curDstX] = px;
+				}
+			}
+		}
+	}
+
 	return DD_OK;
 }
 
@@ -170,7 +310,30 @@ static HRESULT STDMETHODCALLTYPE DDStubSurf_BltBatch(IDirectDrawSurface2 *pThis,
 static HRESULT STDMETHODCALLTYPE DDStubSurf_BltFast(IDirectDrawSurface2 *pThis, DWORD dwX,
 	DWORD dwY, LPDIRECTDRAWSURFACE2 pSrc, LPRECT pSrcRect, DWORD dwFlags)
 {
-	return DD_OK;
+	DDSTUB_SURFACE *sSrc = DDStub_GetSurfaceCtx(pSrc);
+	if (sSrc == NULL)
+		return DD_OK;
+
+	RECT srcR;
+	if (pSrcRect != NULL)
+		srcR = *pSrcRect;
+	else
+	{
+		srcR.left = 0; srcR.top = 0;
+		srcR.right = sSrc->iWidth; srcR.bottom = sSrc->iHeight;
+	}
+
+	RECT dstR;
+	dstR.left = (LONG)dwX;
+	dstR.top = (LONG)dwY;
+	dstR.right = dstR.left + (srcR.right - srcR.left);
+	dstR.bottom = dstR.top + (srcR.bottom - srcR.top);
+
+	DWORD bltFlags = 0;
+	if (dwFlags & DDBLTFAST_SRCCOLORKEY)
+		bltFlags |= DDBLT_KEYSRC;
+
+	return DDStubSurf_Blt(pThis, &dstR, pSrc, &srcR, bltFlags, NULL);
 }
 
 static HRESULT STDMETHODCALLTYPE DDStubSurf_DeleteAttachedSurface(IDirectDrawSurface2 *pThis,

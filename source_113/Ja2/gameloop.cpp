@@ -224,6 +224,22 @@ static BOOLEAN gfSkipFrame = FALSE;
 
 extern void RefreshBoxes( );
 
+static inline BOOLEAN IsScreenFullscreenContent(UINT32 uiScreen)
+{
+	switch (uiScreen)
+	{
+		case GAME_SCREEN:
+		case MAINMENU_SCREEN:
+		case MAP_SCREEN:
+		case INTRO_SCREEN:
+		case INIT_SCREEN:
+		case CREDIT_SCREEN:
+			return TRUE;
+		default:
+			return FALSE;
+	}
+}
+
 void GameLoop(void)
 {
 	//	DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop");
@@ -384,9 +400,9 @@ void GameLoop(void)
 		guiCurrentScreen = guiPendingScreen;
 		guiPendingScreen = NO_PENDING_SCREEN;
 
-		// Tactical sector (tile map) renders edge-to-edge; all other screens get the
-		// centered 16:9 "square" over a fullscreen backdrop (no letterbox bars).
-		SDL3BridgeSetContentFullscreen(guiCurrentScreen == GAME_SCREEN);
+		// Tactical sector, main menu and full-canvas screens render edge-to-edge;
+		// fixed-size legacy dialogs get the centered 16:9 "square" over a fullscreen backdrop.
+		SDL3BridgeSetContentFullscreen(IsScreenFullscreenContent(guiCurrentScreen));
 	}
 
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: screen changed");
@@ -402,7 +418,7 @@ void GameLoop(void)
 
 		// Keep the backdrop/full-frame layer model in sync for screens that change without
 		// going through the pending-screen path (see guiPendingScreen block above).
-		SDL3BridgeSetContentFullscreen( guiCurrentScreen == GAME_SCREEN );
+		SDL3BridgeSetContentFullscreen(IsScreenFullscreenContent(guiCurrentScreen));
 	}
 
 	// rain
@@ -508,8 +524,8 @@ void GameLoop(void)
 void SetCurrentScreen( UINT32 uiNewScreen )
 {
 	guiCurrentScreen = uiNewScreen;
-	SDL3BridgeSetContentFullscreen( guiCurrentScreen == GAME_SCREEN );
- (*(GameScreens[guiCurrentScreen].HandleScreen))();
+	SDL3BridgeSetContentFullscreen(IsScreenFullscreenContent(guiCurrentScreen));
+	(*(GameScreens[guiCurrentScreen].HandleScreen))();
 
 }
 

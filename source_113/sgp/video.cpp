@@ -221,7 +221,7 @@ static INT32           g_iSDL3BridgeMonitorH = 0;
 // Presentation layer model: FALSE (default) = centered content square over a fullscreen
 // backdrop (no letterbox bars); TRUE = full-frame pass (tactical/GAME_SCREEN).
 // The tactical sector draws the tile map edge-to-edge, so it switches to full-frame.
-static BOOLEAN         gfSDL3BridgeContentFullscreen = FALSE;
+static BOOLEAN         gfSDL3BridgeContentFullscreen = TRUE;
 
 // Backdrop pixel data: kept as the original ARGB surface plus a cached 16bpp scaled copy
 // (game frame-buffer format) so the game can paint the backdrop INTO the frame buffer. This

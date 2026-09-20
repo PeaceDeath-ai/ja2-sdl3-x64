@@ -146,7 +146,7 @@ UINT32				guiMouseWheelMsg;			// For mouse wheel messages
 BOOLEAN				gfApplicationActive;
 BOOLEAN				gfProgramIsRunning;
 BOOLEAN				gfGameInitialized = FALSE;
-BOOLEAN				gfDontUseDDBlits	= FALSE;
+BOOLEAN				gfDontUseDDBlits	= TRUE;
 
 // There were TWO of them??!?! -- DB
 //CHAR8				gzCommandLine[ 100 ];
