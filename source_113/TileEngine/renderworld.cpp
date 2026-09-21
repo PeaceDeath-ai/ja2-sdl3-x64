@@ -344,7 +344,7 @@ UINT8	gubNewScrollIDSpeeds[ ]		= { 10, 10, 20, 20,  20 };
 UINT8	gubScrollSpeedStartID		= 2;
 UINT8	gubScrollSpeedEndID			= 4;
 UINT8	gubCurScrollSpeedID			= 1;
-BOOLEAN	gfDoVideoScroll				= TRUE;
+BOOLEAN	gfDoVideoScroll				= FALSE;
 BOOLEAN	gfDoSubtileScroll			= FALSE;
 BOOLEAN	gfScrollPending				= FALSE;
 UINT32	uiLayerUsedFlags			= 0xffffffff;
@@ -4111,28 +4111,30 @@ void ScrollWorld( )
 
 			}
 
-			if ( gusMouseYPos == 0 )
+			const INT16 sEdgeMargin = 4;
+
+			if ( gusMouseYPos <= sEdgeMargin )
 			{
 				fDoScroll = TRUE;
 				ScrollFlags |= SCROLL_UP;
 			}
 
 
-			if ( gusMouseYPos >= SCREEN_HEIGHT - 1 )
+			if ( gusMouseYPos >= SCREEN_HEIGHT - sEdgeMargin )
 			{
 				fDoScroll = TRUE;
 				ScrollFlags |= SCROLL_DOWN;
 			}
 
 
-			if ( gusMouseXPos >= SCREEN_WIDTH - 1 )
+			if ( gusMouseXPos >= SCREEN_WIDTH - sEdgeMargin )
 			{
 				fDoScroll = TRUE;
 				ScrollFlags |= SCROLL_RIGHT;
 			}
 
 
-			if ( gusMouseXPos == 0 )
+			if ( gusMouseXPos <= sEdgeMargin )
 			{
 				fDoScroll = TRUE;
 				ScrollFlags |= SCROLL_LEFT;
