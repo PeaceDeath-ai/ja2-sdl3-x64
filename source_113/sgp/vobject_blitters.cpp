@@ -11,6 +11,7 @@
 	#include "sgp_logger.h"
 
 #include <map>
+#include <algorithm>
 std::map<UINT32,ClipRectangle> g_SurfaceRectangle;
 
 static UINT8 g_AlphaTimesValueCache[256][256];
@@ -11629,65 +11630,39 @@ BOOLEAN UpdateBackupSurface( HVOBJECT hVObject )
 
 BOOLEAN FillRect16BPP(UINT16 *pBuffer, UINT32 uiDestPitchBYTES, INT32 x1, INT32 y1, INT32 x2, INT32 y2, UINT16 color)
 {
-INT32		x1real, y1real, x2real, y2real;
-UINT32	linelength, lines, lineskip;
-UINT16		*startoffset;
-
-	// check parameters
-	Assert(pBuffer!=NULL);
-	Assert(uiDestPitchBYTES > 0);
-	Assert(x2 > x1);
-	Assert(y2 > y1);
-
-	// clip edges of rect if hanging off screen
-
-	x1real=__max(0, x1);
-	x2real=__min(639, x2);
-	y1real=__max(0, y1);
-	y2real=__min(479, y2);
-
-	startoffset=pBuffer+(y1real*uiDestPitchBYTES/2)+x1real;
-	lines=y2real-y1real+1;
-	linelength=x2real-x1real+1;
-	lineskip=uiDestPitchBYTES-(linelength*2);
-
-	__asm {
-		mov		edi, startoffset
-		mov		ax, color
-		shl		eax, 16
-		mov		ax, color
-		mov		edx, lines
-		mov		ebx, linelength
-
-// edi = destination pointer
-// eax = dword of color value
-// ebx = line length
-// ecx = column counter
-// edx = row counter
-
-LineLoop:
-		mov		ecx, ebx
-
-		clc
-		rcr		ecx, 1
-		jnc		FL2
-
-		mov		[edi], ax
-		add		edi, 2
-
-FL2:
-		or		ecx, ecx
-		jz		FillLineEnd
-
-		rep		stosd
-
-FillLineEnd:
-		add		edi, lineskip
-		dec		edx
-		jnz		LineLoop
-
+	if (pBuffer == NULL || uiDestPitchBYTES < 2)
+	{
+		return FALSE;
 	}
-	return(TRUE);
+
+	if (x2 <= x1 || y2 <= y1)
+	{
+		return FALSE;
+	}
+
+	INT32 maxWidth = (INT32)(uiDestPitchBYTES / 2) - 1;
+	INT32 maxHeight = (SCREEN_HEIGHT > 0) ? (INT32)(SCREEN_HEIGHT - 1) : 4096;
+
+	INT32 x1real = __max(0, x1);
+	INT32 x2real = __min(maxWidth, x2);
+	INT32 y1real = __max(0, y1);
+	INT32 y2real = __min(maxHeight, y2);
+
+	if (x1real > x2real || y1real > y2real)
+	{
+		return TRUE;
+	}
+
+	UINT32 linelength = (UINT32)(x2real - x1real + 1);
+	UINT32 pitchPixels = uiDestPitchBYTES / 2;
+
+	for (INT32 y = y1real; y <= y2real; y++)
+	{
+		UINT16 *row = pBuffer + (y * pitchPixels) + x1real;
+		std::fill_n(row, linelength, color);
+	}
+
+	return TRUE;
 }
 
 
