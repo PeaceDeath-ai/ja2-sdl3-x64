@@ -62,6 +62,7 @@ UINT32		guiX1ButtonRepeatTimer;
 UINT32		guiX2ButtonRepeatTimer;
 
 BOOLEAN	gfTrackMousePos;			// TRUE = queue mouse movement events, FALSE = don't
+extern int iScreenMode;
 BOOLEAN	gfLeftButtonState;		// TRUE = Pressed, FALSE = Not Pressed
 BOOLEAN	gfRightButtonState;		// TRUE = Pressed, FALSE = Not Pressed
 BOOLEAN gfMiddleButtonState;//dnl ch4 210909 TRUE = Pressed, FALSE = Not Pressed
@@ -1151,18 +1152,21 @@ void PollMouseAndQueueEvents(void)
 		return;
 	{
 		HWND fg = GetForegroundWindow();
-		if (fg != NULL && fg != ghWindow)
+		if (fg != NULL && fg != ghWindow && !IsChild(ghWindow, fg))
 		{
-			// Game is not the foreground window: never feed it input and release the
-			// cursor so other applications can use the desktop normally.
+			// Game is not the foreground window: release the cursor so other
+			// applications can use the desktop normally, and reset held buttons.
 			if (s_bMouseBound) { ClipCursor(NULL); s_bMouseBound = FALSE; }
+			gfLeftButtonState = FALSE;
+			gfRightButtonState = FALSE;
+			gfMiddleButtonState = FALSE;
 			return;
 		}
 	}
 
-	// Bind the system pointer to the game viewport (native-res letterbox) while the game
-	// window is active, so GameLoop's GetCursorPos()+ScreenToClient(ghWindow) mapping is
-	// always 1:1 and the pointer cannot roam onto other monitors or get pinned elsewhere.
+	// In windowed mode (iScreenMode == 1), don't lock cursor to window so the user
+	// can freely move the mouse in and out of the window without losing focus.
+	if (iScreenMode != 1)
 	{
 		POINT org;
 		RECT bound;
@@ -1180,6 +1184,11 @@ void PollMouseAndQueueEvents(void)
 			ClipCursor(&bound);
 			s_bMouseBound = TRUE;
 		}
+	}
+	else if (s_bMouseBound)
+	{
+		ClipCursor(NULL);
+		s_bMouseBound = FALSE;
 	}
 
 	GetCursorPos(&mpos);

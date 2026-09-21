@@ -25,6 +25,7 @@
 
 
 extern int iScreenMode;
+extern BOOLEAN gfApplicationActive;
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -214,6 +215,7 @@ static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
 static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
 static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
 static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
+static SDL_Texture    *g_pSDL3BridgeCursorTex = NULL;
 static BOOLEAN         gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
 static INT32           g_iSDL3BridgeMonitorW = 0;
@@ -353,6 +355,21 @@ static void SDL3BridgeCreateInvisibleCursor(void)
 
 static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARAM wParam, LPARAM lParam)
 {
+	// Handle WM_SETCURSOR: in windowed mode show a crisp standard arrow cursor,
+	// in fullscreen keep the transparent cursor so the game decoration overlay takes over.
+	if (Message == WM_SETCURSOR)
+	{
+		if (iScreenMode == 1)
+		{
+			SetCursor(LoadCursor(NULL, IDC_ARROW));
+		}
+		else if (g_hSDL3BridgeInvisibleCursor != NULL)
+		{
+			SetCursor(g_hSDL3BridgeInvisibleCursor);
+		}
+		return TRUE;
+	}
+
 	// Let SDL3's own window proc see the message first so its internal state stays
 	// consistent (focus, resize, activation, raw input).
 	LRESULT lResult = 0;
@@ -368,10 +385,9 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 	switch (Message)
 	{
 	case WM_SETCURSOR:
-		// The game draws its own software cursor into the backbuffer, so render the OS
-		// pointer invisible over the game window (transparent theme cursor) instead of
-		// hiding it: hover/clicks driven by the real pointer keep working.
-		if (g_hSDL3BridgeInvisibleCursor != NULL)
+		if (iScreenMode == 1)
+			SetCursor(LoadCursor(NULL, IDC_ARROW));
+		else if (g_hSDL3BridgeInvisibleCursor != NULL)
 			SetCursor(g_hSDL3BridgeInvisibleCursor);
 		return TRUE;
 	case WM_MOUSEWHEEL:
@@ -393,6 +409,15 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 	case WM_ACTIVATEAPP:
 	case WM_SETFOCUS:
 	case WM_KILLFOCUS:
+	case WM_ACTIVATE:
+		if (g_pfGameWindowProc != NULL)
+		{
+			g_pfGameWindowProc(hWindow, Message, wParam, lParam);
+		}
+		// In bridge mode, SDL3 manages the window and device, so surfaces never get lost.
+		// Ensure the game clock and main loop stay active.
+		gfApplicationActive = TRUE;
+		break;
 	case WM_CLOSE:
 	case WM_DEVICECHANGE:
 	case WM_USER:
@@ -522,16 +547,31 @@ static BOOLEAN SDL3BridgeInit(void)
 		return FALSE;
 	}
 
-	g_pSDL3BridgeWindow = SDL_CreateWindow("JA2 SDL3 bridge", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
+	SDL_WindowFlags winFlags = SDL_WINDOW_RESIZABLE;
+	if (iScreenMode != 1)
+	{
+		winFlags |= SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP;
+	}
+
+	g_pSDL3BridgeWindow = SDL_CreateWindow("Jagged Alliance 2 - 1.13 (SDL3 x64)", SCREEN_WIDTH, SCREEN_HEIGHT, winFlags);
 	if (g_pSDL3BridgeWindow == NULL)
 	{
 		DBGC(0, "[SDL] bridge SDL_CreateWindow failed: %s", SDL_GetError());
 		SDL_Quit();
 		return FALSE;
 	}
-	// Native resolution: the bridge window covers the whole monitor; the game content
-	// (SCREEN_WxH) is aspect-fitted into a centered letterboxed viewport of that window.
+
+	if (iScreenMode == 1)
 	{
+		// Windowed mode: comfortable testing size centered on desktop (e.g. 1920x1080)
+		g_iSDL3BridgeMonitorW = SCREEN_WIDTH;
+		g_iSDL3BridgeMonitorH = SCREEN_HEIGHT;
+		SDL_SetWindowSize(g_pSDL3BridgeWindow, SCREEN_WIDTH, SCREEN_HEIGHT);
+		SDL_SetWindowPosition(g_pSDL3BridgeWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+	}
+	else
+	{
+		// Fullscreen mode: cover whole monitor
 		SDL_DisplayID DisplayID = SDL_GetDisplayForWindow(g_pSDL3BridgeWindow);
 		const SDL_DisplayMode *pCurrentMode = SDL_GetCurrentDisplayMode(DisplayID);
 		if (pCurrentMode != NULL && pCurrentMode->w > 0 && pCurrentMode->h > 0)
@@ -540,11 +580,8 @@ static BOOLEAN SDL3BridgeInit(void)
 			g_iSDL3BridgeMonitorH = pCurrentMode->h;
 			SDL_SetWindowSize(g_pSDL3BridgeWindow, g_iSDL3BridgeMonitorW, g_iSDL3BridgeMonitorH);
 		}
+		SDL_SetWindowPosition(g_pSDL3BridgeWindow, 0, 0);
 	}
-	// DD window lives at (0,0) sized SCREEN_WIDTHxSCREEN_HEIGHT (even when "fullscreen"),
-	// so park the bridge window at exactly the same place to keep ScreenToClient(ghWindow)
-	// coordinates in sync and avoid the double/misplaced cursor.
-	SDL_SetWindowPosition(g_pSDL3BridgeWindow, 0, 0);
 	SDL_RaiseWindow(g_pSDL3BridgeWindow);
 	// Keep the Windows pointer alive but invisible over the game window: the game draws
 	// its own cursor image on top ("decoration"), while position/hover/clicks ride the
@@ -639,13 +676,16 @@ static void SDL3BridgePresent(void)
 	if (!gfSDL3BridgeActive)
 		return;
 
-	// Reuse the existing DD lock path (bpp/pitch known good): source of pixels stays DD.
-	pSurface = (BYTE *)LockBackBuffer(&uiPitch);
+	// In bridge mode, FrameBuffer contains the fully composed game frame (menus, buttons,
+	// tactical map, tactical UI, overlays). Upload directly from FrameBuffer.
+	pSurface = (BYTE *)LockFrameBuffer(&uiPitch);
+	if (pSurface == NULL)
+		pSurface = (BYTE *)LockBackBuffer(&uiPitch);
 	if (pSurface == NULL)
 		return;
 
 	SDL_UpdateTexture(g_pSDL3BridgeTexture, NULL, pSurface, (INT32)uiPitch);
-	UnlockBackBuffer();
+	UnlockFrameBuffer();
 
 	SDL_SetRenderDrawColor(g_pSDL3BridgeRenderer, 0, 0, 0, 255);
 	SDL_RenderClear(g_pSDL3BridgeRenderer);
@@ -695,9 +735,7 @@ static void SDL3BridgePresent(void)
 	}
 	else
 	{
-		// Full-frame pass (tactical sector): tile map edge-to-edge. On a native-resolution
-		// window this is 1:1 with the monitor; the letterbox viewport still guards the case
-		// of a smaller canvas inside a bigger window.
+		// Full-frame pass: tile map or full-resolution canvas edge-to-edge.
 		INT32 iOffX = 0, iOffY = 0, iViewW = 0, iViewH = 0;
 		SDL_FRect DstRect;
 
@@ -2885,13 +2923,11 @@ void RefreshScreen(void *DummyVariable)
 	Region.right = rcWindow.right - rcWindow.left;
 	Region.bottom = rcWindow.bottom - rcWindow.top;
 
-	// SDL3-migration bridge: mirror the already-composed backbuffer into SDL3.
-	// Image survives even if DD present fails.
+	// SDL3-migration bridge: mirror the current frame buffer into SDL3.
 	SDL3BridgePresent();
 
 	/* SDL3-migration (step B): when the SDL bridge is up it is the ONLY present path;
-	   the DD Blt/Flip and its post-flip primary->back resync are bypassed entirely,
-	   since without Flip the backbuffer already equals the displayed frame. */
+	   the DD Blt/Flip and its post-flip primary->back resync are bypassed entirely. */
 	if ( gfSDL3BridgeActive )
 	{
 		if (uiPresentFrame == 1)
@@ -2903,7 +2939,7 @@ void RefreshScreen(void *DummyVariable)
 		gfScrollStart	= FALSE;
 		guiDirtyRegionCount = 0;
 		guiDirtyRegionExCount = 0;
-		gfForceFullScreenRefresh = FALSE;
+		gfForceFullScreenRefresh = TRUE;
 	}
 	else
 	if( 1==iScreenMode ) /* Windowed mode */

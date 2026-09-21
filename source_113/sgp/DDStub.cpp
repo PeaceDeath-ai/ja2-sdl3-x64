@@ -406,8 +406,10 @@ static HRESULT STDMETHODCALLTYPE DDStubSurf_GetDC(IDirectDrawSurface2 *pThis, HD
 	// so row 0 maps straight onto the surface's first line.
 	if (s->hdc == NULL)
 	{
-		BITMAPINFO bmi;
-		DWORD masks[3];
+		struct {
+			BITMAPINFOHEADER bmiHeader;
+			DWORD bmiColors[3];
+		} bmi;
 		INT32 iRowBytes;
 
 		memset(&bmi, 0, sizeof(bmi));
@@ -417,12 +419,11 @@ static HRESULT STDMETHODCALLTYPE DDStubSurf_GetDC(IDirectDrawSurface2 *pThis, HD
 		bmi.bmiHeader.biPlanes = 1;
 		bmi.bmiHeader.biBitCount = 16;
 		bmi.bmiHeader.biCompression = BI_BITFIELDS;		// explicit 565 masks
-		masks[0] = s->pixfmt.dwRBitMask;
-		masks[1] = s->pixfmt.dwGBitMask;
-		masks[2] = s->pixfmt.dwBBitMask;
-		memcpy(bmi.bmiColors, masks, sizeof(masks));
+		bmi.bmiColors[0] = s->pixfmt.dwRBitMask ? s->pixfmt.dwRBitMask : 0xF800;
+		bmi.bmiColors[1] = s->pixfmt.dwGBitMask ? s->pixfmt.dwGBitMask : 0x07E0;
+		bmi.bmiColors[2] = s->pixfmt.dwBBitMask ? s->pixfmt.dwBBitMask : 0x001F;
 
-		s->hbm = CreateDIBSection(NULL, &bmi, DIB_RGB_COLORS, (void**)&s->pbDIB, NULL, 0);
+		s->hbm = CreateDIBSection(NULL, (BITMAPINFO*)&bmi, DIB_RGB_COLORS, (void**)&s->pbDIB, NULL, 0);
 		if (s->hbm == NULL)
 		{
 			if (phDC != NULL) *phDC = NULL;

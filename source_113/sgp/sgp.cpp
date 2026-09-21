@@ -264,32 +264,20 @@ INT32 FAR PASCAL WindowProcedure(HWND hWindow, UINT16 Message, WPARAM wParam, LP
 	case WM_ACTIVATEAPP: 
 		switch(wParam)
 		{
-		case TRUE: // We are restarting DirectDraw
-			if (fRestore == TRUE)
-			{
-				RestoreVideoManager();
-				RestoreVideoSurfaces();	// Restore any video surfaces
+		case TRUE:
+			RestoreVideoManager();
+			RestoreVideoSurfaces();	// Restore any video surfaces
 
-				// unpause the JA2 Global clock
-				if ( !gfPauseDueToPlayerGamePause )
-				{
-					PauseTime( FALSE );
-				}
-				gfApplicationActive = TRUE;
-			}
-			break;
-		case FALSE: // We are suspending direct draw
-			if (iScreenMode == 0)
+			// unpause the JA2 Global clock
+			if ( !gfPauseDueToPlayerGamePause )
 			{
-				// pause the JA2 Global clock
-				//PauseTime( TRUE );
-				SuspendVideoManager();
-				// suspend movement timer, to prevent timer crash if delay becomes long
-				// * it doesn't matter whether the 3-D engine is actually running or not, or if it's even been initialized
-				// * restore is automatic, no need to do anything on reactivation
-				// gfApplicationActive = FALSE;
-				fRestore = TRUE;
+				PauseTime( FALSE );
 			}
+			gfApplicationActive = TRUE;
+			fRestore = FALSE;
+			break;
+		case FALSE:
+			// In modern SDL3 windowed mode, do not freeze or crash timers on alt-tab
 			break;
 		}
 		break;
