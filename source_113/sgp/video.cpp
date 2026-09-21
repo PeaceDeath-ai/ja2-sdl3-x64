@@ -915,35 +915,35 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	}
 
 	//
-	// Set the exclusive mode
+	// Set the exclusive mode (legacy DD fallback only; in SDL3 bridge mode window/modes are SDL-managed)
 	//
-	if( 1==iScreenMode || gfSDL3BridgeActive ) /* Windowed mode (SDL3 always drives the window) */
-		ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL );
-	else
-		ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN );
-
-	if (ReturnCode != DD_OK)
+	if (!gfSDL3BridgeActive)
 	{
-		DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-		return FALSE;
-	}
+		if( 1==iScreenMode )
+			ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL );
+		else
+			ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN );
 
-	//
-	// Set the display mode
-	//
-	if( 0==iScreenMode && !gfSDL3BridgeActive ) /* Real DD exclusive fullscreen only */
-	{
-		ReturnCode = IDirectDraw2_SetDisplayMode( gpDirectDrawObject, SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH, 0, 0 );
 		if (ReturnCode != DD_OK)
 		{
-			IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL);
-
-			CHAR16 sString[256];
-			swprintf(sString, Additional113Text[ADDTEXT_DIFFRES_REQUIRED], SCREEN_WIDTH, SCREEN_HEIGHT);
-			MessageBoxW(NULL, sString, APPLICATION_NAMEW, MB_ICONEXCLAMATION);
-			PostQuitMessage(1);
 			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
 			return FALSE;
+		}
+
+		if( 0==iScreenMode ) /* Real DD exclusive fullscreen only */
+		{
+			ReturnCode = IDirectDraw2_SetDisplayMode( gpDirectDrawObject, SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH, 0, 0 );
+			if (ReturnCode != DD_OK)
+			{
+				IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL);
+
+				CHAR16 sString[256];
+				swprintf(sString, Additional113Text[ADDTEXT_DIFFRES_REQUIRED], SCREEN_WIDTH, SCREEN_HEIGHT);
+				MessageBoxW(NULL, sString, APPLICATION_NAMEW, MB_ICONEXCLAMATION);
+				PostQuitMessage(1);
+				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+				return FALSE;
+			}
 		}
 	}
 

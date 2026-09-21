@@ -744,15 +744,20 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 	vfs::Aspects::setLogger(&vfslog, &vfslog, &vfslog, NULL /* &vfslog */);
 
 	// Make sure that only one instance of this application is running at once
-	// // Look for prev instance by searching for the window
-	hPrevInstanceWindow = FindWindowEx( NULL, NULL, APPLICATION_NAME, APPLICATION_NAME );
-
-	// One is found, bring it up!
-	if ( hPrevInstanceWindow != NULL )
+	// Robust single-instance guard via Named Mutex (works regardless of window class name)
+	HANDLE hSingleInstanceMutex = CreateMutexW(NULL, TRUE, L"JA2_113_SDL3_SingleInstanceMutex");
+	if (hSingleInstanceMutex != NULL && GetLastError() == ERROR_ALREADY_EXISTS)
 	{
-		SetForegroundWindow( hPrevInstanceWindow );
-		ShowWindow( hPrevInstanceWindow, SW_RESTORE );
-		return( 0 );
+		CloseHandle(hSingleInstanceMutex);
+		hPrevInstanceWindow = FindWindowW(NULL, L"Jagged Alliance 2 - 1.13 (SDL3 x64)");
+		if (hPrevInstanceWindow == NULL)
+			hPrevInstanceWindow = FindWindowW(NULL, L"JA2 SDL3 bridge");
+		if (hPrevInstanceWindow != NULL)
+		{
+			SetForegroundWindow(hPrevInstanceWindow);
+			ShowWindow(hPrevInstanceWindow, SW_RESTORE);
+		}
+		return 0;
 	}
 
 	FastDebugMsg("Initializing Random");

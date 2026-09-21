@@ -274,11 +274,19 @@ void GameLoop(void)
 	{
 		// HOOK INTO MOUSE HOOKS
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,String("GameLoop: mouse event %d", InputEvent.usEvent ));
+		UINT16 evX = (UINT16)(InputEvent.usParam & 0xFFFF);
+		UINT16 evY = (UINT16)((InputEvent.usParam >> 16) & 0xFFFF);
+		if (evX == 0 && evY == 0 && (InputEvent.usParam == 0))
+		{
+			evX = (UINT16)MousePos.x;
+			evY = (UINT16)MousePos.y;
+		}
+
 		if (InputEvent.usEvent == LEFT_BUTTON_DOWN)
-			DBGC(2, "[GL] LEFT_BUTTON_DOWN consumed game=(%d,%d)", (int)MousePos.x, (int)MousePos.y);
+			DBGC(2, "[GL] LEFT_BUTTON_DOWN consumed game=(%d,%d)", (int)evX, (int)evY);
 		else if (InputEvent.usEvent == LEFT_BUTTON_UP)
-			DBGC(2, "[GL] LEFT_BUTTON_UP consumed game=(%d,%d)", (int)MousePos.x, (int)MousePos.y);
-		MouseSystemHook(InputEvent.usEvent, (UINT16)MousePos.x ,(UINT16)MousePos.y ,_LeftButtonDown, _RightButtonDown);
+			DBGC(2, "[GL] LEFT_BUTTON_UP consumed game=(%d,%d)", (int)evX, (int)evY);
+		MouseSystemHook(InputEvent.usEvent, evX, evY, _LeftButtonDown, _RightButtonDown);
 		
 
 	/*	switch(InputEvent.usEvent)
