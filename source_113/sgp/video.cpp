@@ -400,6 +400,13 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 			g_iSDL3BridgeWheelSteps += sSteps;
 	}
 	break;
+	case WM_LBUTTONDOWN:
+	case WM_RBUTTONDOWN:
+	case WM_MBUTTONDOWN:
+		SetForegroundWindow(hWindow);
+		SetFocus(hWindow);
+		gfApplicationActive = TRUE;
+		break;
 	case WM_KEYDOWN:
 	case WM_KEYUP:
 	case WM_SYSKEYDOWN:

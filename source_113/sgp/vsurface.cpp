@@ -279,6 +279,12 @@ ClipRectangle::ClipType ClipRectangle::Clip(int& x, int& y, unsigned int& w, uns
 }
 ClipRectangle::ClipType ClipRectangle::Clip(int& x1, int& y1, int& x2, int& y2)
 {
+	// Default uninitialized rectangle (0,0,0,0) means no clipping is active: do not discard blit!
+	if (cr.iLeft == 0 && cr.iRight == 0 && cr.iTop == 0 && cr.iBottom == 0)
+	{
+		return NoClip;
+	}
+
 	if( (x1 >= cr.iLeft)	&&
 		(x2 <= cr.iRight)	&&
 		(y1 >= cr.iTop)		&&
