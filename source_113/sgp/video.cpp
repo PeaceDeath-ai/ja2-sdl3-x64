@@ -385,6 +385,12 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 	switch (Message)
 	{
 	case WM_SETCURSOR:
+		if (GetForegroundWindow() != hWindow)
+		{
+			SetForegroundWindow(hWindow);
+			SetFocus(hWindow);
+			gfApplicationActive = TRUE;
+		}
 		if (iScreenMode == 1)
 			SetCursor(LoadCursor(NULL, IDC_ARROW));
 		else if (g_hSDL3BridgeInvisibleCursor != NULL)
