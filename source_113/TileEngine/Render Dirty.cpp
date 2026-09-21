@@ -1361,6 +1361,13 @@ BOOLEAN BlitBufferToBuffer(UINT32 uiSrcBuffer, UINT32 uiDestBuffer, UINT16 usSrc
 	pDestBuf = LockVideoSurface(uiDestBuffer, &uiDestPitchBYTES);
 	pSrcBuf = LockVideoSurface(uiSrcBuffer, &uiSrcPitchBYTES);
 
+	if ( !pDestBuf || !pSrcBuf )
+	{
+		if ( pDestBuf ) UnLockVideoSurface(uiDestBuffer);
+		if ( pSrcBuf ) UnLockVideoSurface(uiSrcBuffer);
+		return( FALSE );
+	}
+
 	fRetVal = Blt16BPPTo16BPP( (UINT16*)pDestBuf, uiDestPitchBYTES, (UINT16*)pSrcBuf, uiSrcPitchBYTES,
 			usSrcX, usSrcY,
 			usSrcX, usSrcY,

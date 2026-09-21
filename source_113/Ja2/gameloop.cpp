@@ -25,6 +25,7 @@
 	#include "Ambient Control.h"	// sevenfm
 
 #include "SaveLoadScreen.h"
+#include "sysutil.h"
 
 //**ddd direct link libraries
 #pragma comment (lib, "user32.lib")
@@ -166,6 +167,9 @@ BOOLEAN InitializeGame(void)
 
 	//Deletes all the Temp files in the Maps\Temp directory
 	InitTacticalSave( TRUE );
+
+	// Initialize system video objects (save buffer, extra buffer) before screens
+	InitializeGameVideoObjects( );
 
 	// Initialize Game Screens.
 	for (uiIndex = 0; uiIndex < MAX_SCREENS; uiIndex++)

@@ -18,6 +18,11 @@ BOOLEAN	InitializeSystemVideoObjects( )
 
 BOOLEAN	InitializeGameVideoObjects( )
 {
+	if ( guiSAVEBUFFER != 0 )
+	{
+		return( TRUE );
+	}
+
 	VSURFACE_DESC		vs_desc;
 	UINT16					usWidth;
 	UINT16					usHeight;
