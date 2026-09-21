@@ -4095,12 +4095,8 @@ void ScrollWorld( )
 			}
 
 
-			//hayden - disable mouse scrolling for window dev ease
-			if(iDisableMouseScrolling)break;
-
-
-			// Mouse edge scrolling: instant response with 12-pixel margin
-			const INT16 sEdgeMargin = 12;
+			// Mouse edge scrolling: instant response with 16-pixel margin
+			const INT16 sEdgeMargin = 16;
 
 			if ( gusMouseYPos <= sEdgeMargin )
 			{

@@ -2,7 +2,7 @@
 
 int iResolution;		// INI file
 int iPlayIntro;
-int iDisableMouseScrolling;
+int iDisableMouseScrolling = 0;
 int iUseWinFonts;
 float fTooltipScaleFactor;
 /* WANNE, Sgt.Kolja
