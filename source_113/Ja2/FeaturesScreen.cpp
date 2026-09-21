@@ -1280,7 +1280,7 @@ void HandleOptionToggle(UINT8 Button_UserData_0, UINT8 Button_UserData_1, BOOLEA
 
 }
 
-BOOLEAN DoMessageBoxWithRect(UINT8 ubStyle, const STR16 zString, UINT32 uiExitScreen, UINT32 usFlags,
+BOOLEAN DoMessageBoxWithRect(UINT8 ubStyle, const CHAR16* zString, UINT32 uiExitScreen, UINT32 usFlags,
 	MSGBOX_CALLBACK ReturnCallback, SGPRect* pCenteringRect)
 {
 	// reset exit mode

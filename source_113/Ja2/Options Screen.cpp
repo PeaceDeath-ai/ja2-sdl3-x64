@@ -1565,7 +1565,7 @@ void MusicSliderChangeCallBack( INT32 iNewValue )
 	MusicSetVolume( iNewValue );
 }
 
-BOOLEAN DoOptionsMessageBoxWithRect(	UINT8 ubStyle, const STR16 zString, UINT32 uiExitScreen, UINT32 usFlags,
+BOOLEAN DoOptionsMessageBoxWithRect(	UINT8 ubStyle, const CHAR16* zString, UINT32 uiExitScreen, UINT32 usFlags,
 										MSGBOX_CALLBACK ReturnCallback, SGPRect *pCenteringRect )
 {
 	// reset exit mode

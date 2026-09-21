@@ -1193,6 +1193,14 @@ static DDSTUB_DD *DDStub_GetDD(IDirectDraw2 *pThis)
 // ---------------------------------------------------------------------------
 
 // Replaces the ddraw.dll export; the loader never touches the platform DLL anymore.
+LPDIRECTDRAW2 DDStub_GetDefaultDD(void)
+{
+	DDSTUB_DD *dd = &g_DDStub;
+	dd->super.lpVtbl = &g_DDStubDDVtbl;
+	dd->refCount = 1;
+	return (LPDIRECTDRAW2)&dd->super;
+}
+
 HRESULT WINAPI DirectDrawCreate(GUID FAR *lpGUID, LPDIRECTDRAW FAR *lplpDD, IUnknown FAR *pUnkOuter)
 {
 	DDSTUB_DD *dd = &g_DDStub;

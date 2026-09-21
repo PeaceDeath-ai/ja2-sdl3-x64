@@ -2,6 +2,7 @@
 #define _LUA_TABLE_H_
 
 #include "lua_state.h"
+#include "lua_class_interface.h"
 
 class LuaTable
 {
@@ -58,7 +59,7 @@ public:
 		if(is_valid())
 		{
 			lua_getfield(_L(), _off, index);
-			T* value = LuaInterface::luaGetTypedUserData<T>(_L, -1);
+			T* value = LuaInterface::template luaGetTypedUserData<T>(_L(), -1);
 			return value;
 		}
 		return NULL;

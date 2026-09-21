@@ -899,19 +899,26 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 	// Create the Direct Draw Object
 	//
-
-	ReturnCode = DirectDrawCreate(NULL, &_gpDirectDrawObject, NULL);
-	if (ReturnCode != DD_OK)
+	if (gfSDL3BridgeActive)
 	{
-		DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-		return FALSE;
+		extern LPDIRECTDRAW2 DDStub_GetDefaultDD(void);
+		gpDirectDrawObject = DDStub_GetDefaultDD();
 	}
-
-	ReturnCode = IDirectDraw_QueryInterface( _gpDirectDrawObject, /*&*/IID_IDirectDraw2, (LPVOID *) &gpDirectDrawObject ); // (jonathanl)
-	if (ReturnCode != DD_OK)
+	else
 	{
-		DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-		return FALSE;
+		ReturnCode = DirectDrawCreate(NULL, &_gpDirectDrawObject, NULL);
+		if (ReturnCode != DD_OK)
+		{
+			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+			return FALSE;
+		}
+
+		ReturnCode = IDirectDraw_QueryInterface( _gpDirectDrawObject, /*&*/IID_IDirectDraw2, (LPVOID *) &gpDirectDrawObject ); // (jonathanl)
+		if (ReturnCode != DD_OK)
+		{
+			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
+			return FALSE;
+		}
 	}
 
 	//

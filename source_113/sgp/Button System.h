@@ -195,11 +195,11 @@ void		FreeButtonSavedRect( INT32 iButton );
 
 #endif
 
-INT16 LoadGenericButtonIcon(STR8 filename);
+INT16 LoadGenericButtonIcon(const STR8 filename);
 
 BOOLEAN UnloadGenericButtonIcon(INT16 GenImg);
 
-INT32 LoadButtonImage(STR8 filename, INT32 Grayed, INT32 OffNormal, INT32 OffHilite, INT32 OnNormal, INT32 OnHilite);
+INT32 LoadButtonImage(const STR8 filename, INT32 Grayed, INT32 OffNormal, INT32 OffHilite, INT32 OnNormal, INT32 OnHilite);
 INT32 UseLoadedButtonImage(INT32 LoadedImg, INT32 Grayed, INT32 OffNormal, INT32 OffHilite, INT32 OnNormal, INT32 OnHilite);
 INT32 UseVObjAsButtonImage(HVOBJECT hVObject, INT32 Grayed, INT32 OffNormal, INT32 OffHilite, INT32 OnNormal, INT32 OnHilite);
 void UnloadButtonImage(INT32 Index);

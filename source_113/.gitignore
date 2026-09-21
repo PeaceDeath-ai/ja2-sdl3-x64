@@ -12,3 +12,5 @@
 
 # AddressSanitizer reports (see SANITIZERS.md)
 /gamedir/asan.report.*
+/gamedir/*.map
+/gamedir/crash_report_*.txt
