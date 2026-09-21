@@ -255,10 +255,7 @@ INT32 FAR PASCAL WindowProcedure(HWND hWindow, UINT16 Message, WPARAM wParam, LP
 #ifdef LUACONSOLE
 		PollConsole( );
 #endif
-		if (gfApplicationActive)
-		{
-			GameLoop();		
-		} 
+		// GameLoop is pumped directly from the main loop in WinMain; avoid critical section deadlock
 		break;
 
 	case WM_ACTIVATEAPP: 
@@ -802,6 +799,9 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 	}
 
 //	ShowCursor(FALSE);
+
+	// Disable Windows Ghosting so OS never freezes the window with "(Not Responding)" upon alt-tab or screenshot
+	DisableProcessWindowsGhosting();
 
 	try
 	{

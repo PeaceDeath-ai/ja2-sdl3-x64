@@ -1119,6 +1119,12 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	memset(pTmpPointer, 0, SCREEN_HEIGHT * uiPitch);
 	UnlockFrameBuffer();
 
+	extern SGPRect ClippingRect;
+	ClippingRect.iLeft = 0;
+	ClippingRect.iTop = 0;
+	ClippingRect.iRight = SCREEN_WIDTH;
+	ClippingRect.iBottom = SCREEN_HEIGHT;
+
 	//
 	// Initialize the main mouse surfaces
 	//
