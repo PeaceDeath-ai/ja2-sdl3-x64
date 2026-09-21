@@ -1966,6 +1966,11 @@ BOOLEAN Blt16BPPTo16BPP(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pSrc, UINT32 
 UINT16 *pSrcPtr, *pDestPtr;
 UINT32 uiLineSkipDest, uiLineSkipSrc;
 
+	if (uiWidth == 0 || uiHeight == 0)
+	{
+		return TRUE;
+	}
+
 	Assert(pDest!=NULL);
 	Assert(pSrc!=NULL);
 
@@ -2065,6 +2070,11 @@ BOOLEAN Blt16BPPTo16BPPTrans(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pSrc, UI
 	UINT16 *pSrcPtr, *pDestPtr;
 	UINT32 uiLineSkipDest, uiLineSkipSrc;
 
+	if (uiWidth == 0 || uiHeight == 0)
+	{
+		return TRUE;
+	}
+
 	Assert(pDest!=NULL);
 	Assert(pSrc!=NULL);
 
@@ -2093,6 +2103,11 @@ BOOLEAN Blt16BPPTo16BPPTransShadow(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pS
 {
 	UINT16 *pSrcPtr, *pDestPtr;
 	UINT32 uiLineSkipDest, uiLineSkipSrc;
+
+	if (uiWidth == 0 || uiHeight == 0)
+	{
+		return TRUE;
+	}
 
 	Assert(pDest != NULL);
 	Assert(pSrc  != NULL);
@@ -2133,6 +2148,12 @@ BOOLEAN Blt16BPPTo16BPPMirror(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pSrc, U
 {
 UINT16 *pSrcPtr, *pDestPtr;
 UINT32 uiLineSkipDest, uiLineSkipSrc;
+
+	if (uiWidth == 0 || uiHeight == 0)
+	{
+		return TRUE;
+	}
+
 INT32	RightSkip, LeftSkip, TopSkip, BottomSkip, BlitLength, BlitHeight;
 INT32 iTempX, iTempY, ClipX1, ClipY1, ClipX2, ClipY2;
 SGPRect *clipregion=NULL;

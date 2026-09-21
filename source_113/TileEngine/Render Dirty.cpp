@@ -1354,6 +1354,30 @@ void BlitMFont( VIDEO_OVERLAY *pBlitter )
 
 BOOLEAN BlitBufferToBuffer(UINT32 uiSrcBuffer, UINT32 uiDestBuffer, UINT16 usSrcX, UINT16 usSrcY, UINT16 usWidth, UINT16 usHeight)
 {
+	UINT16 srcW, srcH, dstW, dstH;
+	UINT8 bpp;
+
+	// Verify both surfaces exist and retrieve their actual dimensions
+	if ( !GetVideoSurfaceDescription(uiSrcBuffer, &srcW, &srcH, &bpp) ) return( FALSE );
+	if ( !GetVideoSurfaceDescription(uiDestBuffer, &dstW, &dstH, &bpp) ) return( FALSE );
+
+	// Entirely out of bounds check
+	if ( usSrcX >= srcW || usSrcY >= srcH || usSrcX >= dstW || usSrcY >= dstH )
+	{
+		return( FALSE );
+	}
+
+	// Clamp blit dimensions so it can never exceed either buffer's allocation
+	if ( usSrcX + usWidth > srcW ) usWidth = srcW - usSrcX;
+	if ( usSrcY + usHeight > srcH ) usHeight = srcH - usSrcY;
+	if ( usSrcX + usWidth > dstW ) usWidth = dstW - usSrcX;
+	if ( usSrcY + usHeight > dstH ) usHeight = dstH - usSrcY;
+
+	if ( usWidth == 0 || usHeight == 0 )
+	{
+		return( TRUE );
+	}
+
 	UINT32 uiDestPitchBYTES, uiSrcPitchBYTES;
 	UINT8	*pDestBuf, *pSrcBuf;
 	BOOLEAN fRetVal;
