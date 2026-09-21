@@ -4099,19 +4099,8 @@ void ScrollWorld( )
 			if(iDisableMouseScrolling)break;
 
 
-			// Do mouse - PUT INTO A TIMER!
-			// Put a counter on starting from mouse, if we have not started already!
-			if ( !gfScrollInertia && gfScrollPending == FALSE )
-			{
-				if ( !COUNTERDONE( STARTSCROLL ) )
-				{
-					break;
-				}
-				RESETCOUNTER( STARTSCROLL );
-
-			}
-
-			const INT16 sEdgeMargin = 4;
+			// Mouse edge scrolling: instant response with 12-pixel margin
+			const INT16 sEdgeMargin = 12;
 
 			if ( gusMouseYPos <= sEdgeMargin )
 			{
@@ -4289,14 +4278,14 @@ void InitializeViewPort()
 	gsVIEWPORT_START_X			= 0;
 	gsVIEWPORT_START_Y			= 0;
 	gsVIEWPORT_WINDOW_START_Y	= 0;
-	gsVIEWPORT_WINDOW_END_Y		= INTERFACE_START_Y;
+	gsVIEWPORT_WINDOW_END_Y		= SCREEN_HEIGHT;
 	gsVIEWPORT_END_X			= SCREEN_WIDTH;
-	gsVIEWPORT_END_Y			= INTERFACE_START_Y;
+	gsVIEWPORT_END_Y			= SCREEN_HEIGHT;
 
 	gClippingRect.iLeft		= 0;
 	gClippingRect.iTop		= 0;
 	gClippingRect.iRight	= SCREEN_WIDTH;
-	gClippingRect.iBottom	= SCREEN_HEIGHT - INTERFACE_HEIGHT;
+	gClippingRect.iBottom	= SCREEN_HEIGHT;
 }
 
 void InitRenderParams( UINT8 ubRestrictionID )

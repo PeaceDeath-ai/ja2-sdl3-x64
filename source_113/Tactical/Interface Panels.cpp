@@ -2135,11 +2135,7 @@ BOOLEAN InitializeSMPanel(	)
 		EnableSMPanelButtons( FALSE, TRUE );
 	}
 	
-	if( INTERFACE_START_X > 0 )
-	{
-		ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT, 0 );
-		ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT, 0 );
-	}
+	// Tactical map now renders full height behind and around interface HUD
 
 	return( TRUE );
 }
@@ -5309,12 +5305,6 @@ BOOLEAN InitializeTEAMPanel(	)
 
 	}
 
-	// sevenfm: clear panel area
-	if (INTERFACE_START_X > 0)
-	{
-		ColorFillVideoSurfaceArea(guiSAVEBUFFER, 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
-	}
-
 	return( TRUE );
 }
 
@@ -7889,7 +7879,7 @@ BOOLEAN HandleKlerykPistolet( SOLDIERTYPE *pSoldier, UINT32 uiHandPos, UINT16 us
 			else
 			{	//legion
 				// Do we have nothing or the leather vest or kevlar leather vest?
-				if ( usReplaceItem == 4520 ) //z³oty pistolet items.xml
+				if ( usReplaceItem == 4520 ) //zï¿½oty pistolet items.xml
 				{
 					// This is good....
 					fRefuse = FALSE;
