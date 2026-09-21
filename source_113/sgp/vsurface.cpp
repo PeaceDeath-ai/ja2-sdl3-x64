@@ -361,6 +361,10 @@ BOOLEAN ShutdownVideoSurfaceManager( )
 
 BOOLEAN RestoreVideoSurfaces( )
 {
+	extern BOOLEAN gfSDL3BridgeActive;
+	if (gfSDL3BridgeActive)
+		return TRUE;
+
 	VSURFACE_NODE *curr;
 
 	//

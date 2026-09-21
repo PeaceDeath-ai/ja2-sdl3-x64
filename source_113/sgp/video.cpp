@@ -216,7 +216,7 @@ static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
 static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
 static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
 static SDL_Texture    *g_pSDL3BridgeCursorTex = NULL;
-static BOOLEAN         gfSDL3BridgeActive    = FALSE;
+BOOLEAN                gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
 static INT32           g_iSDL3BridgeMonitorW = 0;
 static INT32           g_iSDL3BridgeMonitorH = 0;
@@ -1359,6 +1359,9 @@ void ShutdownVideoManager(void)
 
 void SuspendVideoManager(void)
 {
+	if (gfSDL3BridgeActive)
+		return;
+
 	guiVideoManagerState = VIDEO_SUSPENDED;
 
 }
@@ -1374,6 +1377,9 @@ void DoTester( )
 
 BOOLEAN RestoreVideoManager(void)
 {
+	if (gfSDL3BridgeActive)
+		return TRUE;
+
 	HRESULT ReturnCode;
 
 	//

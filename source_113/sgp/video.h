@@ -23,6 +23,7 @@
 
 extern HWND										ghWindow;
 extern UINT32				 guiMouseBufferState;	// BUFFER_READY, BUFFER_DIRTY, BUFFER_DISABLED
+extern BOOLEAN				 gfSDL3BridgeActive;
 
 // SDL3 bridge coordinate mapping (native-resolution window with letterboxed game viewport).
 // Use these instead of raw GetCursorPos()+ScreenToClient(ghWindow) so mouse coords always
