@@ -690,61 +690,22 @@ static void SDL3BridgePresent(void)
 	SDL_SetRenderDrawColor(g_pSDL3BridgeRenderer, 0, 0, 0, 255);
 	SDL_RenderClear(g_pSDL3BridgeRenderer);
 
-	if (!gfSDL3BridgeContentFullscreen)
+	INT32 iOffX = 0, iOffY = 0, iViewW = 0, iViewH = 0;
+	SDL_FRect DstRect;
+
+	SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
+	DstRect.x = (FLOAT)iOffX;
+	DstRect.y = (FLOAT)iOffY;
+	DstRect.w = (FLOAT)iViewW;
+	DstRect.h = (FLOAT)iViewH;
+
+	if (g_pSDL3BridgeBackdrop != NULL && (iOffX > 0 || iOffY > 0))
 	{
-		// "Pie" layer model: fullscreen backdrop on the bottom, the actual 1.13 content
-		// square on top (xResSize x yResSize, the real logical canvas of UI screens, centered
-		// by xResOffset/yResOffset - e.g. 1024x768 at 1208,336 on a 3440x1440 canvas), never
-		// any letterbox bars. The square scales by vertical height only, so proportions are
-		// kept while the surrounding monitor area shows the backdrop.
-		//
-		// These are the same values every non-tactical screen renders into (menus, difficulty
-		// setup, laptop - which paints over them -, options); the tactical sector switches to
-		// gfSDL3BridgeContentFullscreen and presents the full canvas instead.
-		INT32 iSquareX = (INT32)xResOffset;
-		INT32 iSquareY = (INT32)yResOffset;
-		INT32 iSquareW = (INT32)xResSize;
-		INT32 iSquareH = (INT32)yResSize;
-		SDL_FRect SrcRect, DstRect;
-
-		if (g_pSDL3BridgeBackdrop != NULL)
-		{
-			DstRect.x = 0; DstRect.y = 0;
-			DstRect.w = (FLOAT)g_iSDL3BridgeMonitorW;
-			DstRect.h = (FLOAT)g_iSDL3BridgeMonitorH;
-			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeBackdrop, NULL, &DstRect);
-		}
-
-		if (iSquareW >= SCREEN_WIDTH - 1 && iSquareH >= SCREEN_HEIGHT - 1)
-		{
-			// 16:9 (or ~square) canvas already covers the full window; the backdrop is
-			// hidden behind it and the texture is presented as-is.
-			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, NULL);
-		}
-		else
-		{
-			const FLOAT fScale = (FLOAT)g_iSDL3BridgeMonitorH / (FLOAT)SCREEN_HEIGHT;
-			SrcRect.x = (FLOAT)iSquareX; SrcRect.y = (FLOAT)iSquareY;
-			SrcRect.w = (FLOAT)iSquareW; SrcRect.h = (FLOAT)iSquareH;
-			DstRect.w = (FLOAT)iSquareW * fScale;
-			DstRect.h = (FLOAT)iSquareH * fScale;
-			DstRect.x = ((FLOAT)g_iSDL3BridgeMonitorW - DstRect.w) / 2.0f;
-			DstRect.y = ((FLOAT)g_iSDL3BridgeMonitorH - DstRect.h) / 2.0f;
-			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, &SrcRect, &DstRect);
-		}
-	}
-	else
-	{
-		// Full-frame pass: tile map or full-resolution canvas edge-to-edge.
-		INT32 iOffX = 0, iOffY = 0, iViewW = 0, iViewH = 0;
-		SDL_FRect DstRect;
-
-		SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
-		DstRect.x = (FLOAT)iOffX; DstRect.y = (FLOAT)iOffY;
-		DstRect.w = (FLOAT)iViewW; DstRect.h = (FLOAT)iViewH;
-		SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, &DstRect);
+		SDL_FRect bgDst = { 0, 0, (FLOAT)g_iSDL3BridgeMonitorW, (FLOAT)g_iSDL3BridgeMonitorH };
+		SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeBackdrop, NULL, &bgDst);
 	}
 
+	SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, &DstRect);
 	SDL_RenderPresent(g_pSDL3BridgeRenderer);
 
 	guiSDL3BridgePresent++;

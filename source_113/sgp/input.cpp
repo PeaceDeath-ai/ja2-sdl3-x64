@@ -1150,18 +1150,21 @@ void PollMouseAndQueueEvents(void)
 
 	if (ghWindow == NULL)
 		return;
+
+	GetCursorPos(&mpos);
+
+	HWND fg = GetForegroundWindow();
+	HWND wndUnderMouse = WindowFromPoint(mpos);
+	BOOLEAN fWindowActive = (fg == ghWindow || IsChild(ghWindow, fg) || wndUnderMouse == ghWindow);
+
+	if (!fWindowActive)
 	{
-		HWND fg = GetForegroundWindow();
-		if (fg != NULL && fg != ghWindow && !IsChild(ghWindow, fg))
-		{
-			// Game is not the foreground window: release the cursor so other
-			// applications can use the desktop normally, and reset held buttons.
-			if (s_bMouseBound) { ClipCursor(NULL); s_bMouseBound = FALSE; }
-			gfLeftButtonState = FALSE;
-			gfRightButtonState = FALSE;
-			gfMiddleButtonState = FALSE;
-			return;
-		}
+		// Game is not the active window and cursor is outside: release cursor and reset held buttons
+		if (s_bMouseBound) { ClipCursor(NULL); s_bMouseBound = FALSE; }
+		gfLeftButtonState = FALSE;
+		gfRightButtonState = FALSE;
+		gfMiddleButtonState = FALSE;
+		return;
 	}
 
 	// In windowed mode (iScreenMode == 1), don't lock cursor to window so the user

@@ -845,14 +845,22 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 		MAGIC();
 		while (gfProgramIsRunning)
 		{
-			if (!GetMessage(&Message, NULL, 0, 0))
+			while (PeekMessage(&Message, NULL, 0, 0, PM_REMOVE))
 			{
-				// It's quitting time
-				return Message.wParam;
+				if (Message.message == WM_QUIT)
+				{
+					return Message.wParam;
+				}
+				TranslateMessage(&Message);
+				DispatchMessage(&Message);
 			}
-			// Ok, now that we have the message, let's handle it
-			TranslateMessage(&Message);
-			DispatchMessage(&Message);
+
+			// In modern SDL3 architecture, game loop runs smoothly on every tick
+			if (gfApplicationActive)
+			{
+				CallGameLoop(false);
+			}
+			Sleep(1);
 		}
 	}
 	catch(sgp::Exception &ex)
