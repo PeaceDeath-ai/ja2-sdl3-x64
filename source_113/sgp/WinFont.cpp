@@ -17,6 +17,7 @@
 #include "vsurface.h"
 #include "vsurface_private.h"
 #include "DirectX Common.h"
+#include "DDStub.h"
 #include <ddraw.h>
 #include "WinFont.h"
 #include "Font.h"
@@ -443,7 +444,7 @@ void PrintWinFont( UINT32 uiDestBuf, INT32 iFont, INT32 x, INT32 y, STR16 pFontS
 
 	pDDSurface = GetVideoSurfaceDDSurface( hVSurface );
 
-	IDirectDrawSurface2_GetDC( pDDSurface, &hdc );
+	hdc = DDStub_GetDC( (DDSTUB_SURFACE*)pDDSurface );
 
 	SelectObject(hdc, pWinFont->hFont );
 	SetTextColor( hdc, pWinFont->ForeColor );
@@ -457,7 +458,7 @@ void PrintWinFont( UINT32 uiDestBuf, INT32 iFont, INT32 x, INT32 y, STR16 pFontS
 	}
 	TextOutW( hdc, x, y, string, len );
 
-	IDirectDrawSurface2_ReleaseDC( pDDSurface, hdc );
+	DDStub_ReleaseDC( (DDSTUB_SURFACE*)pDDSurface, hdc );
 
 }
 

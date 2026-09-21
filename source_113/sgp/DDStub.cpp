@@ -86,7 +86,7 @@ static void DDStub_FillPixelFormat(DDPIXELFORMAT *pFmt, DWORD dwBPP)
 	pFmt->dwRGBAlphaBitMask = 0;
 }
 
-static DDSTUB_SURFACE *DDStub_GetSurfaceCtx(IDirectDrawSurface2 *pThis)
+extern "C" DDSTUB_SURFACE *DDStub_GetSurfaceCtx(LPDIRECTDRAWSURFACE2 pThis)
 {
 	return (DDSTUB_SURFACE *)pThis;
 }
@@ -1193,12 +1193,49 @@ static DDSTUB_DD *DDStub_GetDD(IDirectDraw2 *pThis)
 // ---------------------------------------------------------------------------
 
 // Replaces the ddraw.dll export; the loader never touches the platform DLL anymore.
-LPDIRECTDRAW2 DDStub_GetDefaultDD(void)
+extern "C" LPDIRECTDRAW2 DDStub_GetDefaultDD(void)
 {
 	DDSTUB_DD *dd = &g_DDStub;
 	dd->super.lpVtbl = &g_DDStubDDVtbl;
 	dd->refCount = 1;
 	return (LPDIRECTDRAW2)&dd->super;
+}
+
+extern "C" DDSTUB_SURFACE* DDStub_CreateSurfaceRaw(INT32 width, INT32 height, INT32 bpp, DWORD caps)
+{
+	if (width <= 0) width = 1;
+	if (height <= 0) height = 1;
+	if (bpp <= 0) bpp = 16;
+
+	DDSTUB_SURFACE *s = (DDSTUB_SURFACE*)calloc(1, sizeof(DDSTUB_SURFACE));
+	if (s == NULL) return NULL;
+	s->super.lpVtbl = &g_DDStubSurfaceVtbl;
+	s->refCount = 1;
+	s->iWidth = width;
+	s->iHeight = height;
+	s->iPitch = width * (bpp / 8);
+	if (s->iPitch < (width * 2)) s->iPitch = width * 2;
+	s->iPitch = (s->iPitch + 3) & ~3;
+	s->dwCapabilities = (caps != 0) ? caps : DDSCAPS_OFFSCREENPLAIN;
+	DDStub_FillPixelFormat(&s->pixfmt, (DWORD)bpp);
+	s->pbPixels = (BYTE*)calloc(1, (size_t)s->iPitch * (size_t)height);
+	if (s->pbPixels == NULL)
+	{
+		free(s);
+		return NULL;
+	}
+	s->lpDD = (LPDIRECTDRAW2)&g_DDStub.super;
+	return s;
+}
+
+extern "C" void DDStub_FreeSurfaceRaw(DDSTUB_SURFACE *s)
+{
+	if (s == NULL) return;
+	if (s->hdc != NULL) { DeleteDC(s->hdc); s->hdc = NULL; }
+	if (s->hbm != NULL) { DeleteObject(s->hbm); s->hbm = NULL; }
+	s->pbDIB = NULL;
+	if (s->pbPixels != NULL) { free(s->pbPixels); s->pbPixels = NULL; }
+	free(s);
 }
 
 HRESULT WINAPI DirectDrawCreate(GUID FAR *lpGUID, LPDIRECTDRAW FAR *lplpDD, IUnknown FAR *pUnkOuter)
@@ -1223,4 +1260,18 @@ HRESULT WINAPI DirectDrawCreateClipper(DWORD dwFlags, LPDIRECTDRAWCLIPPER FAR *l
 {
 	if (lplpDDClipper == NULL) return E_POINTER;
 	return DDStubDD_CreateClipper(NULL, dwFlags, lplpDDClipper, pUnkOuter);
+}
+
+extern "C" HDC DDStub_GetDC(DDSTUB_SURFACE *s)
+{
+	HDC hdc = NULL;
+	if (s == NULL) return NULL;
+	DDStubSurf_GetDC((IDirectDrawSurface2*)s, &hdc);
+	return hdc;
+}
+
+extern "C" void DDStub_ReleaseDC(DDSTUB_SURFACE *s, HDC hdc)
+{
+	if (s == NULL) return;
+	DDStubSurf_ReleaseDC((IDirectDrawSurface2*)s, hdc);
 }

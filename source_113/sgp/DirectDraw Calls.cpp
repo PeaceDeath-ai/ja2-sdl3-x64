@@ -1,5 +1,6 @@
 	#include "DirectX Common.h"
 	#include "DirectDraw Calls.h"
+	#include "DDStub.h"
 
 	#include <ddraw.h>
 	#include "DEBUG.H"
@@ -12,17 +13,23 @@ DDCreateSurface (	LPDIRECTDRAW2 pExistingDirectDraw,
 								LPDIRECTDRAWSURFACE *ppNewSurface1,
 								LPDIRECTDRAWSURFACE2 *ppNewSurface2 )
 {
-	Assert ( pExistingDirectDraw != NULL );
 	Assert ( pNewSurfaceDesc != NULL );
 	Assert ( ppNewSurface1 != NULL );
 	Assert ( ppNewSurface2 != NULL );
 
-	// create the directdraw surface
-	ATTEMPT ( IDirectDraw2_CreateSurface ( pExistingDirectDraw,
-						pNewSurfaceDesc, ppNewSurface1, NULL ) );
+	INT32 width = (INT32)pNewSurfaceDesc->dwWidth;
+	INT32 height = (INT32)pNewSurfaceDesc->dwHeight;
+	INT32 bpp = 16;
+	if (pNewSurfaceDesc->dwFlags & DDSD_PIXELFORMAT)
+	{
+		if (pNewSurfaceDesc->ddpfPixelFormat.dwRGBBitCount > 0)
+			bpp = (INT32)pNewSurfaceDesc->ddpfPixelFormat.dwRGBBitCount;
+	}
+	DWORD caps = (pNewSurfaceDesc->dwFlags & DDSD_CAPS) ? pNewSurfaceDesc->ddsCaps.dwCaps : 0;
 
-	//get the direct draw surface 2 interface
-	ATTEMPT ( IDirectDrawSurface_QueryInterface ( *ppNewSurface1,	/*&*/IID_IDirectDrawSurface2, (LPVOID*) ppNewSurface2 ) ); // (jonathanl)
+	DDSTUB_SURFACE *s = DDStub_CreateSurfaceRaw(width, height, bpp, caps);
+	*ppNewSurface1 = (LPDIRECTDRAWSURFACE)s;
+	*ppNewSurface2 = (LPDIRECTDRAWSURFACE2)s;
 }
 
 
@@ -33,73 +40,32 @@ DDCreateSurfaceInMemory ( LPDIRECTDRAW2 pExistingDirectDraw,
 								BOOLEAN fVideoMemory, LPDIRECTDRAWSURFACE *ppNewSurface1,
 								LPDIRECTDRAWSURFACE2 *ppNewSurface2 )
 {
-	DDSURFACEDESC	DDSurfaceDesc;
-	BOOLEAN			fDestination;
-
-	Assert ( pExistingDirectDraw != NULL );
-	Assert ( pNewSurfaceDesc != NULL );
-	Assert ( ppNewSurface1 != NULL );
-	Assert ( ppNewSurface2 != NULL );
-
-	// copy to a local so we don't change the input parameter
-	memcpy ( &DDSurfaceDesc, pNewSurfaceDesc, sizeof ( DDSURFACEDESC ) );
-
-	// must have caps set since we are adding to the ddsCaps element
-	DDSurfaceDesc.dwFlags |= DDSD_CAPS;
-
-	// If this is a hardware D3D driver, the Z-Buffer MUST end up in video
-	// memory.	Otherwise, it MUST end up in system memory.
-	if ( fVideoMemory )
-		DDSurfaceDesc.ddsCaps.dwCaps |= DDSCAPS_VIDEOMEMORY;
-	else
-		DDSurfaceDesc.ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
-
-	// create the surface
-	DDCreateSurface ( pExistingDirectDraw, &DDSurfaceDesc, ppNewSurface1, ppNewSurface2 );
-
-	// get surface information
-	DDGetSurfaceDescription ( *ppNewSurface2, &DDSurfaceDesc );
-
-	// was the surface created in video memory?
-	fDestination = ( DDSurfaceDesc.ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY ) ?
-													TRUE : FALSE;
-
-	// did we create the surface in the right memory area?
-	if ( fDestination != fVideoMemory )
-	{
-		// nope we couldn't do it right so release the newly created surface
-		// and pass back a NULL pointer to the user
-		DDReleaseSurface ( ppNewSurface1, ppNewSurface2 );
-	}
+	DDCreateSurface ( pExistingDirectDraw, pNewSurfaceDesc, ppNewSurface1, ppNewSurface2 );
 }
 
 // Lock, unlock calls
 void DDLockSurface ( LPDIRECTDRAWSURFACE2 pSurface, LPRECT pDestRect, LPDDSURFACEDESC pSurfaceDesc, UINT32 uiFlags, HANDLE hEvent )
 {
-	HRESULT ReturnCode;
-
 	Assert( pSurface != NULL );
 	Assert( pSurfaceDesc != NULL );
 
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
 	ZEROMEM ( *pSurfaceDesc );
 	pSurfaceDesc->dwSize = sizeof(DDSURFACEDESC);
-
-	do
+	if (s != NULL)
 	{
-		ReturnCode = IDirectDrawSurface2_Lock( pSurface, pDestRect, pSurfaceDesc, uiFlags, hEvent);
-
-	} while( ReturnCode == DDERR_WASSTILLDRAWING );
-
-	ATTEMPT( ReturnCode );
-
+		pSurfaceDesc->dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PITCH | DDSD_PIXELFORMAT;
+		pSurfaceDesc->dwWidth = (DWORD)s->iWidth;
+		pSurfaceDesc->dwHeight = (DWORD)s->iHeight;
+		pSurfaceDesc->lPitch = (LONG)s->iPitch;
+		pSurfaceDesc->lpSurface = s->pbPixels;
+		pSurfaceDesc->ddpfPixelFormat = s->pixfmt;
+	}
 }
 
 void DDUnlockSurface( LPDIRECTDRAWSURFACE2 pSurface, PTR pSurfaceData )
 {
-	Assert( pSurface != NULL );
-
-	ATTEMPT( IDirectDrawSurface2_Unlock( pSurface, pSurfaceData ) );
-
+	// Direct CPU buffer: unlock is a no-op
 }
 
 
@@ -108,10 +74,18 @@ void DDGetSurfaceDescription ( LPDIRECTDRAWSURFACE2 pSurface, DDSURFACEDESC *pSu
 	Assert ( pSurface != NULL );
 	Assert ( pSurfaceDesc != NULL );
 
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
 	ZEROMEM ( *pSurfaceDesc );
 	pSurfaceDesc->dwSize = sizeof ( DDSURFACEDESC );
-
-	ATTEMPT ( IDirectDrawSurface2_GetSurfaceDesc ( pSurface, pSurfaceDesc ) );
+	if (s != NULL)
+	{
+		pSurfaceDesc->dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PITCH | DDSD_PIXELFORMAT | DDSD_CAPS;
+		pSurfaceDesc->dwWidth = (DWORD)s->iWidth;
+		pSurfaceDesc->dwHeight = (DWORD)s->iHeight;
+		pSurfaceDesc->lPitch = (LONG)s->iPitch;
+		pSurfaceDesc->ddpfPixelFormat = s->pixfmt;
+		pSurfaceDesc->ddsCaps.dwCaps = s->dwCapabilities;
+	}
 }
 
 void DDGetSurfaceCaps ( LPDIRECTDRAWSURFACE2 pSurface, DDSCAPS *pSurfaceCaps )
@@ -119,8 +93,12 @@ void DDGetSurfaceCaps ( LPDIRECTDRAWSURFACE2 pSurface, DDSCAPS *pSurfaceCaps )
 	Assert( pSurface != NULL	);
 	Assert( pSurfaceCaps != NULL );
 
-	ATTEMPT( IDirectDrawSurface2_GetCaps( pSurface, pSurfaceCaps ) );
-
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	ZEROMEM( *pSurfaceCaps );
+	if (s != NULL)
+	{
+		pSurfaceCaps->dwCaps = s->dwCapabilities;
+	}
 }
 
 void DDCreateRasterSurface ( LPDIRECTDRAW2 pDirectDraw, INT32 iWidth, INT32 iHeight,
@@ -130,21 +108,18 @@ void DDCreateRasterSurface ( LPDIRECTDRAW2 pDirectDraw, INT32 iWidth, INT32 iHei
 {
 	DDSURFACEDESC	DDSurfaceDesc;
 
-	// validate used portions of the structure
-	Assert ( pDirectDraw != NULL );
 	Assert ( iWidth != 0 );
 	Assert ( iHeight != 0 );
 	Assert ( ppRasterSurface1 != NULL );
 	Assert ( ppRasterSurface2 != NULL );
 
-	// create the raster surface
 	ZEROMEM ( DDSurfaceDesc );
 	DDSurfaceDesc.dwSize		= sizeof ( DDSurfaceDesc );
 	DDSurfaceDesc.dwFlags	= DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
 	DDSurfaceDesc.dwWidth	= iWidth;
 	DDSurfaceDesc.dwHeight	= iHeight;
-	DDSurfaceDesc.ddsCaps.dwCaps = DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN;
-	DDCreateSurfaceInMemory ( pDirectDraw, &DDSurfaceDesc, fVideoMemory, ppRasterSurface1, ppRasterSurface2 );
+	DDSurfaceDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
+	DDCreateSurface ( pDirectDraw, &DDSurfaceDesc, ppRasterSurface1, ppRasterSurface2 );
 }
 
 void DDCreateZBufferSurface ( LPDIRECTDRAW2 pDirectDraw, INT32 iWidth, INT32 iHeight,
@@ -154,252 +129,197 @@ void DDCreateZBufferSurface ( LPDIRECTDRAW2 pDirectDraw, INT32 iWidth, INT32 iHe
 {
 	DDSURFACEDESC	DDSurfaceDesc;
 
-	// validate used portions of the structure
-	Assert ( pDirectDraw != NULL );
 	Assert ( iWidth != 0 );
 	Assert ( iHeight != 0 );
 	Assert ( ppZBufferSurface1 != NULL );
 	Assert ( ppZBufferSurface2 != NULL );
 
-	// create the z buffer
 	ZEROMEM ( DDSurfaceDesc );
 	DDSurfaceDesc.dwSize		= sizeof ( DDSurfaceDesc );
-	DDSurfaceDesc.dwFlags	= DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_ZBUFFERBITDEPTH;
+	DDSurfaceDesc.dwFlags	= DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
 	DDSurfaceDesc.dwWidth	= iWidth;
 	DDSurfaceDesc.dwHeight	= iHeight;
-	DDSurfaceDesc.dwZBufferBitDepth	= 16;
-	DDSurfaceDesc.ddsCaps.dwCaps		= DDSCAPS_ZBUFFER;
-	DDCreateSurfaceInMemory ( pDirectDraw, &DDSurfaceDesc, fVideoMemory, ppZBufferSurface1, ppZBufferSurface2 );
+	DDSurfaceDesc.ddsCaps.dwCaps		= DDSCAPS_SYSTEMMEMORY;
+	DDCreateSurface ( pDirectDraw, &DDSurfaceDesc, ppZBufferSurface1, ppZBufferSurface2 );
 }
 
 void
 DDAddAttachedSurface (	LPDIRECTDRAWSURFACE2 pParentSurface,
 							LPDIRECTDRAWSURFACE2 pAddChildSurface )
 {
-	Assert ( pParentSurface != NULL	);
-	Assert ( pAddChildSurface != NULL );
-
-	// attach the child to the parent surface
-	ATTEMPT ( IDirectDrawSurface2_AddAttachedSurface ( pParentSurface,
-								pAddChildSurface ) );
 }
 
 void
-DDDeleteAttachedSurface (	LPDIRECTDRAWSURFACE2 pParentSurface,
-							LPDIRECTDRAWSURFACE2 pDeleteChildSurface )
+DDReleaseSurface ( LPDIRECTDRAWSURFACE *ppSurface1,
+							LPDIRECTDRAWSURFACE2 *ppSurface2 )
 {
-	Assert ( pParentSurface != NULL	);
-	Assert ( pDeleteChildSurface != NULL );
-
-	// seperate the z buffer surface from the raster surface
-	ATTEMPT ( IDirectDrawSurface2_DeleteAttachedSurface ( pParentSurface,
-									0, pDeleteChildSurface ) );
+	if ( ppSurface2 != NULL && *ppSurface2 != NULL )
+	{
+		DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(*ppSurface2);
+		DDStub_FreeSurfaceRaw(s);
+		*ppSurface2 = NULL;
+	}
+	if ( ppSurface1 != NULL )
+	{
+		*ppSurface1 = NULL;
+	}
 }
 
 void
-DDReleaseSurface ( LPDIRECTDRAWSURFACE *ppOldSurface1, LPDIRECTDRAWSURFACE2 *ppOldSurface2 )
+DDBltFastSurface ( LPDIRECTDRAWSURFACE2 pDestSurface, UINT32 uiX, UINT32 uiY,
+								LPDIRECTDRAWSURFACE2 pSrcSurface, LPRECT pSrcRect,
+								UINT32 uiTrans )
 {
-	Assert ( ppOldSurface1 != NULL );
-	Assert ( ppOldSurface2 != NULL );
-	Assert ( *ppOldSurface1 != NULL );
-	Assert ( *ppOldSurface2 != NULL );
+	Assert ( pDestSurface != NULL );
+	Assert ( pSrcSurface != NULL );
+	Assert ( pSrcRect != NULL );
 
-	ATTEMPT ( IDirectDrawSurface2_Release ( *ppOldSurface2 ) );
-	ATTEMPT ( IDirectDrawSurface_Release ( *ppOldSurface1 ) );
+	RECT DestRect;
+	DestRect.left = uiX;
+	DestRect.top = uiY;
+	DestRect.right = uiX + ( pSrcRect->right - pSrcRect->left );
+	DestRect.bottom = uiY + ( pSrcRect->bottom - pSrcRect->top );
 
-	*ppOldSurface1 = NULL;
-	*ppOldSurface2 = NULL;
+	BltDDSurfaceUsingSoftware( pDestSurface, &DestRect, pSrcSurface, pSrcRect, uiTrans, NULL );
 }
 
-void DDRestoreSurface( LPDIRECTDRAWSURFACE2 pSurface )
+void
+DDBltSurface ( LPDIRECTDRAWSURFACE2 pDestSurface, LPRECT pDestRect,
+							LPDIRECTDRAWSURFACE2 pSrcSurface, LPRECT pSrcRect,
+							UINT32 uiFlags, LPDDBLTFX pDDBltFx )
 {
-	Assert( pSurface != NULL );
+	Assert ( pDestSurface != NULL );
 
-	ATTEMPT( IDirectDrawSurface2_Restore( pSurface ) );
+	BltDDSurfaceUsingSoftware( pDestSurface, pDestRect, pSrcSurface, pSrcRect, uiFlags, pDDBltFx );
 }
 
-
-void DDBltFastSurface( LPDIRECTDRAWSURFACE2 pDestSurface, UINT32 uiX, UINT32 uiY, LPDIRECTDRAWSURFACE2 pSrcSurface,
-							LPRECT pSrcRect, UINT32 uiTrans)
+HRESULT
+DDFillSurfaceColor ( LPDIRECTDRAWSURFACE2 pSurface, COLORVAL Color )
 {
-	HRESULT ReturnCode;
+	Assert ( pSurface != NULL );
 
-	Assert( pDestSurface != NULL	);
-	Assert( pSrcSurface != NULL	);
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	if (s == NULL) return DD_OK;
 
-	do
-	{
-		ReturnCode = IDirectDrawSurface2_SGPBltFast( pDestSurface, uiX, uiY, pSrcSurface, pSrcRect, uiTrans );
-
-	} while( ReturnCode == DDERR_WASSTILLDRAWING );
+	FillRect16BPP( (UINT16*)s->pbPixels, s->iPitch, 0, 0, s->iWidth - 1, s->iHeight - 1, (UINT16)Color );
+	return DD_OK;
 }
 
-
-void DDBltSurface( LPDIRECTDRAWSURFACE2 pDestSurface, LPRECT pDestRect, LPDIRECTDRAWSURFACE2 pSrcSurface,
-					 LPRECT pSrcRect, UINT32 uiFlags, LPDDBLTFX pDDBltFx )
+void
+DDRestoreSurface ( LPDIRECTDRAWSURFACE2 pSurface )
 {
-
-	HRESULT ReturnCode;
-
-	Assert( pDestSurface != NULL	);
-
-	do
-	{
-		ReturnCode = IDirectDrawSurface2_SGPBlt( pDestSurface, pDestRect, pSrcSurface, pSrcRect, uiFlags, pDDBltFx );
-
-	} while( ReturnCode == DDERR_WASSTILLDRAWING );
-
-	ATTEMPT( ReturnCode );
+	// Native CPU memory surfaces are never lost
 }
-
 
 void DDCreatePalette( LPDIRECTDRAW2 pDirectDraw, UINT32 uiFlags, LPPALETTEENTRY pColorTable, LPDIRECTDRAWPALETTE FAR *ppDDPalette,
 								IUnknown FAR * pUnkOuter)
 {
-
-	Assert( pDirectDraw != NULL );
-
-	ATTEMPT( IDirectDraw2_CreatePalette( pDirectDraw, uiFlags, pColorTable, ppDDPalette, pUnkOuter ) );
-
+	if (ppDDPalette != NULL)
+	{
+		*ppDDPalette = NULL;
+	}
 }
 
 void DDSetSurfacePalette( LPDIRECTDRAWSURFACE2 pSurface, LPDIRECTDRAWPALETTE pDDPalette )
 {
-	Assert( pDDPalette != NULL	);
-	Assert( pSurface != NULL );
-
-	ATTEMPT( IDirectDrawSurface2_SetPalette( pSurface, pDDPalette ) );
-
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	if (s != NULL)
+	{
+		s->lpPalette = pDDPalette;
+		s->fPaletteAttached = (pDDPalette != NULL);
+	}
 }
 
 void DDGetSurfacePalette( LPDIRECTDRAWSURFACE2 pSurface, LPDIRECTDRAWPALETTE *ppDDPalette )
 {
-	Assert( ppDDPalette != NULL );
-	Assert( pSurface != NULL );
-
-	ATTEMPT( IDirectDrawSurface2_GetPalette( pSurface, ppDDPalette ) );
-
+	if (ppDDPalette == NULL) return;
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	*ppDDPalette = (s != NULL) ? s->lpPalette : NULL;
 }
 
 void DDSetPaletteEntries( LPDIRECTDRAWPALETTE pPalette, UINT32 uiFlags, UINT32 uiStartingEntry,
 								UINT32 uiCount, LPPALETTEENTRY pEntries )
 {
-	Assert( pPalette != NULL );
-	Assert( pEntries != NULL );
-
-	ATTEMPT( IDirectDrawPalette_SetEntries( pPalette, uiFlags, uiStartingEntry, uiCount, pEntries ) );
-
 }
 
 void DDGetPaletteEntries( LPDIRECTDRAWPALETTE pPalette, UINT32 uiFlags, UINT32 uiBase,
 								UINT32 uiNumEntries, LPPALETTEENTRY pEntries )
 {
-	Assert( pPalette != NULL );
-	Assert( pEntries != NULL );
-
-	ATTEMPT( IDirectDrawPalette_GetEntries( pPalette, uiFlags, uiBase, uiNumEntries, pEntries ) );
-
 }
 
 void DDReleasePalette( LPDIRECTDRAWPALETTE pPalette )
 {
-	Assert( pPalette != NULL );
-
-	ATTEMPT( IDirectDrawPalette_Release( pPalette ) );
 }
 
 void DDGetDC( LPDIRECTDRAWSURFACE2 pSurface, HDC *phDC )
 {
-
 	Assert( pSurface != NULL );
 	Assert( phDC != NULL );
 
-	ATTEMPT( IDirectDrawSurface2_GetDC( pSurface, phDC ) );
-
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	*phDC = DDStub_GetDC(s);
 }
 
 void DDReleaseDC( LPDIRECTDRAWSURFACE2 pSurface, HDC hDC )
 {
-
 	Assert( pSurface != NULL );
 
-	ATTEMPT( IDirectDrawSurface2_ReleaseDC( pSurface, hDC ) );
-
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	DDStub_ReleaseDC(s, hDC);
 }
 
 void DDSetSurfaceColorKey( LPDIRECTDRAWSURFACE2 pSurface, UINT32 uiFlags, LPDDCOLORKEY pDDColorKey )
 {
 	Assert( pSurface != NULL );
-	Assert( pDDColorKey != NULL );
 
-	ATTEMPT( IDirectDrawSurface2_SetColorKey( pSurface, uiFlags, pDDColorKey ) );
-
+	DDSTUB_SURFACE *s = DDStub_GetSurfaceCtx(pSurface);
+	if (s != NULL && pDDColorKey != NULL)
+	{
+		s->ddckSrcBlt = *pDDColorKey;
+		s->fHasSrcKey = TRUE;
+	}
 }
 
 void DDGetDDInterface( LPDIRECTDRAWSURFACE2 pSurface, LPDIRECTDRAW *ppDirectDraw )
 {
-	Assert( pSurface != NULL );
-	Assert( ppDirectDraw != NULL );
-
-	ATTEMPT( IDirectDrawSurface2_GetDDInterface( pSurface, (LPVOID *)ppDirectDraw ) );
+	if (ppDirectDraw != NULL)
+	{
+		*ppDirectDraw = (LPDIRECTDRAW)DDStub_GetDefaultDD();
+	}
 }
 
-// Clipper FUnctions
+// Clipper Functions
 void DDCreateClipper( LPDIRECTDRAW2 pDirectDraw, UINT32 fFlags, LPDIRECTDRAWCLIPPER *pDDClipper )
 {
-	Assert( pDirectDraw != NULL );
-	Assert( pDDClipper != NULL );
-
-	ATTEMPT( IDirectDraw2_CreateClipper( pDirectDraw, 0, pDDClipper, NULL ) );
-
+	if (pDDClipper != NULL) *pDDClipper = NULL;
 }
 
 void DDSetClipper( LPDIRECTDRAWSURFACE2 pSurface, LPDIRECTDRAWCLIPPER pDDClipper )
 {
-	Assert( pSurface != NULL );
-	Assert( pDDClipper != NULL );
-
-	ATTEMPT( IDirectDrawSurface2_SetClipper( pSurface, pDDClipper ) );
-
 }
 
 void DDReleaseClipper( LPDIRECTDRAWCLIPPER pDDClipper )
 {
-	Assert( pDDClipper != NULL );
-
-	ATTEMPT( IDirectDrawClipper_Release( pDDClipper ) );
 }
 
 void DDSetClipperList( LPDIRECTDRAWCLIPPER pDDClipper, LPRGNDATA pClipList, UINT32 uiFlags)
 {
-	Assert( pDDClipper != NULL );
-	Assert( pClipList != NULL );
-
-	ATTEMPT( IDirectDrawClipper_SetClipList( pDDClipper, pClipList, uiFlags ) );
 }
 
 
 
 HRESULT BltFastDDSurfaceUsingSoftware( LPDIRECTDRAWSURFACE2 pDestSurface, INT32 uiX, INT32 uiY, LPDIRECTDRAWSURFACE2 pSrcSurface, LPRECT pSrcRect, UINT32 uiTrans )
 {
-	DDSURFACEDESC SurfaceDescription;
-	UINT32 uiDestPitchBYTES, uiSrcPitchBYTES;
-	UINT8	*pDestBuf, *pSrcBuf;
-	HRESULT		ReturnCode;
-	DDCOLORKEY	ColorKey;
-	UINT16				us16BPPColorKey;
+	DDSTUB_SURFACE *sDst = DDStub_GetSurfaceCtx(pDestSurface);
+	DDSTUB_SURFACE *sSrc = DDStub_GetSurfaceCtx(pSrcSurface);
 
+	if (sDst == NULL || sSrc == NULL || pSrcRect == NULL)
+		return DD_OK;
 
-	// Lock surfaces
-	DDLockSurface( (LPDIRECTDRAWSURFACE2)pDestSurface, NULL, &SurfaceDescription, 0, NULL);
-	uiDestPitchBYTES = SurfaceDescription.lPitch;
-	pDestBuf				= (UINT8 *) SurfaceDescription.lpSurface;
-
-
-	// Lock surfaces
-	DDLockSurface( (LPDIRECTDRAWSURFACE2)pSrcSurface, NULL, &SurfaceDescription, 0, NULL);
-	uiSrcPitchBYTES = SurfaceDescription.lPitch;
-	pSrcBuf				= (UINT8 *) SurfaceDescription.lpSurface;
+	UINT32 uiDestPitchBYTES = sDst->iPitch;
+	UINT8 *pDestBuf = sDst->pbPixels;
+	UINT32 uiSrcPitchBYTES = sSrc->iPitch;
+	UINT8 *pSrcBuf = sSrc->pbPixels;
 
 	if ( uiTrans == DDBLTFAST_NOCOLORKEY )
 	{
@@ -412,97 +332,56 @@ HRESULT BltFastDDSurfaceUsingSoftware( LPDIRECTDRAWSURFACE2 pDestSurface, INT32 
 	}
 	else if ( uiTrans == DDBLTFAST_SRCCOLORKEY )
 	{
-		// Get 16 bpp color key.....
-		ReturnCode = IDirectDrawSurface2_GetColorKey( pSrcSurface, DDCKEY_SRCBLT, &ColorKey);
+		UINT16 us16BPPColorKey = sSrc->fHasSrcKey ? (UINT16)sSrc->ddckSrcBlt.dwColorSpaceLowValue : 0;
 
-	if (ReturnCode == DD_OK)
-		{
-			us16BPPColorKey = (UINT16)ColorKey.dwColorSpaceLowValue;
-
-			Blt16BPPTo16BPPTrans( (UINT16 *)pDestBuf, uiDestPitchBYTES,
-						(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
-						uiX , uiY,
-						pSrcRect->left , pSrcRect->top,
-						( pSrcRect->right - pSrcRect->left ),
-						( pSrcRect->bottom - pSrcRect->top ), us16BPPColorKey );
-
-		}
-	}
-	else
-	{
-		// Not supported.....
+		Blt16BPPTo16BPPTrans( (UINT16 *)pDestBuf, uiDestPitchBYTES,
+					(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
+					uiX , uiY,
+					pSrcRect->left , pSrcRect->top,
+					( pSrcRect->right - pSrcRect->left ),
+					( pSrcRect->bottom - pSrcRect->top ), us16BPPColorKey );
 	}
 
-
-	DDUnlockSurface( (LPDIRECTDRAWSURFACE2)pDestSurface, NULL );
-	DDUnlockSurface( (LPDIRECTDRAWSURFACE2)pSrcSurface, NULL );
-
-	return( DD_OK );
+	return DD_OK;
 }
 
 
 HRESULT BltDDSurfaceUsingSoftware( LPDIRECTDRAWSURFACE2 pDestSurface, LPRECT pDestRect, LPDIRECTDRAWSURFACE2 pSrcSurface, LPRECT pSrcRect, UINT32 uiFlags, LPDDBLTFX pDDBltFx )
 {
-	DDSURFACEDESC SurfaceDescription;
-	UINT32 uiDestPitchBYTES, uiSrcPitchBYTES = 0;
-	UINT8	 *pDestBuf, *pSrcBuf = NULL;
-	HRESULT		ReturnCode;
-	DDCOLORKEY	ColorKey;
-	UINT16				us16BPPColorKey;
+	DDSTUB_SURFACE *sDst = DDStub_GetSurfaceCtx(pDestSurface);
+	if (sDst == NULL) return DD_OK;
 
+	UINT32 uiDestPitchBYTES = sDst->iPitch;
+	UINT8 *pDestBuf = sDst->pbPixels;
 
-	// Lock surfaces
-	DDLockSurface( (LPDIRECTDRAWSURFACE2)pDestSurface, NULL, &SurfaceDescription, 0, NULL);
-	uiDestPitchBYTES = SurfaceDescription.lPitch;
-	pDestBuf				= (UINT8 *) SurfaceDescription.lpSurface;
+	DDSTUB_SURFACE *sSrc = (pSrcSurface != NULL) ? DDStub_GetSurfaceCtx(pSrcSurface) : NULL;
+	UINT32 uiSrcPitchBYTES = (sSrc != NULL) ? sSrc->iPitch : 0;
+	UINT8 *pSrcBuf = (sSrc != NULL) ? sSrc->pbPixels : NULL;
 
-
-	if ( pSrcSurface != NULL )
+	if ( uiFlags & DDBLT_COLORFILL )
 	{
-		// Lock surfaces
-		DDLockSurface( (LPDIRECTDRAWSURFACE2)pSrcSurface, NULL, &SurfaceDescription, 0, NULL);
-		uiSrcPitchBYTES = SurfaceDescription.lPitch;
-		pSrcBuf				= (UINT8 *) SurfaceDescription.lpSurface;
-	}
-
-	if ( pSrcRect != NULL &&
-			( ( pSrcRect->right - pSrcRect->left ) != ( pDestRect->right - pDestRect->left ) ||
-			( pSrcRect->bottom - pSrcRect->top ) != ( pDestRect->bottom - pDestRect->top ) ) )
-	{
-		DDUnlockSurface( (LPDIRECTDRAWSURFACE2)pDestSurface, NULL );
-
-		if ( pSrcSurface != NULL )
+		if (pDestRect != NULL && pDDBltFx != NULL)
 		{
-			DDUnlockSurface( (LPDIRECTDRAWSURFACE2)pSrcSurface, NULL );
+			FillRect16BPP( (UINT16 *)pDestBuf, uiDestPitchBYTES, pDestRect->left, pDestRect->top, pDestRect->right, pDestRect->bottom, (UINT16)pDDBltFx->dwFillColor );
 		}
-
-		// Fall back to DD
-		IDirectDrawSurface2_Blt( pDestSurface, pDestRect, pSrcSurface, pSrcRect, uiFlags, pDDBltFx );
-
-		return( DD_OK );
 	}
-	else if ( (pSrcRect != nullptr) && (uiFlags == DDBLT_WAIT) )
+	else if ( (pSrcRect != nullptr) && (pDestRect != nullptr) && (uiFlags == DDBLT_WAIT) )
 	{
-		// Lock surfaces
-		DDLockSurface( (LPDIRECTDRAWSURFACE2)pSrcSurface, NULL, &SurfaceDescription, 0, NULL);
-		uiSrcPitchBYTES = SurfaceDescription.lPitch;
-		pSrcBuf				= (UINT8 *) SurfaceDescription.lpSurface;
-
-		Blt16BPPTo16BPP( (UINT16 *)pDestBuf, uiDestPitchBYTES,
-					(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
-					pDestRect->left , pDestRect->top,
-					pSrcRect->left , pSrcRect->top,
-					( pSrcRect->right - pSrcRect->left ),
-					( pSrcRect->bottom - pSrcRect->top ) );
-	}
-	else if ((pSrcSurface != nullptr) && (pSrcRect != nullptr) && (uiFlags & DDBLT_KEYSRC ))
-	{
-		// Get 16 bpp color key.....
-		ReturnCode = IDirectDrawSurface2_GetColorKey( pSrcSurface, DDCKEY_SRCBLT, &ColorKey);
-
-		if (ReturnCode == DD_OK)
+		if (pSrcBuf != NULL)
 		{
-			us16BPPColorKey = (UINT16)ColorKey.dwColorSpaceLowValue;
+			Blt16BPPTo16BPP( (UINT16 *)pDestBuf, uiDestPitchBYTES,
+						(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
+						pDestRect->left , pDestRect->top,
+						pSrcRect->left , pSrcRect->top,
+						( pSrcRect->right - pSrcRect->left ),
+						( pSrcRect->bottom - pSrcRect->top ) );
+		}
+	}
+	else if ((pSrcSurface != nullptr) && (pSrcRect != nullptr) && (pDestRect != nullptr) && (uiFlags & DDBLT_KEYSRC ))
+	{
+		if (sSrc != NULL && pSrcBuf != NULL)
+		{
+			UINT16 us16BPPColorKey = sSrc->fHasSrcKey ? (UINT16)sSrc->ddckSrcBlt.dwColorSpaceLowValue : 0;
 
 			Blt16BPPTo16BPPTrans( (UINT16 *)pDestBuf, uiDestPitchBYTES,
 						(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
@@ -510,26 +389,8 @@ HRESULT BltDDSurfaceUsingSoftware( LPDIRECTDRAWSURFACE2 pDestSurface, LPRECT pDe
 						pSrcRect->left , pSrcRect->top,
 						( pSrcRect->right - pSrcRect->left ),
 						( pSrcRect->bottom - pSrcRect->top ), us16BPPColorKey );
-
 		}
 	}
-	else if ( uiFlags & DDBLT_COLORFILL )
-	{
-		// do color fill here...
-		FillRect16BPP( (UINT16 *)pDestBuf, uiDestPitchBYTES, pDestRect->left, pDestRect->top, pDestRect->right, pDestRect->bottom, (UINT16)pDDBltFx->dwFillColor );
-	}
-	else
-	{
-		// Not supported.....
-	}
 
-
-	DDUnlockSurface( (LPDIRECTDRAWSURFACE2)pDestSurface, NULL );
-
-	if ( pSrcSurface != NULL )
-	{
-		DDUnlockSurface( (LPDIRECTDRAWSURFACE2)pSrcSurface, NULL );
-	}
-
-	return( DD_OK );
+	return DD_OK;
 }

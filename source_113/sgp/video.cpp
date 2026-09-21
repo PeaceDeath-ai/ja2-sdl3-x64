@@ -1,5 +1,6 @@
 #include "types.h"
 #include "video.h"
+#include "DDStub.h"
 #include "vobject_blitters.h"
 #include "sgp.h"
 #include <stdio.h>
@@ -907,7 +908,6 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	//
 	if (gfSDL3BridgeActive)
 	{
-		extern LPDIRECTDRAW2 DDStub_GetDefaultDD(void);
 		gpDirectDrawObject = DDStub_GetDefaultDD();
 	}
 	else

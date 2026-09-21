@@ -32,6 +32,8 @@ LPDIRECTDRAW2 DDStub_GetDefaultDD(void);
 DDSTUB_SURFACE* DDStub_GetSurfaceCtx(LPDIRECTDRAWSURFACE2 pSurf);
 DDSTUB_SURFACE* DDStub_CreateSurfaceRaw(INT32 width, INT32 height, INT32 bpp, DWORD caps);
 void DDStub_FreeSurfaceRaw(DDSTUB_SURFACE *s);
+HDC DDStub_GetDC(DDSTUB_SURFACE *s);
+void DDStub_ReleaseDC(DDSTUB_SURFACE *s, HDC hdc);
 
 #ifdef __cplusplus
 }
