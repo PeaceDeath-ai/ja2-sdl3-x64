@@ -2132,7 +2132,6 @@ HVSURFACE CreateVideoSurfaceFromDDSurface( LPDIRECTDRAWSURFACE2 lpDDSurface )
 	DDSURFACEDESC			  DDSurfaceDesc;
 	LPDIRECTDRAWPALETTE	pDDPalette;
 	SGPPaletteEntry			SGPPalette[ 256 ];
-	HRESULT							ReturnCode;
 
 
 	// Allocate Video Surface struct
@@ -2151,9 +2150,9 @@ HVSURFACE CreateVideoSurfaceFromDDSurface( LPDIRECTDRAWSURFACE2 lpDDSurface )
 	hVSurface->fFlags						= 0;
 
 	// Get and Set palette, if attached, allow to fail
-	ReturnCode = IDirectDrawSurface2_GetPalette( lpDDSurface, &pDDPalette );
+	DDGetSurfacePalette( lpDDSurface, &pDDPalette );
 
-	if ( ReturnCode == DD_OK )
+	if ( pDDPalette != NULL )
 	{
 		// Set 8-bit Palette and 16 BPP palette
 		hVSurface->pPalette = pDDPalette;

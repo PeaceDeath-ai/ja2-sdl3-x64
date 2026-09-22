@@ -337,7 +337,6 @@ BOOLEAN			BinkPollFlics(void)
 void				BinkSetupVideo(void)
 {
 	DDSURFACEDESC SurfaceDescription;
-	HRESULT ReturnCode;
 	UINT16 usRed, usGreen, usBlue;
 	HVSURFACE hVSurface;
 
@@ -348,12 +347,7 @@ void				BinkSetupVideo(void)
   ZEROMEM(SurfaceDescription);
   SurfaceDescription.dwSize = sizeof (DDSURFACEDESC);
 
-  ReturnCode = IDirectDrawSurface2_GetSurfaceDesc ( lpBinkVideoPlayback2, &SurfaceDescription );
-  if (ReturnCode != DD_OK)
-  {
-    DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-    return;
-  }
+  DDGetSurfaceDescription ( lpBinkVideoPlayback2, &SurfaceDescription );
  /* 
 	usRed   = (UINT16) SurfaceDescription.ddpfPixelFormat.dwRBitMask;
 	usGreen = (UINT16) SurfaceDescription.ddpfPixelFormat.dwGBitMask;
