@@ -6158,6 +6158,8 @@ BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 
 	InitHelicopterEntranceByMercs( );
 
+	RequestTriggerExitFromMapscreen( MAP_EXIT_TO_TACTICAL );
+
 	FadeInGameScreen( );
 
 	SetUpShutDownMapScreenHelpTextScreenMask( );
