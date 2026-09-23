@@ -21,34 +21,7 @@
 // Everything here is C-style COM that matches sgp\ddraw.h exactly (CINTERFACE build): the
 // vtbl tables must be kept in the same order as the interface declarations in that file.
 
-// ---------------------------------------------------------------------------
-// Surface context
-// ---------------------------------------------------------------------------
-
-typedef struct _DDSTUB_SURFACE DDSTUB_SURFACE;
-
-typedef struct _DDSTUB_SURFACE
-{
-	IDirectDrawSurface2		super;			// v1/v2 share the v2 vtbl (same leading layout)
-	ULONG					refCount;
-	DDSTUB_SURFACE			*alt;			// engine keeps a v1 pointer and a v2 pointer
-	DDSTUB_SURFACE			*next;			// leak-tracking chain (debug only)
-	DWORD					dwCapabilities;
-	INT32					iWidth;
-	INT32					iHeight;
-	INT32					iPitch;			// bytes per row
-	DDPIXELFORMAT			pixfmt;
-	BYTE					*pbPixels;
-	BOOL					fPaletteAttached;
-	LPDIRECTDRAWPALETTE		lpPalette;
-	DDCOLORKEY				ddckSrcBlt;		// stored SRCBLT color key (software blits read this)
-	BOOL					fHasSrcKey;
-	LPDIRECTDRAW2			lpDD;			// owner for GetDDInterface
-	HDC						hdc;			// GDI text layer (WinFont): lazily-created DIB-backed DC
-	HBITMAP					hbm;
-	BYTE					*pbDIB;
-	INT32					iDIBPitch;
-} DDSTUB_SURFACE;
+#include "DDStub.h"
 
 // ---------------------------------------------------------------------------
 // DirectDraw (v1/v2) context

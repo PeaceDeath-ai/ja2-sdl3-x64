@@ -906,17 +906,10 @@ BOOLEAN BltVideoObjectToBuffer( UINT16 *pBuffer, UINT32 uiDestPitchBYTES, HVOBJE
 	// Sometimes an exception is thrown in that method.
 //BF	__try
 	{
-	// Assertions
-	//Assert( pBuffer != NULL );
-	SGP_THROW_IFFALSE( pBuffer != NULL, L"No Destination Buffer" );
-
-	if ( hSrcVObject == NULL )
+	if ( pBuffer == NULL || hSrcVObject == NULL )
 	{
-		//int breakpoint=0;
+		return FALSE;
 	}
-
-	//Assert( hSrcVObject != NULL );
-	SGP_THROW_IFFALSE( hSrcVObject != NULL, L"No Source Object" )
 
 	SixteenBPPObjectInfo *image = NULL;
 	// Check For Flags and bit depths
@@ -954,8 +947,10 @@ BOOLEAN BltVideoObjectToBuffer( UINT16 *pBuffer, UINT32 uiDestPitchBYTES, HVOBJE
 				break;
 
 			case 8:
-				sprintf(errorText, "Video object index is larger than the number of sub images. Filename: %s", hSrcVObject->ImageFile);
-				SGP_THROW_IFFALSE( hSrcVObject->usNumberOfObjects > usIndex, errorText);
+				if (usIndex >= hSrcVObject->usNumberOfObjects)
+				{
+					return FALSE;
+				}
 				// Switch based on flags given
 				do
 				{

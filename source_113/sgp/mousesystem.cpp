@@ -1177,7 +1177,7 @@ void MSYS_ChangeRegionPriority(MOUSE_REGION *region,INT8 priority)
 //
 //	Sets one of the four user data entries in a mouse region
 //
-void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,INT32 userdata)
+void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,uintptr_t userdata)
 {
 	if(index < 0 || index > 3)
 	{
@@ -1199,7 +1199,7 @@ void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,INT32 userdata)
 //
 //	Retrieves one of the four user data entries in a mouse region
 //
-INT32 MSYS_GetRegionUserData(MOUSE_REGION *region,INT32 index)
+uintptr_t MSYS_GetRegionUserData(MOUSE_REGION *region,INT32 index)
 {
 	if(index < 0 || index > 3)
 	{

@@ -406,6 +406,19 @@ typedef struct SoldierID
 			i = TOTAL_SOLDIERS;
 	}
 
+	// x64: 64-bit integer sources (e.g. lua_Integer) — clamp like the 32-bit ones.
+	// A 64-bit value out of the valid soldier range degenerates to the invalid value.
+	constexpr SoldierID( const long long val ) : i( static_cast<UINT16>( val ) )
+	{
+		if ( val > TOTAL_SOLDIERS || val < 0 )
+			i = TOTAL_SOLDIERS;
+	}
+	constexpr SoldierID( const unsigned long long val ) : i( static_cast<UINT16>( val ) )
+	{
+		if ( val > TOTAL_SOLDIERS )
+			i = TOTAL_SOLDIERS;
+	}
+
 	// No conversions from 8-bit integers!
 	SoldierID( const UINT8 ) = delete;
 	SoldierID( const INT8 ) = delete;
@@ -484,6 +497,29 @@ inline SoldierID operator+(const SoldierID lhs, const unsigned int rhs) { return
 inline SoldierID operator+(const SoldierID lhs, const UINT16 rhs) { return SoldierID{ static_cast<UINT16>(lhs.i + rhs) }; }
 inline SoldierID operator+(const unsigned int lhs, const SoldierID rhs) { return SoldierID{ static_cast<UINT16>(lhs + rhs.i) }; }
 inline SoldierID operator+(const INT16 lhs, const SoldierID rhs) { return SoldierID{ static_cast<UINT16>(lhs + rhs.i) }; }
+// x64: size_t becomes 64-bit, so mixed arithmetic against SoldierID needs these to stay unambiguous.
+inline SoldierID operator+(const SoldierID lhs, const long long rhs) { return SoldierID{ static_cast<UINT16>(lhs.i + rhs) }; }
+inline SoldierID operator+(const SoldierID lhs, const unsigned long long rhs) { return SoldierID{ static_cast<UINT16>(lhs.i + rhs) }; }
+inline SoldierID operator+(const long long lhs, const SoldierID rhs) { return SoldierID{ static_cast<UINT16>(lhs + rhs.i) }; }
+inline SoldierID operator+(const unsigned long long lhs, const SoldierID rhs) { return SoldierID{ static_cast<UINT16>(lhs + rhs.i) }; }
+inline SoldierID operator-(const SoldierID lhs, const long long rhs) { return SoldierID{ static_cast<UINT16>(lhs.i - rhs) }; }
+inline SoldierID operator-(const long long lhs, const SoldierID rhs) { return SoldierID{ static_cast<UINT16>(lhs - rhs.i) }; }
+inline bool operator<(const SoldierID lhs, const long long rhs) { return lhs.i < rhs; }
+inline bool operator<(const long long lhs, const SoldierID rhs) { return lhs < rhs.i; }
+inline bool operator<(const SoldierID lhs, const unsigned long long rhs) { return lhs.i < rhs; }
+inline bool operator<(const unsigned long long lhs, const SoldierID rhs) { return lhs < rhs.i; }
+inline bool operator>(const SoldierID lhs, const long long rhs) { return lhs.i > rhs; }
+inline bool operator>(const long long lhs, const SoldierID rhs) { return lhs > rhs.i; }
+inline bool operator>(const SoldierID lhs, const unsigned long long rhs) { return lhs.i > rhs; }
+inline bool operator>(const unsigned long long lhs, const SoldierID rhs) { return lhs > rhs.i; }
+inline bool operator<=(const SoldierID lhs, const long long rhs) { return lhs.i <= rhs; }
+inline bool operator<=(const long long lhs, const SoldierID rhs) { return lhs <= rhs.i; }
+inline bool operator<=(const SoldierID lhs, const unsigned long long rhs) { return lhs.i <= rhs; }
+inline bool operator<=(const unsigned long long lhs, const SoldierID rhs) { return lhs <= rhs.i; }
+inline bool operator>=(const SoldierID lhs, const long long rhs) { return lhs.i >= rhs; }
+inline bool operator>=(const long long lhs, const SoldierID rhs) { return lhs >= rhs.i; }
+inline bool operator>=(const SoldierID lhs, const unsigned long long rhs) { return lhs.i >= rhs; }
+inline bool operator>=(const unsigned long long lhs, const SoldierID rhs) { return lhs >= rhs.i; }
 
 
 inline constexpr SoldierID NOBODY{ TOTAL_SOLDIERS };

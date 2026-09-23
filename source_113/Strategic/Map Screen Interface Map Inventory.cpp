@@ -543,7 +543,7 @@ void BlitInventoryPoolGraphic( void )
 	HandleButtonStatesWhileMapInventoryActive( );
 
 	// Invalidate
-	RestoreExternBackgroundRect(UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, SCREEN_WIDTH, SCREEN_HEIGHT - 121);
+	RestoreExternBackgroundRect(UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, UI_MAP.BorderRegion.width, UI_MAP.BorderRegion.height);
 
 	return;
 }

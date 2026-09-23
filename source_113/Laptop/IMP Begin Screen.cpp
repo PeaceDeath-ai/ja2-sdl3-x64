@@ -557,7 +557,7 @@ void HandleBeginScreenTextEvent( UINT32 uiKey )
 if(g_lang == i18n::Lang::ru) {
 		// ViSoR (02.02.2013): Fix for Cyrillic layouts
 		DWORD threadId = GetWindowThreadProcessId( ghWindow, 0 );
-		DWORD layout = (DWORD)GetKeyboardLayout( threadId ) & 0xFFFF;
+		DWORD layout = (DWORD)(uintptr_t)GetKeyboardLayout( threadId ) & 0xFFFF;
 		if( layout == 0x419 ) // Russian
 		{
 			unsigned char TranslationTable[] = 

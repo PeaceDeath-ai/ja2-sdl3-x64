@@ -770,7 +770,7 @@ typedef struct
 	INT32		sGridNo;
 	INT32		iSoundSampleID;
 	INT32		iSoundToPlay;
-	UINT32		uiData;
+	uintptr_t	uiData;
 	BOOLEAN		fAllocated;
 	BOOLEAN		fInActive;
 	UINT8		volume;
@@ -820,7 +820,7 @@ void RecountPositionSnds( void )
 }
 
 
-INT32 NewPositionSnd( INT32 sGridNo, UINT32 uiFlags, UINT32 uiData, UINT32 iSoundToPlay, UINT8 volume )
+INT32 NewPositionSnd( INT32 sGridNo, UINT32 uiFlags, uintptr_t uiData, UINT32 iSoundToPlay, UINT8 volume )
 {
 	POSITIONSND *pPositionSnd;
 	INT32				iPositionSndIndex;

@@ -5,6 +5,7 @@
 	#include "ai.h"
 	#include "Map Information.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"	// DBGC() non-fatal diagnostics
 	#include "random.h"
 	#include "Animation Control.h"
 	#include "Render Fun.h"
@@ -1181,43 +1182,50 @@ void ChooseMapEdgepoints( MAPEDGEPOINTINFO *pMapEdgepointInfo, UINT8 ubStrategic
 			break;
 	}
 	pMapEdgepointInfo->ubStrategicInsertionCode = ubStrategicInsertionCode;
-	#ifdef JA2BETAVERSION
-		if( !psArray || !usArraySize )
+	// Non-fatal diagnostics: missing mapedgepoints must never pop an assert dialog or
+	// terminate the game. We log a rich warning and fall through to the safe fallback
+	// below (ubNumPoints = 0; return;), which aborts edgepoint placement without a crash.
+	if( !psArray || !usArraySize )
+	{
+		if( gMapInformation.sNorthGridNo == -1 && gMapInformation.sEastGridNo == -1 &&
+			gMapInformation.sSouthGridNo == -1 && gMapInformation.sWestGridNo == -1 &&
+				gMapInformation.sCenterGridNo == -1 )
 		{
-			if( gMapInformation.sNorthGridNo == -1 && gMapInformation.sEastGridNo == -1 &&
-				gMapInformation.sSouthGridNo == -1 && gMapInformation.sWestGridNo == -1 &&
-					gMapInformation.sCenterGridNo == -1 )
+			if( gbWorldSectorZ )
 			{
-				if( gbWorldSectorZ )
-				{
-					AssertMsg( 0,
-						String( "Map %c%d_b%d(_a) doesn't have ANY entry points which means that it is impossible to generate map edgepoints. (LC : 1)",
-						gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ ) );
-				}
-				else
-				{
-					AssertMsg( 0,
-						String( "Map %c%d(_a) doesn't have ANY entry points which means that it is impossible to generate map edgepoints. (LC : 1)",
-						gWorldSectorY + 'A' - 1, gWorldSectorX ) );
-				}
+				DBGC(0, "[MAPEDGE] Map %c%d_b%d(_a) doesn't have ANY entry points - impossible to generate map edgepoints. insertion code=%d, array size=0. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ, ubStrategicInsertionCode );
 			}
-			else switch( ubStrategicInsertionCode )
+			else
 			{
-				case INSERTION_CODE_NORTH:
-					AssertMsg( 0, "This map doesn't have any north mapedgepoints.	Possibly because there is no north entry point. (LC : 1)" );
-					break;
-				case INSERTION_CODE_EAST:
-					AssertMsg( 0, "This map doesn't have any east mapedgepoints.	Possibly because there is no east entry point. (LC : 1)" );
-					break;
-				case INSERTION_CODE_SOUTH:
-					AssertMsg( 0, "This map doesn't have any south mapedgepoints.	Possibly because there is no south entry point. (LC : 1)" );
-					break;
-				case INSERTION_CODE_WEST:
-					AssertMsg( 0, "This map doesn't have any west mapedgepoints.	Possibly because there is no west entry point.	NOTE:	Teleportation always uses the west entrypoint.	Some maps shouldn't have west entrypoints. (LC : 1)" );
-					break;
+				DBGC(0, "[MAPEDGE] Map %c%d(_a) doesn't have ANY entry points - impossible to generate map edgepoints. insertion code=%d, array size=0. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, ubStrategicInsertionCode );
 			}
 		}
-	#endif
+		else switch( ubStrategicInsertionCode )
+		{
+			case INSERTION_CODE_NORTH:
+				DBGC(0, "[MAPEDGE] Sector %c%d (Z=%d) is missing north mapedgepoints (no north entry point?). insertion code=%d, array size=0. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ, ubStrategicInsertionCode );
+				break;
+			case INSERTION_CODE_EAST:
+				DBGC(0, "[MAPEDGE] Sector %c%d (Z=%d) is missing east mapedgepoints (no east entry point?). insertion code=%d, array size=0. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ, ubStrategicInsertionCode );
+				break;
+			case INSERTION_CODE_SOUTH:
+				DBGC(0, "[MAPEDGE] Sector %c%d (Z=%d) is missing south mapedgepoints (no south entry point?). insertion code=%d, array size=0. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ, ubStrategicInsertionCode );
+				break;
+			case INSERTION_CODE_WEST:
+				DBGC(0, "[MAPEDGE] Sector %c%d (Z=%d) is missing west mapedgepoints (no west entry point?). insertion code=%d, array size=0. NOTE: Teleportation always uses the west entrypoint; some maps shouldn't have west entrypoints. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ, ubStrategicInsertionCode );
+				break;
+			default:
+				DBGC(0, "[MAPEDGE] Sector %c%d (Z=%d) is missing mapedgepoints for invalid insertion code=%d, array size=0. Safe fallback applied: no edgepoints placed, aborting without crash. (LC : 1)",
+					gWorldSectorY + 'A' - 1, gWorldSectorX, gbWorldSectorZ, ubStrategicInsertionCode );
+				break;
+		}
+	}
 	if( !usArraySize )
 	{
 		pMapEdgepointInfo->ubNumPoints = 0;

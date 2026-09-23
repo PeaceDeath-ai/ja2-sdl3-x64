@@ -158,7 +158,11 @@ extern bool	gfDebugTopics[MAX_TOPICS_ALLOTED];
 // the actual debug functions directly
 
 // Force a breakpoint in the debugger
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_ARM64))
+#define DebugBreakpoint()						__debugbreak()
+#else
 #define DebugBreakpoint()						__asm { int 3 }
+#endif
 
 
 #define DbgMessage(a, b, c)			(gfDebugTopics[(a)] ? DbgMessageReal((a), TOPIC_MESSAGE, (b), (c) ) : _Null())

@@ -597,7 +597,7 @@ BOOLEAN UpdateSaveBuffer(void)
 	UINT16 usWidth, usHeight;
 	UINT8	ubBitDepth;
 
-	// Update saved buffer - do for the viewport size ony!
+	// Update saved buffer for the entire active screen area
 	GetCurrentVideoSettings( &usWidth, &usHeight, &ubBitDepth );
 
 	pSrcBuf = LockVideoSurface(guiRENDERBUFFER, &uiSrcPitchBYTES);
@@ -605,7 +605,7 @@ BOOLEAN UpdateSaveBuffer(void)
 
 	Blt16BPPTo16BPP((UINT16 *)pDestBuf, uiDestPitchBYTES,
 				(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
-				0, gsVIEWPORT_WINDOW_START_Y, 0, gsVIEWPORT_WINDOW_START_Y, usWidth, ( gsVIEWPORT_WINDOW_END_Y - gsVIEWPORT_WINDOW_START_Y )	);
+				0, 0, 0, 0, usWidth, usHeight );
 
 	UnLockVideoSurface(guiRENDERBUFFER);
 	UnLockVideoSurface(guiSAVEBUFFER);

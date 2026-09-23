@@ -1,4 +1,5 @@
 #include "AbstractXMLLoader.h"
+#include "DebugConsole.h"
 
 namespace LogicalBodyTypes {
 
@@ -75,6 +76,7 @@ bool AbstractXMLLoader::LoadFromFile(const char* directoryName, const char* file
 
 	try {
 		if (!XML_Parse(parser, lpcBuffer, uiFSize, TRUE)) {
+			DBGC(0, "[XML] ROOT Parse failed in %s[%d]: %s (code=%d)", fileNameFull, XML_GetCurrentLineNumber(parser), XML_ErrorString(XML_GetErrorCode(parser)), (int)XML_GetErrorCode(parser));
 			sprintf(errorBuf, "XML Parser Error in %s[%d]: %s", fileNameFull, XML_GetCurrentLineNumber(parser), XML_ErrorString(XML_GetErrorCode(parser)));
 			LiveMessage(errorBuf);
 			MemFree(lpcBuffer);
@@ -82,6 +84,7 @@ bool AbstractXMLLoader::LoadFromFile(const char* directoryName, const char* file
 			return false;
 		}
 	} catch (XMLParseException e) {
+		DBGC(0, "[XML] ROOT Exception in %s[%d]: %s", fileNameFull, e._LINE, e.what());
 		sprintf(errorBuf, "XML Parser Exception in %s[%d]: %s", fileNameFull, e._LINE, e.what());
 		LiveMessage(errorBuf);
 		MemFree(lpcBuffer);
@@ -111,12 +114,14 @@ int XMLCALL AbstractXMLLoader::ExternalEntityHandler(XML_Parser args, const XML_
 
 	hFile = FileOpen(fileNameFull, FILE_ACCESS_READ, FALSE);
 	if (!hFile) {
+		DBGC(0, "[XML] External entity FileOpen failed: %s", fileNameFull);
 		LiveMessage("File specified in external entity can't be opened!");
 		return XML_STATUS_ERROR;
 	}
 	uiFSize = FileGetSize(hFile);
 	lpcBuffer = (CHAR8*)MemAlloc(uiFSize + 1);
 	if (!FileRead(hFile, lpcBuffer, uiFSize, &uiBytesRead)) {
+		DBGC(0, "[XML] External entity FileRead failed: %s", fileNameFull);
 		LiveMessage("File specified in external entity couldn't be read!");
 		MemFree(lpcBuffer);
 		return XML_STATUS_ERROR;
@@ -126,24 +131,30 @@ int XMLCALL AbstractXMLLoader::ExternalEntityHandler(XML_Parser args, const XML_
 	
 	XML_Parser extParser = XML_ExternalEntityParserCreate(*eArgs->pParser, context, NULL);
 	ParseData* data = (ParseData*)XML_GetUserData(*eArgs->pParser);
+	XML_Parser* savedParser = data->pParser;
 	data->pParser = &extParser;
 	try {
 		if (!XML_Parse(extParser, lpcBuffer, uiFSize, TRUE)) {
+			DBGC(0, "[XML] External entity parse error in %s[%d]: %s (code=%d)", systemId, XML_GetCurrentLineNumber(extParser), XML_ErrorString(XML_GetErrorCode(extParser)), (int)XML_GetErrorCode(extParser));
 			CHAR8 errorBuf[512];
 			sprintf(errorBuf, "XML Parser Error in external entity %s[%d]: %s", systemId, XML_GetCurrentLineNumber(extParser), XML_ErrorString(XML_GetErrorCode(extParser)));
 			LiveMessage(errorBuf);
 			MemFree(lpcBuffer);
+			data->pParser = savedParser;
+			XML_ParserFree(extParser);
 			return XML_STATUS_ERROR;
 		}
 	} catch (XMLParseException e) {
+		DBGC(0, "[XML] External entity exception in %s[%d]: %s", systemId, e._LINE, e.what());
 		CHAR8 errorBuf[512];
 		sprintf(errorBuf, "XML Parser Exception in external entity %s[%d]: %s", systemId, e._LINE, e.what());
 		LiveMessage(errorBuf);
+		data->pParser = savedParser;
 		XML_ParserFree(extParser);
 		MemFree(lpcBuffer);
 		return XML_STATUS_ERROR;
 	}
-	data->pParser = eArgs->pParser;
+	data->pParser = savedParser;
 	XML_ParserFree(extParser);
 	MemFree(lpcBuffer);
 	return XML_STATUS_OK;

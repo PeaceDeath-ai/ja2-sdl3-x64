@@ -180,7 +180,7 @@ DDBltFastSurface ( LPDIRECTDRAWSURFACE2 pDestSurface, UINT32 uiX, UINT32 uiY,
 	DestRect.right = uiX + ( pSrcRect->right - pSrcRect->left );
 	DestRect.bottom = uiY + ( pSrcRect->bottom - pSrcRect->top );
 
-	BltDDSurfaceUsingSoftware( pDestSurface, &DestRect, pSrcSurface, pSrcRect, uiTrans, NULL );
+	BltFastDDSurfaceUsingSoftware( pDestSurface, uiX, uiY, pSrcSurface, pSrcRect, uiTrans );
 }
 
 void
@@ -369,12 +369,27 @@ HRESULT BltDDSurfaceUsingSoftware( LPDIRECTDRAWSURFACE2 pDestSurface, LPRECT pDe
 	{
 		if (pSrcBuf != NULL)
 		{
-			Blt16BPPTo16BPP( (UINT16 *)pDestBuf, uiDestPitchBYTES,
-						(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
-						pDestRect->left , pDestRect->top,
-						pSrcRect->left , pSrcRect->top,
-						( pSrcRect->right - pSrcRect->left ),
-						( pSrcRect->bottom - pSrcRect->top ) );
+			UINT32 uiSrcW = (UINT32)( pSrcRect->right - pSrcRect->left );
+			UINT32 uiSrcH = (UINT32)( pSrcRect->bottom - pSrcRect->top );
+			UINT32 uiDestW = (UINT32)( pDestRect->right - pDestRect->left );
+			UINT32 uiDestH = (UINT32)( pDestRect->bottom - pDestRect->top );
+
+			if ( ( uiSrcW != uiDestW ) || ( uiSrcH != uiDestH ) )
+			{
+				Blt16BPPTo16BPPStretch( (UINT16 *)pDestBuf, uiDestPitchBYTES,
+							(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
+							pDestRect->left , pDestRect->top,
+							pSrcRect->left , pSrcRect->top,
+							uiSrcW, uiSrcH, uiDestW, uiDestH, 0xFFFF );
+			}
+			else
+			{
+				Blt16BPPTo16BPP( (UINT16 *)pDestBuf, uiDestPitchBYTES,
+							(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
+							pDestRect->left , pDestRect->top,
+							pSrcRect->left , pSrcRect->top,
+							uiSrcW, uiSrcH );
+			}
 		}
 	}
 	else if ((pSrcSurface != nullptr) && (pSrcRect != nullptr) && (pDestRect != nullptr) && (uiFlags & DDBLT_KEYSRC ))
@@ -383,12 +398,27 @@ HRESULT BltDDSurfaceUsingSoftware( LPDIRECTDRAWSURFACE2 pDestSurface, LPRECT pDe
 		{
 			UINT16 us16BPPColorKey = sSrc->fHasSrcKey ? (UINT16)sSrc->ddckSrcBlt.dwColorSpaceLowValue : 0;
 
-			Blt16BPPTo16BPPTrans( (UINT16 *)pDestBuf, uiDestPitchBYTES,
-						(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
-						pDestRect->left , pDestRect->top,
-						pSrcRect->left , pSrcRect->top,
-						( pSrcRect->right - pSrcRect->left ),
-						( pSrcRect->bottom - pSrcRect->top ), us16BPPColorKey );
+			UINT32 uiSrcW = (UINT32)( pSrcRect->right - pSrcRect->left );
+			UINT32 uiSrcH = (UINT32)( pSrcRect->bottom - pSrcRect->top );
+			UINT32 uiDestW = (UINT32)( pDestRect->right - pDestRect->left );
+			UINT32 uiDestH = (UINT32)( pDestRect->bottom - pDestRect->top );
+
+			if ( ( uiSrcW != uiDestW ) || ( uiSrcH != uiDestH ) )
+			{
+				Blt16BPPTo16BPPStretch( (UINT16 *)pDestBuf, uiDestPitchBYTES,
+							(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
+							pDestRect->left , pDestRect->top,
+							pSrcRect->left , pSrcRect->top,
+							uiSrcW, uiSrcH, uiDestW, uiDestH, us16BPPColorKey );
+			}
+			else
+			{
+				Blt16BPPTo16BPPTrans( (UINT16 *)pDestBuf, uiDestPitchBYTES,
+							(UINT16 *)pSrcBuf, uiSrcPitchBYTES,
+							pDestRect->left , pDestRect->top,
+							pSrcRect->left , pSrcRect->top,
+							uiSrcW, uiSrcH, us16BPPColorKey );
+			}
 		}
 	}
 

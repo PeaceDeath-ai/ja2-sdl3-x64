@@ -20,6 +20,7 @@
 
 
 #include <wchar.h>			// for wide-character strings
+#include <cstdint>			// for uintptr_t (x64 pointer-capable handle types)
 
 // *** SIR-TECH TYPE DEFINITIONS ***
 
@@ -59,7 +60,7 @@ typedef void *			PTR;
 typedef unsigned short	HNDL;
 typedef UINT8			BYTE;
 typedef CHAR8			STRING512[512];
-typedef UINT32			HWFILE;
+typedef uintptr_t		HWFILE;
 
 #define SGPFILENAME_LEN 100
 typedef CHAR8 SGPFILENAME[SGPFILENAME_LEN];	

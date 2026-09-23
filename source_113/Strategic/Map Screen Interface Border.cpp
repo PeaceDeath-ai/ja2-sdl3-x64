@@ -176,7 +176,7 @@ void RenderMapBorder( void )
 	
 	BltVideoObject( guiSAVEBUFFER, hHandle, 0, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, VO_BLT_SRCTRANSPARENCY, NULL );
 
-	RestoreExternBackgroundRect(UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, SCREEN_WIDTH, SCREEN_HEIGHT - 121);
+	RestoreExternBackgroundRect(UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, UI_MAP.BorderRegion.width, UI_MAP.BorderRegion.height);
 
 	// show the level marker
 	DisplayCurrentLevelMarker( );

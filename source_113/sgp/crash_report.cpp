@@ -116,9 +116,15 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 	char line[192];
 	auto emit = [&](int n) { DWORD w; WriteFile(h, line, n, &w, NULL); };
 
+	#ifdef _WIN64
+	emit(wsprintfA(line,
+		"\r\n*** CRASH  code=%08lX  rip=%016I64X  rsp=%016I64X  rbp=%016I64X ***\r\n",
+		r.ExceptionCode, c.Rip, c.Rsp, c.Rbp));
+#else
 	emit(wsprintfA(line,
 		"\r\n*** CRASH  code=%08lX  eip=%08lX  esp=%08lX  ebp=%08lX ***\r\n",
 		r.ExceptionCode, c.Eip, c.Esp, c.Ebp));
+#endif
 	// UTC, so a report stays unambiguous once it leaves the machine that wrote it.
 	SYSTEMTIME t;
 	GetSystemTime(&t);
@@ -164,10 +170,17 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 		}
 	}
 	if (r.ExceptionCode == EXCEPTION_ACCESS_VIOLATION && r.NumberParameters >= 2)
+#ifdef _WIN64
+		emit(wsprintfA(line, "  access violation: %s %016I64X\r\n",
+			r.ExceptionInformation[0] == 1 ? "write to " :
+			r.ExceptionInformation[0] == 8 ? "execute at" : "read from",
+			(ULONG_PTR)r.ExceptionInformation[1]));
+#else
 		emit(wsprintfA(line, "  access violation: %s %08lX\r\n",
 			r.ExceptionInformation[0] == 1 ? "write to " :
 			r.ExceptionInformation[0] == 8 ? "execute at" : "read from",
 			(DWORD)r.ExceptionInformation[1]));
+#endif
 
 	// Where the loader actually put each image. Our executables are /DYNAMICBASE,
 	// so a runtime address matches neither the preferred base recorded in the PDB
@@ -181,11 +194,15 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 	for (LIST_ENTRY* e = head->Flink; e != head && ++seen <= 128; e = e->Flink) {
 		LDR_DATA_TABLE_ENTRY* m =
 			CONTAINING_RECORD(e, LDR_DATA_TABLE_ENTRY, InMemoryOrderLinks);
+		#ifdef _WIN64
+		uintptr_t base = (uintptr_t)m->DllBase;
+	#else
 		DWORD base = (DWORD)(DWORD_PTR)m->DllBase;
+	#endif
 		IMAGE_DOS_HEADER* dos = (IMAGE_DOS_HEADER*)base;
 		if (!base || dos->e_magic != IMAGE_DOS_SIGNATURE)
 			continue;
-		IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*)(base + dos->e_lfanew);
+		IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*)(base + (size_t)dos->e_lfanew);
 		if (nt->Signature != IMAGE_NT_SIGNATURE)
 			continue;
 		// File name only, never the directory: a full path carries the player's
@@ -208,12 +225,32 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 		int nameChars = fullChars - start + 1;
 		lstrcpynW(modname, full + start,
 			nameChars < ARRAYSIZE(modname) ? nameChars : ARRAYSIZE(modname));
+		#ifdef _WIN64
+		emit(wsprintfA(line, "    %016I64X %08lX %S\r\n", base,
+			nt->OptionalHeader.SizeOfImage, modname));
+	#else
 		emit(wsprintfA(line, "    %08lX %08lX %S\r\n", base,
 			nt->OptionalHeader.SizeOfImage, modname));
+	#endif
 	}
 
-	// Committed stack bounds from the TEB, so a bad ebp can't fault our reads.
+	// Committed stack bounds from the TEB, so a bad rbp/ebp can't fault our reads.
 	NT_TIB* tib = (NT_TIB*)NtCurrentTeb();
+#ifdef _WIN64
+	emit(wsprintfA(line, "  [0] %016I64X\r\n", c.Rip)); // exact crash site
+	uintptr_t rbp = c.Rbp;
+	for (int i = 1; i < 64; ++i) {
+		if (rbp < (uintptr_t)tib->StackLimit || rbp + 16 > (uintptr_t)tib->StackBase || (rbp & 15)) break;
+		uintptr_t ret  = *(uintptr_t*)(rbp + 8);
+		uintptr_t next = *(uintptr_t*)rbp;
+		// Print every return address, not just our own module's: a fault inside
+		// ddraw/fmod/bink is exactly the case worth seeing, and the module table
+		// above already tells the reader which addresses land in real code.
+		emit(wsprintfA(line, "  [%d] %016I64X\r\n", i, ret));
+		if (next <= rbp) break; // frames must climb the stack
+		rbp = next;
+	}
+#else
 	DWORD stkLo = (DWORD)(DWORD_PTR)tib->StackLimit;
 	DWORD stkHi = (DWORD)(DWORD_PTR)tib->StackBase;
 
@@ -230,6 +267,7 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 		if (next <= ebp) break; // frames must climb the stack
 		ebp = next;
 	}
+#endif
 	FlushFileBuffers(h);
 	CloseHandle(h);
 
@@ -248,9 +286,15 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 			L"Jagged Alliance 2 1.13 hit an assertion failure at line %lu.",
 			(DWORD)r.ExceptionInformation[0]);
 	else
+#ifdef _WIN64
+		wsprintfW(headline,
+			L"Jagged Alliance 2 1.13 crashed: exception %08lX at %016I64X.",
+			r.ExceptionCode, (ULONG_PTR)fault);
+#else
 		wsprintfW(headline,
 			L"Jagged Alliance 2 1.13 crashed: exception %08lX at %08lX.",
 			r.ExceptionCode, (DWORD)(DWORD_PTR)fault);
+#endif
 	wsprintfW(s_crashMessage,
 		L"%s\r\n\r\n"
 		L"A crash report was written to\r\n\r\n    %s\\%S\r\n\r\n"

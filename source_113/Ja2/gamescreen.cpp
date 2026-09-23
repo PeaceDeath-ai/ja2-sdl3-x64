@@ -802,7 +802,9 @@ UINT32	MainGameScreenHandle(void)
 	// Handle Scroll Of World
 	ScrollWorld( );
 
-	//SetRenderFlags( RENDER_FLAG_FULL );
+	// Modern x64 full-rate rendering: update the tactical world every frame
+	// at monitor refresh rate. Eliminates Pentium-era partial dirty-rect lag.
+	SetRenderFlags( RENDER_FLAG_FULL );
 
 	RenderWorld( );
 

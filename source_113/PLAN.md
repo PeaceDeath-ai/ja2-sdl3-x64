@@ -293,6 +293,32 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   (game=(683,341) над New Game), клики приходят с верными координатами и нажимают кнопки:
   «Options» game=(683,465) -> экран `15->18`; «Credits» game=(683,502) -> экран `15->24`.
   Увода в (0,0) нет. НЕ ПРОВЕРЕНО вручную (нет возможности запустить игру).
+- [STRETCH-ФИКС (2026-09-23)] Добавлен `Blt16BPPTo16BPPStretch` (`sgp/vobject_blitters.cpp:1896-1967`,
+  объявление `vobject_blitters.h:118`) — nearest-neighbour + color key + клиппинг. `BltDDSurfaceUsingSoftware`
+  (`sgp/DirectDraw Calls.cpp`, ветки `DDBLT_WAIT` и `DDBLT_KEYSRC`) вызывает её при несовпадении размеров
+  src/dest (`usTrans=0xFFFF` для ветки без прозрачности, `us16BPPColorKey` для `DDBLT_KEYSRC`).
+  Сборка 49/50, 0 ошибок/предупреждений, EXE обновлён. НЕ МЕНЯТЬ без нужды.
+- [АКТИВНО: пустой диалог сложности (2026-09-23)] На экране Game Init Options («Старт») диалог
+  подтверждения сложности пустой (нет текста); после «Нет» остаётся артефакт. **Ключевая находка:**
+  `BltDDSurfaceUsingSoftware` (`DirectDraw Calls.cpp:349-426`) обрабатывает только `DDBLT_COLORFILL`
+  (0x400), `uiFlags==DDBLT_WAIT` (0x01000000) и `uiFlags & DDBLT_KEYSRC` (0x8000 — кастомный ddraw.h).
+  Но `DDBltFastSurface` (`DirectDraw Calls.cpp:169-184`) вызывает её с `DDBLTFAST_NOCOLORKEY` (0) или
+  `DDBLTFAST_SRCCOLORKEY` (1) — **ни одна ветка не выполняется → FAST-блитты молча ничего не делают**.
+  Путь рендера MessageBox целиком идёт через FAST-ветку: `RenderMercPopUpBoxFromIndex`
+  (`Utils/MercTextBox.cpp:207-253`) → `BltVideoSurface(VS_BLT_FAST[|VS_BLT_USECOLORKEY])` →
+  `BltVideoSurfaceToVideoSurface` (`sgp/vsurface.cpp:1869`) → `BltVSurfaceUsingDD` (`vsurface.cpp:2329`,
+  FAST-ветка: uiDDFlags=0/1) → `DDBltFastSurface` → `BltDDSurfaceUsingSoftware`. Флаги: `VS_BLT_FAST=0x4`,
+  `VS_BLT_USECOLORKEY=0x2` (`vsurface.h:28-37`); `DDBLTFAST_NOCOLORKEY=0`, `DDBLTFAST_SRCCOLORKEY=1`
+  (`ddraw.h:2023,2051,2110,2126-2127`). **Следующий шаг:** добавить в `BltDDSurfaceUsingSoftware` ветку
+  для флагов 0/1 (`Blt16BPPTo16BPP` / `Blt16BPPTo16BPPTrans` с color key, клиппинг по dest), пересобрать,
+  проверить диалог. Полный снапшот состояния — в банке памяти (сущность
+  `Checkpoint_2026-09-23_EmptyDifficultyDialog`).
+- [СКРИНШОТЫ ИЗ ЧАТА (2026-09-23)] Извлечены из `C:\Users\eugen\.local\share\opencode\opencode.db`
+  (таблица `part`, колонка `data` — JSON `type='file'`, `url='data:image/png;base64,...'`) скриптом
+  `C:\Users\eugen\AppData\Local\Temp\opencode\extract_screenshots.py`. 15 PNG в
+  `C:\Users\eugen\AppData\Local\Temp\opencode\shots\` (shot_00..shot_14, по времени DESC; последний
+  `shot_00_1790151192745.png`, 798098 байт). Какой из них = пустой диалог сложности — НЕ ОПРЕДЕЛЕНО,
+  нужен анализ GeminiVision.
 
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 

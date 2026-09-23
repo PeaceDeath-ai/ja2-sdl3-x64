@@ -125,7 +125,7 @@ typedef struct
 
 namespace SurfaceData
 {
-	typedef unsigned long tID;
+	typedef uintptr_t tID;
 	BYTE*	SetApplicationData(BYTE* data);
 	void	ReleaseApplicationData(BYTE* data);
 

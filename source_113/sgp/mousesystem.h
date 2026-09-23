@@ -49,7 +49,7 @@ typedef struct _MOUSE_REGION {
 	UINT16						Cursor;					// Cursor to use when mouse in this region (see flags)
 	MOUSE_CALLBACK				MovementCallback;		// Pointer to callback function if movement occured in this region
 	MOUSE_CALLBACK				ButtonCallback;			// Pointer to callback function if button action occured in this region
-	INT32									UserData[4];	// User Data, can be set to anything!
+	uintptr_t								UserData[4];	// User Data, can be set to anything!
 	
 	//Fast help vars.
 	INT16					FastHelpTimer;		// Countdown timer for FastHelp text
@@ -227,8 +227,8 @@ void MSYS_RemoveRegion(MOUSE_REGION *region);
 void MSYS_EnableRegion(MOUSE_REGION *region);
 void MSYS_DisableRegion(MOUSE_REGION *region);
 void MSYS_ChangeRegionPriority(MOUSE_REGION *region,INT8 priority);
-void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,INT32 userdata);
-INT32 MSYS_GetRegionUserData(MOUSE_REGION *region,INT32 index);
+void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,uintptr_t userdata);
+uintptr_t MSYS_GetRegionUserData(MOUSE_REGION *region,INT32 index);
 
 INT32 MSYS_GrabMouse(MOUSE_REGION *region);
 void MSYS_ReleaseMouse(MOUSE_REGION *region);

@@ -99,8 +99,8 @@ typedef struct
 	INT32		iFaceIndex;
 	INT32		iTimeStamp;
 	UINT32	uiSpecialEventFlag;
-	UINT32	uiSpecialEventData;
-	UINT32	uiSpecialEventData2;
+	uintptr_t uiSpecialEventData;
+	uintptr_t uiSpecialEventData2;
 	UINT32	uiSpecialEventData3;
 	UINT32	uiSpecialEventData4;
 	BOOLEAN	fFromSoldier;
@@ -1482,7 +1482,7 @@ BOOLEAN DelayedTacticalCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteN
 }
 
 
-BOOLEAN TacticalCharacterDialogueWithSpecialEvent( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2 )
+BOOLEAN TacticalCharacterDialogueWithSpecialEvent( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum, UINT32 uiFlag, uintptr_t uiData1, uintptr_t uiData2 )
 {
 	if ( pSoldier->ubProfile == NO_PROFILE )
 	{
@@ -1504,7 +1504,7 @@ BOOLEAN TacticalCharacterDialogueWithSpecialEvent( SOLDIERTYPE *pSoldier, UINT16
 	return( CharacterDialogueWithSpecialEvent( pSoldier->ubProfile, usQuoteNum, pSoldier->iFaceIndex, DIALOGUE_TACTICAL_UI, TRUE, FALSE, uiFlag, uiData1, uiData2 ) );
 }
 
-BOOLEAN TacticalCharacterDialogueWithSpecialEventEx( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2, UINT32 uiData3 )
+BOOLEAN TacticalCharacterDialogueWithSpecialEventEx( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum, UINT32 uiFlag, uintptr_t uiData1, uintptr_t uiData2, UINT32 uiData3 )
 {
 	if ( pSoldier->ubProfile == NO_PROFILE )
 	{
@@ -1843,7 +1843,7 @@ BOOLEAN CharacterDialogueWithSpecialEvent( UINT8 ubCharacterNum, UINT16 usQuoteN
 	return( TRUE );
 }
 
-BOOLEAN CharacterDialogueWithSpecialEventEx( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2, UINT32 uiData3 )
+BOOLEAN CharacterDialogueWithSpecialEventEx( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, uintptr_t uiData1, uintptr_t uiData2, UINT32 uiData3 )
 {
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.ubCharacterNum = ubCharacterNum;
@@ -1953,7 +1953,7 @@ BOOLEAN SnitchCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 
 }
 
 
-BOOLEAN SpecialCharacterDialogueEvent( UINT32 uiSpecialEventFlag, UINT32 uiSpecialEventData1, UINT32 uiSpecialEventData2, UINT32 uiSpecialEventData3, INT32 iFaceIndex, UINT8 bUIHandlerID )
+BOOLEAN SpecialCharacterDialogueEvent( UINT32 uiSpecialEventFlag, uintptr_t uiSpecialEventData1, uintptr_t uiSpecialEventData2, UINT32 uiSpecialEventData3, INT32 iFaceIndex, UINT8 bUIHandlerID )
 {
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.uiSpecialEventFlag	= uiSpecialEventFlag;

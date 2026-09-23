@@ -100,6 +100,8 @@ BOOLEAN InitializeGame(void)
 {
 	UINT32				uiIndex;
 
+	DBGC(0, "[INIT-GAME] enter");
+
 	giStartingMemValue = MemGetFree( );
 
 	is_networked = FALSE;
@@ -114,6 +116,8 @@ BOOLEAN InitializeGame(void)
 	// Now turn on the ones we are interested in watching
 	RegisterJA2DebugTopic( TOPIC_JA2OPPLIST, "Reg" );
 	RegisterJA2DebugTopic( TOPIC_JA2INTERRUPT, "Reg" );
+
+	DBGC(0, "[INIT-GAME] topics OK");
 
 	// Snap: Read options from an INI file in the default of custom Data directory
 	// Moved this up because some settings are used during other inits
@@ -141,21 +145,29 @@ BOOLEAN InitializeGame(void)
 	// Load rebel command settings
 	LoadRebelCommandSettings();
 
+	DBGC(0, "[INIT-GAME] ini options OK");
+
 #ifdef JA2UB
 	LoadGameUBOptions(); // JA25 UB
 #endif
 
 	InitSightRange(); //lal
 
+	DBGC(0, "[INIT-GAME] options OK");
+
 	// Initlaize mouse subsystems
 	MSYS_Init( );
 	InitButtonSystem();
 	InitCursors( );
 
+	DBGC(0, "[INIT-GAME] cursors OK");
+
 	SetFastForwardPeriod(gGameExternalOptions.iFastForwardPeriod);
 	SetFastForwardKey(gGameExternalOptions.iFastForwardKey);
 	SetNotifyFrequencyKey(gGameExternalOptions.iNotifyFrequency);
 	SetClockSpeedPercent(gGameExternalOptions.fClockSpeedPercent);
+
+	DBGC(0, "[INIT-GAME] clock settings OK");
 
 	// Init Fonts
 	if ( !InitializeFonts( ) )
@@ -165,11 +177,19 @@ BOOLEAN InitializeGame(void)
 		return( ERROR_SCREEN );
 	}
 
+	DBGC(0, "[INIT-GAME] fonts OK");
+
+	DBGC(0, "[INIT-GAME] fonts OK, tactical save...");
+
 	//Deletes all the Temp files in the Maps\Temp directory
 	InitTacticalSave( TRUE );
 
+	DBGC(0, "[INIT-GAME] tactical save OK, video objects...");
+
 	// Initialize system video objects (save buffer, extra buffer) before screens
 	InitializeGameVideoObjects( );
+
+	DBGC(0, "[INIT-GAME] video objects OK, screens...");
 
 	// Initialize Game Screens.
 	for (uiIndex = 0; uiIndex < MAX_SCREENS; uiIndex++)
@@ -489,10 +509,12 @@ void GameLoop(void)
 	if( gfSkipFrame )
 		gfSkipFrame = FALSE;
 	else
-		// end rain
-
-		//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: refresh screen");
+	{
+		extern BOOLEAN gfForceFullScreenRefresh;
+		// Force full screen refresh on every frame under modern SDL3
+		gfForceFullScreenRefresh = TRUE;
 		RefreshScreen( NULL );
+	}
 
 	guiGameCycleCounter++;
 

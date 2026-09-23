@@ -216,6 +216,7 @@ static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
 static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
 static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
 static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
+static SDL_Texture    *g_pSDL3BackdropTexture = NULL;
 static SDL_Texture    *g_pSDL3BridgeCursorTex = NULL;
 BOOLEAN                gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
@@ -555,7 +556,7 @@ static BOOLEAN SDL3BridgeInit(void)
 {
 	SDL_PixelFormat fmt;
 
-	if (SDL_Init(SDL_INIT_VIDEO) == FALSE)
+	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) == FALSE)
 	{
 		DBGC(0, "[SDL] bridge SDL_Init failed: %s", SDL_GetError());
 		return FALSE;
@@ -652,6 +653,22 @@ static BOOLEAN SDL3BridgeInit(void)
 	// dark gradient as fallback). It fill the monitor behind the centered 16:9 square.
 	SDL3BridgeLoadBackdrop();
 
+	// Additionally load BACKDROP.bmp directly into a dedicated texture stretched over the
+	// whole window client area by SDL3BridgePresent() (client-size, not monitor-size).
+	{
+		SDL_Surface *pBmp = SDL_LoadBMP("BACKDROP.bmp");
+		if (pBmp != NULL)
+		{
+			g_pSDL3BackdropTexture = SDL_CreateTextureFromSurface(g_pSDL3BridgeRenderer, pBmp);
+			SDL_DestroySurface(pBmp);
+			if (g_pSDL3BackdropTexture != NULL)
+			{
+				SDL_SetTextureScaleMode(g_pSDL3BackdropTexture, SDL_SCALEMODE_LINEAR);
+				DBGC(0, "[SDL] loaded BACKDROP.bmp successfully");
+			}
+		}
+	}
+
 	// Game buffers are 16bpp; choose exact SDL pixel format from the DD masks that
 	// GetRGBDistribution() already filled in (RGB565=0xf800/0x07e0/0x001f).
 	fmt = SDL_GetPixelFormatForMasks(PIXEL_DEPTH, gusRedMask, gusGreenMask, gusBlueMask, 0);
@@ -690,8 +707,7 @@ static void SDL3BridgePresent(void)
 	if (!gfSDL3BridgeActive)
 		return;
 
-	// In bridge mode, FrameBuffer contains the fully composed game frame (menus, buttons,
-	// tactical map, tactical UI, overlays). Upload directly from FrameBuffer.
+	// In bridge mode, FrameBuffer is the authoritative source for the rendered scene
 	pSurface = (BYTE *)LockFrameBuffer(&uiPitch);
 	if (pSurface == NULL)
 		pSurface = (BYTE *)LockBackBuffer(&uiPitch);
@@ -713,10 +729,31 @@ static void SDL3BridgePresent(void)
 	DstRect.w = (FLOAT)iViewW;
 	DstRect.h = (FLOAT)iViewH;
 
-	if (g_pSDL3BridgeBackdrop != NULL && (iOffX > 0 || iOffY > 0))
+	// Backdrop destination: real window client size (fallback to monitor size if invalid).
 	{
-		SDL_FRect bgDst = { 0, 0, (FLOAT)g_iSDL3BridgeMonitorW, (FLOAT)g_iSDL3BridgeMonitorH };
-		SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeBackdrop, NULL, &bgDst);
+		float winW = (FLOAT)g_iSDL3BridgeMonitorW;
+		float winH = (FLOAT)g_iSDL3BridgeMonitorH;
+		RECT rcClient;
+		if ((ghWindow != NULL) && GetClientRect(ghWindow, &rcClient))
+		{
+			const FLOAT fClientW = (FLOAT)(rcClient.right - rcClient.left);
+			const FLOAT fClientH = (FLOAT)(rcClient.bottom - rcClient.top);
+			if (fClientW > 0.0f && fClientH > 0.0f)
+			{
+				winW = fClientW;
+				winH = fClientH;
+			}
+		}
+
+		SDL_FRect bgDst = { 0.0f, 0.0f, winW, winH };
+		if (g_pSDL3BackdropTexture != NULL)
+		{
+			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BackdropTexture, NULL, &bgDst);
+		}
+		else if (g_pSDL3BridgeBackdrop != NULL)
+		{
+			SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeBackdrop, NULL, &bgDst);
+		}
 	}
 
 	SDL_RenderTexture(g_pSDL3BridgeRenderer, g_pSDL3BridgeTexture, NULL, &DstRect);
@@ -744,6 +781,7 @@ static void SDL3BridgeShutdown(void)
 	if (!gfSDL3BridgeActive)
 		return;
 	if (g_pSDL3BridgeTexture != NULL)  { SDL_DestroyTexture(g_pSDL3BridgeTexture);  g_pSDL3BridgeTexture  = NULL; }
+	if (g_pSDL3BackdropTexture != NULL) { SDL_DestroyTexture(g_pSDL3BackdropTexture); g_pSDL3BackdropTexture = NULL; }
 	if (g_pSDL3BridgeBackdrop != NULL) { SDL_DestroyTexture(g_pSDL3BridgeBackdrop); g_pSDL3BridgeBackdrop = NULL; }
 	if (g_pSDL3BridgeBackdropBlt != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
 	if (g_pSDL3BridgeBackdropSrf != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
@@ -876,14 +914,8 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 
 	memset( gpFrameData, 0, sizeof( gpFrameData ) );
 
-
 	ghWindow = hWindow;
 
-	//
-	// Display our full screen window
-	//
-
-	//	ShowCursor(FALSE);
 	ShowWindow(hWindow, usCommandShow);
 	UpdateWindow(hWindow);
 	SetFocus(hWindow);
@@ -2572,7 +2604,7 @@ void RefreshScreen(void *DummyVariable)
 	//
 	///////////////////////////////////////////////////////////////////////////////////////////////
 
-	if (fShowMouse == TRUE )
+	if ( fShowMouse == TRUE && !gfSDL3BridgeActive )
 	{
 		//
 		// Step (1) - Save mouse background
@@ -3212,6 +3244,8 @@ BOOLEAN GetRGBDistribution(void)
 	gusRedMask	= (UINT16) SurfaceDescription.ddpfPixelFormat.dwRBitMask;
 	gusGreenMask = (UINT16) SurfaceDescription.ddpfPixelFormat.dwGBitMask;
 	gusBlueMask	= (UINT16) SurfaceDescription.ddpfPixelFormat.dwBBitMask;
+
+	DBGC(0, "[VID] GetRGBDistribution: R=0x%04X G=0x%04X B=0x%04X", (UINT)gusRedMask, (UINT)gusGreenMask, (UINT)gusBlueMask);
 
 	if (!gusRedMask)
 	{

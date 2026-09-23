@@ -1,4 +1,4 @@
-///////////////////////////
+﻿///////////////////////////
 // C file include here
 #include "Render Z.h"
 ///////////////////////////
@@ -4796,6 +4796,289 @@ void InvalidateWorldRedundency( )
 
 #define	Z_STRIP_DELTA_Y  ( Z_SUBLAYERS * 10 )
 
+// Shared C implementation of the ETRLE Z-strip blitters. Handles top/left clipping,
+// transparent runs, per-pixel Z testing with optional "obscure" dithered Z-fill,
+// shadow pixels (254) and optional second ETRLE alpha stream.
+static void BltZStripCore( UINT8 *SrcPtr, UINT8 *DestPtr, UINT8 *ZPtr, UINT8 *AlphaPtr,
+						   UINT16 *p16BPPPalette, BOOLEAN fAlpha, INT32 TopSkip, INT32 LeftSkip,
+						   INT32 BlitLength, INT32 BlitHeight, UINT32 LineSkip,
+						   UINT16 usZStartLevel, UINT16 usZStartIndex, UINT16 usZStartCols,
+						   INT8 *pZArray, INT32 iZDelta,
+						   BOOLEAN fShadows, BOOLEAN fIgnoreShadows, BOOLEAN fObscure,
+						   BOOLEAN fZWriteWhenEqual, UINT32 *puiLineFlag )
+{
+	// Skip the lines clipped at the top
+	while ( TopSkip-- > 0 )
+	{
+		for (;;)
+		{
+			UINT8 ubCmd = *SrcPtr++;
+			if ( fAlpha ) AlphaPtr++;
+			if ( ubCmd & 0x80 ) continue;
+			if ( ubCmd == 0 ) break;
+			SrcPtr += ubCmd;
+			if ( fAlpha ) AlphaPtr += ubCmd;
+		}
+		if ( fObscure && puiLineFlag ) *puiLineFlag ^= 1;
+	}
+
+	UINT16 usZLevel = usZStartLevel;
+	UINT16 usZIndex = usZStartIndex;
+	UINT16 usZColsToGo = usZStartCols;
+	UINT32 uiLineFlag = ( puiLineFlag ) ? *puiLineFlag : 0;
+
+	for ( INT32 iLine = 0; iLine < BlitHeight; iLine++ )
+	{
+		// Skip the pixels hanging outside the left boundary
+		INT32 iLeft = LeftSkip;
+		INT32 iPendingTrans = 0;
+		INT32 iPendingNon = 0;
+
+		while ( iLeft > 0 )
+		{
+			UINT8 ubCmd = *SrcPtr++;
+			if ( fAlpha ) AlphaPtr++;
+			if ( ubCmd & 0x80 )
+			{
+				INT32 iCnt = ubCmd & 0x7f;
+				if ( iCnt >= iLeft )
+				{
+					iPendingTrans = iCnt - iLeft;
+					iLeft = 0;
+				}
+				else
+					iLeft -= iCnt;
+			}
+			else if ( ubCmd == 0 )
+				break;
+			else
+			{
+				INT32 iCnt = ubCmd;
+				if ( iCnt >= iLeft )
+				{
+					SrcPtr += iLeft;
+					if ( fAlpha ) AlphaPtr += iLeft;
+					iPendingNon = iCnt - iLeft;
+					iLeft = 0;
+				}
+				else
+				{
+					SrcPtr += iCnt;
+					if ( fAlpha ) AlphaPtr += iCnt;
+					iLeft -= iCnt;
+				}
+			}
+		}
+
+		INT32 LSCount = BlitLength;
+
+		// Continue a partial run left over from the clipping pass
+		if ( iPendingTrans > 0 )
+		{
+			INT32 iCnt = iPendingTrans;
+			while ( iCnt > 0 && LSCount > 0 )
+			{
+				DestPtr += 2;
+				ZPtr += 2;
+				if ( --usZColsToGo == 0 )
+				{
+					INT8 bDir = pZArray[usZIndex];
+					usZIndex = (UINT16)( usZIndex + 1 );
+					if ( bDir < 0 ) usZLevel -= (UINT16)iZDelta;
+					else if ( bDir > 0 ) usZLevel += (UINT16)iZDelta;
+					usZColsToGo = 20;
+				}
+				iCnt--;
+				if ( --LSCount == 0 ) iCnt = 0;
+			}
+		}
+
+		if ( iPendingNon > 0 )
+		{
+			INT32 iCnt = iPendingNon;
+			while ( iCnt > 0 && LSCount > 0 )
+			{
+				// non-transparent pixel
+				if ( ( fZWriteWhenEqual ) ? ( *(UINT16 *)ZPtr <= usZLevel ) : ( *(UINT16 *)ZPtr < usZLevel ) )
+				{
+					UINT8 ubPixel = *SrcPtr++;
+					UINT8 ubAlpha = fAlpha ? *AlphaPtr++ : 0;
+					*(UINT16 *)ZPtr = usZLevel;
+					if ( fShadows && ubPixel == 254 )
+					{
+						if ( !fIgnoreShadows ) *(UINT16 *)DestPtr = ShadeTable[*(UINT16 *)DestPtr];
+					}
+					else if ( fAlpha )
+					{
+						*(UINT16 *)DestPtr = blendWithAlpha( p16BPPPalette[ubPixel], *(UINT16 *)DestPtr, ubAlpha );
+					}
+					else
+						*(UINT16 *)DestPtr = p16BPPPalette[ubPixel];
+				}
+				else if ( fObscure )
+				{
+					// dithered Z-fill: only every other pixel is drawn
+					if ( ( uiLineFlag & 1 ) ? ( ( (UINT_PTR)DestPtr & 2 ) != 0 ) : ( ( (UINT_PTR)DestPtr & 2 ) == 0 ) )
+					{
+						UINT8 ubPixel = *SrcPtr++;
+						UINT8 ubAlpha = fAlpha ? *AlphaPtr++ : 0;
+						*(UINT16 *)ZPtr = usZLevel;
+						if ( fShadows && ubPixel == 254 )
+						{
+							if ( !fIgnoreShadows ) *(UINT16 *)DestPtr = ShadeTable[*(UINT16 *)DestPtr];
+						}
+						else if ( fAlpha )
+						{
+							*(UINT16 *)DestPtr = blendWithAlpha( p16BPPPalette[ubPixel], *(UINT16 *)DestPtr, ubAlpha );
+						}
+						else
+							*(UINT16 *)DestPtr = p16BPPPalette[ubPixel];
+					}
+					else
+					{
+						SrcPtr++;
+						if ( fAlpha ) AlphaPtr++;
+					}
+				}
+				else
+				{
+					SrcPtr++;
+					if ( fAlpha ) AlphaPtr++;
+				}
+				DestPtr += 2;
+				ZPtr += 2;
+				if ( --usZColsToGo == 0 )
+				{
+					INT8 bDir = pZArray[usZIndex];
+					usZIndex = (UINT16)( usZIndex + 1 );
+					if ( bDir < 0 ) usZLevel -= (UINT16)iZDelta;
+					else if ( bDir > 0 ) usZLevel += (UINT16)iZDelta;
+					usZColsToGo = 20;
+				}
+				iCnt--;
+				if ( --LSCount == 0 ) iCnt = 0;
+			}
+		}
+
+		while ( LSCount > 0 )
+		{
+			UINT8 ubCmd = *SrcPtr++;
+			if ( fAlpha ) AlphaPtr++;
+			if ( ubCmd & 0x80 )
+			{
+				// transparent run
+				INT32 iCnt = ubCmd & 0x7f;
+				while ( iCnt > 0 && LSCount > 0 )
+				{
+					DestPtr += 2;
+					ZPtr += 2;
+					if ( --usZColsToGo == 0 )
+					{
+						INT8 bDir = pZArray[usZIndex];
+						usZIndex = (UINT16)( usZIndex + 1 );
+						if ( bDir < 0 ) usZLevel -= (UINT16)iZDelta;
+						else if ( bDir > 0 ) usZLevel += (UINT16)iZDelta;
+						usZColsToGo = 20;
+					}
+					iCnt--;
+					if ( --LSCount == 0 ) iCnt = 0;
+				}
+			}
+			else if ( ubCmd == 0 )
+				break;						// end of line
+			else
+			{
+				// non-transparent run
+				INT32 iCnt = ubCmd;
+				while ( iCnt > 0 && LSCount > 0 )
+				{
+					if ( ( fZWriteWhenEqual ) ? ( *(UINT16 *)ZPtr <= usZLevel ) : ( *(UINT16 *)ZPtr < usZLevel ) )
+					{
+						UINT8 ubPixel = *SrcPtr++;
+						UINT8 ubAlpha = fAlpha ? *AlphaPtr++ : 0;
+						*(UINT16 *)ZPtr = usZLevel;
+						if ( fShadows && ubPixel == 254 )
+						{
+							if ( !fIgnoreShadows ) *(UINT16 *)DestPtr = ShadeTable[*(UINT16 *)DestPtr];
+						}
+						else if ( fAlpha )
+						{
+							*(UINT16 *)DestPtr = blendWithAlpha( p16BPPPalette[ubPixel], *(UINT16 *)DestPtr, ubAlpha );
+						}
+						else
+							*(UINT16 *)DestPtr = p16BPPPalette[ubPixel];
+					}
+					else if ( fObscure )
+					{
+						// dithered Z-fill: only every other pixel is drawn
+						if ( ( uiLineFlag & 1 ) ? ( ( (UINT_PTR)DestPtr & 2 ) != 0 ) : ( ( (UINT_PTR)DestPtr & 2 ) == 0 ) )
+						{
+							UINT8 ubPixel = *SrcPtr++;
+							UINT8 ubAlpha = fAlpha ? *AlphaPtr++ : 0;
+							*(UINT16 *)ZPtr = usZLevel;
+							if ( fShadows && ubPixel == 254 )
+							{
+								if ( !fIgnoreShadows ) *(UINT16 *)DestPtr = ShadeTable[*(UINT16 *)DestPtr];
+							}
+							else if ( fAlpha )
+							{
+								*(UINT16 *)DestPtr = blendWithAlpha( p16BPPPalette[ubPixel], *(UINT16 *)DestPtr, ubAlpha );
+							}
+							else
+								*(UINT16 *)DestPtr = p16BPPPalette[ubPixel];
+						}
+						else
+						{
+							SrcPtr++;
+							if ( fAlpha ) AlphaPtr++;
+						}
+					}
+					else
+					{
+						SrcPtr++;
+						if ( fAlpha ) AlphaPtr++;
+					}
+					DestPtr += 2;
+					ZPtr += 2;
+					if ( --usZColsToGo == 0 )
+					{
+						INT8 bDir = pZArray[usZIndex];
+						usZIndex = (UINT16)( usZIndex + 1 );
+						if ( bDir < 0 ) usZLevel -= (UINT16)iZDelta;
+						else if ( bDir > 0 ) usZLevel += (UINT16)iZDelta;
+						usZColsToGo = 20;
+					}
+					iCnt--;
+					if ( --LSCount == 0 ) iCnt = 0;
+				}
+			}
+		}
+
+		// scan the rest of the line up to the EOL marker
+		if ( LSCount == 0 )
+		{
+			for (;;)
+			{
+				UINT8 ubCmd = *SrcPtr++;
+				if ( fAlpha ) AlphaPtr++;
+				if ( ubCmd == 0 ) break;
+			}
+		}
+
+		// nothing left to render
+		if ( iLine + 1 >= BlitHeight ) break;
+
+		DestPtr += LineSkip;
+		ZPtr += LineSkip;
+		usZLevel = usZStartLevel;
+		usZIndex = usZStartIndex;
+		usZColsToGo = usZStartCols;
+		if ( fObscure ) uiLineFlag ^= 1;
+	}
+
+	if ( puiLineFlag ) *puiLineFlag = uiLineFlag;
+}
+
 /**********************************************************************************************
  Blt8BPPDataTo16BPPBufferTransZIncClip
 
@@ -4871,6 +5154,8 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncClip( UINT16 *pBuffer, UINT32 uiDestPit
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	p16BPPPalette = hSrcVObject->pShadeCurrent;
+	if ( p16BPPPalette == NULL ) p16BPPPalette = hSrcVObject->p16BPPPalette;
+	if ( p16BPPPalette == NULL ) return( TRUE );	// no palette, skip gracefully
 	LineSkip=(uiDestPitchBYTES-(BlitLength*2));
 
 	if(hSrcVObject->ppZStripInfo==NULL)
@@ -4931,264 +5216,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncClip( UINT16 *pBuffer, UINT32 uiDestPit
 	usZLevel=usZStartLevel;
 	usZIndex=usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-// Skips the number of lines clipped at the top
-TopSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		TopSkipLoop
-		jz		TSEndLine
-
-		add		esi, ecx
-		jmp		TopSkipLoop
-
-TSEndLine:
-		dec		TopSkip
-		jnz		TopSkipLoop
-
-
-// Start of line loop
-
-// Skips the pixels hanging outside the left-side boundry
-LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-		mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-		mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-		or		eax, eax
-		jz		BlitLineSetup					// check for nothing to skip
-
-LeftSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-
-		or		cl, cl
-		js		LSTrans
-
-		cmp		ecx, LSCount
-		je		LSSkip2								// if equal, skip whole, and start blit with new run
-		jb		LSSkip1								// if less, skip whole thing
-
-		add		esi, LSCount					// skip partial run, jump into normal loop for rest
-		sub		ecx, LSCount
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-LSSkip2:
-		add		esi, ecx							// skip whole run, and start blit with new run
-		jmp		BlitLineSetup
-
-
-LSSkip1:
-		add		esi, ecx							// skip whole run, continue skipping
-		sub		LSCount, ecx
-		jmp		LeftSkipLoop
-
-
-LSTrans:
-		and		ecx, 07fH
-		cmp		ecx, LSCount
-		je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-		jb		LSTrans1							// if less, skip whole thing
-
-		sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-LSTrans1:
-		sub		LSCount, ecx					// skip whole run, continue skipping
-		jmp		LeftSkipLoop
-
-//-------------------------------------------------
-// setup for beginning of line
-
-BlitLineSetup:
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-
-BlitDispatch:
-
-		cmp		LSCount, 0							// Check to see if we're done blitting
-		je		RightSkipLoop
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		RSLoop2
-
-//--------------------------------
-// blitting non-transparent pixels
-
-		and		ecx, 07fH
-
-BlitNTL1:
-		mov		ax, [ebx]								// check z-level of pixel
-		cmp		ax, usZLevel
-		jae		BlitNTL2
-
-		mov		ax, usZLevel						// update z-level of pixel
-		mov		[ebx], ax
-
-		xor		eax, eax
-		mov		al, [esi]								// copy pixel
-		mov		ax, [edx+eax*2]
-		mov		[edi], ax
-
-BlitNTL2:
-		inc		esi
-		add		edi, 2
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitNTL6
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitNTL5								// dir = 0 no change
-		js		BlitNTL4								// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_STRIP_DELTA_Y
-		jmp		BlitNTL5
-
-BlitNTL4:
-		sub		dx, Z_STRIP_DELTA_Y
-
-BlitNTL5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitNTL6:
-		dec		LSCount									// decrement pixel length to blit
-		jz		RightSkipLoop						// done blitting the visible line
-
-		dec		ecx
-		jnz		BlitNTL1								// continue current run
-
-		jmp		BlitDispatch						// done current run, go for another
-
-
-//----------------------------
-// skipping transparent pixels
-
-BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-BlitTrans2:
-
-		add		edi, 2									// move up the destination pointer
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitTrans1
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitTrans5							// dir = 0 no change
-		js		BlitTrans4							// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_STRIP_DELTA_Y
-		jmp		BlitTrans5
-
-BlitTrans4:
-		sub		dx, Z_STRIP_DELTA_Y
-
-BlitTrans5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitTrans1:
-
-		dec		LSCount									// decrement the pixels to blit
-		jz		RightSkipLoop						// done the line
-
-		dec		ecx
-		jnz		BlitTrans2
-
-		jmp		BlitDispatch
-
-//---------------------------------------------
-// Scans the ETRLE until it finds an EOL marker
-
-RightSkipLoop:
-
-
-RSLoop1:
-		mov		al, [esi]
-		inc		esi
-		or		al, al
-		jnz		RSLoop1
-
-RSLoop2:
-
-		dec		BlitHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		add		ebx, LineSkip
-
-// reset all the z-level stuff for a new line
-
-		mov		ax, usZStartLevel
-		mov		usZLevel, ax
-		mov		ax, usZStartIndex
-		mov		usZIndex, ax
-		mov		ax, usZStartCols
-		mov		usZColsToGo, ax
-
-
-		jmp		LeftSkipSetup
-
-
-BlitDone:
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, NULL, p16BPPPalette, FALSE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_STRIP_DELTA_Y,
+				   FALSE, FALSE, FALSE, FALSE, NULL );
 
 	return(TRUE);
 }
@@ -5269,6 +5300,8 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncClipZSameZBurnsThrough( UINT16 *pBuffer
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	p16BPPPalette = hSrcVObject->pShadeCurrent;
+	if ( p16BPPPalette == NULL ) p16BPPPalette = hSrcVObject->p16BPPPalette;
+	if ( p16BPPPalette == NULL ) return( TRUE );	// no palette, skip gracefully
 	LineSkip=(uiDestPitchBYTES-(BlitLength*2));
 
 	if(hSrcVObject->ppZStripInfo==NULL)
@@ -5329,264 +5362,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncClipZSameZBurnsThrough( UINT16 *pBuffer
 	usZLevel=usZStartLevel;
 	usZIndex=usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-// Skips the number of lines clipped at the top
-TopSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		TopSkipLoop
-		jz		TSEndLine
-
-		add		esi, ecx
-		jmp		TopSkipLoop
-
-TSEndLine:
-		dec		TopSkip
-		jnz		TopSkipLoop
-
-
-// Start of line loop
-
-// Skips the pixels hanging outside the left-side boundry
-LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-		mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-		mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-		or		eax, eax
-		jz		BlitLineSetup					// check for nothing to skip
-
-LeftSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-
-		or		cl, cl
-		js		LSTrans
-
-		cmp		ecx, LSCount
-		je		LSSkip2								// if equal, skip whole, and start blit with new run
-		jb		LSSkip1								// if less, skip whole thing
-
-		add		esi, LSCount					// skip partial run, jump into normal loop for rest
-		sub		ecx, LSCount
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-LSSkip2:
-		add		esi, ecx							// skip whole run, and start blit with new run
-		jmp		BlitLineSetup
-
-
-LSSkip1:
-		add		esi, ecx							// skip whole run, continue skipping
-		sub		LSCount, ecx
-		jmp		LeftSkipLoop
-
-
-LSTrans:
-		and		ecx, 07fH
-		cmp		ecx, LSCount
-		je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-		jb		LSTrans1							// if less, skip whole thing
-
-		sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-LSTrans1:
-		sub		LSCount, ecx					// skip whole run, continue skipping
-		jmp		LeftSkipLoop
-
-//-------------------------------------------------
-// setup for beginning of line
-
-BlitLineSetup:
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-
-BlitDispatch:
-
-		cmp		LSCount, 0							// Check to see if we're done blitting
-		je		RightSkipLoop
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		RSLoop2
-
-//--------------------------------
-// blitting non-transparent pixels
-
-		and		ecx, 07fH
-
-BlitNTL1:
-		mov		ax, [ebx]								// check z-level of pixel
-		cmp		ax, usZLevel
-		ja		BlitNTL2
-
-		mov		ax, usZLevel						// update z-level of pixel
-		mov		[ebx], ax
-
-		xor		eax, eax
-		mov		al, [esi]								// copy pixel
-		mov		ax, [edx+eax*2]
-		mov		[edi], ax
-
-BlitNTL2:
-		inc		esi
-		add		edi, 2
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitNTL6
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitNTL5								// dir = 0 no change
-		js		BlitNTL4								// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_STRIP_DELTA_Y
-		jmp		BlitNTL5
-
-BlitNTL4:
-		sub		dx, Z_STRIP_DELTA_Y
-
-BlitNTL5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitNTL6:
-		dec		LSCount									// decrement pixel length to blit
-		jz		RightSkipLoop						// done blitting the visible line
-
-		dec		ecx
-		jnz		BlitNTL1								// continue current run
-
-		jmp		BlitDispatch						// done current run, go for another
-
-
-//----------------------------
-// skipping transparent pixels
-
-BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-BlitTrans2:
-
-		add		edi, 2									// move up the destination pointer
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitTrans1
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitTrans5							// dir = 0 no change
-		js		BlitTrans4							// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_STRIP_DELTA_Y
-		jmp		BlitTrans5
-
-BlitTrans4:
-		sub		dx, Z_STRIP_DELTA_Y
-
-BlitTrans5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitTrans1:
-
-		dec		LSCount									// decrement the pixels to blit
-		jz		RightSkipLoop						// done the line
-
-		dec		ecx
-		jnz		BlitTrans2
-
-		jmp		BlitDispatch
-
-//---------------------------------------------
-// Scans the ETRLE until it finds an EOL marker
-
-RightSkipLoop:
-
-
-RSLoop1:
-		mov		al, [esi]
-		inc		esi
-		or		al, al
-		jnz		RSLoop1
-
-RSLoop2:
-
-		dec		BlitHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		add		ebx, LineSkip
-
-// reset all the z-level stuff for a new line
-
-		mov		ax, usZStartLevel
-		mov		usZLevel, ax
-		mov		ax, usZStartIndex
-		mov		usZIndex, ax
-		mov		ax, usZStartCols
-		mov		usZColsToGo, ax
-
-
-		jmp		LeftSkipSetup
-
-
-BlitDone:
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, NULL, p16BPPPalette, FALSE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_STRIP_DELTA_Y,
+				   FALSE, FALSE, FALSE, TRUE, NULL );
 
 	return(TRUE);
 }
@@ -5673,6 +5452,8 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncObscureClip( UINT16 *pBuffer, UINT32 ui
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	p16BPPPalette = hSrcVObject->pShadeCurrent;
+	if ( p16BPPPalette == NULL ) p16BPPPalette = hSrcVObject->p16BPPPalette;
+	if ( p16BPPPalette == NULL ) return( TRUE );	// no palette, skip gracefully
 	LineSkip=(uiDestPitchBYTES-(BlitLength*2));
 
 	if(hSrcVObject->ppZStripInfo==NULL)
@@ -5733,284 +5514,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncObscureClip( UINT16 *pBuffer, UINT32 ui
 	usZLevel=usZStartLevel;
 	usZIndex=usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-// Skips the number of lines clipped at the top
-TopSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		TopSkipLoop
-		jz		TSEndLine
-
-		add		esi, ecx
-		jmp		TopSkipLoop
-
-TSEndLine:
-
-		xor		uiLineFlag, 1
-		dec		TopSkip
-		jnz		TopSkipLoop
-
-
-// Start of line loop
-
-// Skips the pixels hanging outside the left-side boundry
-LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-		mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-		mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-		or		eax, eax
-		jz		BlitLineSetup					// check for nothing to skip
-
-LeftSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-
-		or		cl, cl
-		js		LSTrans
-
-		cmp		ecx, LSCount
-		je		LSSkip2								// if equal, skip whole, and start blit with new run
-		jb		LSSkip1								// if less, skip whole thing
-
-		add		esi, LSCount					// skip partial run, jump into normal loop for rest
-		sub		ecx, LSCount
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-LSSkip2:
-		add		esi, ecx							// skip whole run, and start blit with new run
-		jmp		BlitLineSetup
-
-
-LSSkip1:
-		add		esi, ecx							// skip whole run, continue skipping
-		sub		LSCount, ecx
-		jmp		LeftSkipLoop
-
-
-LSTrans:
-		and		ecx, 07fH
-		cmp		ecx, LSCount
-		je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-		jb		LSTrans1							// if less, skip whole thing
-
-		sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-LSTrans1:
-		sub		LSCount, ecx					// skip whole run, continue skipping
-		jmp		LeftSkipLoop
-
-//-------------------------------------------------
-// setup for beginning of line
-
-BlitLineSetup:
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-
-BlitDispatch:
-
-		cmp		LSCount, 0							// Check to see if we're done blitting
-		je		RightSkipLoop
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		RSLoop2
-
-//--------------------------------
-// blitting non-transparent pixels
-
-		and		ecx, 07fH
-
-BlitNTL1:
-		mov		ax, [ebx]								// check z-level of pixel
-		cmp		ax, usZLevel
-		jae		BlitPixellate1
-		jmp   BlitPixel1
-
-BlitPixellate1:
-
-		// OK, DO PIXELLATE SCHEME HERE!
-		test	uiLineFlag, 1
-		jz		BlitSkip1
-
-		test	edi, 2
-		jz		BlitNTL2
-		jmp		BlitPixel1
-
-BlitSkip1:
-		test	edi, 2
-		jnz		BlitNTL2
-
-BlitPixel1:
-
-		mov		ax, usZLevel						// update z-level of pixel
-		mov		[ebx], ax
-
-		xor		eax, eax
-		mov		al, [esi]								// copy pixel
-		mov		ax, [edx+eax*2]
-		mov		[edi], ax
-
-BlitNTL2:
-		inc		esi
-		add		edi, 2
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitNTL6
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitNTL5								// dir = 0 no change
-		js		BlitNTL4								// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_STRIP_DELTA_Y
-		jmp		BlitNTL5
-
-BlitNTL4:
-		sub		dx, Z_STRIP_DELTA_Y
-
-BlitNTL5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitNTL6:
-		dec		LSCount									// decrement pixel length to blit
-		jz		RightSkipLoop						// done blitting the visible line
-
-		dec		ecx
-		jnz		BlitNTL1								// continue current run
-
-		jmp		BlitDispatch						// done current run, go for another
-
-
-//----------------------------
-// skipping transparent pixels
-
-BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-BlitTrans2:
-
-		add		edi, 2									// move up the destination pointer
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitTrans1
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitTrans5							// dir = 0 no change
-		js		BlitTrans4							// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_STRIP_DELTA_Y
-		jmp		BlitTrans5
-
-BlitTrans4:
-		sub		dx, Z_STRIP_DELTA_Y
-
-BlitTrans5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitTrans1:
-
-		dec		LSCount									// decrement the pixels to blit
-		jz		RightSkipLoop						// done the line
-
-		dec		ecx
-		jnz		BlitTrans2
-
-		jmp		BlitDispatch
-
-//---------------------------------------------
-// Scans the ETRLE until it finds an EOL marker
-
-RightSkipLoop:
-
-
-RSLoop1:
-		mov		al, [esi]
-		inc		esi
-		or		al, al
-		jnz		RSLoop1
-
-RSLoop2:
-
-		xor		uiLineFlag, 1
-		dec		BlitHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		add		ebx, LineSkip
-
-// reset all the z-level stuff for a new line
-
-		mov		ax, usZStartLevel
-		mov		usZLevel, ax
-		mov		ax, usZStartIndex
-		mov		usZIndex, ax
-		mov		ax, usZStartCols
-		mov		usZColsToGo, ax
-
-
-		jmp		LeftSkipSetup
-
-
-BlitDone:
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, NULL, p16BPPPalette, FALSE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_STRIP_DELTA_Y,
+				   FALSE, FALSE, TRUE, FALSE, &uiLineFlag );
 
 	return(TRUE);
 }
@@ -6147,301 +5654,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZTransShadowIncObscureClip(UINT16 *pBuffer,
 	usZLevel=usZStartLevel;
 	usZIndex=usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-// Skips the number of lines clipped at the top
-TopSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		TopSkipLoop
-		jz		TSEndLine
-
-		add		esi, ecx
-		jmp		TopSkipLoop
-
-TSEndLine:
-
-		xor		uiLineFlag, 1
-		dec		TopSkip
-		jnz		TopSkipLoop
-
-
-// Start of line loop
-
-// Skips the pixels hanging outside the left-side boundry
-LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-		mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-		mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-		or		eax, eax
-		jz		BlitLineSetup					// check for nothing to skip
-
-LeftSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-
-		or		cl, cl
-		js		LSTrans
-
-		cmp		ecx, LSCount
-		je		LSSkip2								// if equal, skip whole, and start blit with new run
-		jb		LSSkip1								// if less, skip whole thing
-
-		add		esi, LSCount					// skip partial run, jump into normal loop for rest
-		sub		ecx, LSCount
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-LSSkip2:
-		add		esi, ecx							// skip whole run, and start blit with new run
-		jmp		BlitLineSetup
-
-
-LSSkip1:
-		add		esi, ecx							// skip whole run, continue skipping
-		sub		LSCount, ecx
-		jmp		LeftSkipLoop
-
-
-LSTrans:
-		and		ecx, 07fH
-		cmp		ecx, LSCount
-		je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-		jb		LSTrans1							// if less, skip whole thing
-
-		sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-		mov		eax, BlitLength
-		mov		LSCount, eax
-
-		mov		Unblitted, 0
-		jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-LSTrans1:
-		sub		LSCount, ecx					// skip whole run, continue skipping
-		jmp		LeftSkipLoop
-
-//-------------------------------------------------
-// setup for beginning of line
-
-BlitLineSetup:
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-
-BlitDispatch:
-
-		cmp		LSCount, 0							// Check to see if we're done blitting
-		je		RightSkipLoop
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		RSLoop2
-
-//--------------------------------
-// blitting non-transparent pixels
-
-		and		ecx, 07fH
-
-BlitNTL1:
-		mov		ax, [ebx]								// check z-level of pixel
-		cmp		ax, usZLevel
-		//jae		BlitPixellate1 // Original comparison
-		ja		BlitPixellate1 // Due to lobot layers having the same z-level, the comparison would pixelate merc's layers against each other. Now we pixelate ONLY if the comparison is above.
-		jmp		BlitPixel1
-
-BlitPixellate1:
-
-		// OK, DO PIXELLATE SCHEME HERE!
-		test	uiLineFlag, 1
-		jz		BlitSkip1
-
-		test	edi, 2
-		jz		BlitNTL2
-		jmp		BlitPixel1
-
-BlitSkip1:
-		test	edi, 2
-		jnz		BlitNTL2
-
-BlitPixel1:
-
-		mov		ax, usZLevel						// update z-level of pixel
-		mov		[ebx], ax
-
-		// Check for shadow...
-		xor		eax, eax
-		mov		al, [esi]
-		cmp		al, 254
-		jne		BlitNTL66
-
-		mov		al, fIgnoreShadows
-		cmp		al, 0
-		jne		BlitNTL2
-
-		mov		ax, [edi]
-		mov		ax, ShadeTable[eax*2]
-		mov		[edi], ax
-		jmp		BlitNTL2
-
-BlitNTL66:
-
-		mov		ax, [edx+eax*2]					// Copy pixel
-		mov		[edi], ax
-
-BlitNTL2:
-		inc		esi
-		add		edi, 2
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitNTL6
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitNTL5								// dir = 0 no change
-		js		BlitNTL4								// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_SUBLAYERS
-		jmp		BlitNTL5
-
-BlitNTL4:
-		sub		dx, Z_SUBLAYERS
-
-BlitNTL5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitNTL6:
-		dec		LSCount									// decrement pixel length to blit
-		jz		RightSkipLoop						// done blitting the visible line
-
-		dec		ecx
-		jnz		BlitNTL1								// continue current run
-
-		jmp		BlitDispatch						// done current run, go for another
-
-
-//----------------------------
-// skipping transparent pixels
-
-BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-BlitTrans2:
-
-		add		edi, 2									// move up the destination pointer
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitTrans1
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitTrans5							// dir = 0 no change
-		js		BlitTrans4							// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_SUBLAYERS
-		jmp		BlitTrans5
-
-BlitTrans4:
-		sub		dx, Z_SUBLAYERS
-
-BlitTrans5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitTrans1:
-
-		dec		LSCount									// decrement the pixels to blit
-		jz		RightSkipLoop						// done the line
-
-		dec		ecx
-		jnz		BlitTrans2
-
-		jmp		BlitDispatch
-
-//---------------------------------------------
-// Scans the ETRLE until it finds an EOL marker
-
-RightSkipLoop:
-
-
-RSLoop1:
-		mov		al, [esi]
-		inc		esi
-		or		al, al
-		jnz		RSLoop1
-
-RSLoop2:
-
-		xor		uiLineFlag, 1
-		dec		BlitHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		add		ebx, LineSkip
-
-// reset all the z-level stuff for a new line
-
-		mov		ax, usZStartLevel
-		mov		usZLevel, ax
-		mov		ax, usZStartIndex
-		mov		usZIndex, ax
-		mov		ax, usZStartCols
-		mov		usZColsToGo, ax
-
-
-		jmp		LeftSkipSetup
-
-
-BlitDone:
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, NULL, p16BPPPalette, FALSE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_SUBLAYERS,
+				   TRUE, fIgnoreShadows, TRUE, TRUE, &uiLineFlag );
 
 	return(TRUE);
 }
@@ -6580,380 +5796,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZTransShadowIncObscureClipAlpha(UINT16 *pBu
 	usZLevel = usZStartLevel;
 	usZIndex = usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-		// Skips the number of lines clipped at the top
-		TopSkipLoop :
-
-		mov		cl, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or cl, cl
-			js		TopSkipLoop
-			jz		TSEndLine
-
-			add		esi, ecx
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, ecx
-			mov		AlphaPtr, esi
-			pop		esi
-
-			jmp		TopSkipLoop
-
-			TSEndLine :
-
-		xor		uiLineFlag, 1
-			dec		TopSkip
-			jnz		TopSkipLoop
-
-
-			// Start of line loop
-
-			// Skips the pixels hanging outside the left-side boundry
-		LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-			mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-			mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-			or eax, eax
-			jz		BlitLineSetup					// check for nothing to skip
-
-			LeftSkipLoop :
-
-		mov		cl, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or cl, cl
-			js		LSTrans
-
-			cmp		ecx, LSCount
-			je		LSSkip2								// if equal, skip whole, and start blit with new run
-			jb		LSSkip1								// if less, skip whole thing
-
-			add		esi, LSCount					// skip partial run, jump into normal loop for rest
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, LSCount
-			mov		AlphaPtr, esi
-			pop		esi
-
-			sub		ecx, LSCount
-			mov		eax, BlitLength
-			mov		LSCount, eax
-			mov		Unblitted, 0
-			jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-			LSSkip2 :
-		add		esi, ecx							// skip whole run, and start blit with new run
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, ecx
-			mov		AlphaPtr, esi
-			pop		esi
-
-			jmp		BlitLineSetup
-
-
-			LSSkip1 :
-		add		esi, ecx							// skip whole run, continue skipping
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, ecx
-			mov		AlphaPtr, esi
-			pop		esi
-
-			sub		LSCount, ecx
-			jmp		LeftSkipLoop
-
-
-			LSTrans :
-		and		ecx, 07fH
-			cmp		ecx, LSCount
-			je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-			jb		LSTrans1							// if less, skip whole thing
-
-			sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-			mov		eax, BlitLength
-			mov		LSCount, eax
-
-			mov		Unblitted, 0
-			jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-			LSTrans1 :
-		sub		LSCount, ecx					// skip whole run, continue skipping
-			jmp		LeftSkipLoop
-
-			//-------------------------------------------------
-			// setup for beginning of line
-
-			BlitLineSetup :
-		mov		eax, BlitLength
-			mov		LSCount, eax
-			mov		Unblitted, 0
-
-			BlitDispatch :
-
-			cmp		LSCount, 0							// Check to see if we're done blitting
-			je		RightSkipLoop
-
-			mov		cl, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or cl, cl
-			js		BlitTransparent
-			jz		RSLoop2
-
-			//--------------------------------
-			// blitting non-transparent pixels
-
-			and		ecx, 07fH
-
-			BlitNTL1 :
-		mov		ax, [ebx]								// check z-level of pixel
-			cmp		ax, usZLevel
-			jae		BlitPixellate1
-			jmp		BlitPixel1
-
-			BlitPixellate1 :
-
-		// OK, DO PIXELLATE SCHEME HERE!
-		test	uiLineFlag, 1
-			jz		BlitSkip1
-
-			test	edi, 2
-			jz		BlitNTL2
-			jmp		BlitPixel1
-
-			BlitSkip1 :
-		test	edi, 2
-			jnz		BlitNTL2
-
-			BlitPixel1 :
-
-		mov		ax, usZLevel						// update z-level of pixel
-			mov[ebx], ax
-
-			// Check for shadow...
-			xor		eax, eax
-			mov		al, [esi]
-			cmp		al, 254
-			jne		BlitNTL66
-
-			mov		al, fIgnoreShadows
-			cmp		al, 0
-			jne		BlitNTL2
-
-			mov		ax, [edi]
-			mov		ax, ShadeTable[eax * 2]
-			mov[edi], ax
-			jmp		BlitNTL2
-
-			BlitNTL66 :
-
-		mov		ax, [edx + eax * 2]					// Copy pixel
-
-			push	edx
-			push	ecx
-			push	ebx
-			push	esi
-			mov		esi, AlphaPtr
-			xor		ebx, ebx
-			mov		bl, [esi]
-			pop		esi
-			push	ebx
-			push[edi]
-			push	eax
-			call    blendWithAlpha
-			add     esp, 12
-			pop		ebx
-			pop		ecx
-			pop		edx
-
-			mov[edi], ax
-
-			BlitNTL2 :
-		inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			add		edi, 2
-			add		ebx, 2
-
-			dec		usZColsToGo
-			jnz		BlitNTL6
-
-			// update the z-level according to the z-table
-
-			push	edx
-			mov		edx, pZArray						// get pointer to array
-			xor		eax, eax
-			mov		ax, usZIndex						// pick up the current array index
-			add		edx, eax
-			inc		eax											// increment it
-			mov		usZIndex, ax						// store incremented value
-
-			mov		al, [edx]								// get direction instruction
-			mov		dx, usZLevel						// get current z-level
-
-			or al, al
-			jz		BlitNTL5								// dir = 0 no change
-			js		BlitNTL4								// dir < 0 z-level down
-																		// dir > 0 z-level up (default)
-			add		dx, Z_SUBLAYERS
-			jmp		BlitNTL5
-
-			BlitNTL4 :
-		sub		dx, Z_SUBLAYERS
-
-			BlitNTL5 :
-		mov		usZLevel, dx						// store the now-modified z-level
-			mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-			pop		edx
-
-			BlitNTL6 :
-		dec		LSCount									// decrement pixel length to blit
-			jz		RightSkipLoop						// done blitting the visible line
-
-			dec		ecx
-			jnz		BlitNTL1								// continue current run
-
-			jmp		BlitDispatch						// done current run, go for another
-
-
-	//----------------------------
-	// skipping transparent pixels
-
-		BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-			BlitTrans2 :
-
-		add		edi, 2									// move up the destination pointer
-			add		ebx, 2
-
-			dec		usZColsToGo
-			jnz		BlitTrans1
-
-			// update the z-level according to the z-table
-
-			push	edx
-			mov		edx, pZArray						// get pointer to array
-			xor		eax, eax
-			mov		ax, usZIndex						// pick up the current array index
-			add		edx, eax
-			inc		eax											// increment it
-			mov		usZIndex, ax						// store incremented value
-
-			mov		al, [edx]								// get direction instruction
-			mov		dx, usZLevel						// get current z-level
-
-			or al, al
-			jz		BlitTrans5							// dir = 0 no change
-			js		BlitTrans4							// dir < 0 z-level down
-																		// dir > 0 z-level up (default)
-			add		dx, Z_SUBLAYERS
-			jmp		BlitTrans5
-
-			BlitTrans4 :
-		sub		dx, Z_SUBLAYERS
-
-			BlitTrans5 :
-		mov		usZLevel, dx						// store the now-modified z-level
-			mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-			pop		edx
-
-			BlitTrans1 :
-
-		dec		LSCount									// decrement the pixels to blit
-			jz		RightSkipLoop						// done the line
-
-			dec		ecx
-			jnz		BlitTrans2
-
-			jmp		BlitDispatch
-
-			//---------------------------------------------
-			// Scans the ETRLE until it finds an EOL marker
-
-			RightSkipLoop :
-
-
-	RSLoop1:
-		mov		al, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or al, al
-			jnz		RSLoop1
-
-			RSLoop2 :
-
-		xor		uiLineFlag, 1
-			dec		BlitHeight
-			jz		BlitDone
-			add		edi, LineSkip
-			add		ebx, LineSkip
-
-			// reset all the z-level stuff for a new line
-
-			mov		ax, usZStartLevel
-			mov		usZLevel, ax
-			mov		ax, usZStartIndex
-			mov		usZIndex, ax
-			mov		ax, usZStartCols
-			mov		usZColsToGo, ax
-
-
-			jmp		LeftSkipSetup
-
-
-			BlitDone :
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, AlphaPtr, p16BPPPalette, TRUE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_SUBLAYERS,
+				   TRUE, fIgnoreShadows, TRUE, FALSE, &uiLineFlag );
 
 	return(TRUE);
 }
@@ -7125,280 +5971,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZTransShadowIncClip(UINT16 *pBuffer, UINT32
 	usZLevel=usZStartLevel;
 	usZIndex=usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-// Skips the number of lines clipped at the top
-TopSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		TopSkipLoop
-		jz		TSEndLine
-
-		add		esi, ecx
-		jmp		TopSkipLoop
-
-TSEndLine:
-		dec		TopSkip
-		jnz		TopSkipLoop
-
-
-// Start of line loop
-
-// Skips the pixels hanging outside the left-side boundry
-LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-		mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-		mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-		or		eax, eax
-		jz		BlitLineSetup					// check for nothing to skip
-
-LeftSkipLoop:
-
-		mov		cl, [esi]
-		inc		esi
-
-		or		cl, cl
-		js		LSTrans
-
-		cmp		ecx, LSCount
-		je		LSSkip2								// if equal, skip whole, and start blit with new run
-		jb		LSSkip1								// if less, skip whole thing
-
-		add		esi, LSCount					// skip partial run, jump into normal loop for rest
-		sub		ecx, LSCount
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-		jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-LSSkip2:
-		add		esi, ecx							// skip whole run, and start blit with new run
-		jmp		BlitLineSetup
-
-
-LSSkip1:
-		add		esi, ecx							// skip whole run, continue skipping
-		sub		LSCount, ecx
-		jmp		LeftSkipLoop
-
-
-LSTrans:
-		and		ecx, 07fH
-		cmp		ecx, LSCount
-		je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-		jb		LSTrans1							// if less, skip whole thing
-
-		sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-		mov		eax, BlitLength
-		mov		LSCount, eax
-
-		mov		Unblitted, 0
-		jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-LSTrans1:
-		sub		LSCount, ecx					// skip whole run, continue skipping
-		jmp		LeftSkipLoop
-
-//-------------------------------------------------
-// setup for beginning of line
-
-BlitLineSetup:
-		mov		eax, BlitLength
-		mov		LSCount, eax
-		mov		Unblitted, 0
-
-BlitDispatch:
-
-		cmp		LSCount, 0							// Check to see if we're done blitting
-		je		RightSkipLoop
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		RSLoop2
-
-//--------------------------------
-// blitting non-transparent pixels
-
-		and		ecx, 07fH
-
-BlitNTL1:
-		mov		ax, [ebx]								// check z-level of pixel
-		cmp		ax, usZLevel
-		ja		BlitNTL2
-
-		mov		ax, usZLevel						// update z-level of pixel
-		mov		[ebx], ax
-
-		// Check for shadow...
-		xor		eax, eax
-		mov		al, [esi]
-		cmp		al, 254
-		jne		BlitNTL66
-
-		mov		al, fIgnoreShadows
-		cmp		al, 0
-		jne		BlitNTL2
-
-		mov		ax, [edi]
-		mov		ax, ShadeTable[eax*2]
-		mov		[edi], ax
-		jmp		BlitNTL2
-
-BlitNTL66:
-
-		mov		ax, [edx+eax*2]					// Copy pixel
-		mov		[edi], ax
-
-BlitNTL2:
-		inc		esi
-		add		edi, 2
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitNTL6
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitNTL5								// dir = 0 no change
-		js		BlitNTL4								// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_SUBLAYERS
-		jmp		BlitNTL5
-
-BlitNTL4:
-		sub		dx, Z_SUBLAYERS
-
-BlitNTL5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitNTL6:
-		dec		LSCount									// decrement pixel length to blit
-		jz		RightSkipLoop						// done blitting the visible line
-
-		dec		ecx
-		jnz		BlitNTL1								// continue current run
-
-		jmp		BlitDispatch						// done current run, go for another
-
-
-//----------------------------
-// skipping transparent pixels
-
-BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-BlitTrans2:
-
-		add		edi, 2									// move up the destination pointer
-		add		ebx, 2
-
-		dec		usZColsToGo
-		jnz		BlitTrans1
-
-// update the z-level according to the z-table
-
-		push	edx
-		mov		edx, pZArray						// get pointer to array
-		xor		eax, eax
-		mov		ax, usZIndex						// pick up the current array index
-		add		edx, eax
-		inc		eax											// increment it
-		mov		usZIndex, ax						// store incremented value
-
-		mov		al, [edx]								// get direction instruction
-		mov		dx, usZLevel						// get current z-level
-
-		or		al, al
-		jz		BlitTrans5							// dir = 0 no change
-		js		BlitTrans4							// dir < 0 z-level down
-																	// dir > 0 z-level up (default)
-		add		dx, Z_SUBLAYERS
-		jmp		BlitTrans5
-
-BlitTrans4:
-		sub		dx, Z_SUBLAYERS
-
-BlitTrans5:
-		mov		usZLevel, dx						// store the now-modified z-level
-		mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-		pop		edx
-
-BlitTrans1:
-
-		dec		LSCount									// decrement the pixels to blit
-		jz		RightSkipLoop						// done the line
-
-		dec		ecx
-		jnz		BlitTrans2
-
-		jmp		BlitDispatch
-
-//---------------------------------------------
-// Scans the ETRLE until it finds an EOL marker
-
-RightSkipLoop:
-
-
-RSLoop1:
-		mov		al, [esi]
-		inc		esi
-		or		al, al
-		jnz		RSLoop1
-
-RSLoop2:
-
-		dec		BlitHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		add		ebx, LineSkip
-
-// reset all the z-level stuff for a new line
-
-		mov		ax, usZStartLevel
-		mov		usZLevel, ax
-		mov		ax, usZStartIndex
-		mov		usZIndex, ax
-		mov		ax, usZStartCols
-		mov		usZColsToGo, ax
-
-
-		jmp		LeftSkipSetup
-
-
-BlitDone:
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, NULL, p16BPPPalette, FALSE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_SUBLAYERS,
+				   TRUE, fIgnoreShadows, FALSE, TRUE, NULL );
 
 	return(TRUE);
 }
@@ -7535,360 +6111,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransZTransShadowIncClipAlpha(UINT16 *pBuffer, U
 	usZLevel = usZStartLevel;
 	usZIndex = usZStartIndex;
 
-	__asm {
-
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-		cmp		TopSkip, 0							// check for nothing clipped on top
-		je		LeftSkipSetup
-
-
-		// Skips the number of lines clipped at the top
-		TopSkipLoop :
-
-		mov		cl, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or cl, cl
-			js		TopSkipLoop
-			jz		TSEndLine
-
-			add		esi, ecx
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, ecx
-			mov		AlphaPtr, esi
-			pop		esi
-
-			jmp		TopSkipLoop
-
-			TSEndLine :
-		dec		TopSkip
-			jnz		TopSkipLoop
-
-
-			// Start of line loop
-
-			// Skips the pixels hanging outside the left-side boundry
-		LeftSkipSetup:
-
-		mov		Unblitted, 0					// Unblitted counts any pixels left from a run
-			mov		eax, LeftSkip					// after we have skipped enough left-side pixels
-			mov		LSCount, eax					// LSCount counts how many pixels skipped so far
-			or eax, eax
-			jz		BlitLineSetup					// check for nothing to skip
-
-			LeftSkipLoop :
-
-		mov		cl, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or cl, cl
-			js		LSTrans
-
-			cmp		ecx, LSCount
-			je		LSSkip2								// if equal, skip whole, and start blit with new run
-			jb		LSSkip1								// if less, skip whole thing
-
-			add		esi, LSCount					// skip partial run, jump into normal loop for rest
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, LSCount
-			mov		AlphaPtr, esi
-			pop		esi
-
-			sub		ecx, LSCount
-			mov		eax, BlitLength
-			mov		LSCount, eax
-			mov		Unblitted, 0
-			jmp		BlitNTL1							// *** jumps into non-transparent blit loop
-
-			LSSkip2 :
-		add		esi, ecx							// skip whole run, and start blit with new run
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, ecx
-			mov		AlphaPtr, esi
-			pop		esi
-
-			jmp		BlitLineSetup
-
-
-			LSSkip1 :
-		add		esi, ecx							// skip whole run, continue skipping
-
-			push	esi
-			mov		esi, AlphaPtr
-			add		esi, ecx
-			mov		AlphaPtr, esi
-			pop		esi
-
-			sub		LSCount, ecx
-			jmp		LeftSkipLoop
-
-
-			LSTrans :
-		and		ecx, 07fH
-			cmp		ecx, LSCount
-			je		BlitLineSetup					// if equal, skip whole, and start blit with new run
-			jb		LSTrans1							// if less, skip whole thing
-
-			sub		ecx, LSCount							// skip partial run, jump into normal loop for rest
-			mov		eax, BlitLength
-			mov		LSCount, eax
-
-			mov		Unblitted, 0
-			jmp		BlitTransparent				// *** jumps into transparent blit loop
-
-
-			LSTrans1 :
-		sub		LSCount, ecx					// skip whole run, continue skipping
-			jmp		LeftSkipLoop
-
-			//-------------------------------------------------
-			// setup for beginning of line
-
-			BlitLineSetup :
-		mov		eax, BlitLength
-			mov		LSCount, eax
-			mov		Unblitted, 0
-
-			BlitDispatch :
-
-			cmp		LSCount, 0							// Check to see if we're done blitting
-			je		RightSkipLoop
-
-			mov		cl, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or cl, cl
-			js		BlitTransparent
-			jz		RSLoop2
-
-			//--------------------------------
-			// blitting non-transparent pixels
-
-			and		ecx, 07fH
-
-			BlitNTL1 :
-		mov		ax, [ebx]								// check z-level of pixel
-			cmp		ax, usZLevel
-			ja		BlitNTL2
-
-			mov		ax, usZLevel						// update z-level of pixel
-			mov[ebx], ax
-
-			// Check for shadow...
-			xor		eax, eax
-			mov		al, [esi]
-			cmp		al, 254
-			jne		BlitNTL66
-
-			mov		al, fIgnoreShadows
-			cmp		al, 0
-			jne		BlitNTL2
-
-			mov		ax, [edi]
-			mov		ax, ShadeTable[eax * 2]
-			mov[edi], ax
-			jmp		BlitNTL2
-
-			BlitNTL66 :
-
-		mov		ax, [edx + eax * 2]					// Copy pixel
-
-			push	edx
-			push	ecx
-			push	ebx
-			push	esi
-			mov		esi, AlphaPtr
-			xor		ebx, ebx
-			mov		bl, [esi]
-			pop		esi
-			push	ebx
-			push[edi]
-			push	eax
-			call    blendWithAlpha
-			add     esp, 12
-			pop		ebx
-			pop		ecx
-			pop		edx
-
-			mov[edi], ax
-
-			BlitNTL2 :
-		inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			add		edi, 2
-			add		ebx, 2
-
-			dec		usZColsToGo
-			jnz		BlitNTL6
-
-			// update the z-level according to the z-table
-
-			push	edx
-			mov		edx, pZArray						// get pointer to array
-			xor		eax, eax
-			mov		ax, usZIndex						// pick up the current array index
-			add		edx, eax
-			inc		eax											// increment it
-			mov		usZIndex, ax						// store incremented value
-
-			mov		al, [edx]								// get direction instruction
-			mov		dx, usZLevel						// get current z-level
-
-			or al, al
-			jz		BlitNTL5								// dir = 0 no change
-			js		BlitNTL4								// dir < 0 z-level down
-																		// dir > 0 z-level up (default)
-			add		dx, Z_SUBLAYERS
-			jmp		BlitNTL5
-
-			BlitNTL4 :
-		sub		dx, Z_SUBLAYERS
-
-			BlitNTL5 :
-		mov		usZLevel, dx						// store the now-modified z-level
-			mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-			pop		edx
-
-			BlitNTL6 :
-		dec		LSCount									// decrement pixel length to blit
-			jz		RightSkipLoop						// done blitting the visible line
-
-			dec		ecx
-			jnz		BlitNTL1								// continue current run
-
-			jmp		BlitDispatch						// done current run, go for another
-
-
-	//----------------------------
-	// skipping transparent pixels
-
-		BlitTransparent:									// skip transparent pixels
-
-		and		ecx, 07fH
-
-			BlitTrans2 :
-
-		add		edi, 2									// move up the destination pointer
-			add		ebx, 2
-
-			dec		usZColsToGo
-			jnz		BlitTrans1
-
-			// update the z-level according to the z-table
-
-			push	edx
-			mov		edx, pZArray						// get pointer to array
-			xor		eax, eax
-			mov		ax, usZIndex						// pick up the current array index
-			add		edx, eax
-			inc		eax											// increment it
-			mov		usZIndex, ax						// store incremented value
-
-			mov		al, [edx]								// get direction instruction
-			mov		dx, usZLevel						// get current z-level
-
-			or al, al
-			jz		BlitTrans5							// dir = 0 no change
-			js		BlitTrans4							// dir < 0 z-level down
-																		// dir > 0 z-level up (default)
-			add		dx, Z_SUBLAYERS
-			jmp		BlitTrans5
-
-			BlitTrans4 :
-		sub		dx, Z_SUBLAYERS
-
-			BlitTrans5 :
-		mov		usZLevel, dx						// store the now-modified z-level
-			mov		usZColsToGo, 20					// reset the next z-level change to 20 cols
-			pop		edx
-
-			BlitTrans1 :
-
-		dec		LSCount									// decrement the pixels to blit
-			jz		RightSkipLoop						// done the line
-
-			dec		ecx
-			jnz		BlitTrans2
-
-			jmp		BlitDispatch
-
-			//---------------------------------------------
-			// Scans the ETRLE until it finds an EOL marker
-
-			RightSkipLoop :
-
-
-	RSLoop1:
-		mov		al, [esi]
-			inc		esi
-
-			push	esi
-			mov		esi, AlphaPtr
-			inc		esi
-			mov		AlphaPtr, esi
-			pop		esi
-
-			or al, al
-			jnz		RSLoop1
-
-			RSLoop2 :
-
-		dec		BlitHeight
-			jz		BlitDone
-			add		edi, LineSkip
-			add		ebx, LineSkip
-
-			// reset all the z-level stuff for a new line
-
-			mov		ax, usZStartLevel
-			mov		usZLevel, ax
-			mov		ax, usZStartIndex
-			mov		usZIndex, ax
-			mov		ax, usZStartCols
-			mov		usZColsToGo, ax
-
-
-			jmp		LeftSkipSetup
-
-
-			BlitDone :
-	}
+	BltZStripCore( SrcPtr, DestPtr, ZPtr, AlphaPtr, p16BPPPalette, TRUE,
+				   TopSkip, LeftSkip, BlitLength, BlitHeight, LineSkip,
+				   usZStartLevel, usZStartIndex, usZStartCols, pZArray, Z_SUBLAYERS,
+				   TRUE, fIgnoreShadows, FALSE, TRUE, NULL );
 
 	return(TRUE);
 }
@@ -8646,87 +6872,44 @@ BOOLEAN Zero8BPPDataTo16BPPBufferTransparent( UINT16 *pBuffer, UINT32 uiDestPitc
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 
-	__asm {
+	UINT16 *pDestWord = (UINT16 *)DestPtr;
+	for ( UINT32 uiLine = 0; uiLine < usHeight; uiLine++ )
+	{
+		for (;;)
+		{
+			UINT8 ubCmd = *SrcPtr++;
+			if ( ubCmd & 0x80 )
+			{
+				pDestWord += ( ubCmd & 0x7f );
+				continue;
+			}
+			if ( ubCmd == 0 ) break;
 
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		xor		eax, eax
-		xor		ebx, ebx
-		xor		ecx, ecx
-
-BlitDispatch:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		BlitDoneLine
-
-//BlitNonTransLoop:
-
-		clc
-		rcr		cl, 1
-		jnc		BlitNTL2
-
-		mov		[edi], ax
-
-		inc		esi
-		add		edi, 2
-
-BlitNTL2:
-		clc
-		rcr		cl, 1
-		jnc		BlitNTL3
-
-		mov		[edi], ax
-
-		mov		[edi+2], ax
-
-		add		esi, 2
-		add		edi, 4
-
-BlitNTL3:
-
-		or		cl, cl
-		jz		BlitDispatch
-
-		xor		ebx, ebx
-
-BlitNTL4:
-
-		mov		[edi], ax
-
-		mov		[edi+2], ax
-
-		mov		[edi+4], ax
-
-		mov		[edi+6], ax
-
-		add		esi, 4
-		add		edi, 8
-		dec		cl
-		jnz		BlitNTL4
-
-		jmp		BlitDispatch
-
-BlitTransparent:
-
-		and		ecx, 07fH
-//		shl		ecx, 1
-		add   ecx, ecx
-		add		edi, ecx
-		jmp		BlitDispatch
-
-
-BlitDoneLine:
-
-		dec		usHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		jmp		BlitDispatch
-
-
-BlitDone:
+			UINT32 uiCount = ubCmd;
+			if ( uiCount & 1 )
+			{
+				*pDestWord = 0;
+				pDestWord++;
+				SrcPtr++;
+			}
+			if ( uiCount & 2 )
+			{
+				*pDestWord = 0; pDestWord++;
+				*pDestWord = 0; pDestWord++;
+				SrcPtr += 2;
+			}
+			uiCount >>= 2;
+			while ( uiCount-- )
+			{
+				*pDestWord = 0; pDestWord++;
+				*pDestWord = 0; pDestWord++;
+				*pDestWord = 0; pDestWord++;
+				*pDestWord = 0; pDestWord++;
+				SrcPtr += 4;
+			}
+		}
+		if ( uiLine + 1 >= usHeight ) break;
+		pDestWord = (UINT16 *)( (UINT8 *)pDestWord + LineSkip );
 	}
 
 	return(TRUE);
@@ -8768,75 +6951,36 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransInvZ( UINT16 *pBuffer, UINT32 uiDestPitchBY
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	p16BPPPalette = hSrcVObject->pShadeCurrent;
+	if ( p16BPPPalette == NULL ) p16BPPPalette = hSrcVObject->p16BPPPalette;
+	if ( p16BPPPalette == NULL ) return( TRUE );	// no palette, skip gracefully
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 
-	__asm {
+	for ( UINT32 uiLine = 0; uiLine < usHeight; uiLine++ )
+	{
+		for (;;)
+		{
+			UINT8 ubCmd = *SrcPtr++;
+			if ( ubCmd & 0x80 )
+			{
+				ZPtr += ( ubCmd & 0x7f ) * 2;
+				DestPtr += ( ubCmd & 0x7f ) * 2;
+				continue;
+			}
+			if ( ubCmd == 0 ) break;
 
-		mov		esi, SrcPtr
-		mov		edi, DestPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
-
-BlitDispatch:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		BlitDoneLine
-
-//BlitNonTransLoop:
-
-		xor		eax, eax
-
-BlitNTL4:
-
-		mov		ax, usZValue
-		cmp		ax, [ebx]
-		jne		BlitNTL5
-
-		//mov		[ebx], ax
-
-		xor		ah, ah
-		mov		al, [esi]
-		mov		ax, [edx+eax*2]
-		mov		[edi], ax
-
-BlitNTL5:
-		inc		esi
-		inc		edi
-		inc		ebx
-		inc		edi
-		inc		ebx
-
-		dec		cl
-		jnz		BlitNTL4
-
-		jmp		BlitDispatch
-
-
-BlitTransparent:
-
-		and		ecx, 07fH
-//		shl		ecx, 1
-		add   ecx, ecx
-		add		edi, ecx
-		add		ebx, ecx
-		jmp		BlitDispatch
-
-
-BlitDoneLine:
-
-		dec		usHeight
-		jz		BlitDone
-		add		edi, LineSkip
-		add		ebx, LineSkip
-		jmp		BlitDispatch
-
-
-BlitDone:
+			INT32 iCnt = ubCmd;
+			while ( iCnt-- )
+			{
+				UINT8 ubPixel = *SrcPtr++;
+				if ( *(UINT16 *)ZPtr == usZValue )
+					*(UINT16 *)DestPtr = p16BPPPalette[ubPixel];
+				DestPtr += 2;
+				ZPtr += 2;
+			}
+		}
+		if ( uiLine + 1 >= usHeight ) break;
+		DestPtr += LineSkip;
+		ZPtr += LineSkip;
 	}
 
 	return(TRUE);
@@ -8878,70 +7022,42 @@ BOOLEAN IsTileRedundent( UINT32 uiDestPitchBYTES, UINT16 *pZBuffer, UINT16 usZVa
 	SrcPtr= (UINT8 *)hSrcVObject->pPixData + uiOffset;
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	p16BPPPalette = hSrcVObject->pShadeCurrent;
+	if ( p16BPPPalette == NULL ) p16BPPPalette = hSrcVObject->p16BPPPalette;
+	if ( p16BPPPalette == NULL ) return( TRUE );	// no palette, skip gracefully
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 
-	__asm {
+	BOOLEAN fTileHidden = TRUE;
 
-		mov		esi, SrcPtr
-		mov		edx, p16BPPPalette
-		xor		eax, eax
-		mov		ebx, ZPtr
-		xor		ecx, ecx
+	for ( UINT32 uiLine = 0; uiLine < usHeight; uiLine++ )
+	{
+		for (;;)
+		{
+			UINT8 ubCmd = *SrcPtr++;
+			if ( ubCmd & 0x80 )
+			{
+				ZPtr += ( ubCmd & 0x7f ) * 2;
+				continue;
+			}
+			if ( ubCmd == 0 ) break;
 
-BlitDispatch:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		BlitDoneLine
-
-//BlitNonTransLoop:
-
-		xor		eax, eax
-
-BlitNTL4:
-
-		mov		ax, usZValue
-		cmp		ax, [ebx]
-		jle		BlitNTL5
-
-
-		//    Set false, flag
-		mov   fHidden, 0
-		jmp		BlitDone
-
-
-BlitNTL5:
-		inc		esi
-		inc		ebx
-		inc		ebx
-
-		dec		cl
-		jnz		BlitNTL4
-
-		jmp		BlitDispatch
-
-
-BlitTransparent:
-
-		and		ecx, 07fH
-//		shl		ecx, 1
-		add   ecx, ecx
-		add		ebx, ecx
-		jmp		BlitDispatch
-
-
-BlitDoneLine:
-
-		dec		usHeight
-		jz		BlitDone
-		add		ebx, LineSkip
-		jmp		BlitDispatch
-
-
-BlitDone:
+			INT32 iCnt = ubCmd;
+			while ( iCnt-- )
+			{
+				if ( *(UINT16 *)ZPtr < usZValue )
+				{
+					fTileHidden = FALSE;
+					break;
+				}
+				ZPtr += 2;
+			}
+			if ( !fTileHidden ) break;
+		}
+		if ( !fTileHidden ) break;
+		if ( uiLine + 1 >= usHeight ) break;
+		ZPtr += LineSkip;
 	}
+
+	fHidden = fTileHidden;
 
 	return(fHidden);
 

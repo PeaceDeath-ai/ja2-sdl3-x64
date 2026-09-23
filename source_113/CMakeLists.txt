@@ -96,6 +96,18 @@ add_subdirectory("ext/libpng")
 add_subdirectory("ext/libsmacker")
 add_subdirectory("ext/lua-5.1.5")
 add_subdirectory("ext/zlib")
+
+# Expat built from source so it links into x64 (the checked-in libexpatMT.lib is
+# an x86 1.95.7 binary). Same API surface the engine already uses.
+set(EXPAT_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(EXPAT_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(EXPAT_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(EXPAT_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(EXPAT_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(EXPAT_MSVC_STATIC_CRT ON CACHE BOOL "" FORCE)
+set(EXPAT_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+add_subdirectory("ext/expat")
+
 add_subdirectory("ext/VFS")
 target_link_libraries(bfVFS PRIVATE 7z)
 
@@ -144,56 +156,24 @@ add_subdirectory(lua)
 add_subdirectory(Multiplayer)
 add_subdirectory(wine)
 
-# Rebuild the Bink import library rather than link the one the game ships: that one
-# is a 2002 long-format ordinal library, and only link.exe still binds it. lld-link
-# takes it without complaint but emits an import descriptor with an empty thunk
-# table, so every Bink call reaches a stale address and BinkInitialize faults the
-# process during the intro. mingw/GNU ar cannot do this at all, see mingw.cmake
-#
-# asan builds skip this entirely: they compile no-op Bink stubs into the exe
-# (ja2_asan_link_binkw32_stub) so no binkw32.dll is imported at all.
-if(NOT ADDRESS_SANITIZER AND NOT binkw32_lib)
-  # Only the name shape differs by toolchain: lib.exe prepends the x86 leading
-  # underscore to every name in the .def, llvm-lib and llvm-dlltool take the name as
-  # written. The checked-in file carries the underscore for the llvm tools, so strip
-  # it back off for lib.exe -- get this backwards either way and the Bink symbols
-  # come out undefined at link time.
-  # The test is on the compiler because it is what CMAKE_AR follows: clang-cl reports
-  # COMPILER_ID Clang and brings llvm-lib, cl.exe reports MSVC and brings lib.exe. Do
-  # not reach for the MSVC variable or COMPILER_FRONTEND_VARIANT here -- both are set
-  # for clang-cl too, and either would strip the underscore for the wrong archiver.
-  set(binkw32Def "${CMAKE_SOURCE_DIR}/binkw32.def")
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-    file(READ "${binkw32Def}" binkw32DefText)
-    string(REPLACE "\n_" "\n" binkw32DefText "${binkw32DefText}")
-    set(binkw32Def "${CMAKE_BINARY_DIR}/binkw32.msvc.def")
-    file(WRITE "${binkw32Def}" "${binkw32DefText}")
-  endif()
-  execute_process(
-    COMMAND "${CMAKE_AR}" /nologo /machine:X86
-            "/def:${binkw32Def}" "/out:${CMAKE_BINARY_DIR}/binkw32.lib"
-    RESULT_VARIABLE binkw32LibResult)
-  if(NOT binkw32LibResult EQUAL 0)
-    message(FATAL_ERROR "${CMAKE_AR} failed to build the binkw32 import library")
-  endif()
-  set(binkw32_lib "${CMAKE_BINARY_DIR}/binkw32.lib")
-endif()
+# Bink is stubbed into the exe in every configuration: the retail binkw32.dll is a
+# 2002 32-bit binary and there is no x64 build of it. __RADINEXE__ (cmake/
+# AddressSanitizer.cmake) makes bink.h declare the Bink functions as in-exe calls
+# instead of dllimports, and sgp/binkw32_stub.c supplies the no-op bodies
+# (ja2_asan_link_binkw32_stub links them into every app). No binkw32 import library
+# is built or linked, so the game never depends on binkw32.dll.
 
 set(Ja2_Libraries
-"${CMAKE_SOURCE_DIR}/libexpatMT.lib"
 "winmm.lib"
 "ws2_32.lib"
 "winhttp.lib"
 bfVFS
+expat
 Lua
 Multiplayer
 smacker
 wine
 )
-# empty under asan (stubs compiled into the exe instead, see above)
-if(binkw32_lib)
-  list(APPEND Ja2_Libraries "${binkw32_lib}")
-endif()
 
 # static libraries whose translation units rely on Application preprocessor definitions.
 set(Ja2_Libs
@@ -279,7 +259,8 @@ foreach(app IN LISTS ApplicationTargets)
   # For SGP only
   # ddraw.lib is gone: direct-draw entry points are served by DDStub.cpp (in-exe stub),
   # so the engine no longer links the platform ddraw.dll at all.
-  target_link_libraries(${app}_sgp PRIVATE "${PROJECT_SOURCE_DIR}/fmodvc.lib")
+  # fmodvc.lib is gone too: the retail fmod.dll is 32-bit only, so sgp/fmod_stub.cpp
+  # supplies the FSOUND_* surface and the sound manager runs hardware-less.
   target_link_libraries(${app}_sgp PRIVATE SDL3::SDL3-static)
   target_link_libraries(${app}_sgp PRIVATE libpng)
   target_compile_definitions(${app}_sgp PRIVATE ${compilationFlags} ${debugFlags} NO_ZLIB_COMPRESSION)

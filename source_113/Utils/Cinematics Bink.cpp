@@ -99,10 +99,14 @@ void				BinkInitialize(HWND hWindow, UINT32 uiWidth, UINT32 uiHeight)
 	pSoundDriver = SoundGetDriverHandle();
 
 	//if we got the sound handle, use sound during the intro
+	// x64: no binkw32.dll exists and Bink's (U32) handle packing truncates a
+	// pointer here, so the DirectSound driver hook is skipped entirely.
+#ifndef _WIN64
 	if( pSoundDriver )
 	{
 		BinkSoundUseDirectSound( pSoundDriver );
 	}
+#endif
 
 	guiHeight = uiHeight;
 }

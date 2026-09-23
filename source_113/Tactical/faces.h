@@ -182,8 +182,8 @@ typedef struct
 
 	UINT32		uiVideoObject;
 
-	UINT32		uiUserData1;
-	UINT32		uiUserData2;
+	uintptr_t	uiUserData1;
+	uintptr_t	uiUserData2;
 
 	BOOLEAN		fCompatibleItems;
 	BOOLEAN		fOldCompatibleItems;

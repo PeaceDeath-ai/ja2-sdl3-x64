@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "DebugConsole.h"
 #include "sgp.h"
 #include "Screens.h"
 #include "vobject_blitters.h"
@@ -386,11 +387,23 @@ if( g_lang != i18n::Lang::en ) {
 			using namespace LogicalBodyTypes;
 			CHAR8 errorBuf[512]{"Failed loading LogicalBodyTypes external data!"};
 
+			DBGC(0, "[INIT] LogicalBodyTypes: Layers...");
 			SGP_THROW_IFFALSE(Layers::Instance().LoadFromFile(directoryName, LBT_LAYERSFILENAME, errorBuf), errorBuf);
+			DBGC(0, "[INIT] Layers OK. MemCheckPool=%d", (int)MemCheckPool());
+			DBGC(0, "[INIT] LogicalBodyTypes: PaletteDB...");
 			SGP_THROW_IFFALSE(PaletteDB::Instance().LoadFromFile(directoryName, LBT_PALETTESFILENAME, errorBuf), errorBuf);
-			SGP_THROW_IFFALSE(SurfaceDB::Instance().LoadFromFile(directoryName, LBT_ANIMSURFACESFILENAME, errorBuf), errorBuf);
+			DBGC(0, "[INIT] PaletteDB OK. MemCheckPool=%d", (int)MemCheckPool());
+			DBGC(0, "[INIT] LogicalBodyTypes: SurfaceDB...");
+			if (!SurfaceDB::Instance().LoadFromFile(directoryName, LBT_ANIMSURFACESFILENAME, errorBuf))
+			{
+				DBGC(0, "[INIT] SurfaceDB FAILED: %s", errorBuf);
+				SGP_THROW_IFFALSE(false, errorBuf);
+			}
+			DBGC(0, "[INIT] LogicalBodyTypes: FilterDB...");
 			SGP_THROW_IFFALSE(FilterDB::Instance().LoadFromFile(directoryName, LBT_FILTERSFILENAME, errorBuf), errorBuf);
+			DBGC(0, "[INIT] LogicalBodyTypes: BodyTypeDB...");
 			SGP_THROW_IFFALSE(BodyTypeDB::Instance().LoadFromFile(directoryName, LBT_BODYTYPESFILENAME, errorBuf), errorBuf);
+			DBGC(0, "[INIT] LogicalBodyTypes: ALL DONE");
 		}
 	}
 

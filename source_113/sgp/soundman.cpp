@@ -11,9 +11,11 @@
 	#include "soundman.h"
 	#include "FileMan.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"
 	#include "MemMan.h"
 	#include "random.h"
 	#include "fmod.h"
+	#include <SDL3/SDL_audio.h>
 	#include "sgp_logger.h"
 	// sevenfm
 	#include "message.h"
@@ -154,6 +156,9 @@ BOOLEAN		fDirectSound=TRUE;	// Using Direct Sound
 BOOLEAN		fSoundSystemInit=FALSE;		// Startup called T/F
 BOOLEAN		gfEnableStartup=TRUE;		// Allow hardware to starup
 
+// SDL3 audio device (replaces FMOD)
+static SDL_AudioDeviceID g_SDL3AudioDevice = 0;
+
 // Struct definition for sample slots in the cache
 //		Holds the regular sample data, as well as the
 //		data for the random samples
@@ -179,8 +184,8 @@ typedef struct {
 //		streams
 typedef struct {
 				UINT32			uiSample;		// Sample slot in cache
-				FSOUND_STREAM*	hStream;		// Stream fmod handler
-				UINT32		 uiFMODChannel;	// Fmod channel
+				SDL_AudioStream*	hStream;		// SDL3 audio stream
+				UINT32		 uiFMODChannel;	// Cached volume (0-127) for SDL3
 				UINT32			uiFlags;		// Sample flags
 				UINT32			uiSoundID;		// Sound unique ID
 				UINT32			uiPriority;	 // Priority
@@ -224,10 +229,8 @@ void SoundEnableSound(BOOLEAN fEnable)
 //*******************************************************************************
 void *SoundGetDriverHandle( void )
 {
-	if(fSoundSystemInit)
-		return(FSOUND_GetOutputHandle());
-	else
-		return(NULL);
+	// SDL3 audio has no legacy output device handle to expose
+	return(NULL);
 }
 
 //*******************************************************************************
@@ -580,7 +583,7 @@ BOOLEAN SoundIndexIsPlaying(UINT32 uiSound)
 	if(fSoundSystemInit)
 	{
 		if( pSoundList[uiSound].hStream!=NULL )
-			return(FSOUND_IsPlaying(pSoundList[uiSound].uiFMODChannel));
+			return(SDL_GetAudioStreamAvailable(pSoundList[uiSound].hStream) > 0);
 	}
 
 	return(FALSE);
@@ -755,7 +758,10 @@ UINT32 uiVolCap;
 		uiVolCap=__min(uiVolume, MAX_VOLUME);
 
 		if( pSoundList[uiChannel].hStream!=NULL )
-			FSOUND_SetVolume(pSoundList[uiChannel].uiFMODChannel, uiVolCap * 2);
+		{
+			SDL_SetAudioStreamGain(pSoundList[uiChannel].hStream, (float)uiVolCap / 127.0f);
+			pSoundList[uiChannel].uiFMODChannel = uiVolCap;
+		}
 
 		return(TRUE);
 	}
@@ -779,12 +785,11 @@ UINT32 uiSound, uiPanCap;
 	if(fSoundSystemInit)
 	{
 		uiPanCap=__min(uiPan, 255);
+		(void)uiPanCap;
 
 		if((uiSound=SoundGetIndexByID(uiSoundID))!=NO_SAMPLE)
 		{
-			if( pSoundList[uiSound].hStream!=NULL )
-				FSOUND_SetPan(pSoundList[uiSound].uiFMODChannel, uiPanCap);
-
+			// SDL3 audio: no direct pan API, skip (streams play centered)
 			return(TRUE);
 		}
 	}
@@ -830,7 +835,7 @@ UINT32 SoundGetVolumeIndex(UINT32 uiChannel)
 	if(fSoundSystemInit)
 	{
 		if( pSoundList[uiChannel].hStream!=NULL )
-			return((UINT32)FSOUND_GetVolume(pSoundList[uiChannel].uiFMODChannel) / 2);
+			return(pSoundList[uiChannel].uiFMODChannel); // cached volume 0-127
 	}
 
 	return(SOUND_ERROR);
@@ -987,7 +992,8 @@ UINT32 uiCount;
 			if( (pSoundList[uiCount].hStream!=NULL) && (pSoundList[uiCount].uiSample==-1) )
 			{
 				// If a sound has a handle, but isn't playing, stop it and free up the handle
-				if(!SoundIsPlaying(pSoundList[uiCount].uiSoundID))
+				// (Only for non-looping sounds - looping sounds re-use their buffer or stream continuously)
+				if(!pSoundList[uiCount].fLooping && !SoundIsPlaying(pSoundList[uiCount].uiSoundID))
 				{
 					SoundStopIndex(uiCount);
 				}
@@ -1469,40 +1475,24 @@ UINT32 uiCount;
 //*******************************************************************************
 BOOLEAN SoundInitHardware(void)
 {
-	UINT32 uiCaps;
+	SoundLog("Init SDL3 audio...");
 
-	SoundLog("Init hardware...");
-
-	// Try to start up the FMOD Sound System
-	FSOUND_SetOutput(FSOUND_OUTPUT_DSOUND);
-	FSOUND_SetBufferSize(AUDIO_BUFFER_LEN);
-	SoundLog((CHAR8 *)String("	Using DirectSound driver: %s", FSOUND_GetDriverName(FSOUND_GetDriver())));
-	SoundLog("	Driver capabilities:");
-	FSOUND_GetDriverCaps( FSOUND_GetDriver(), &uiCaps );
-
-	if ( uiCaps & FSOUND_CAPS_HARDWARE )
-		SoundLog("		- supports hardware accelerated 3d sound");
-
-	if ( uiCaps & FSOUND_CAPS_EAX2 )
-		SoundLog("		- supports EAX 2 reverb");
-
-	if ( uiCaps & FSOUND_CAPS_EAX3 )
-		SoundLog("		- supports EAX 3 reverb");
-
-	if( !FSOUND_Init(44100, SOUND_MAX_CHANNELS, FSOUND_INIT_GLOBALFOCUS|FSOUND_INIT_DONTLATENCYADJUST) )
+	// Open default playback device (SDL3 will pick the best format automatically)
+	g_SDL3AudioDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
+	if (g_SDL3AudioDevice == 0)
 	{
-		SoundLog((CHAR8 *)String("	ERROR in SoundInitHardware(): %s", FMOD_ErrorString(FSOUND_GetError())));
-		return(FALSE);
+		DBGC(0, "[SND] ERROR: SDL_OpenAudioDevice failed: %s", SDL_GetError());
+		SoundLog((CHAR8*)String("\tSDL3 audio open failed: %s", SDL_GetError()));
+		return FALSE;
 	}
-
-	SoundLog("	FMOD started");
-	SoundLog((CHAR8 *)String("	Mixing rate: %d", FSOUND_GetOutputRate()));
 
 	// Driver is ready
 	hSoundDriver = TRUE;
-	fDirectSound = TRUE;
+	fDirectSound = FALSE;
 
-	return(hSoundDriver);
+	DBGC(0, "[SND] SDL3 audio device opened (id=%u)", (unsigned)g_SDL3AudioDevice);
+	SoundLog((CHAR8*)String("\tSDL3 audio device opened (id=%u)", (unsigned)g_SDL3AudioDevice));
+	return TRUE;
 }
 
 //*******************************************************************************
@@ -1515,11 +1505,13 @@ BOOLEAN SoundInitHardware(void)
 //*******************************************************************************
 BOOLEAN SoundShutdownHardware(void)
 {
-	if(fSoundSystemInit)
-		FSOUND_Close();
-
-	SoundLog("	FMOD closed");
-	return(TRUE);
+	if (g_SDL3AudioDevice != 0)
+	{
+		SDL_CloseAudioDevice(g_SDL3AudioDevice);
+		g_SDL3AudioDevice = 0;
+	}
+	SoundLog("\tSDL3 audio closed");
+	return TRUE;
 }
 
 //*******************************************************************************
@@ -1560,86 +1552,98 @@ UINT32 uiCount;
 //*******************************************************************************
 UINT32 SoundStartSample(UINT32 uiSample, UINT32 uiChannel, SOUNDPARMS *pParms)
 {
-UINT32 uiSoundID;
+	UINT32 uiSoundID;
 
-	if(!fSoundSystemInit)
+	if (!fSoundSystemInit || g_SDL3AudioDevice == 0)
 		return(SOUND_ERROR);
 
-	// Setting up stream buffer
-	FSOUND_Stream_SetBufferSize(STREAM_BUFFER_LEN);
-
-	// Creating stream
-	pSoundList[uiChannel].hStream=FSOUND_Stream_Open((STR8) pSampleList[uiSample].pData, FSOUND_LOADMEMORY|FSOUND_LOOP_NORMAL|FSOUND_2D, 0, pSampleList[uiSample].uiSize);
-	if(pSoundList[uiChannel].hStream==NULL)
+	if (pSoundList[uiChannel].hStream != NULL)
 	{
-		SoundLog((CHAR8 *)String(" ERROR in SoundStartSample(): %s", FMOD_ErrorString(FSOUND_GetError()) ));
+		SDL_DestroyAudioStream(pSoundList[uiChannel].hStream);
+		pSoundList[uiChannel].hStream = NULL;
+	}
+
+	SDL_AudioSpec wavSpec;
+	Uint8 *wavBuf = NULL;
+	Uint32 wavLen = 0;
+	SDL_IOStream *io = SDL_IOFromConstMem(pSampleList[uiSample].pData, (size_t)pSampleList[uiSample].uiSize);
+	if (!SDL_LoadWAV_IO(io, true, &wavSpec, &wavBuf, &wavLen))
+	{
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartSample(): SDL_LoadWAV_IO failed: %s", SDL_GetError()));
 		return(SOUND_ERROR);
 	}
 
-	// Setup sample params
-	// Loop
-	if((pParms!=NULL) && (pParms->uiLoop!=SOUND_PARMS_DEFAULT))
+	pSoundList[uiChannel].hStream = SDL_CreateAudioStream(&wavSpec, NULL);
+	if (pSoundList[uiChannel].hStream == NULL)
 	{
-		// If looping infinitely, lock the sample so it can't be unloaded and mark it as a looping sound
-		if(pParms->uiLoop==0)
+		SDL_free(wavBuf);
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartSample(): SDL_CreateAudioStream failed: %s", SDL_GetError()));
+		return(SOUND_ERROR);
+	}
+
+	if (!SDL_BindAudioStream(g_SDL3AudioDevice, pSoundList[uiChannel].hStream))
+	{
+		SDL_DestroyAudioStream(pSoundList[uiChannel].hStream);
+		pSoundList[uiChannel].hStream = NULL;
+		SDL_free(wavBuf);
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartSample(): SDL_BindAudioStream failed: %s", SDL_GetError()));
+		return(SOUND_ERROR);
+	}
+
+	// Loop handling
+	int loops = 1;
+	if ((pParms != NULL) && (pParms->uiLoop != SOUND_PARMS_DEFAULT))
+	{
+		if (pParms->uiLoop == 0)
 		{
-			pSampleList[uiSample].uiFlags|=SAMPLE_LOCKED;
-			pSoundList[uiChannel].fLooping=TRUE;
+			pSampleList[uiSample].uiFlags |= SAMPLE_LOCKED;
+			pSoundList[uiChannel].fLooping = TRUE;
+			loops = 16; // pre-queue for ambient loops
 		}
 		else
-			FSOUND_Stream_SetLoopCount(pSoundList[uiChannel].hStream, pParms->uiLoop-1);
+		{
+			loops = (int)pParms->uiLoop;
+		}
 	}
 
-	// Starting stream in pause
-	pSoundList[uiChannel].uiFMODChannel = FSOUND_Stream_PlayEx(uiChannel, pSoundList[uiChannel].hStream, NULL, TRUE);
-	if(pSoundList[uiChannel].uiFMODChannel==-1)
+	for (int i = 0; i < loops; ++i)
 	{
-		FSOUND_Stream_Close(pSoundList[uiChannel].hStream);
-		SoundLog((CHAR8 *)String(" ERROR in SoundStartSample(): %s", FMOD_ErrorString(FSOUND_GetError()) ));
-		return(SOUND_ERROR);
+		SDL_PutAudioStreamData(pSoundList[uiChannel].hStream, wavBuf, (int)wavLen);
 	}
-
-	// Speed and pitchbend don't use
+	SDL_free(wavBuf);
 
 	// Volume
-	if((pParms!=NULL) && (pParms->uiVolume!=SOUND_PARMS_DEFAULT))
-		FSOUND_SetVolume(pSoundList[uiChannel].uiFMODChannel, pParms->uiVolume * 2);
-	else
-		FSOUND_SetVolume(pSoundList[uiChannel].uiFMODChannel, guiSoundDefaultVolume);
+	UINT32 uiVol = guiSoundDefaultVolume;
+	if ((pParms != NULL) && (pParms->uiVolume != SOUND_PARMS_DEFAULT))
+		uiVol = __min(pParms->uiVolume, MAX_VOLUME);
 
-	// Panning
-	if((pParms!=NULL) && (pParms->uiPan!=SOUND_PARMS_DEFAULT))
-		FSOUND_SetPan(pSoundList[uiChannel].uiFMODChannel, pParms->uiPan);
-	else
-		FSOUND_SetPan(pSoundList[uiChannel].uiFMODChannel, 128);
-
-	// Start sound!
-	FSOUND_SetPaused(pSoundList[uiChannel].uiFMODChannel, FALSE);
+	SDL_SetAudioStreamGain(pSoundList[uiChannel].hStream, (float)uiVol / 127.0f);
+	pSoundList[uiChannel].uiFMODChannel = uiVol;
 
 	// Priority
-	if((pParms!=NULL) && (pParms->uiPriority!=SOUND_PARMS_DEFAULT))
-		pSoundList[uiChannel].uiPriority=pParms->uiPriority;
+	if ((pParms != NULL) && (pParms->uiPriority != SOUND_PARMS_DEFAULT))
+		pSoundList[uiChannel].uiPriority = pParms->uiPriority;
 	else
-		pSoundList[uiChannel].uiPriority=PRIORITY_MAX;
+		pSoundList[uiChannel].uiPriority = PRIORITY_MAX;
 
 	// Callback at end of playback
-	if((pParms!=NULL) && ((UINT32)pParms->EOSCallback!=SOUND_PARMS_DEFAULT))
+	if ((pParms != NULL) && ((uintptr_t)pParms->EOSCallback != SOUND_PARMS_DEFAULT))
 	{
-		pSoundList[uiChannel].EOSCallback=pParms->EOSCallback;
-		pSoundList[uiChannel].pCallbackData=pParms->pCallbackData;
+		pSoundList[uiChannel].EOSCallback = pParms->EOSCallback;
+		pSoundList[uiChannel].pCallbackData = pParms->pCallbackData;
 	}
 	else
 	{
-		pSoundList[uiChannel].EOSCallback=NULL;
-		pSoundList[uiChannel].pCallbackData=NULL;
+		pSoundList[uiChannel].EOSCallback = NULL;
+		pSoundList[uiChannel].pCallbackData = NULL;
 	}
 
 	// Other stuff...
-	uiSoundID=SoundGetUniqueID();
-	pSoundList[uiChannel].uiSoundID=uiSoundID;
-	pSoundList[uiChannel].uiSample=uiSample;
-	pSoundList[uiChannel].uiTimeStamp=GetTickCount();
-	pSoundList[uiChannel].uiFadeVolume = SoundGetVolumeIndex(uiChannel);
+	uiSoundID = SoundGetUniqueID();
+	pSoundList[uiChannel].uiSoundID = uiSoundID;
+	pSoundList[uiChannel].uiSample = uiSample;
+	pSoundList[uiChannel].uiTimeStamp = GetTickCount();
+	pSoundList[uiChannel].uiFadeVolume = uiVol;
 
 	pSampleList[uiSample].uiCacheHits++;
 
@@ -1658,123 +1662,155 @@ UINT32 uiSoundID;
 //*******************************************************************************
 UINT32 SoundStartStream(STR pFilename, UINT32 uiChannel, SOUNDPARMS *pParms)
 {
-	if(!fSoundSystemInit)
-		return(SOUND_ERROR);
-
-	// Setting up stream buffer
-	FSOUND_Stream_SetBufferSize(STREAM_BUFFER_LEN);
-
-	// Creating stream
-	pSoundList[uiChannel].hStream=FSOUND_Stream_Open(pFilename, FSOUND_LOOP_NORMAL|FSOUND_2D, 0, 0);
-	if(pSoundList[uiChannel].hStream==NULL)
+	if (!fSoundSystemInit || g_SDL3AudioDevice == 0)
 	{
-		SoundLog((CHAR8 *)String(" ERROR in SoundStartStream(): %s ('%s')", FMOD_ErrorString(FSOUND_GetError()), pFilename));
+		DBGC(0, "[SND] SoundStartStream: init check failed (init=%d, dev=%u)", (int)fSoundSystemInit, (unsigned)g_SDL3AudioDevice);
 		return(SOUND_ERROR);
 	}
 
-	return(SoundStartOpenedStream(uiChannel, pParms, pFilename));
+	CHAR8 zFoundFilename[512];
+	STR pActualFilename = pFilename;
+	if (SoundFileExists(pFilename, zFoundFilename))
+	{
+		pActualFilename = zFoundFilename;
+	}
+
+	DBGC(0, "[SND] SoundStartStream: loading '%s' (orig '%s')", pActualFilename, pFilename);
+
+	HWFILE hFile = FileOpen(pActualFilename, FILE_ACCESS_READ, FALSE);
+	if (!hFile)
+	{
+		DBGC(0, "[SND] SoundStartStream: FileOpen failed ('%s')", pActualFilename);
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartStream(): FileOpen failed ('%s')", pActualFilename));
+		return(SOUND_ERROR);
+	}
+
+	UINT32 uiFileSize = FileGetSize(hFile);
+	if (uiFileSize == 0)
+	{
+		FileClose(hFile);
+		return(SOUND_ERROR);
+	}
+
+	void *pBuffer = MemAlloc(uiFileSize);
+	if (!pBuffer)
+	{
+		FileClose(hFile);
+		return(SOUND_ERROR);
+	}
+
+	UINT32 uiBytesRead = 0;
+	FileRead(hFile, pBuffer, uiFileSize, &uiBytesRead);
+	FileClose(hFile);
+
+	UINT32 uiRet = SoundStartStreamFromBuffer(pBuffer, uiBytesRead, uiChannel, pParms, pActualFilename);
+	MemFree(pBuffer);
+	return uiRet;
 }
 
-//*******************************************************************************
-// SoundStartStreamFromBuffer
-//
-//		Same as SoundStartStream(), but streams from a sound file that is already
-//	held in memory. The buffer belongs to the caller and has to stay valid until
-//	the sound has stopped playing. pName only appears in the error log.
-//
-//	Returns:	Unique sound ID if successful, SOUND_ERROR if not.
-//
-//*******************************************************************************
 UINT32 SoundStartStreamFromBuffer(const void *soundData, UINT32 size, UINT32 channel, SOUNDPARMS *params, const char *name)
 {
-	if (!fSoundSystemInit)
+	if (!fSoundSystemInit || g_SDL3AudioDevice == 0)
 		return SOUND_ERROR;
 
-	FSOUND_Stream_SetBufferSize(STREAM_BUFFER_LEN);
-
-	// FMOD's memory source is read-only in practice but its prototype isn't const
-	auto *streamData = const_cast<char *>(static_cast<const char *>(soundData));
-	pSoundList[channel].hStream = FSOUND_Stream_Open(streamData, FSOUND_LOADMEMORY | FSOUND_LOOP_NORMAL | FSOUND_2D, 0, size);
-	if (pSoundList[channel].hStream == nullptr)
+	if (pSoundList[channel].hStream != NULL)
 	{
-		SoundLog(String(" ERROR in SoundStartStreamFromBuffer(): %s ('%s')", FMOD_ErrorString(FSOUND_GetError()), name));
+		SDL_DestroyAudioStream(pSoundList[channel].hStream);
+		pSoundList[channel].hStream = NULL;
+	}
+
+	SDL_AudioSpec wavSpec;
+	Uint8 *wavBuf = NULL;
+	Uint32 wavLen = 0;
+	SDL_IOStream *io = SDL_IOFromConstMem(soundData, (size_t)size);
+	if (!SDL_LoadWAV_IO(io, true, &wavSpec, &wavBuf, &wavLen))
+	{
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): SDL_LoadWAV_IO failed ('%s'): %s", name, SDL_GetError()));
 		return SOUND_ERROR;
 	}
+
+	pSoundList[channel].hStream = SDL_CreateAudioStream(&wavSpec, NULL);
+	if (pSoundList[channel].hStream == NULL)
+	{
+		SDL_free(wavBuf);
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): SDL_CreateAudioStream failed ('%s')", name));
+		return SOUND_ERROR;
+	}
+
+	if (!SDL_BindAudioStream(g_SDL3AudioDevice, pSoundList[channel].hStream))
+	{
+		SDL_DestroyAudioStream(pSoundList[channel].hStream);
+		pSoundList[channel].hStream = NULL;
+		SDL_free(wavBuf);
+		SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): SDL_BindAudioStream failed ('%s')", name));
+		return SOUND_ERROR;
+	}
+
+	// Loop handling
+	int loops = 1;
+	if ((params != NULL) && (params->uiLoop != SOUND_PARMS_DEFAULT))
+	{
+		if (params->uiLoop == 0)
+		{
+			pSoundList[channel].fLooping = TRUE;
+			loops = 16;
+		}
+		else
+		{
+			loops = (int)params->uiLoop;
+		}
+	}
+
+	for (int i = 0; i < loops; ++i)
+	{
+		SDL_PutAudioStreamData(pSoundList[channel].hStream, wavBuf, (int)wavLen);
+	}
+	SDL_free(wavBuf);
 
 	return SoundStartOpenedStream(channel, params, name);
 }
 
-//*******************************************************************************
-// SoundStartOpenedStream
-//
-//		Applies pParms to the stream that is already open on the given channel and
-//	starts it playing. pName only appears in the error log.
-//
-//	Returns:	Unique sound ID if successful, SOUND_ERROR if not.
-//
-//*******************************************************************************
 UINT32 SoundStartOpenedStream(UINT32 uiChannel, SOUNDPARMS *pParms, const char *pName)
 {
-UINT32 uiSoundID;
+	(void)pName;
+	UINT32 uiSoundID;
 
-	// Setup params
-	// Loop
-	if( (pParms!=NULL) && (pParms->uiLoop!=SOUND_PARMS_DEFAULT ) )
-	{
-		if(pParms->uiLoop>0)
-			FSOUND_Stream_SetLoopCount(pSoundList[uiChannel].hStream, pParms->uiLoop-1);
-	}
-
-	// Starting stream in pause
-	pSoundList[uiChannel].uiFMODChannel = FSOUND_Stream_PlayEx(uiChannel, pSoundList[uiChannel].hStream, NULL, TRUE);
-	if(pSoundList[uiChannel].uiFMODChannel==-1)
-	{
-		FSOUND_Stream_Close(pSoundList[uiChannel].hStream);
-		SoundLog((CHAR8 *)String(" ERROR in SoundStartOpenedStream(): %s ('%s')", FMOD_ErrorString(FSOUND_GetError()), pName));
-		return(SOUND_ERROR);
-	}
-
-	// Speed and pitchbend don't use
+	if (pSoundList[uiChannel].hStream == NULL)
+		return SOUND_ERROR;
 
 	// Volume
-	if((pParms!=NULL) && (pParms->uiVolume!=SOUND_PARMS_DEFAULT))
-		FSOUND_SetVolume(pSoundList[uiChannel].uiFMODChannel, pParms->uiVolume * 2);
-	else
-		FSOUND_SetVolume(pSoundList[uiChannel].uiFMODChannel, guiSoundDefaultVolume);
+	UINT32 uiVol = guiSoundDefaultVolume;
+	if ((pParms != NULL) && (pParms->uiVolume != SOUND_PARMS_DEFAULT))
+		uiVol = __min(pParms->uiVolume, MAX_VOLUME);
 
-	// Panning
-	if((pParms!=NULL) && (pParms->uiPan!=SOUND_PARMS_DEFAULT))
-		FSOUND_SetPan(pSoundList[uiChannel].uiFMODChannel, pParms->uiPan);
-
-	// Start sound!
-	FSOUND_SetPaused(pSoundList[uiChannel].uiFMODChannel, FALSE);
-
-	// Get ID
-	uiSoundID=SoundGetUniqueID();
-	pSoundList[uiChannel].uiSoundID=uiSoundID;
+	SDL_SetAudioStreamGain(pSoundList[uiChannel].hStream, (float)uiVol / 127.0f);
+	pSoundList[uiChannel].uiFMODChannel = uiVol;
+	pSoundList[uiChannel].uiFadeVolume = (pParms != NULL && pParms->uiVolume != SOUND_PARMS_DEFAULT) ? pParms->uiVolume : guiSoundDefaultVolume;
 
 	// Priority
-	if(pParms)
-		pSoundList[uiChannel].uiPriority=pParms->uiPriority;
+	if (pParms)
+		pSoundList[uiChannel].uiPriority = pParms->uiPriority;
 	else
-		pSoundList[uiChannel].uiPriority=SOUND_PARMS_DEFAULT;
+		pSoundList[uiChannel].uiPriority = SOUND_PARMS_DEFAULT;
 
 	// Callback at end of playback
-	if((pParms!=NULL) && ((UINT32)pParms->EOSCallback!=SOUND_PARMS_DEFAULT))
+	if ((pParms != NULL) && ((uintptr_t)pParms->EOSCallback != SOUND_PARMS_DEFAULT))
 	{
-		pSoundList[uiChannel].EOSCallback=pParms->EOSCallback;
-		pSoundList[uiChannel].pCallbackData=pParms->pCallbackData;
+		pSoundList[uiChannel].EOSCallback = pParms->EOSCallback;
+		pSoundList[uiChannel].pCallbackData = pParms->pCallbackData;
 	}
 	else
 	{
-		pSoundList[uiChannel].EOSCallback=NULL;
-		pSoundList[uiChannel].pCallbackData=NULL;
+		pSoundList[uiChannel].EOSCallback = NULL;
+		pSoundList[uiChannel].pCallbackData = NULL;
 	}
 
 	// Other stuff
-	pSoundList[uiChannel].uiTimeStamp=GetTickCount();
-	pSoundList[uiChannel].uiFadeVolume = SoundGetVolumeIndex(uiChannel);
-	pSoundList[uiChannel].uiSample = -1;	// it's streaming directly from file !!!!
+	uiSoundID = SoundGetUniqueID();
+	pSoundList[uiChannel].uiSoundID = uiSoundID;
+	pSoundList[uiChannel].uiTimeStamp = GetTickCount();
+	pSoundList[uiChannel].uiFadeVolume = uiVol;
+	pSoundList[uiChannel].uiSample = (UINT32)-1;
 
 	return(uiSoundID);
 }
@@ -1789,14 +1825,14 @@ static void * F_CALLBACKAPI SoundFileOpen(const STR8 pName)
 
 static void F_CALLBACKAPI SoundFileClose(void *uiHandle)
 {
-	FileClose((UINT32)uiHandle);
+	FileClose((uintptr_t)uiHandle);
 }
 
 static INT F_CALLBACKAPI SoundFileRead(void *pBuffer, INT iSize, void *uiHandle)
 {
 	UINT32 uiActuallyRead;
 
-	FileRead((UINT32)uiHandle, pBuffer, iSize, &uiActuallyRead);
+	FileRead((uintptr_t)uiHandle, pBuffer, iSize, &uiActuallyRead);
 	return(uiActuallyRead);
 }
 
@@ -1816,12 +1852,12 @@ static INT F_CALLBACKAPI SoundFileSeek(void *uiHandle, INT iPos, signed char cMo
 		uiHow = FILE_SEEK_FROM_START;
 	}
 
-	return(!FileSeek((UINT32)uiHandle, iPos, uiHow));
+	return(!FileSeek((uintptr_t)uiHandle, iPos, uiHow));
 }
 
 static INT F_CALLBACKAPI SoundFileTell(void *uiHandle)
 {
-	return(FileGetPos((UINT32)uiHandle));
+	return(FileGetPos((uintptr_t)uiHandle));
 }
 
 //*******************************************************************************
@@ -1887,8 +1923,8 @@ UINT32 uiSample;
 		{
 			if(pSoundList[uiChannel].hStream!=NULL)
 			{
-				FSOUND_Stream_Stop(pSoundList[uiChannel].hStream);
-				FSOUND_Stream_Close(pSoundList[uiChannel].hStream);
+				SDL_DestroyAudioStream(pSoundList[uiChannel].hStream);
+				pSoundList[uiChannel].hStream = NULL;
 
 			 uiSample=pSoundList[uiChannel].uiSample;
 

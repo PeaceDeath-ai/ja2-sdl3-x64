@@ -173,7 +173,7 @@ void InitializeMusicLists()
 
 		for (size_t i = 0; i < 100; i++)
 		{
-			sprintf(fileName, "%s%02d", baseFilename, i);
+			sprintf(fileName, "%s%02d", baseFilename, (int)i);
 			AddMusicToList(fileName, static_cast<NewMusicList>(j));
 		}
 	}

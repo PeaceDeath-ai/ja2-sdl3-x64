@@ -84,7 +84,7 @@ bool PaletteTable::Load(std::string fileName) {
 	this->p8BPPPalette = (SGPPaletteEntry*)MemAlloc(sizeof(SGPPaletteEntry) * 256);
 	memset(this->p8BPPPalette, 0, sizeof(SGPPaletteEntry) * 256);
 	if (CreateSGPPaletteFromActFile(Temp8BPPPalette, (CHAR8*)fileName.c_str())) {
-		memcpy(this->p8BPPPalette, Temp8BPPPalette, sizeof(this->p8BPPPalette) * 256);
+		memcpy(this->p8BPPPalette, Temp8BPPPalette, sizeof(SGPPaletteEntry) * 256);
 	} else {
 		return false;
 	}

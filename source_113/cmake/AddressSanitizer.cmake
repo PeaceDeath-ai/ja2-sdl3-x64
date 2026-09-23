@@ -11,6 +11,14 @@ option(ADDRESS_SANITIZER "Enable AddressSanitizer for Debug and RelWithDebInfo" 
 # asan only on the debuggable configs, shared by the flag and the CRT choice
 set(_asan "$<AND:$<BOOL:${ADDRESS_SANITIZER}>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>")
 
+# Bink is stubbed into the exe in every configuration: the retail binkw32.dll
+# is a 2002 32-bit binary and there is no x64 build of it. __RADINEXE__ makes
+# bink.h declare the Bink functions as in-exe calls instead of dllimports
+# (sgp/RAD.H), so ja2_asan_link_binkw32_stub can satisfy them from
+# sgp/binkw32_stub.c and the exe imports no binkw32.dll at all. The retail
+# import library is never linked (see root CMakeLists).
+add_compile_definitions(__RADINEXE__)
+
 if(ADDRESS_SANITIZER)
   message(STATUS "AddressSanitizer ENABLED for Debug and RelWithDebInfo (first-party code only)")
   message(STATUS "  Bink stubbed into the exe; no binkw32.dll import, so the asan exe runs from gamedir untouched")
@@ -21,13 +29,6 @@ if(ADDRESS_SANITIZER)
   # _ANNOTATE_STL to them instead — that restores detection without needing
   # to instrument their code.
   add_compile_definitions("$<${_asan}:_DISABLE_STL_ANNOTATION>")
-  # retail binkw32.dll cannot load in an asan process (image base 0x30000000 is
-  # the 32-bit shadow). __RADINEXE__ makes bink.h declare the Bink functions as
-  # in-exe calls instead of dllimports (sgp/RAD.H), so ja2_asan_link_binkw32_stub
-  # can satisfy them from sgp/binkw32_stub.c and the exe imports no binkw32.dll.
-  # Configure-time, not per-config: it must stay in lockstep with dropping the
-  # binkw32 import library from the link (see root CMakeLists).
-  add_compile_definitions(__RADINEXE__)
 endif()
 
 function(ja2_asan_instrument_first_party)
@@ -49,7 +50,5 @@ function(ja2_asan_link_binkw32_stub exe)
   # Compile the no-op Bink exports into the exe. With __RADINEXE__ above the game
   # calls them directly, so this replaces the binkw32.dll the retail import
   # library would have pulled in.
-  if(ADDRESS_SANITIZER)
-    target_sources(${exe} PRIVATE "${CMAKE_SOURCE_DIR}/sgp/binkw32_stub.c")
-  endif()
+  target_sources(${exe} PRIVATE "${CMAKE_SOURCE_DIR}/sgp/binkw32_stub.c")
 endfunction()

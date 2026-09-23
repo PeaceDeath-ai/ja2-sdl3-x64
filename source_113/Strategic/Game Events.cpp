@@ -827,7 +827,7 @@ void ValidateGameEvents()
 	while( curr )
 	{
 		curr = curr->next;
-		if( curr == (STRATEGICEVENT*)0xdddddddd )
+		if( curr == (STRATEGICEVENT*)(uintptr_t)0xdddddddd )
 		{
 			return;
 		}

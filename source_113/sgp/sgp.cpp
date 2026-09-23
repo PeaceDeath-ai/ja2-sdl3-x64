@@ -430,6 +430,7 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 		return FALSE;
 	}
 	DBGC(0, "[SGP] Video Object + Surface Managers OK");
+	DBGC(0, "[INIT-SGP] step 1: VFS init...");
 
 	//vfs::Path exe_dir, exe_file;
 	//os::getExecutablePath(exe_dir, exe_file);
@@ -439,6 +440,7 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 
 	SGP_THROW_IFFALSE( vfs_init::initVirtualFileSystem( vfs_config_ini ), L"Initializing Virtual File System failed");
 
+	DBGC(0, "[INIT-SGP] step 2: VFS OK");
 
 	s_VfsIsInitialized = true;
 
@@ -470,11 +472,16 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 		Loc::ImportStrings();
 	}
 
+	DBGC(0, "[INIT-SGP] step 3: Strings OK");
+
+	DBGC(0, "[INIT-SGP] step 4: Splash...");
 	InitJA2SplashScreen();
 
 	// Make sure we start up our local clock (in milliseconds)
 	// We don't need to check for a return value here since so far its always TRUE
 	InitializeClockManager();	// must initialize after VideoManager, 'cause it uses ghWindow
+
+	DBGC(0, "[INIT-SGP] step 5: Clock OK");
 
 	// Create font translation table (store in temp structure)
 	pFontTable = CreateEnglishTransTable( );
@@ -494,6 +501,8 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 	// Don't need this thing anymore, so get rid of it (but don't de-alloc the contents)
 	MemFree( pFontTable );
 
+	DBGC(0, "[INIT-SGP] step 6: Fonts OK");
+
 	FastDebugMsg("Initializing Sound Manager");
 	// Initialize the Sound Manager (DirectSound)
 	if (InitializeSoundManager() == FALSE)
@@ -503,17 +512,22 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 		return FALSE;
 	}
 
+	DBGC(0, "[INIT-SGP] step 7: Sound OK");
+
 	FastDebugMsg("Initializing Music");
 	InitializeMusicLists();
 
 	FastDebugMsg("Initializing Game Manager");
 	// Initialize the Game
+	DBGC(0, "[INIT-SGP] step 8: InitGame...");
 	if (InitializeGame() == FALSE)
 	{
 		// We were unable to initialize the game
 		FastDebugMsg("FAILED : Initializing Game Manager");
 		return FALSE;
 	}
+
+	DBGC(0, "[INIT-SGP] step 9: InitGame OK");
 
 	// Register mouse wheel message
 	guiMouseWheelMsg = RegisterWindowMessage( MSH_MOUSEWHEEL );

@@ -945,115 +945,53 @@ BOOLEAN CheckVideoObjectScreenCoordinateInData( HVOBJECT hSrcVObject, UINT16 usI
 
 	SrcPtr= (UINT8 *)hSrcVObject->pPixData + uiOffset;
 
-	__asm {
+	// Walk the ETRLE stream (1 data byte per non-transparent pixel): 0 terminates
+	// a line, bit 7 marks a transparent run, anything else is a non-transparent
+	// run of that many pixels. Stop as soon as we reach the test position.
+	INT32 iPos = iStartPos;
+	UINT32 uiLineCount = usHeight;
 
-		mov		esi, SrcPtr
-		mov		edi, iStartPos
-		xor		eax, eax
-		xor		ebx, ebx
-		xor		ecx, ecx
+	for (;;)
+	{
+		UINT8 ubCmd = *SrcPtr++;
+		if (ubCmd & 0x80)          // transparent run
+		{
+			iPos += (UINT32)(ubCmd & 0x7f);
+			continue;
+		}
+		if (ubCmd == 0)            // end of line
+		{
+			if (iPos >= iTestPos) break;
+			if (--uiLineCount == 0) break;
+			continue;
+		}
 
-BlitDispatch:
-
-		mov		cl, [esi]
-		inc		esi
-		or		cl, cl
-		js		BlitTransparent
-		jz		BlitDoneLine
-
-//BlitNonTransLoop:
-
-		clc
-		rcr		cl, 1
-		jnc		BlitNTL2
-
-		inc		esi
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-
-BlitNTL2:
-		clc
-		rcr		cl, 1
-		jnc		BlitNTL3
-
-		add		esi, 2
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-
-BlitNTL3:
-
-		or		cl, cl
-		jz		BlitDispatch
-
-		xor		ebx, ebx
-
-BlitNTL4:
-
-		add		esi, 4
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-		// Check
-		cmp		edi, iTestPos
-		je		BlitFound
-		add		edi, 1
-
-		dec		cl
-		jnz		BlitNTL4
-
-		jmp		BlitDispatch
-
-BlitTransparent:
-
-		and		ecx, 07fH
-//		shl		ecx, 1
-		add		edi, ecx
-		jmp		BlitDispatch
-
-
-BlitDoneLine:
-
-// Here check if we have passed!
-		cmp		edi, iTestPos
-		jge		BlitDone
-
-		dec		usHeight
-		jz		BlitDone
-//		add		edi, LineSkip
-		jmp		BlitDispatch
-
-
-BlitFound:
-
-		mov		fDataFound, 1
-
-BlitDone:
+		// non-transparent run of ubCmd pixels
+		if (ubCmd & 1)
+		{
+			SrcPtr += 1;
+			if (iPos == iTestPos) { fDataFound = TRUE; break; }
+			iPos++;
+		}
+		if (ubCmd & 2)
+		{
+			SrcPtr += 2;
+			if (iPos == iTestPos) { fDataFound = TRUE; break; }
+			iPos++;
+			if (iPos == iTestPos) { fDataFound = TRUE; break; }
+			iPos++;
+		}
+		for (UINT32 uiGroups = (UINT32)(ubCmd >> 2); uiGroups > 0; uiGroups--)
+		{
+			SrcPtr += 4;
+			for (int iCount = 4; iCount > 0; iCount--)
+			{
+				if (iPos == iTestPos) { fDataFound = TRUE; break; }
+				iPos++;
+			}
+			if (fDataFound) break;
+		}
+		if (fDataFound) break;
 	}
 
 	return(fDataFound);

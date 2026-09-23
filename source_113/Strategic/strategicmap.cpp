@@ -3000,12 +3000,17 @@ BOOLEAN EnterSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 	}
 
 	GetMapFileName( sSectorX, sSectorY, bSectorZ, bFilename, TRUE, TRUE );
+	DBGC(0, "[SECTOR] Map filename resolved: '%s'", bFilename);
 
 	//Load the placeholder map if the real map doesn't exist.
 	if ( !MapExists( (UINT8 *)bFilename ) )
 	{
+		DBGC(0, "[SECTOR] Map '%s' does not exist! Checking placeholder...", bFilename);
 		if ( !MapExists( (UINT8 *)"Placeholder1.dat" ) )
+		{
+			DBGC(0, "[SECTOR] ERROR: Placeholder1.dat not found!");
 			AssertMsg( 0, "Failed to find Placeholder1.dat (placeholder map)." );
+		}
 	}
 
 	CreateLoadingScreenProgressBar( TRUE );
@@ -3026,8 +3031,10 @@ BOOLEAN EnterSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 	//#endif
 	if ( !LoadWorld( bFilename ) )
 	{
+		DBGC(0, "[SECTOR] LoadWorld('%s') FAILED!", bFilename);
 		return(FALSE);
 	}
+	DBGC(0, "[SECTOR] LoadWorld('%s') SUCCEEDED, gfWorldLoaded=%d", bFilename, (int)gfWorldLoaded);
 
 	// underground?
 	if ( bSectorZ )

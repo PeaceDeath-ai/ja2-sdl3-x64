@@ -34,6 +34,7 @@
 #include "renderworld.h"		// added by Flugente for SetRenderFlags( RENDER_FLAG_FULL );
 #include <vfs/Core/vfs.h>
 #include "XML_StructureData.hpp"
+#include "DebugConsole.h"
 
 #ifdef COUNT_PATHS
 	extern UINT32 guiSuccessfulPathChecks;
@@ -383,6 +384,13 @@ static BOOLEAN CreateFileStructureArrays( STRUCTURE_FILE_REF * pFileRef, UINT32 
 			return( FALSE );
 		}
 		usIndex = ((DB_STRUCTURE *) pCurrent)->usStructureNumber;
+		if (usIndex >= pFileRef->usNumberOfStructures)
+		{
+			DBGC(0, "[STRUC] OOB: usIndex=%u >= usNumberOfStructures=%u (loop=%u stored=%u)",
+				(unsigned)usIndex, (unsigned)pFileRef->usNumberOfStructures,
+				(unsigned)usLoop, (unsigned)pFileRef->usNumberOfStructuresStored);
+			return( FALSE );
+		}
 		pDBStructureRef[usIndex].pDBStructure = (DB_STRUCTURE *) pCurrent;
 		ppTileArray = (DB_STRUCTURE_TILE **) MemAlloc( pDBStructureRef[usIndex].pDBStructure->ubNumberOfTiles * sizeof( DB_STRUCTURE_TILE *));
 		if (ppTileArray == NULL)
