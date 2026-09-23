@@ -345,6 +345,23 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   3. В `MercTextBox.cpp`: двумерный цикл по строкам с учетом `uiDestPitchBYTES`.
   Коммит `7b1a5763c` (M2.14). Сборка зелёная, EXE обновлён.
 
+- [ФИКС М2.15: УСТРАНЕН БАГ С ВХОДОМ В СЕКТОР ПО ПРОБЕЛУ ПРИ СТАРТЕ (2026-09-23)]
+  Пользователь сообщил: при старте игры вход в сектор A9 через стрелочку компрессии времени работал штатно,
+  а нажатие ПРОБЕЛА включало +5 мин, играл звук перехода в сектор, но игра оставалась на глобальной карте,
+  при этом сектор активировался как бой.
+  **ROOT CAUSE:** Нажатие стрелочки вызывало `RequestIncreaseInTimeCompression()`, где вызов `StartTimeCompression()`
+  был ранее заменен разработчиком ARM на `SetGameTimeCompressionLevel(TIME_COMPRESS_5MINS)`.
+  А нажатие ПРОБЕЛА вызывало `RequestToggleTimeCompression()`, который дёргал старый `StartTimeCompression()`.
+  Внутри `StartTimeCompression()` после высадки наёмников вызывалась функция `ClearTacticalStuffDueToTimeCompression()`,
+  которая через `ClearEventQueue()` и `CencelAllActionsForTimeCompression()` начисто выметала из очереди тактические
+  события вертолетной высадки бойцов в сектор А9! Звук играл, сектор активировался, но само событие перехода стиралось.
+  **ФИКС:**
+  1. `RequestToggleTimeCompression()` при `!IsTimeBeingCompressed()` теперь вызывает `RequestIncreaseInTimeCompression()`
+     (ровно ту же проверенную рабочую ветку, что и стрелочка).
+  2. `ClearTacticalStuffDueToTimeCompression()` и `StartTimeCompression()` получили строгий guard: если
+     `gfTacticalDoHeliRun || gTacticalStatus.fDidGameJustStart`, тактические события высадки наёмников не стираются.
+  Коммит `caef033c4` (M2.15). Сборка зелёная, EXE обновлён.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
 1. **Колёсико (MOUSE_WHEEL) мертво.** Хук не работает, а обработчик `WM_MOUSEWHEEL` в
