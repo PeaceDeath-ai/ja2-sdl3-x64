@@ -6741,7 +6741,7 @@ void RequestToggleTimeCompression( void )
 {
 	if( !IsTimeBeingCompressed( ) )
 	{
-		StartTimeCompression();
+		RequestIncreaseInTimeCompression();
 	}
 	else	// currently compressing
 	{

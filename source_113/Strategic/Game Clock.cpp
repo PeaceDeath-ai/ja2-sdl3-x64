@@ -440,7 +440,11 @@ void StartTimeCompression( void )
 			// set fact that we have compressed time during this map screen session
 			SetFactTimeCompressHasOccured( );
 
-			ClearTacticalStuffDueToTimeCompression( );
+			extern BOOLEAN gfTacticalDoHeliRun;
+			if ( !gfTacticalDoHeliRun && !gTacticalStatus.fDidGameJustStart )
+			{
+				ClearTacticalStuffDueToTimeCompression( );
+			}
 		}
 	}
 }
@@ -1217,6 +1221,12 @@ BOOLEAN NightTime()
 
 void ClearTacticalStuffDueToTimeCompression( void )
 {
+	extern BOOLEAN gfTacticalDoHeliRun;
+	if ( gfTacticalDoHeliRun || gTacticalStatus.fDidGameJustStart )
+	{
+		return;
+	}
+
 	// is this test the right thing?	ARM
 	if ( guiTacticalInterfaceFlags & INTERFACE_MAPSCREEN )
 	{
