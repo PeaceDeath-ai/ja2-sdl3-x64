@@ -7015,7 +7015,10 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 			{
 				// stop mapscreen text
 				StopMapScreenHelpText( );
-				continue;
+				if ( InputEvent.usParam != SPACE )
+				{
+					continue;
+				}
 			}
 
 			// handle for fast help text for interface stuff
@@ -7172,6 +7175,12 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 						else if( fShowUpdateBox )
 						{
 							EndUpdateBox( TRUE );	// restart time compression
+						}
+						else if ( gTacticalStatus.fDidGameJustStart )
+						{
+							// Game just started: spacebar must trigger the game start event
+							// identically to clicking the time compress arrow button!
+							RequestIncreaseInTimeCompression();
 						}
 						else
 						{
