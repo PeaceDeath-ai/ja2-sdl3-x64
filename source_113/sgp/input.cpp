@@ -967,6 +967,11 @@ void KeyChange(UINT32 usParam, UINT32 uiParam, UINT8 ufKeyState)
 
 	if (ufKeyState == TRUE)
 	{
+		if (ubChar == SPACE || ubKey == VK_SPACE)
+		{
+			DBGC(0, "[KEY-SPACE] KeyDown SPACE: ubChar=%u, ubKey=%u, strInput=%d", (UINT)ubChar, (UINT)ubKey, (int)gfCurrentStringInputState);
+		}
+
 		// Key has been PRESSED
 		// Find out if the key is already pressed and if not, queue an event and update the gfKeyState array
 		if (gfKeyState[ubKey] == FALSE)

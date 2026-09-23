@@ -1,4 +1,5 @@
 	#include "mapscreen.h"
+	#include "DebugConsole.h"
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "gameloop.h"
@@ -7004,9 +7005,17 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 	{
 		if( InputEvent.usEvent == KEY_DOWN )
 		{
+			if ( InputEvent.usParam == SPACE || InputEvent.usParam == ' ' || InputEvent.usParam == 32 )
+			{
+				DBGC(0, "[MAP-SPACE] SPACE received: usParam=%u, Day=%u, Hour=%u, Min=%u, fDidGameJustStart=%d, HelpUp=%d, Pause=%d",
+					(UINT)InputEvent.usParam, GetWorldDay(), GetWorldHour(), GetWorldMinutesInDay(),
+					(int)gTacticalStatus.fDidGameJustStart, (int)IsMapScreenHelpTextUp(), (int)gfPauseDueToPlayerGamePause);
+			}
+
 			// Эмуляция нажатия стрелки сжатия времени по пробелу на старте игры (День 1, 01:00)
 			if ( InputEvent.usParam == SPACE && GetWorldDay() == 1 && GetWorldHour() == 1 )
 			{
+				DBGC(0, "[MAP-SPACE] MATCHED Day 1 01:00! Clicking time compress button...");
 				if ( IsMapScreenHelpTextUp() )
 				{
 					StopMapScreenHelpText( );
@@ -7020,6 +7029,14 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 						pBtn->uiFlags |= BUTTON_CLICKED_ON;
 						BtnTimeCompressMoreMapScreenCallback( pBtn, MSYS_CALLBACK_REASON_LBUTTON_UP );
 					}
+					else
+					{
+						DBGC(0, "[MAP-SPACE] ERROR: pBtn is NULL!");
+					}
+				}
+				else
+				{
+					DBGC(0, "[MAP-SPACE] ERROR: buttonID >= MAX_BUTTONS!");
 				}
 				continue;
 			}

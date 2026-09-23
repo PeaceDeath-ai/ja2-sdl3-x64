@@ -1,4 +1,5 @@
 #include "Map Screen Interface.h"
+#include "DebugConsole.h"
 	#include "Map Screen Interface Map.h"
 	#include "Render Dirty.h"
 	#include "Font Control.h"
@@ -6096,6 +6097,8 @@ void CreateDestroyInsuranceMouseRegionForMercs( BOOLEAN fCreate )
 
 BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 {
+	DBGC(0, "[TEAM-JACKED] Called! AnyMercsHired=%d, fDidGameJustStart=%d", (int)AnyMercsHired(), (int)gTacticalStatus.fDidGameJustStart);
+
 	// check a team is ready to go
 	if( !( AnyMercsHired( ) ) )
 	{
@@ -6752,6 +6755,8 @@ void RequestToggleTimeCompression( void )
 
 void RequestIncreaseInTimeCompression( void )
 {
+	DBGC(0, "[REQ-INCREASE] Called! IsTimeBeingCompressed=%d, giTimeCompressMode=%d", (int)IsTimeBeingCompressed(), (int)giTimeCompressMode);
+
 	if ( IsTimeBeingCompressed( ) )
 	{
 		IncreaseGameTimeCompressionRate();

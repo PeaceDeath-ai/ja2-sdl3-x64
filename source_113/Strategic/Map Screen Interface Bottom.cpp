@@ -1,4 +1,5 @@
 	#include "Map Screen Interface Bottom.h"
+	#include "DebugConsole.h"
 	#include "Map Screen Interface Border.h"
 	#include "types.h"
 	#include "vsurface.h"
@@ -683,6 +684,7 @@ void CompressModeClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 
 void BtnTimeCompressMoreMapScreenCallback( GUI_BUTTON *btn,INT32 reason )
 {
+	DBGC(0, "[BTN-MORE] Callback entered: reason=0x%x, clicked_on=%d", reason, btn ? (int)(btn->uiFlags & BUTTON_CLICKED_ON) : -1);
 
 	if(reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
 	{
