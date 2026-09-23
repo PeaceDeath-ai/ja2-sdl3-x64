@@ -23,6 +23,8 @@ enum{
 
 // there's no button for entering SAVE/LOAD screen directly...
 extern UINT32 guiMapBottomExitButtons[ 3 ];
+extern UINT32 guiMapBottomTimeButtons[ 2 ];
+void BtnTimeCompressMoreMapScreenCallback( GUI_BUTTON *btn,INT32 reason );
 
 extern BOOLEAN fLapTop;
 extern BOOLEAN fLeavingMapScreen;

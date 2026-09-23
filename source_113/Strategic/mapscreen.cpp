@@ -7004,6 +7004,26 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 	{
 		if( InputEvent.usEvent == KEY_DOWN )
 		{
+			// Эмуляция нажатия стрелки сжатия времени по пробелу на старте игры (День 1, 01:00)
+			if ( InputEvent.usParam == SPACE && GetWorldDay() == 1 && GetWorldHour() == 1 )
+			{
+				if ( IsMapScreenHelpTextUp() )
+				{
+					StopMapScreenHelpText( );
+				}
+
+				if ( guiMapBottomTimeButtons[ 0 ] < MAX_BUTTONS )
+				{
+					GUI_BUTTON *pBtn = ButtonList[ guiMapBottomTimeButtons[ 0 ] ];
+					if ( pBtn != NULL )
+					{
+						pBtn->uiFlags |= BUTTON_CLICKED_ON;
+						BtnTimeCompressMoreMapScreenCallback( pBtn, MSYS_CALLBACK_REASON_LBUTTON_UP );
+					}
+				}
+				continue;
+			}
+
 			// if game is paused because of player, unpause with any key
 			if ( gfPauseDueToPlayerGamePause )
 			{
@@ -7176,11 +7196,18 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 						{
 							EndUpdateBox( TRUE );	// restart time compression
 						}
-						else if ( gTacticalStatus.fDidGameJustStart )
+						else if ( gTacticalStatus.fDidGameJustStart || (GetWorldDay() == 1 && GetWorldHour() == 1) )
 						{
-							// Game just started: spacebar must trigger the game start event
-							// identically to clicking the time compress arrow button!
-							RequestIncreaseInTimeCompression();
+							// Game just started: simulate clicking the time compress arrow button!
+							if ( guiMapBottomTimeButtons[ 0 ] < MAX_BUTTONS )
+							{
+								GUI_BUTTON *pBtn = ButtonList[ guiMapBottomTimeButtons[ 0 ] ];
+								if ( pBtn != NULL )
+								{
+									pBtn->uiFlags |= BUTTON_CLICKED_ON;
+									BtnTimeCompressMoreMapScreenCallback( pBtn, MSYS_CALLBACK_REASON_LBUTTON_UP );
+								}
+							}
 						}
 						else
 						{
