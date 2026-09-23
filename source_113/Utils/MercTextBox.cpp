@@ -316,7 +316,6 @@ INT32 PrepareMercPopupBox(	INT32 iBoxId, UINT8 ubBackgroundIndex, UINT8 ubBorder
 	UINT8	*pSrcBuf;
 	UINT8		ubFontColor, ubFontShadowColor;
 	UINT16	usColorVal;
-	UINT16	usLoopEnd;
 	INT16		sDispTextXPos;
 	MercPopUpBox *pPopUpTextBox = NULL;
 
@@ -455,11 +454,14 @@ INT32 PrepareMercPopupBox(	INT32 iBoxId, UINT8 ubBackgroundIndex, UINT8 ubBorder
 		pDestBuf = (UINT16*)LockVideoSurface( pPopUpTextBox->uiSourceBufferIndex, &uiDestPitchBYTES);
 
 		usColorVal = Get16BPPColor( FROMRGB( 255, 255, 0 ) );
-		usLoopEnd	= ( usWidth * usHeight );
 
-		for ( i = 0; i <usLoopEnd; ++i )
+		for ( UINT32 y = 0; y < usHeight; ++y )
 		{
-			pDestBuf[ i ] = usColorVal;
+			UINT16 *pRow = (UINT16*)((UINT8*)pDestBuf + y * uiDestPitchBYTES);
+			for ( UINT32 x = 0; x < usWidth; ++x )
+			{
+				pRow[x] = usColorVal;
+			}
 		}
 
 		UnLockVideoSurface(pPopUpTextBox->uiSourceBufferIndex);

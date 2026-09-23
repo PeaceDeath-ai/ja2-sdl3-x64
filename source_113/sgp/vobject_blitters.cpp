@@ -1784,7 +1784,6 @@ extern void WriteMessageToFile( const STR16 pString );
 BOOLEAN Blt16BPPTo16BPP(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pSrc, UINT32 uiSrcPitch, INT32 iDestXPos, INT32 iDestYPos, INT32 iSrcXPos, INT32 iSrcYPos, UINT32 uiWidth, UINT32 uiHeight)
 {
 UINT16 *pSrcPtr, *pDestPtr;
-UINT32 uiLineSkipDest, uiLineSkipSrc;
 
 	if (uiWidth == 0 || uiHeight == 0)
 	{
@@ -1828,14 +1827,12 @@ UINT32 uiLineSkipDest, uiLineSkipSrc;
 
 	pSrcPtr=(UINT16 *)((UINT8 *)pSrc+(iSrcYPos*uiSrcPitch)+(iSrcXPos*2));
 	pDestPtr=(UINT16 *)((UINT8 *)pDest+(iDestYPos*uiDestPitch)+(iDestXPos*2));
-	uiLineSkipDest=uiDestPitch-(uiWidth*2);
-	uiLineSkipSrc=uiSrcPitch-(uiWidth*2);
 
-for (UINT32 i = 0; i < uiHeight; i++)
+	for (UINT32 i = 0; i < uiHeight; i++)
 	{
 		memcpy(pDestPtr, pSrcPtr, uiWidth * 2);
-		pDestPtr = (UINT16 *)((UINT8 *)pDestPtr + uiLineSkipDest);
-		pSrcPtr  = (UINT16 *)((UINT8 *)pSrcPtr  + uiLineSkipSrc);
+		pDestPtr = (UINT16 *)((UINT8 *)pDestPtr + uiDestPitch);
+		pSrcPtr  = (UINT16 *)((UINT8 *)pSrcPtr  + uiSrcPitch);
 	}
 
 	return(TRUE);
@@ -2102,21 +2099,18 @@ UINT8 *pSrcB = (UINT8 *)pSrcPtr;
 BOOLEAN Blt8BPPTo8BPP(UINT8 *pDest, UINT32 uiDestPitch, UINT8 *pSrc, UINT32 uiSrcPitch, INT32 iDestXPos, INT32 iDestYPos, INT32 iSrcXPos, INT32 iSrcYPos, UINT32 uiWidth, UINT32 uiHeight)
 {
 UINT8 *pSrcPtr, *pDestPtr;
-UINT32 uiLineSkipDest, uiLineSkipSrc;
 
 	Assert(pDest!=NULL);
 	Assert(pSrc!=NULL);
 
 	pSrcPtr=pSrc+(iSrcYPos*uiSrcPitch)+(iSrcXPos);
 	pDestPtr=pDest+(iDestYPos*uiDestPitch)+(iDestXPos);
-	uiLineSkipDest=uiDestPitch-(uiWidth);
-	uiLineSkipSrc=uiSrcPitch-(uiWidth);
 
-for (UINT32 i = 0; i < uiHeight; i++)
+	for (UINT32 i = 0; i < uiHeight; i++)
 	{
 		memcpy(pDestPtr, pSrcPtr, uiWidth);
-		pDestPtr += uiLineSkipDest;
-		pSrcPtr  += uiLineSkipSrc;
+		pDestPtr += uiDestPitch;
+		pSrcPtr  += uiSrcPitch;
 	}
 
 	return(TRUE);
