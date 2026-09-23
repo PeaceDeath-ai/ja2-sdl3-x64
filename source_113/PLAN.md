@@ -392,6 +392,15 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   В остальное время игры пробел продолжает работать штатным тумблером паузы.
   Коммит `281657076` (M2.17). Сборка зелёная, EXE обновлён.
 
+- [ФИКС М2.19: ВЫХОД ИЗ КАРТЫ В ТАКТИКУ В HandleTimeCompressWithTeamJackedInAndGearedToGo (2026-09-23)]
+  Диагностический лог `debug_console.log` показал: при нажатии пробела `EnterSector(9, 1, 0)` в сектор A9 успешно
+  вызывался, но игра оставалась на экране карты (`MAP_SCREEN`).
+  **ROOT CAUSE:** В `HandleTimeCompressWithTeamJackedInAndGearedToGo` после `InitHelicopterEntranceByMercs()`
+  вызывался только `FadeInGameScreen()`, который лишь выставляет флаг `gfFadeIn = TRUE`, но не переключает активный экран!
+  **ФИКС:** Добавлен вызов `RequestTriggerExitFromMapscreen( MAP_EXIT_TO_TACTICAL );`, который инициирует выход из карты
+  в тактический сектор A9.
+  Коммит `0292164d3` (M2.19). Сборка зелёная, EXE обновлён.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
 1. **Колёсико (MOUSE_WHEEL) мертво.** Хук не работает, а обработчик `WM_MOUSEWHEEL` в
