@@ -2,6 +2,7 @@
 #define __VSURFACE_H
 
 #include "types.h"
+#include "VideoSurface.h"
 #include "himage.h"
 #include "vobject.h"
 #include <vector>
@@ -105,6 +106,7 @@ typedef struct
 	UINT16					*p16BPPPalette;				// A 16BPP palette used for 8->16 blits
 	COLORVAL				TransparentColor;			// Defaults to 0,0,0
 	PTR							pClipper;							// A void pointer encapsolated as a clipper Surface
+	VideoSurface				*vs;								// CPU-буфер пикселей (новый слой)
 	std::vector<VSURFACE_REGION> RegionList; // A List of regions within the video Surface
 		
 } SGPVSurface, *HVSURFACE;

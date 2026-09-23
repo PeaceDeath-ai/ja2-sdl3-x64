@@ -1,18 +1,21 @@
 #ifndef __VSURFACE_PRIVATE_
 #define __VSURFACE_PRIVATE_
 
+#include "VideoSurface.h"
+
 // ***********************************************************************
 // 
 // PRIVATE, INTERNAL Header used by other SGP Internal modules
 //
-// Allows direct access to underlying Direct Draw Implementation
+// Allows direct access to underlying VideoSurface Implementation
 //
 // ***********************************************************************
 
-LPDIRECTDRAWSURFACE2 GetVideoSurfaceDDSurface( HVSURFACE hVSurface );
-LPDIRECTDRAWSURFACE	GetVideoSurfaceDDSurfaceOne( HVSURFACE hVSurface );
-LPDIRECTDRAWPALETTE	GetVideoSurfaceDDPalette( HVSURFACE hVSurface );
+VideoSurface* GetVideoSurfaceDDSurface( HVSURFACE hVSurface );
+VideoSurface*	GetVideoSurfaceDDSurfaceOne( HVSURFACE hVSurface );
 
-HVSURFACE CreateVideoSurfaceFromDDSurface( LPDIRECTDRAWSURFACE2 lpDDSurface );
+HVSURFACE CreateVideoSurfaceFromVideoSurface( VideoSurface *pSurface );
+
+VideoSurface* GetVideoSurfaceVS( HVSURFACE hVSurface );
 
 #endif

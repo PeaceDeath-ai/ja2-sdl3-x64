@@ -3,6 +3,7 @@
 
 
 #include "bink.h"
+#include "VideoSurface.h"
 
 
 
@@ -26,7 +27,7 @@ struct BINKFLIC
 	HBINK						BinkHandle;
 ///	SmackBuf					*SmackBuffer;
 	UINT32						uiFlags;
-	LPDIRECTDRAWSURFACE2		lpDDS;
+	VideoSurface *lpDDS;
 	HWND						hWindow;
 	UINT32						uiFrame;
 	UINT32						uiLeft, uiTop;

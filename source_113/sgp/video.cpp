@@ -1,6 +1,5 @@
 #include "types.h"
 #include "video.h"
-#include "DDStub.h"
 #include "vobject_blitters.h"
 #include "sgp.h"
 #include <stdio.h>
@@ -61,8 +60,7 @@ typedef struct
 	INT16					usMouseXPos, usMouseYPos;
 	INT16					usLeft, usTop, usRight, usBottom;
 	RECT										Region;
-	LPDIRECTDRAWSURFACE	 _pSurface;
-	LPDIRECTDRAWSURFACE2	pSurface;
+	VideoSurface *pSurface;
 
 } MouseCursorBackground;
 
@@ -91,23 +89,17 @@ UINT16													*gpFrameData[ MAX_NUM_FRAMES ];
 INT32													giNumFrames = 0;
 
 //
-// Direct Draw objects for both the Primary and Backbuffer surfaces
+// Video surfaces for the Primary and Backbuffer
 //
 
-static LPDIRECTDRAW			_gpDirectDrawObject = NULL;
-static LPDIRECTDRAW2			gpDirectDrawObject = NULL;
-
-static LPDIRECTDRAWSURFACE	_gpPrimarySurface = NULL;
-static LPDIRECTDRAWSURFACE2	gpPrimarySurface = NULL;
-static LPDIRECTDRAWSURFACE2	gpBackBuffer = NULL;
+static VideoSurface *gpPrimarySurface = NULL;
+static VideoSurface *gpBackBuffer = NULL;
 
 //
-// Direct Draw Objects for the frame buffer
+// Video surfaces for the frame buffer
 //
 
-static LPDIRECTDRAWSURFACE	_gpFrameBuffer = NULL;
-static LPDIRECTDRAWSURFACE2	gpFrameBuffer = NULL;
-static LPDIRECTDRAWSURFACE	_gpBackBuffer = NULL;
+static VideoSurface *gpFrameBuffer = NULL;
 extern RECT									rcWindow;
 extern POINT									ptWindowSize;
 
@@ -122,11 +114,9 @@ static UINT16				 gusMouseCursorHeight;
 static INT16					gsMouseCursorXOffset;
 static INT16					gsMouseCursorYOffset;
 
-static LPDIRECTDRAWSURFACE	_gpMouseCursor = NULL;
-static LPDIRECTDRAWSURFACE2	gpMouseCursor = NULL;
+static VideoSurface *gpMouseCursor = NULL;
 
-static LPDIRECTDRAWSURFACE	_gpMouseCursorOriginal = NULL;
-static LPDIRECTDRAWSURFACE2	gpMouseCursorOriginal = NULL;
+static VideoSurface *gpMouseCursorOriginal = NULL;
 
 static MouseCursorBackground	gMouseCursorBackground[2];
 
@@ -138,7 +128,6 @@ char				gFatalErrorString[ 512 ];
 // 8-bit palette stuff
 
 SGPPaletteEntry								gSgpPalette[256];
-LPDIRECTDRAWPALETTE						gpDirectDrawPalette;
 
 //
 // Make sure we record the value of the hWindow (main window frame for the application)
@@ -802,12 +791,9 @@ static void SDL3BridgeShutdown(void)
 BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *WindowProc)
 {
 	UINT32		uiIndex, uiPitch;
-	HRESULT		ReturnCode;
 	HWND			hWindow;
 	WNDCLASS		WindowClass;
 	UINT8		 ClassName[] = APPLICATION_NAME;
-	DDSURFACEDESC SurfaceDescription;
-	DDCOLORKEY	ColorKey;
 	PTR			pTmpPointer;
 
 	//
@@ -930,66 +916,10 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 	//
-	// Start up Direct Draw
+	// Video surfaces are CPU-backed VideoSurface objects; the SDL3 bridge owns the window,
+	// display mode and present path. No DirectDraw object is created anymore.
 	//
 	/////////////////////////////////////////////////////////////////////////////////////////////////
-
-	//
-	// Create the Direct Draw Object
-	//
-	if (gfSDL3BridgeActive)
-	{
-		gpDirectDrawObject = DDStub_GetDefaultDD();
-	}
-	else
-	{
-		ReturnCode = DirectDrawCreate(NULL, &_gpDirectDrawObject, NULL);
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-
-		ReturnCode = IDirectDraw_QueryInterface( _gpDirectDrawObject, /*&*/IID_IDirectDraw2, (LPVOID *) &gpDirectDrawObject ); // (jonathanl)
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-	}
-
-	//
-	// Set the exclusive mode (legacy DD fallback only; in SDL3 bridge mode window/modes are SDL-managed)
-	//
-	if (!gfSDL3BridgeActive)
-	{
-		if( 1==iScreenMode )
-			ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL );
-		else
-			ReturnCode = IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN );
-
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-
-		if( 0==iScreenMode ) /* Real DD exclusive fullscreen only */
-		{
-			ReturnCode = IDirectDraw2_SetDisplayMode( gpDirectDrawObject, SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH, 0, 0 );
-			if (ReturnCode != DD_OK)
-			{
-				IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL);
-
-				CHAR16 sString[256];
-				swprintf(sString, Additional113Text[ADDTEXT_DIFFRES_REQUIRED], SCREEN_WIDTH, SCREEN_HEIGHT);
-				MessageBoxW(NULL, sString, APPLICATION_NAMEW, MB_ICONEXCLAMATION);
-				PostQuitMessage(1);
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-				return FALSE;
-			}
-		}
-	}
 
 	gusScreenWidth = SCREEN_WIDTH;
 	gusScreenHeight = SCREEN_HEIGHT;
@@ -1005,43 +935,23 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	// Initialize Primary Surface along with BackBuffer
 	//
 
-	ZEROMEM(SurfaceDescription);
 	{
-		// Primary surface is a CPU-backed placeholder: the SDL3 bridge (and the legacy
-		// windowed fallback) never Blt/Flip to it - SDL3BridgePresent() is the only present
-		// path and it uploads straight from the backbuffer. The DD clipper and its HWND
-		// hookup are pointless here and are not created at all.
-		SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-		SurfaceDescription.dwFlags = DDSD_CAPS;
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
-
-		DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpPrimarySurface, &gpPrimarySurface );
+		// Primary surface is a CPU-backed placeholder: the SDL3 bridge never Blt/Flip to it -
+		// SDL3BridgePresent() is the only present path and it uploads straight from the backbuffer.
+		gpPrimarySurface = VideoSurface_Create(SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH);
 	}
 
 	if (1 == iScreenMode || gfSDL3BridgeActive)
 	{
-		// Staging backbuffer: the SDL3 bridge and the legacy windowed path both present
-		// from this surface.
-		ZEROMEM(SurfaceDescription);
-		SurfaceDescription.dwSize		= sizeof(DDSURFACEDESC);
-		SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-		SurfaceDescription.dwWidth		= SCREEN_WIDTH;
-		SurfaceDescription.dwHeight		= SCREEN_HEIGHT;
-		DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpBackBuffer, &gpBackBuffer );
+		// Staging backbuffer: the SDL3 bridge presents from this surface.
+		gpBackBuffer = VideoSurface_Create(SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH);
 	}
 
 	//
 	// Initialize the frame buffer
 	//
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize		 = sizeof(DDSURFACEDESC);
-	SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-	SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-	SurfaceDescription.dwWidth		= SCREEN_WIDTH;
-	SurfaceDescription.dwHeight		= SCREEN_HEIGHT;
-	DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpFrameBuffer, &gpFrameBuffer );
+	gpFrameBuffer = VideoSurface_Create(SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH);
 
 	//
 	// Blank out the frame buffer
@@ -1061,30 +971,15 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	// Initialize the main mouse surfaces
 	//
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize		 = sizeof(DDSURFACEDESC);
-	SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-	// SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-	SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-	SurfaceDescription.dwWidth		= MAX_CURSOR_WIDTH;
-	SurfaceDescription.dwHeight		= MAX_CURSOR_HEIGHT;
-	DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpMouseCursor, &gpMouseCursor );
+	gpMouseCursor = VideoSurface_Create(MAX_CURSOR_WIDTH, MAX_CURSOR_HEIGHT, PIXEL_DEPTH);
 
-	ColorKey.dwColorSpaceLowValue = 0;
-	ColorKey.dwColorSpaceHighValue = 0;
-	DDSetSurfaceColorKey(gpMouseCursor, DDCKEY_SRCBLT, &ColorKey);
+	VideoSurface_SetColorKey( gpMouseCursor, 0 );
 
 	//
 	// Initialize the main mouse original surface
 	//
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize		 = sizeof(DDSURFACEDESC);
-	SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-	SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-	SurfaceDescription.dwWidth		= MAX_CURSOR_WIDTH;
-	SurfaceDescription.dwHeight		= MAX_CURSOR_HEIGHT;
-	DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_gpMouseCursorOriginal, &gpMouseCursorOriginal );
+	gpMouseCursorOriginal = VideoSurface_Create(MAX_CURSOR_WIDTH, MAX_CURSOR_HEIGHT, PIXEL_DEPTH);
 
 	//
 	// Initialize the main mouse background surfaces. There are two of them (one for each of the Primary
@@ -1100,17 +995,10 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 		gMouseCursorBackground[uiIndex].fRestore = FALSE;
 
 		//
-		// Initialize the direct draw surfaces for the mouse background
+		// Initialize the video surfaces for the mouse background
 		//
 
-		ZEROMEM(SurfaceDescription);
-		SurfaceDescription.dwSize		 = sizeof(DDSURFACEDESC);
-		SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-		//SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-		SurfaceDescription.dwWidth		= MAX_CURSOR_WIDTH;
-		SurfaceDescription.dwHeight		= MAX_CURSOR_HEIGHT;
-		DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &(gMouseCursorBackground[uiIndex]._pSurface), &(gMouseCursorBackground[uiIndex].pSurface) );
+		gMouseCursorBackground[uiIndex].pSurface = VideoSurface_Create(MAX_CURSOR_WIDTH, MAX_CURSOR_HEIGHT, PIXEL_DEPTH);
 	}
 
 	//
@@ -1165,38 +1053,28 @@ void ShutdownVideoManager(void)
 
 	if(gpMouseCursorOriginal)
 	{
-		DDReleaseSurface( NULL, &gpMouseCursorOriginal );
+		VideoSurface_Destroy( gpMouseCursorOriginal );
 		gpMouseCursorOriginal = NULL;
 	}
 	if(gpMouseCursor)
 	{
-		DDReleaseSurface( NULL, &gpMouseCursor );
+		VideoSurface_Destroy( gpMouseCursor );
 		gpMouseCursor = NULL;
 	}
 	if(gMouseCursorBackground[0].pSurface)
 	{
-		DDReleaseSurface( NULL, &gMouseCursorBackground[0].pSurface );
+		VideoSurface_Destroy( gMouseCursorBackground[0].pSurface );
 		gMouseCursorBackground[0].pSurface = NULL;
 	}
 	if(gpBackBuffer)
 	{
-		DDReleaseSurface( NULL, &gpBackBuffer );
+		VideoSurface_Destroy( gpBackBuffer );
 		gpBackBuffer = NULL;
 	}
 	if(gpPrimarySurface)
 	{
-		DDReleaseSurface( NULL, &gpPrimarySurface );
+		VideoSurface_Destroy( gpPrimarySurface );
 		gpPrimarySurface = NULL;
-	}
-
-	if(gpDirectDrawObject)
-	{
-		if (!gfSDL3BridgeActive)
-		{
-			IDirectDraw2_RestoreDisplayMode( gpDirectDrawObject );
-			IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL );
-		}
-		gpDirectDrawObject = NULL;
 	}
 
 	// destroy the window
@@ -1232,11 +1110,6 @@ void SuspendVideoManager(void)
 
 void DoTester( )
 {
-	if (!gfSDL3BridgeActive)
-	{
-		IDirectDraw2_RestoreDisplayMode( gpDirectDrawObject );
-		IDirectDraw2_SetCooperativeLevel(gpDirectDrawObject, ghWindow, DDSCL_NORMAL );
-	}
 	//	ShowCursor(TRUE);
 }
 
@@ -1246,8 +1119,6 @@ BOOLEAN RestoreVideoManager(void)
 {
 	if (gfSDL3BridgeActive)
 		return TRUE;
-
-	HRESULT ReturnCode;
 
 	//
 	// Make sure the video manager is indeed suspended before moving on
@@ -1259,40 +1130,11 @@ BOOLEAN RestoreVideoManager(void)
 		// Restore the Primary and Backbuffer
 		//
 
-		ReturnCode = IDirectDrawSurface2_Restore( gpPrimarySurface );
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-
-		ReturnCode = IDirectDrawSurface2_Restore( gpBackBuffer );
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-
 		//
 		// Restore the mouse surfaces and make sure to initialize the gpMouseCursor surface
 		//
 
-		ReturnCode = IDirectDrawSurface2_Restore( gMouseCursorBackground[0].pSurface );
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		}
-
-		ReturnCode = IDirectDrawSurface2_Restore( gpMouseCursor );
-		if (ReturnCode != DD_OK)
-		{
-			DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			return FALSE;
-		} else
-		{
-			guiMouseBufferState = BUFFER_DIRTY;
-		}
+		guiMouseBufferState = BUFFER_DIRTY;
 
 		//
 		// Set the video state to VIDEO_ON
@@ -1573,11 +1415,10 @@ void SetFrameBufferRefreshOverride(PTR pFrameBufferRefreshOverride)
 //#define SCROLL_TEST
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
-void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScrollYIncrement, LPDIRECTDRAWSURFACE2 pSource, LPDIRECTDRAWSURFACE2 pDest, BOOLEAN fRenderStrip, UINT32 uiCurrentMouseBackbuffer )
+void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScrollYIncrement, VideoSurface *pSource, VideoSurface *pDest, BOOLEAN fRenderStrip, UINT32 uiCurrentMouseBackbuffer )
 {
 	UINT16 usWidth, usHeight;
 	UINT8	ubBitDepth;
-	HRESULT ReturnCode;
 	static RECT	Region;
 	static UINT16	usMouseXPos, usMouseYPos;
 	static RECT		StripRegions[ 2 ], MouseRegion;
@@ -1586,7 +1427,6 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 	INT16					sShiftX, sShiftY;
 	INT32					uiCountY;
 	UINT32					uiDestPitchBYTES;
-	INT32 iDXLoopCount = 0; 
 
 
 	GetCurrentVideoSettings( &usWidth, &usHeight, &ubBitDepth );
@@ -1623,25 +1463,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth-(sScrollXIncrement);
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// memset z-buffer
 		for(uiCountY = gsVIEWPORT_WINDOW_START_Y; uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -1668,25 +1490,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 			break;
 		}
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, 0, gsVIEWPORT_WINDOW_START_Y, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, 0, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// memset z-buffer
 		for(uiCountY= gsVIEWPORT_WINDOW_START_Y; uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -1716,25 +1520,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth;
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight - sScrollYIncrement;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, 0, gsVIEWPORT_WINDOW_START_Y + sScrollYIncrement, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, 0, gsVIEWPORT_WINDOW_START_Y + sScrollYIncrement, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 
 		for(uiCountY=sScrollYIncrement-1+gsVIEWPORT_WINDOW_START_Y; uiCountY >= gsVIEWPORT_WINDOW_START_Y; uiCountY--)
@@ -1763,25 +1549,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth;
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, 0, gsVIEWPORT_WINDOW_START_Y, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, 0, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// Zero out z
 		for(uiCountY=(gsVIEWPORT_WINDOW_END_Y - sScrollYIncrement ); uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -1811,25 +1579,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth-(sScrollXIncrement);
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight - sScrollYIncrement;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y + sScrollYIncrement, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// memset z-buffer
 		for(uiCountY=gsVIEWPORT_WINDOW_START_Y; uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -1860,25 +1610,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth;
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight - sScrollYIncrement;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, 0, gsVIEWPORT_WINDOW_START_Y + sScrollYIncrement, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// memset z-buffer
 		for(uiCountY=gsVIEWPORT_WINDOW_START_Y; uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -1909,25 +1641,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth-(sScrollXIncrement);
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, sScrollXIncrement, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// memset z-buffer
 		for(uiCountY=gsVIEWPORT_WINDOW_START_Y; uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -1959,25 +1673,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		Region.right = usWidth;
 		Region.bottom = gsVIEWPORT_WINDOW_START_Y + usHeight;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, 0, gsVIEWPORT_WINDOW_START_Y, pSource, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the assertion failure lockup
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					break;
-				}
-
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, 0, gsVIEWPORT_WINDOW_START_Y, pSource, (const RECT*)&Region, VS_BLT_FAST );
 
 		// memset z-buffer
 		for(uiCountY=gsVIEWPORT_WINDOW_START_Y; uiCountY < gsVIEWPORT_WINDOW_END_Y; uiCountY++)
@@ -2009,12 +1705,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 		// Memset to 0
 #ifdef SCROLL_TEST
 		{
-			DDBLTFX				BlitterFX;
-
-			BlitterFX.dwSize = sizeof( DDBLTFX );
-			BlitterFX.dwFillColor = 0;
-
-			DDBltSurface( (LPDIRECTDRAWSURFACE2)pDest, NULL, NULL, NULL, DDBLT_COLORFILL, &BlitterFX );
+			VideoSurface_FillColor( pDest, NULL, 0 );
 		}
 #endif
 
@@ -2028,25 +1719,7 @@ void ScrollJA2Background(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScr
 			// Optimize Redundent tiles too!
 			//ExamineZBufferRect( (INT16)StripRegions[ cnt ].left, (INT16)StripRegions[ cnt ].top, (INT16)StripRegions[ cnt ].right, (INT16)StripRegions[ cnt ].bottom );
 
-			do
-			{
-				ReturnCode = IDirectDrawSurface2_SGPBltFast(pDest, StripRegions[ cnt ].left, StripRegions[ cnt ].top, gpFrameBuffer, (LPRECT)&( StripRegions[ cnt ] ), DDBLTFAST_NOCOLORKEY);
-				if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-				{
-					// Prevent the assertion failure lockup
-					if (ReturnCode == DDERR_INVALIDRECT)
-					{
-						break;
-					}
-
-					DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-				}
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					break;
-				}
-			} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pDest, 0, gsVIEWPORT_WINDOW_START_Y + sScrollYIncrement, pSource, (const RECT*)&Region, VS_BLT_FAST );
 		}
 
 		sShiftX = 0;
@@ -2140,13 +1813,11 @@ void RefreshScreen(void *DummyVariable)
 	static UINT32	uiRefreshThreadState, uiIndex;
 	UINT16	usScreenWidth, usScreenHeight;
 	static BOOLEAN fShowMouse;
-	HRESULT ReturnCode;
 	static RECT	Region;
 	static INT16	sx, sy;
 	static POINT	MousePos;
 	static BOOLEAN fFirstTime = TRUE;
 	UINT32						uiTime;
-	INT32 iDXLoopCount = 0;
 
 	// SDL3-migration diagnostics: count presents. The FIRST present is the moment
 	// we know the whole pipeline (init->render->flip) reached the screen at least once.
@@ -2237,19 +1908,7 @@ void RefreshScreen(void *DummyVariable)
 		Region.right = gMouseCursorBackground[CURRENT_MOUSE_DATA].usRight;
 		Region.bottom = gMouseCursorBackground[CURRENT_MOUSE_DATA].usBottom;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount) )
-				{
-					goto ENDOFLOOP;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, (const RECT*)&Region, VS_BLT_FAST );
 
 		// Save position into other background region
 		memcpy( &(gMouseCursorBackground[PREVIOUS_MOUSE_DATA] ), &(gMouseCursorBackground[CURRENT_MOUSE_DATA] ), sizeof( MouseCursorBackground ) );
@@ -2300,24 +1959,7 @@ void RefreshScreen(void *DummyVariable)
 				Region.right = usScreenWidth;
 				Region.bottom = usScreenHeight;
 
-				do
-				{
-					ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, 0, 0, gpFrameBuffer, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-					if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-					{
-						// Prevent the assertion error lockup
-						if (ReturnCode == DDERR_INVALIDRECT)
-						{
-							break;
-						}
-						DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-						if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-						{
-							goto ENDOFLOOP;
-						}
-					}
-				} while (ReturnCode != DD_OK);
+				VideoSurface_BlitFast( gpBackBuffer, 0, 0, gpFrameBuffer, (const RECT*)&Region, VS_BLT_FAST );
 
 			}
 			else
@@ -2329,19 +1971,7 @@ void RefreshScreen(void *DummyVariable)
 					Region.right	= gListOfDirtyRegions[uiIndex].iRight;
 					Region.bottom = gListOfDirtyRegions[uiIndex].iBottom;
 
-					do
-					{
-						ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, Region.left, Region.top, gpFrameBuffer, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-						if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-						{
-							DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-						}
-
-						if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-						{
-							goto ENDOFLOOP;
-						}
-					} while (ReturnCode != DD_OK);
+					VideoSurface_BlitFast( gpBackBuffer, Region.left, Region.top, gpFrameBuffer, (const RECT*)&Region, VS_BLT_FAST );
 
 				}
 
@@ -2365,19 +1995,7 @@ void RefreshScreen(void *DummyVariable)
 
 					}
 
-					do
-					{
-						ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, Region.left, Region.top, gpFrameBuffer, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-						if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-						{
-							DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-						}
-
-						if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-						{
-							goto ENDOFLOOP;
-						}
-					} while (ReturnCode != DD_OK);
+					VideoSurface_BlitFast( gpBackBuffer, Region.left, Region.top, gpFrameBuffer, (const RECT*)&Region, VS_BLT_FAST );
 				}
 			}
 
@@ -2417,9 +2035,7 @@ void RefreshScreen(void *DummyVariable)
 
 	if (gfPrintFrameBuffer == TRUE)
 	{
-		LPDIRECTDRAWSURFACE	_pTmpBuffer;
-		LPDIRECTDRAWSURFACE2	pTmpBuffer;
-		DDSURFACEDESC			SurfaceDescription;
+		VideoSurface *pTmpBuffer;
 		CHAR8					FileName[64];
 		INT32					iIndex;
 		UINT16				 *p16BPPData;
@@ -2429,13 +2045,7 @@ void RefreshScreen(void *DummyVariable)
 		// surface which can be interlaced or have a funky pitch
 		//
 
-		ZEROMEM(SurfaceDescription);
-		SurfaceDescription.dwSize		 = sizeof(DDSURFACEDESC);
-		SurfaceDescription.dwFlags		= DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-		SurfaceDescription.dwWidth		= SCREEN_WIDTH;
-		SurfaceDescription.dwHeight		= SCREEN_HEIGHT;
-		DDCreateSurface ( gpDirectDrawObject, &SurfaceDescription, &_pTmpBuffer, &pTmpBuffer );
+		pTmpBuffer = VideoSurface_Create(SCREEN_WIDTH, SCREEN_HEIGHT, PIXEL_DEPTH);
 
 		//
 		// Copy the primary surface to the temporary surface
@@ -2446,14 +2056,7 @@ void RefreshScreen(void *DummyVariable)
 		Region.right = SCREEN_WIDTH;
 		Region.bottom = SCREEN_HEIGHT;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(pTmpBuffer, 0, 0, gpPrimarySurface, &rcWindow, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( pTmpBuffer, 0, 0, gpPrimarySurface, &rcWindow, VS_BLT_FAST );
 
 		//
 		// Ok now that temp surface has contents of backbuffer, copy temp surface to disk
@@ -2475,9 +2078,7 @@ void RefreshScreen(void *DummyVariable)
 			// Lock temp surface
 			//
 
-			ZEROMEM(SurfaceDescription);
-			SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-			DDLockSurface(pTmpBuffer, NULL, &SurfaceDescription, 0, NULL);
+			VideoSurface *pTmpVS = pTmpBuffer;
 
 			//
 			// Copy 16 bit buffer to file
@@ -2496,7 +2097,7 @@ void RefreshScreen(void *DummyVariable)
 				if (gusRedMask == 0xF800 && gusGreenMask == 0x07E0 && gusBlueMask == 0x001F)
 				{
 					// Read into a buffer...
-					memcpy( p16BPPData, ( ((UINT8 *)SurfaceDescription.lpSurface) + (iIndex * SCREEN_WIDTH * 2) ), SCREEN_WIDTH * 2 );
+					memcpy( p16BPPData, ( ((UINT8 *)pTmpVS->pbPixels) + (iIndex * SCREEN_WIDTH * 2) ), SCREEN_WIDTH * 2 );
 
 					// Convert....
 					ConvertRGBDistribution565To555( p16BPPData, SCREEN_WIDTH );
@@ -2506,7 +2107,7 @@ void RefreshScreen(void *DummyVariable)
 				}
 				else
 				{
-					SGP_TRYCATCH_RETHROW(wfile->write((vfs::Byte*)(((UINT8 *)SurfaceDescription.lpSurface) + (iIndex * SCREEN_WIDTH * 2)), SCREEN_WIDTH * 2), L"");
+					SGP_TRYCATCH_RETHROW(wfile->write((vfs::Byte*)(((UINT8 *)pTmpVS->pbPixels) + (iIndex * SCREEN_WIDTH * 2)), SCREEN_WIDTH * 2), L"");
 				}
 			}
 
@@ -2515,13 +2116,6 @@ void RefreshScreen(void *DummyVariable)
 			{
 				MemFree( p16BPPData );
 			}
-			//
-			// Unlock temp surface
-			//
-
-			ZEROMEM(SurfaceDescription);
-			SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-			DDUnlockSurface(pTmpBuffer, NULL);
 		}
 
 		catch(std::exception& ex)
@@ -2534,7 +2128,7 @@ void RefreshScreen(void *DummyVariable)
 		//
 
 		gfPrintFrameBuffer = FALSE;
-		DDReleaseSurface( &_pTmpBuffer, &pTmpBuffer );
+		VideoSurface_Destroy( pTmpBuffer );
 	}
 
 	//
@@ -2553,14 +2147,7 @@ void RefreshScreen(void *DummyVariable)
 		Region.right = gusMouseCursorWidth;
 		Region.bottom = gusMouseCursorHeight;
 
-		do
-		{
-			ReturnCode = IDirectDrawSurface2_SGPBltFast(gpMouseCursor, 0, 0, gpMouseCursorOriginal, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_BlitFast( gpMouseCursor, 0, 0, gpMouseCursorOriginal, (const RECT*)&Region, VS_BLT_FAST );
 
 		guiMouseBufferState = BUFFER_READY;
 	}
@@ -2667,25 +2254,7 @@ void RefreshScreen(void *DummyVariable)
 				// Ok, do the actual data save to the mouse background
 				//
 
-				do
-				{
-					ReturnCode = IDirectDrawSurface2_SGPBltFast(gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, gMouseCursorBackground[CURRENT_MOUSE_DATA].usLeft, gMouseCursorBackground[CURRENT_MOUSE_DATA].usTop, gpBackBuffer, &Region, DDBLTFAST_NOCOLORKEY);
-					if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-					{
-						// Prevent the assertion failure lockup
-						if (ReturnCode == DDERR_INVALIDRECT)
-						{
-							break;
-						}
-
-						DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-					}
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-				} while (ReturnCode != DD_OK);
+				VideoSurface_BlitFast( gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, gMouseCursorBackground[CURRENT_MOUSE_DATA].usLeft, gMouseCursorBackground[CURRENT_MOUSE_DATA].usTop, gpBackBuffer, &Region, VS_BLT_FAST );
 
 				//
 				// Step (2) - Blit mouse cursor to back buffer
@@ -2696,25 +2265,7 @@ void RefreshScreen(void *DummyVariable)
 				Region.right = gMouseCursorBackground[CURRENT_MOUSE_DATA].usRight;
 				Region.bottom = gMouseCursorBackground[CURRENT_MOUSE_DATA].usBottom;
 
-				do
-				{
-					ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gpMouseCursor, &Region, DDBLTFAST_SRCCOLORKEY);
-					if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-					{
-						// Prevent the assertion failure lockup
-						if (ReturnCode == DDERR_INVALIDRECT)
-						{
-							break;
-						}
-
-						DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-					}
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-				} while (ReturnCode != DD_OK);
+				VideoSurface_BlitFast( gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gpMouseCursor, &Region, VS_BLT_FAST | VS_BLT_USECOLORKEY );
 			}
 			else
 			{
@@ -2799,30 +2350,7 @@ void RefreshScreen(void *DummyVariable)
 	else
 	if( 1==iScreenMode ) /* Windowed mode */
 	{
-		do
-		{
-			ReturnCode = IDirectDrawSurface_Blt(
-				gpPrimarySurface,		// dest surface
-				&rcWindow,				// dest rect
-				gpBackBuffer,			// src surface
-				NULL,					// src rect (all of it)
-				DDBLT_WAIT,
-				NULL);
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the minimizing bug
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					return;
-				}
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					goto ENDOFLOOP;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		VideoSurface_Blit( gpPrimarySurface, &rcWindow, gpBackBuffer, NULL, VS_BLT_FAST, 0 );
 
 		// SDL3-migration: first present == windowed path Blt(primary, backbuffer) succeeded.
 		if (uiPresentFrame == 1)
@@ -2838,29 +2366,7 @@ void RefreshScreen(void *DummyVariable)
 	}
 	else
 	{
-		do
-		{
-			ReturnCode = IDirectDrawSurface_Flip(
-				_gpPrimarySurface,
-				NULL,
-				gGameExternalOptions.gfVSync ? DDFLIP_WAIT : 0x00000008l
-				);
-
-			if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-			{
-				// Prevent the minimizing bug
-				if (ReturnCode == DDERR_INVALIDRECT)
-				{
-					return;
-				}
-				DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					goto ENDOFLOOP;
-				}
-			}
-		} while (ReturnCode != DD_OK);
+		// SDL3-migration: page flip is a no-op with CPU surfaces; the SDL3 bridge presents.
 
 		// SDL3-migration: first present == fullscreen Flip succeeded.
 		if (uiPresentFrame == 1)
@@ -2879,20 +2385,7 @@ void RefreshScreen(void *DummyVariable)
 			Region.right = gsVIEWPORT_END_X; //ods1 640;
 			Region.bottom = gsVIEWPORT_END_Y;
 
-			do
-			{
-				ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, 0, 0, gpPrimarySurface, &Region, DDBLTFAST_NOCOLORKEY);
-				if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-				{
-					DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-
-				}
-			} while (ReturnCode != DD_OK);
+			VideoSurface_BlitFast( gpBackBuffer, 0, 0, gpPrimarySurface, &Region, VS_BLT_FAST );
 
 			//Get new background for mouse
 			//
@@ -2914,19 +2407,7 @@ void RefreshScreen(void *DummyVariable)
 		{
 			Region = 	gMouseCursorBackground[PREVIOUS_MOUSE_DATA].Region;
 
-			do
-			{
-				ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, gMouseCursorBackground[PREVIOUS_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[PREVIOUS_MOUSE_DATA].usMouseYPos, gpPrimarySurface, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-				if (ReturnCode != DD_OK && ReturnCode != DDERR_WASSTILLDRAWING )
-				{
-					DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-				}
-			} while (ReturnCode != DD_OK);
+			VideoSurface_BlitFast( gpBackBuffer, gMouseCursorBackground[PREVIOUS_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[PREVIOUS_MOUSE_DATA].usMouseYPos, gpPrimarySurface, (const RECT*)&Region, VS_BLT_FAST );
 		}
 
 		// NOW NEW MOUSE AREA
@@ -2934,20 +2415,8 @@ void RefreshScreen(void *DummyVariable)
 		{
 			Region = 	gMouseCursorBackground[CURRENT_MOUSE_DATA].Region;
 
-			do
-			{
-				ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gpPrimarySurface, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-				if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-				{
-					DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-				}
-			} while (ReturnCode != DD_OK);
-		}
+VideoSurface_BlitFast( gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gpPrimarySurface, (const RECT*)&Region, VS_BLT_FAST );
+			}
 
 		if (gfForceFullScreenRefresh == TRUE)
 		{
@@ -2959,20 +2428,7 @@ void RefreshScreen(void *DummyVariable)
 			Region.right = SCREEN_WIDTH;
 			Region.bottom = SCREEN_HEIGHT;
 
-			do
-			{
-				ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, 0, 0, gpPrimarySurface, &Region, DDBLTFAST_NOCOLORKEY);
-				if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-				{
-					DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-
-				}
-			} while (ReturnCode != DD_OK);
+			VideoSurface_BlitFast( gpBackBuffer, 0, 0, gpPrimarySurface, &Region, VS_BLT_FAST );
 
 			guiDirtyRegionCount = 0;
 			guiDirtyRegionExCount = 0;
@@ -2987,19 +2443,7 @@ void RefreshScreen(void *DummyVariable)
 				Region.right	= gListOfDirtyRegions[uiIndex].iRight;
 				Region.bottom = gListOfDirtyRegions[uiIndex].iBottom;
 
-				do
-				{
-					ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, gListOfDirtyRegions[uiIndex].iLeft, gListOfDirtyRegions[uiIndex].iTop, gpPrimarySurface, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-					if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-					{
-						DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-					}
-
-					if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-					{
-						goto ENDOFLOOP;
-					}
-				} while (ReturnCode != DD_OK);
+				VideoSurface_BlitFast( gpBackBuffer, gListOfDirtyRegions[uiIndex].iLeft, gListOfDirtyRegions[uiIndex].iTop, gpPrimarySurface, (const RECT*)&Region, VS_BLT_FAST );
 			}
 
 			guiDirtyRegionCount = 0;
@@ -3020,25 +2464,10 @@ void RefreshScreen(void *DummyVariable)
 				continue;
 			}
 
-			do
-			{
-				ReturnCode = IDirectDrawSurface2_SGPBltFast(gpBackBuffer, gDirtyRegionsEx[uiIndex].iLeft, gDirtyRegionsEx[uiIndex].iTop, gpPrimarySurface, (LPRECT)&Region, DDBLTFAST_NOCOLORKEY);
-				if ((ReturnCode != DD_OK)&&(ReturnCode != DDERR_WASSTILLDRAWING))
-				{
-					DirectXAttempt ( ReturnCode, __LINE__, __FILE__ );
-				}
-
-				if (ReturnCode == DDERR_SURFACELOST || (IS_ERROR(ReturnCode) && ++iDXLoopCount > iMaxDXLoopCount))
-				{
-					goto ENDOFLOOP;
-				}
-			} while (ReturnCode != DD_OK);
+			VideoSurface_BlitFast( gpBackBuffer, gDirtyRegionsEx[uiIndex].iLeft, gDirtyRegionsEx[uiIndex].iTop, gpPrimarySurface, (const RECT*)&Region, VS_BLT_FAST );
 		}
 	}
 	guiDirtyRegionExCount = 0;
-
-
-ENDOFLOOP:
 
 
 	fFirstTime = FALSE;
@@ -3051,16 +2480,7 @@ ENDOFLOOP:
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-LPDIRECTDRAW2 GetDirectDraw2Object(void)
-{
-	Assert( gpDirectDrawObject != NULL );
-
-	return gpDirectDrawObject;
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
-
-LPDIRECTDRAWSURFACE2 GetPrimarySurfaceObject(void)
+VideoSurface *GetPrimarySurfaceObject(void)
 {
 	Assert( gpPrimarySurface != NULL );
 
@@ -3069,7 +2489,7 @@ LPDIRECTDRAWSURFACE2 GetPrimarySurfaceObject(void)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-LPDIRECTDRAWSURFACE2 GetBackBufferObject(void)
+VideoSurface *GetBackBufferObject(void)
 {
 	Assert( gpPrimarySurface != NULL );
 
@@ -3078,7 +2498,7 @@ LPDIRECTDRAWSURFACE2 GetBackBufferObject(void)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-LPDIRECTDRAWSURFACE2 GetFrameBufferObject(void)
+VideoSurface *GetFrameBufferObject(void)
 {
 	Assert( gpPrimarySurface != NULL );
 
@@ -3087,7 +2507,7 @@ LPDIRECTDRAWSURFACE2 GetFrameBufferObject(void)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-LPDIRECTDRAWSURFACE2 GetMouseBufferObject(void)
+VideoSurface *GetMouseBufferObject(void)
 {
 	Assert( gpPrimarySurface != NULL );
     if ( iUseWinFonts ) {
@@ -3107,117 +2527,68 @@ LPDIRECTDRAWSURFACE2 GetMouseBufferObject(void)
 
 PTR LockPrimarySurface(UINT32 *uiPitch)
 {
-	DDSURFACEDESC SurfaceDescription;
+	VideoSurface *vs = gpPrimarySurface;
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDLockSurface(gpPrimarySurface, NULL, &SurfaceDescription, 0, NULL);
-
-	*uiPitch = SurfaceDescription.lPitch;
-	return SurfaceDescription.lpSurface;
+	*uiPitch = (UINT32)vs->iPitch;
+	return vs->pbPixels;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 void UnlockPrimarySurface(void)
 {
-	DDSURFACEDESC SurfaceDescription;
-
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDUnlockSurface(gpPrimarySurface, NULL);
+	// Direct CPU buffer: unlock is a no-op
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 PTR LockBackBuffer(UINT32 *uiPitch)
 {
-	DDSURFACEDESC SurfaceDescription;
+	VideoSurface *vs = gpBackBuffer;
 
-	//
-	// W A R N I N G ---- W A R N I N G ---- W A R N I N G ---- W A R N I N G ---- W A R N I N G ----
-	//
-	// This function is intended to be called by a thread which has already locked the
-	// FRAME_BUFFER_MUTEX mutual exclusion section. Anything else will cause the application to
-	// yack
-	//
-
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDLockSurface(gpBackBuffer, NULL, &SurfaceDescription, 0, NULL);
-
-	*uiPitch = SurfaceDescription.lPitch;
-	return SurfaceDescription.lpSurface;
+	*uiPitch = (UINT32)vs->iPitch;
+	return vs->pbPixels;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 void UnlockBackBuffer(void)
 {
-	DDSURFACEDESC SurfaceDescription;
-
-	//
-	// W A R N I N G ---- W A R N I N G ---- W A R N I N G ---- W A R N I N G ---- W A R N I N G ----
-	//
-	// This function is intended to be called by a thread which has already locked the
-	// FRAME_BUFFER_MUTEX mutual exclusion section. Anything else will cause the application to
-	// yack
-	//
-
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDUnlockSurface(gpBackBuffer, NULL);
+	// Direct CPU buffer: unlock is a no-op
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 PTR LockFrameBuffer(UINT32 *uiPitch)
 {
-	DDSURFACEDESC SurfaceDescription;
+	VideoSurface *vs = gpFrameBuffer;
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDLockSurface(gpFrameBuffer, NULL, &SurfaceDescription, 0, NULL);
-
-	*uiPitch = SurfaceDescription.lPitch;
-	return SurfaceDescription.lpSurface;
+	*uiPitch = (UINT32)vs->iPitch;
+	return vs->pbPixels;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 void UnlockFrameBuffer(void)
 {
-	DDSURFACEDESC SurfaceDescription;
-
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDUnlockSurface(gpFrameBuffer, NULL);
+	// Direct CPU buffer: unlock is a no-op
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 PTR LockMouseBuffer(UINT32 *uiPitch)
 {
-	DDSURFACEDESC SurfaceDescription;
+	VideoSurface *vs = gpMouseCursorOriginal;
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDLockSurface(gpMouseCursorOriginal, NULL, &SurfaceDescription, 0, NULL);
-
-	*uiPitch = SurfaceDescription.lPitch;
-
-	return SurfaceDescription.lpSurface;
+	*uiPitch = (UINT32)vs->iPitch;
+	return vs->pbPixels;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 void UnlockMouseBuffer(void)
 {
-	DDSURFACEDESC SurfaceDescription;
-
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDUnlockSurface(gpMouseCursorOriginal, NULL);
+	// Direct CPU buffer: unlock is a no-op
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3228,22 +2599,17 @@ void UnlockMouseBuffer(void)
 
 BOOLEAN GetRGBDistribution(void)
 {
-	DDSURFACEDESC SurfaceDescription;
 	UINT16		usBit;
 
 	Assert ( gpPrimarySurface != NULL );
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof (DDSURFACEDESC);
-	DDGetSurfaceDescription ( gpPrimarySurface, &SurfaceDescription );
-
 	//
-	// Ok we now have the surface description, we now can get the information that we need
+	// VideoSurface is always 16bpp RGB 5-6-5 (BI_BITFIELDS), so the masks are fixed.
 	//
 
-	gusRedMask	= (UINT16) SurfaceDescription.ddpfPixelFormat.dwRBitMask;
-	gusGreenMask = (UINT16) SurfaceDescription.ddpfPixelFormat.dwGBitMask;
-	gusBlueMask	= (UINT16) SurfaceDescription.ddpfPixelFormat.dwBBitMask;
+	gusRedMask	= 0xF800;
+	gusGreenMask = 0x07E0;
+	gusBlueMask	= 0x001F;
 
 	DBGC(0, "[VID] GetRGBDistribution: R=0x%04X G=0x%04X B=0x%04X", (UINT)gusRedMask, (UINT)gusGreenMask, (UINT)gusBlueMask);
 
@@ -3535,11 +2901,7 @@ BOOLEAN Set8BPPPalette(SGPPaletteEntry *pPalette)
 	// If we are in 256 colors, then we have to initialize the palette system to 0 (faded out)
 	memcpy(gSgpPalette, pPalette, sizeof(SGPPaletteEntry)*256);
 
-	DDCreatePalette(gpDirectDrawObject, (DDPCAPS_8BIT | DDPCAPS_ALLOW256), (LPPALETTEENTRY)(&gSgpPalette[0]), &gpDirectDrawPalette, NULL);
-	// Apply the palette to the surfaces
-	DDSetSurfacePalette(gpPrimarySurface, gpDirectDrawPalette);
-	DDSetSurfacePalette(gpBackBuffer, gpDirectDrawPalette);
-	DDSetSurfacePalette(gpFrameBuffer, gpDirectDrawPalette);
+	// VideoSurface is 16bpp RGB565: no hardware palette to create or attach.
 
 	return(TRUE);
 }
@@ -3556,15 +2918,6 @@ void FatalError( const STR8 pError, ...)
 
 	gfFatalError = TRUE;
 
-	// Release DDraw
-	if(gpDirectDrawObject)
-	{
-		if (!gfSDL3BridgeActive)
-		{
-			IDirectDraw2_RestoreDisplayMode( gpDirectDrawObject );
-		}
-		gpDirectDrawObject = NULL;
-	}
 	ShowWindow( ghWindow, SW_HIDE );
 
 	// destroy the window
@@ -3612,12 +2965,10 @@ typedef struct {
 void SnapshotSmall(void)
 {
 	INT32 iCountX, iCountY;
-	DDSURFACEDESC SurfaceDescription;
+	VideoSurface *pPrimaryVS;
 	UINT16 *pVideo, *pDest;
 
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDLockSurface( gpPrimarySurface, NULL, &SurfaceDescription, 0, NULL);
+	pPrimaryVS = gpPrimarySurface;
 
 	//	sprintf( cFilename, "JA%5.5d.TGA", uiPicNum++ );
 
@@ -3634,7 +2985,7 @@ void SnapshotSmall(void)
 	//	fwrite(&Header, sizeof(TARGA_HEADER), 1, disk);
 
 	// Get the write pointer
-	pVideo = (UINT16*)SurfaceDescription.lpSurface;
+	pVideo = (UINT16*)pPrimaryVS->pbPixels;
 
 	pDest = gpFrameData[ giNumFrames ];
 
@@ -3666,10 +3017,6 @@ void SnapshotSmall(void)
 		RefreshMovieCache( );
 	}
 
-
-	ZEROMEM(SurfaceDescription);
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	DDUnlockSurface(gpPrimarySurface, NULL);
 
 	//	fclose(disk);
 

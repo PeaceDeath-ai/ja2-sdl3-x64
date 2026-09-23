@@ -1,5 +1,4 @@
-#include "DirectDraw Calls.h"
-#include <stdio.h>
+	#include <stdio.h>
 #include <stdlib.h>
 #include "DEBUG.H"
 #include "video.h"
@@ -669,7 +668,7 @@ BOOLEAN GetVideoSurface( HVSURFACE *hVSurface, UINT32 uiIndex )
 
 BOOLEAN SetPrimaryVideoSurfaces( )
 {
-	LPDIRECTDRAWSURFACE2 pSurface;
+	VideoSurface *pSurface;
 
 	// Delete surfaces if they exist
 	DeletePrimaryVideoSurfaces( );
@@ -680,7 +679,7 @@ BOOLEAN SetPrimaryVideoSurfaces( )
 	pSurface = GetPrimarySurfaceObject();
 	CHECKF( pSurface != NULL );
 
-	ghPrimary = CreateVideoSurfaceFromDDSurface( pSurface );
+	ghPrimary = CreateVideoSurfaceFromVideoSurface( pSurface );
 	CHECKF( ghPrimary != NULL );
 	SurfaceData::RegisterSurface(PRIMARY_SURFACE,ghPrimary);
 
@@ -691,7 +690,7 @@ BOOLEAN SetPrimaryVideoSurfaces( )
 	pSurface = GetBackBufferObject( );
 	CHECKF( pSurface != NULL );
 
-	ghBackBuffer = CreateVideoSurfaceFromDDSurface( pSurface );
+	ghBackBuffer = CreateVideoSurfaceFromVideoSurface( pSurface );
 	CHECKF( ghBackBuffer != NULL );
 	SurfaceData::RegisterSurface(BACKBUFFER,ghBackBuffer);
 
@@ -701,7 +700,7 @@ BOOLEAN SetPrimaryVideoSurfaces( )
 	pSurface = GetMouseBufferObject( );
 	CHECKF( pSurface != NULL );
 
-	ghMouseBuffer = CreateVideoSurfaceFromDDSurface( pSurface );
+	ghMouseBuffer = CreateVideoSurfaceFromVideoSurface( pSurface );
 	CHECKF( ghMouseBuffer != NULL );
 	SurfaceData::RegisterSurface(MOUSE_BUFFER,ghMouseBuffer);
 
@@ -713,7 +712,7 @@ BOOLEAN SetPrimaryVideoSurfaces( )
 	pSurface = GetFrameBufferObject( );
 	CHECKF( pSurface != NULL );
 
-	ghFrameBuffer = CreateVideoSurfaceFromDDSurface( pSurface );
+	ghFrameBuffer = CreateVideoSurfaceFromVideoSurface( pSurface );
 	CHECKF( ghFrameBuffer != NULL );
 	SurfaceData::RegisterSurface(FRAME_BUFFER,ghFrameBuffer);
 
@@ -972,11 +971,6 @@ BOOLEAN ImageFillVideoSurfaceArea(UINT32 uiDestVSurface, INT32 iDestX1, INT32 iD
 
 HVSURFACE CreateVideoSurface( VSURFACE_DESC *VSurfaceDesc )
 {
-	LPDIRECTDRAW2				lpDD2Object;
-	DDSURFACEDESC				SurfaceDescription;
-	DDPIXELFORMAT			  PixelFormat;
-	LPDIRECTDRAWSURFACE  lpDDS;
-	LPDIRECTDRAWSURFACE2  lpDDS2;
 	HVSURFACE						hVSurface;
 	HIMAGE							hImage = NULL;
 	SGPRect							tempRect;
@@ -984,19 +978,6 @@ HVSURFACE CreateVideoSurface( VSURFACE_DESC *VSurfaceDesc )
 	UINT16							usWidth;
 	UINT8								ubBitDepth;
 	UINT32							fMemUsage;
-
-	UINT32							uiRBitMask;
-	UINT32							uiGBitMask;
-	UINT32							uiBBitMask;
-
-	//Clear the memory
-	memset( &SurfaceDescription, 0, sizeof( DDSURFACEDESC ) );
-
-	//
-	// Get Direct Draw Object
-	//
-
-	lpDD2Object = GetDirectDraw2Object( );
 
 	//
 	// The description structure contains memory usage flag
@@ -1069,40 +1050,15 @@ HVSURFACE CreateVideoSurface( VSURFACE_DESC *VSurfaceDesc )
 	Assert ( usWidth > 0 );
 
 	//
-	// Setup Direct Draw Description
-	// First do Pixel Format
+	// Validate bit depth: only 8 and 16 are supported (24/32 are converted to 16)
 	//
-
-	memset( &PixelFormat, 0, sizeof( PixelFormat ) );
-	PixelFormat.dwSize = sizeof( DDPIXELFORMAT );
 
 	switch( ubBitDepth )
 	{
-
 	case 8:
-
-		PixelFormat.dwFlags = DDPF_RGB | DDPF_PALETTEINDEXED8;
-		PixelFormat.dwRGBBitCount = 8;
-		break;
-
 	case 16:
-	// BF: handle 24 bpp and 32 bpp images as 16 bpp ones = convert larger color space to the smaller one
 	case 24:
 	case 32:
-
-		PixelFormat.dwFlags = DDPF_RGB;
-		PixelFormat.dwRGBBitCount = 16;
-
-		//
-		// Get current Pixel Format from DirectDraw
-		//
-
-		// We're using pixel formats too -- DB/Wiz
-
-		CHECKF( GetPrimaryRGBDistributionMasks( &uiRBitMask, &uiGBitMask, &uiBBitMask ) );
-		PixelFormat.dwRBitMask = uiRBitMask;
-		PixelFormat.dwGBitMask = uiGBitMask;
-		PixelFormat.dwBBitMask = uiBBitMask;
 		break;
 
 	default:
@@ -1115,139 +1071,38 @@ HVSURFACE CreateVideoSurface( VSURFACE_DESC *VSurfaceDesc )
 		return( FALSE );
 	}
 
-	SurfaceDescription.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
-
 	//
-	// Do memory description, based on specified flags
+	// All surfaces are CPU-backed VideoSurface objects in system memory.
+	// VSURFACE_VIDEO_MEM_USAGE can never be satisfied - fail like the old
+	// "created in system memory instead of video memory" check did.
 	//
 
-	do
+	if ( fMemUsage & VSURFACE_VIDEO_MEM_USAGE )
 	{
-		if ( fMemUsage & VSURFACE_DEFAULT_MEM_USAGE )
-		{
-			SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-			break;
-		}
-		if ( fMemUsage & VSURFACE_VIDEO_MEM_USAGE )
-		{
-			SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-			break;
-		}
-
-		if ( fMemUsage & VSURFACE_SYSTEM_MEM_USAGE )
-		{
-			SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-			break;
-		}
-
-		//
-		// Once here, no mem flags were given, use default
-		//
-
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-
-	} while( FALSE );
-
-	//
-	// Set other, common structure elements
-	//
-
-	SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-	SurfaceDescription.dwWidth = usWidth;
-	SurfaceDescription.dwHeight = usHeight;
-	SurfaceDescription.ddpfPixelFormat = PixelFormat;
+		DbgMessage( TOPIC_VIDEOSURFACE, DBG_LEVEL_2, String( "Failed to create Video Surface in video memory" ) );
+		return( NULL );
+	}
 
 	//
 	// Create Surface
 	//
 
-	DDCreateSurface (	lpDD2Object, &SurfaceDescription, &lpDDS, &lpDDS2 );
-
-	//
-	// Allocate memory for Video Surface data and initialize
-	//
 	hVSurface = new SGPVSurface{};
 	hVSurface->usHeight				= usHeight;
 	hVSurface->usWidth				= usWidth;
 	// BF : since we use a 16bpp framebuffer and images are converted to that format, 
 	//      there is no need to set the surface bit depth to a higher value than 16
 	hVSurface->ubBitDepth			= ubBitDepth > 16 ? 16 : ubBitDepth;
-	hVSurface->pSurfaceData1		= (PTR)lpDDS;
-	hVSurface->pSurfaceData			= (PTR)lpDDS2;
+	hVSurface->vs						= VideoSurface_Create( usWidth, usHeight, hVSurface->ubBitDepth );
+	hVSurface->pSurfaceData1		= NULL;
+	hVSurface->pSurfaceData			= (PTR)hVSurface->vs;
 	hVSurface->pSavedSurfaceData1	= NULL;
 	hVSurface->pSavedSurfaceData	= NULL;
 	hVSurface->pPalette				= NULL;
 	hVSurface->p16BPPPalette		= NULL;
 	hVSurface->TransparentColor		= FROMRGB( 0, 0, 0 );
-	hVSurface->fFlags				= 0;
+	hVSurface->fFlags				= VSURFACE_SYSTEM_MEM_USAGE;
 	hVSurface->pClipper				= NULL;
-
-	//
-	// Determine memory and other attributes of newly created surface
-	//
-
-	DDGetSurfaceDescription ( lpDDS2, &SurfaceDescription );
-
-	//
-	// Fail if create tried for video but it's in system
-	//
-
-	if ( VSurfaceDesc->fCreateFlags & VSURFACE_VIDEO_MEM_USAGE && SurfaceDescription.ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY )
-	{
-		//
-		// Return failure due to not in video
-		//
-
-		DbgMessage( TOPIC_VIDEOSURFACE, DBG_LEVEL_2, String( "Failed to create Video Surface in video memory" ) );
-		DDReleaseSurface ( &lpDDS, &lpDDS2 );
-		delete hVSurface;
-		return( NULL );
-	}
-
-	//
-	// Look for system memory
-	//
-
-	if ( SurfaceDescription.ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY )
-	{
-		hVSurface->fFlags |= VSURFACE_SYSTEM_MEM_USAGE;
-	}
-
-	//
-	// Look for video memory
-	//
-
-	if ( SurfaceDescription.ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY )
-	{
-		hVSurface->fFlags |= VSURFACE_VIDEO_MEM_USAGE;
-	}
-
-	//
-	// If in video memory, create backup surface
-	//
-
-	if ( hVSurface->fFlags & VSURFACE_VIDEO_MEM_USAGE )
-	{
-		SurfaceDescription.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
-		SurfaceDescription.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-		SurfaceDescription.dwSize = sizeof(DDSURFACEDESC);
-		SurfaceDescription.dwWidth = usWidth;
-		SurfaceDescription.dwHeight = usHeight;
-		SurfaceDescription.ddpfPixelFormat = PixelFormat;
-
-		//
-		// Create Surface
-		//
-
-		DDCreateSurface (	lpDD2Object, &SurfaceDescription, &lpDDS, &lpDDS2 );
-
-		//
-		// Save surface to backup
-		//
-
-		hVSurface->pSavedSurfaceData1 = lpDDS;
-		hVSurface->pSavedSurfaceData = lpDDS2;
-	}
 
 	//
 	// Initialize surface with hImage , if given
@@ -1301,8 +1156,6 @@ HVSURFACE CreateVideoSurface( VSURFACE_DESC *VSurfaceDesc )
 
 BOOLEAN RestoreVideoSurface( HVSURFACE hVSurface )
 {
-	LPDIRECTDRAWSURFACE2		lpDDSurface;
-	LPDIRECTDRAWSURFACE2		lpBackupDDSurface;
 	RECT										aRect;
 
 	Assert( hVSurface != NULL );
@@ -1325,7 +1178,7 @@ BOOLEAN RestoreVideoSurface( HVSURFACE hVSurface )
 	// Check for valid secondary surface
 	//
 
-	if ( hVSurface->pSavedSurfaceData1 == NULL )
+	if ( hVSurface->pSavedSurfaceData == NULL )
 	{
 		//
 		// No secondary surface available
@@ -1335,19 +1188,13 @@ BOOLEAN RestoreVideoSurface( HVSURFACE hVSurface )
 		return( FALSE );
 	}
 
-	// Restore primary surface
-	lpDDSurface = ( LPDIRECTDRAWSURFACE2 )hVSurface->pSurfaceData;
-	DDRestoreSurface( lpDDSurface );
-
-	// Blit backup surface data into primary
-	lpBackupDDSurface = ( LPDIRECTDRAWSURFACE2 )hVSurface->pSavedSurfaceData;
-
+	// CPU-backed surfaces never get lost; just blit the backup back in.
 	aRect.top = (int)0;
 	aRect.left = (int)0;
 	aRect.bottom = (int)hVSurface->usHeight;
 	aRect.right = (int)hVSurface->usWidth;
 
-	DDBltFastSurface( (LPDIRECTDRAWSURFACE2)hVSurface->pSavedSurfaceData, 0, 0, (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData, &aRect, DDBLTFAST_NOCOLORKEY );
+	VideoSurface_Blit( hVSurface->vs, NULL, (VideoSurface*)hVSurface->pSavedSurfaceData, &aRect, VS_BLT_FAST, 0 );
 
 	return( TRUE );
 }
@@ -1358,8 +1205,6 @@ BOOLEAN RestoreVideoSurface( HVSURFACE hVSurface )
 // The time between Locking and unlocking must be minimal
 BYTE *LockVideoSurfaceBuffer( HVSURFACE hVSurface, UINT32 *pPitch )
 {
-	DDSURFACEDESC SurfaceDescription;
-
 	// Assertions
 	if ( hVSurface == NULL )
 	{
@@ -1371,11 +1216,12 @@ BYTE *LockVideoSurfaceBuffer( HVSURFACE hVSurface, UINT32 *pPitch )
 	Assert( pPitch != NULL );
 
 
-	DDLockSurface( (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData, NULL, &SurfaceDescription, 0, NULL);
+	VideoSurface *vs = hVSurface->vs;
+	Assert( vs != NULL );
 
-	*pPitch = SurfaceDescription.lPitch;
+	*pPitch = (UINT32)vs->iPitch;
 
-	return (BYTE *)SurfaceDescription.lpSurface;
+	return vs->pbPixels;
 }
 
 void UnLockVideoSurfaceBuffer( HVSURFACE hVSurface )
@@ -1383,7 +1229,6 @@ void UnLockVideoSurfaceBuffer( HVSURFACE hVSurface )
 	Assert( hVSurface != NULL );
 
 
-	DDUnlockSurface( (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData, NULL );
 
 	// Copy contents if surface is in video
 	if ( hVSurface->fFlags & VSURFACE_VIDEO_MEM_USAGE && !(hVSurface->fFlags & VSURFACE_RESERVED_SURFACE) )
@@ -1489,20 +1334,8 @@ BOOLEAN SetVideoSurfacePalette( HVSURFACE hVSurface, SGPPaletteEntry *pSrcPalett
 
 	Assert( hVSurface != NULL );
 
-	// Create palette object if not already done so
-	if ( hVSurface->pPalette == NULL )
-	{
-		DDCreatePalette( GetDirectDraw2Object(), (DDPCAPS_8BIT | DDPCAPS_ALLOW256), (LPPALETTEENTRY)(&pSrcPalette[0]), (LPDIRECTDRAWPALETTE*)&(hVSurface->pPalette), NULL);
-
-		// Set into surface
-		//DDSetSurfacePalette( (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData, (LPDIRECTDRAWPALETTE)hVSurface->pPalette );
-
-	}
-	else
-	{
-		// Just Change entries
-		DDSetPaletteEntries( (LPDIRECTDRAWPALETTE)hVSurface->pPalette, 0, 0, 256, ( PALETTEENTRY*)pSrcPalette );
-	}
+	// VideoSurface is 16bpp RGB565: there is no hardware palette to create or update.
+	// Only the 16BPP lookup palette is maintained.
 
 	// Delete 16BPP Palette if one exists
 	if ( hVSurface->p16BPPPalette != NULL )
@@ -1522,19 +1355,13 @@ BOOLEAN SetVideoSurfacePalette( HVSURFACE hVSurface, SGPPaletteEntry *pSrcPalett
 // colorkey value.
 BOOLEAN SetVideoSurfaceTransparencyColor( HVSURFACE hVSurface, COLORVAL TransColor )
 {
-	DDCOLORKEY		ColorKey;
 	DWORD					fFlags = CLR_INVALID;
-	LPDIRECTDRAWSURFACE2	lpDDSurface;
 
 	// Assertions
 	Assert( hVSurface != NULL );
 
 	//Set trans color into Video Surface
 	hVSurface->TransparentColor = TransColor;
-
-	// Get surface pointer
-	lpDDSurface = (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData;
-	CHECKF( lpDDSurface != NULL );
 
 	// Get right pixel format, based on bit depth
 
@@ -1543,8 +1370,7 @@ BOOLEAN SetVideoSurfaceTransparencyColor( HVSURFACE hVSurface, COLORVAL TransCol
 	case 8:
 
 		// Use color directly
-		ColorKey.dwColorSpaceLowValue  = TransColor;
-		ColorKey.dwColorSpaceHighValue = TransColor;
+		fFlags = TransColor;
 		break;
 
 	case 16:
@@ -1552,13 +1378,11 @@ BOOLEAN SetVideoSurfaceTransparencyColor( HVSURFACE hVSurface, COLORVAL TransCol
 		fFlags = Get16BPPColor( TransColor );
 
 		//fFlags now contains our closest match
-		ColorKey.dwColorSpaceLowValue  = fFlags;
-		ColorKey.dwColorSpaceHighValue = ColorKey.dwColorSpaceLowValue;
 		break;
 
 	}
 
-	DDSetSurfaceColorKey( lpDDSurface, DDCKEY_SRCBLT, &ColorKey);
+	VideoSurface_SetColorKey( hVSurface->vs, (UINT16)fFlags );
 
 	return( TRUE );
 }
@@ -1566,9 +1390,18 @@ BOOLEAN SetVideoSurfaceTransparencyColor( HVSURFACE hVSurface, COLORVAL TransCol
 
 BOOLEAN GetVSurfacePaletteEntries( HVSURFACE hVSurface, SGPPaletteEntry *pPalette )
 {
-	CHECKF( hVSurface->pPalette != NULL );
+	CHECKF( hVSurface->p16BPPPalette != NULL );
 
-	DDGetPaletteEntries( (LPDIRECTDRAWPALETTE)hVSurface->pPalette, 0, 0, 256, (PALETTEENTRY*)pPalette );
+	// VideoSurface is 16bpp RGB565: the 8-bit palette is not stored on the surface.
+	// Rebuild the SGPPaletteEntry array from the 16BPP lookup palette.
+	for ( UINT16 i = 0; i < 256; i++ )
+	{
+		UINT16 usColor = hVSurface->p16BPPPalette[ i ];
+		pPalette[ i ].peRed   = (UINT8)( ( usColor >> 11 ) & 0x1F ) << 3;
+		pPalette[ i ].peGreen = (UINT8)( ( usColor >> 5  ) & 0x3F ) << 2;
+		pPalette[ i ].peBlue  = (UINT8)(   usColor        & 0x1F ) << 3;
+		pPalette[ i ].peFlags = 0;
+	}
 
 	return( TRUE );
 }
@@ -1635,32 +1468,23 @@ BOOLEAN DeleteVideoSurfaceFromIndex( UINT32 uiIndex )
 // Deletes all palettes, surfaces and region data
 BOOLEAN DeleteVideoSurface( HVSURFACE hVSurface )
 {
-	LPDIRECTDRAWSURFACE2	lpDDSurface;
-
 	// Assertions
 	CHECKF( hVSurface != NULL );
 
-	// Release palette
-	if ( hVSurface->pPalette != NULL )
-	{
-		DDReleasePalette( (LPDIRECTDRAWPALETTE)hVSurface->pPalette );
-		hVSurface->pPalette = NULL;
-	}
-
-	// Get surface pointer
-	lpDDSurface = (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData;
-
 	// Release surface
-	if ( hVSurface->pSurfaceData1 != NULL )
+	if ( hVSurface->vs != NULL )
 	{
-		DDReleaseSurface( (LPDIRECTDRAWSURFACE*)&hVSurface->pSurfaceData1, &lpDDSurface );
+		VideoSurface_Destroy( hVSurface->vs );
+		hVSurface->vs = NULL;
+		hVSurface->pSurfaceData = NULL;
 	}
 
 	// Release backup surface
 	if ( hVSurface->pSavedSurfaceData != NULL )
 	{
-		DDReleaseSurface( (LPDIRECTDRAWSURFACE*)&hVSurface->pSavedSurfaceData1,
-			(LPDIRECTDRAWSURFACE2*)&hVSurface->pSavedSurfaceData );
+		VideoSurface_Destroy( (VideoSurface*)hVSurface->pSavedSurfaceData );
+		hVSurface->pSavedSurfaceData = NULL;
+		hVSurface->pSavedSurfaceData1 = NULL;
 	}
 
 	// Release region data
@@ -1688,14 +1512,6 @@ BOOLEAN DeleteVideoSurface( HVSURFACE hVSurface )
 
 BOOLEAN SetClipList( HVSURFACE hVSurface, SGPRect *RegionData, UINT16 usNumRegions )
 {
-	RGNDATA							*pRgnData;
-	UINT16							cnt;
-	RECT								aRect;
-	LPDIRECTDRAW2				lpDD2Object;
-
-	// Get Direct Draw Object
-	lpDD2Object = GetDirectDraw2Object( );
-
 	// Assertions
 	Assert( hVSurface != NULL );
 	Assert( RegionData != NULL );
@@ -1703,49 +1519,8 @@ BOOLEAN SetClipList( HVSURFACE hVSurface, SGPRect *RegionData, UINT16 usNumRegio
 	// Varifications
 	CHECKF( usNumRegions > 0 );
 
-	// If Clipper already created, release
-	if ( hVSurface->pClipper != NULL )
-	{
-		// Release Clipper
-		DDReleaseClipper( (LPDIRECTDRAWCLIPPER)hVSurface->pClipper );
-	}
-
-	// Create Clipper Object
-	DDCreateClipper( lpDD2Object, 0, (LPDIRECTDRAWCLIPPER*)&(hVSurface->pClipper) );
-
-	// Allocate region data
-	pRgnData = ( LPRGNDATA )MemAlloc( sizeof( RGNDATAHEADER) + ( usNumRegions * sizeof( RECT ) ) );
-	CHECKF( pRgnData );
-
-	// Setup header
-	pRgnData->rdh.dwSize = sizeof( RGNDATA );
-	pRgnData->rdh.iType = RDH_RECTANGLES;
-	pRgnData->rdh.nCount = usNumRegions;
-	pRgnData->rdh.nRgnSize = usNumRegions * sizeof( RECT );
-	pRgnData->rdh.rcBound.top  = 0;
-	pRgnData->rdh.rcBound.left  = 0;
-	pRgnData->rdh.rcBound.bottom  = (int)hVSurface->usHeight;
-	pRgnData->rdh.rcBound.right = (int)hVSurface->usWidth;
-
-	// Copy rectangles into region
-	for ( cnt = 0; cnt < usNumRegions; cnt++ )
-	{
-		aRect.top = (UINT32)RegionData[ cnt ].iTop;
-		aRect.left = (UINT32)RegionData[ cnt ].iLeft;
-		aRect.bottom = (UINT32)RegionData[ cnt ].iBottom;
-		aRect.right = (UINT32)RegionData[ cnt ].iRight;
-
-		memcpy( pRgnData + sizeof( RGNDATAHEADER) + ( cnt * sizeof( RECT ) ), &aRect, sizeof( RECT ) );
-	}
-
-	// Set items into clipper
-	DDSetClipperList( (LPDIRECTDRAWCLIPPER)hVSurface->pClipper, pRgnData, 0 );
-
-	// Set Clipper into Surface
-	DDSetClipper( (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData, (LPDIRECTDRAWCLIPPER)hVSurface->pClipper );
-
-	// Delete region data
-	MemFree( pRgnData );
+	// CPU-backed VideoSurface blits are clipped by the caller-supplied rectangles;
+	// a DirectDraw clipper object is not needed (and does not exist anymore).
 
 	return( TRUE );
 }
@@ -2089,7 +1864,7 @@ BOOLEAN UpdateBackupSurface( HVSURFACE hVSurface )
 	aRect.right = (int)hVSurface->usWidth;
 
 	// Copy all contents into backup buffer
-	DDBltFastSurface( (LPDIRECTDRAWSURFACE2)hVSurface->pSurfaceData, 0, 0, (LPDIRECTDRAWSURFACE2)hVSurface->pSavedSurfaceData, &aRect, DDBLTFAST_NOCOLORKEY );
+	VideoSurface_Blit( hVSurface->vs, NULL, (VideoSurface*)hVSurface->pSavedSurfaceData, &aRect, VS_BLT_FAST, 0 );
 
 	return( TRUE );
 
@@ -2098,87 +1873,59 @@ BOOLEAN UpdateBackupSurface( HVSURFACE hVSurface )
 
 // *****************************************************************************
 //
-// Private DirectDraw manipulation functions
+// Private VideoSurface manipulation functions
 //
 // *****************************************************************************
 
-LPDIRECTDRAWSURFACE2 GetVideoSurfaceDDSurface( HVSURFACE hVSurface )
+VideoSurface* GetVideoSurfaceDDSurface( HVSURFACE hVSurface )
 {
 	Assert( hVSurface != NULL );
 
-	return( (LPDIRECTDRAWSURFACE2) hVSurface->pSurfaceData );
+	return( hVSurface->vs );
 }
 
-LPDIRECTDRAWSURFACE GetVideoSurfaceDDSurfaceOne( HVSURFACE hVSurface )
+VideoSurface* GetVideoSurfaceVS( HVSURFACE hVSurface )
 {
 	Assert( hVSurface != NULL );
 
-	return( (LPDIRECTDRAWSURFACE) hVSurface->pSurfaceData1 );
+	if ( hVSurface == NULL || hVSurface->pSurfaceData == NULL )
+	{
+		return NULL;
+	}
+
+	return( hVSurface->vs );
 }
 
-
-LPDIRECTDRAWPALETTE  GetVideoSurfaceDDPalette( HVSURFACE hVSurface )
+VideoSurface* GetVideoSurfaceDDSurfaceOne( HVSURFACE hVSurface )
 {
 	Assert( hVSurface != NULL );
 
-	return( (LPDIRECTDRAWPALETTE) hVSurface->pPalette );
+	return( hVSurface->vs );
 }
 
-HVSURFACE CreateVideoSurfaceFromDDSurface( LPDIRECTDRAWSURFACE2 lpDDSurface )
+
+HVSURFACE CreateVideoSurfaceFromVideoSurface( VideoSurface *pSurface )
 {
 	// Create Video Surface
-	DDPIXELFORMAT			  PixelFormat;
 	HVSURFACE						hVSurface;
-	DDSURFACEDESC			  DDSurfaceDesc;
-	LPDIRECTDRAWPALETTE	pDDPalette;
-	SGPPaletteEntry			SGPPalette[ 256 ];
-
 
 	// Allocate Video Surface struct
 	hVSurface = new SGPVSurface{};
 
-	// Set values based on DD Surface given
-	DDGetSurfaceDescription ( lpDDSurface, &DDSurfaceDesc );
-	PixelFormat = DDSurfaceDesc.ddpfPixelFormat;
-
-	hVSurface->usHeight					= (UINT16)DDSurfaceDesc.dwHeight;
-	hVSurface->usWidth						= (UINT16)DDSurfaceDesc.dwWidth;
-	hVSurface->ubBitDepth				= (UINT8)PixelFormat.dwRGBBitCount;
-	hVSurface->pSurfaceData			= (PTR)lpDDSurface;
+	// Set values based on VideoSurface given
+	hVSurface->usHeight					= (UINT16)pSurface->iHeight;
+	hVSurface->usWidth						= (UINT16)pSurface->iWidth;
+	hVSurface->ubBitDepth				= (UINT8)pSurface->iBPP;
+	hVSurface->pSurfaceData			= (PTR)pSurface;
+	hVSurface->vs						= pSurface;
 	hVSurface->pSurfaceData1		= NULL;
 	hVSurface->pSavedSurfaceData = NULL;
-	hVSurface->fFlags						= 0;
-
-	// Get and Set palette, if attached, allow to fail
-	DDGetSurfacePalette( lpDDSurface, &pDDPalette );
-
-	if ( pDDPalette != NULL )
-	{
-		// Set 8-bit Palette and 16 BPP palette
-		hVSurface->pPalette = pDDPalette;
-
-		// Create 16-BPP Palette
-		DDGetPaletteEntries( pDDPalette, 0, 0, 256, ( LPPALETTEENTRY )SGPPalette );
-		hVSurface->p16BPPPalette = Create16BPPPalette( SGPPalette );
-	}
-	else
-	{
-		hVSurface->pPalette = NULL;
-		hVSurface->p16BPPPalette = NULL;
-	}
-	// Set meory flags
-	if ( DDSurfaceDesc.ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY )
-	{
-		hVSurface->fFlags |= VSURFACE_SYSTEM_MEM_USAGE;
-	}
-
-	if ( DDSurfaceDesc.ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY )
-	{
-		hVSurface->fFlags |= VSURFACE_VIDEO_MEM_USAGE;
-	}
+	hVSurface->fFlags						= VSURFACE_SYSTEM_MEM_USAGE;
+	hVSurface->pPalette				= NULL;
+	hVSurface->p16BPPPalette		= NULL;
 
 	// All is well
-	DbgMessage( TOPIC_VIDEOSURFACE, DBG_LEVEL_0, String("Success in Creating Video Surface from DD Surface" ) );
+	DbgMessage( TOPIC_VIDEOSURFACE, DBG_LEVEL_0, String("Success in Creating Video Surface from VideoSurface" ) );
 
 	return( hVSurface );
 }
@@ -2287,15 +2034,10 @@ BOOLEAN ClipReleatedSrcAndDestRectangles( HVSURFACE hDestVSurface, HVSURFACE hSr
 
 BOOLEAN FillSurface( HVSURFACE hDestVSurface, blt_vs_fx *pBltFx )
 {
-	DDBLTFX				 BlitterFX;
-
 	Assert( hDestVSurface != NULL );
 	CHECKF( pBltFx != NULL );
 
-	BlitterFX.dwSize = sizeof( DDBLTFX );
-	BlitterFX.dwFillColor = pBltFx->ColorFill;
-
-	DDBltSurface( (LPDIRECTDRAWSURFACE2)hDestVSurface->pSurfaceData, NULL, NULL, NULL, DDBLT_COLORFILL, &BlitterFX );
+	VideoSurface_FillColor( hDestVSurface->vs, NULL, (UINT16)pBltFx->ColorFill );
 
 	if ( hDestVSurface->fFlags & VSURFACE_VIDEO_MEM_USAGE && !(hDestVSurface->fFlags & VSURFACE_RESERVED_SURFACE) )
 	{
@@ -2307,15 +2049,10 @@ BOOLEAN FillSurface( HVSURFACE hDestVSurface, blt_vs_fx *pBltFx )
 
 BOOLEAN FillSurfaceRect( HVSURFACE hDestVSurface, blt_vs_fx *pBltFx )
 {
-	DDBLTFX				 BlitterFX;
-
 	Assert( hDestVSurface != NULL );
 	CHECKF( pBltFx != NULL );
 
-	BlitterFX.dwSize = sizeof( DDBLTFX );
-	BlitterFX.dwFillColor = pBltFx->ColorFill;
-
-	DDBltSurface( (LPDIRECTDRAWSURFACE2)hDestVSurface->pSurfaceData, (LPRECT)&(pBltFx->FillRect), NULL, NULL, DDBLT_COLORFILL, &BlitterFX );
+	VideoSurface_FillColor( hDestVSurface->vs, (const RECT*)&(pBltFx->FillRect), (UINT16)pBltFx->ColorFill );
 
 	if ( hDestVSurface->fFlags & VSURFACE_VIDEO_MEM_USAGE && !(hDestVSurface->fFlags & VSURFACE_RESERVED_SURFACE) )
 	{
@@ -2328,7 +2065,6 @@ BOOLEAN FillSurfaceRect( HVSURFACE hDestVSurface, blt_vs_fx *pBltFx )
 
 BOOLEAN BltVSurfaceUsingDD( HVSURFACE hDestVSurface, HVSURFACE hSrcVSurface, UINT32 fBltFlags, INT32 iDestX, INT32 iDestY, RECT *SrcRect )
 {
-	UINT32		uiDDFlags;
 	RECT			DestRect;
 
 	// Blit using the correct blitter
@@ -2339,42 +2075,19 @@ BOOLEAN BltVSurfaceUsingDD( HVSURFACE hDestVSurface, HVSURFACE hSrcVSurface, UIN
 		CHECKF( iDestX >= 0 );
 		CHECKF( iDestY >= 0 );
 
-		// Default flags
-		uiDDFlags = 0;
+		// Setup dest rectangle
+		DestRect.top =  (int)iDestY;
+		DestRect.left = (int)iDestX;
+		DestRect.bottom = (int)iDestY + ( SrcRect->bottom - SrcRect->top );
+		DestRect.right = (int)iDestX + ( SrcRect->right - SrcRect->left );
 
-		// Convert flags into DD flags, ( for transparency use, etc )
-		if ( fBltFlags & VS_BLT_USECOLORKEY )
-		{
-			uiDDFlags |= DDBLTFAST_SRCCOLORKEY;
-		}
-
-		// Convert flags into DD flags, ( for transparency use, etc )
-		if ( fBltFlags & VS_BLT_USEDESTCOLORKEY )
-		{
-			uiDDFlags |= DDBLTFAST_DESTCOLORKEY;
-		}
-
-		if ( uiDDFlags == 0 )
-		{
-			// Default here is no colorkey
-			uiDDFlags = DDBLTFAST_NOCOLORKEY;
-		}
-
-		DDBltFastSurface( (LPDIRECTDRAWSURFACE2)hDestVSurface->pSurfaceData, iDestX, iDestY, (LPDIRECTDRAWSURFACE2)hSrcVSurface->pSurfaceData, SrcRect, uiDDFlags );
+		VideoSurface_Blit( hDestVSurface->vs, &DestRect, hSrcVSurface->vs, SrcRect,
+			(fBltFlags & VS_BLT_USECOLORKEY) ? (VS_BLT_FAST | VS_BLT_USECOLORKEY) : VS_BLT_FAST, 0 );
 
 	}
 	else
 	{
 		// Normal, specialized blit for clipping, etc
-
-		// Default flags
-		uiDDFlags = DDBLT_WAIT;
-
-		// Convert flags into DD flags, ( for transparency use, etc )
-		if ( fBltFlags & VS_BLT_USECOLORKEY )
-		{
-			uiDDFlags |= DDBLT_KEYSRC;
-		}
 
 		// Setup dest rectangle
 		DestRect.top =  (int)iDestY;
@@ -2395,12 +2108,8 @@ BOOLEAN BltVSurfaceUsingDD( HVSURFACE hDestVSurface, HVSURFACE hSrcVSurface, UIN
 			return( TRUE );
 		}
 
-		// Check for -ve values
-
-
-
-		DDBltSurface( (LPDIRECTDRAWSURFACE2)hDestVSurface->pSurfaceData, &DestRect, (LPDIRECTDRAWSURFACE2)hSrcVSurface->pSurfaceData,
-			SrcRect, uiDDFlags, NULL );
+		VideoSurface_Blit( hDestVSurface->vs, &DestRect, hSrcVSurface->vs, SrcRect,
+			(fBltFlags & VS_BLT_USECOLORKEY) ? VS_BLT_USECOLORKEY : 0, 0 );
 
 	}
 
@@ -2528,19 +2237,8 @@ BOOLEAN ShadowVideoSurfaceRectUsingLowPercentTable(  UINT32	uiDestVSurface, INT3
 // BltVSurfaceUsingDDBlt will always use Direct Draw Blt,NOT BltFast
 BOOLEAN BltVSurfaceUsingDDBlt( HVSURFACE hDestVSurface, HVSURFACE hSrcVSurface, UINT32 fBltFlags, INT32 iDestX, INT32 iDestY, RECT *SrcRect, RECT *DestRect )
 {
-	UINT32		uiDDFlags;
-
-	// Default flags
-	uiDDFlags = DDBLT_WAIT;
-
-	// Convert flags into DD flags, ( for transparency use, etc )
-	if ( fBltFlags & VS_BLT_USECOLORKEY )
-	{
-		uiDDFlags |= DDBLT_KEYSRC;
-	}
-
-	DDBltSurface( (LPDIRECTDRAWSURFACE2)hDestVSurface->pSurfaceData, DestRect, (LPDIRECTDRAWSURFACE2)hSrcVSurface->pSurfaceData,
-		SrcRect, uiDDFlags, NULL );
+	VideoSurface_Blit( hDestVSurface->vs, DestRect, hSrcVSurface->vs, SrcRect,
+		(fBltFlags & VS_BLT_USECOLORKEY) ? VS_BLT_USECOLORKEY : 0, 0 );
 
 	// Update backup surface with new data
 	if ( hDestVSurface->fFlags & VSURFACE_VIDEO_MEM_USAGE && !(hDestVSurface->fFlags & VSURFACE_RESERVED_SURFACE) )

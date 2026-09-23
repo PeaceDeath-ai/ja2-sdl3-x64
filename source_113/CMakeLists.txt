@@ -54,7 +54,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<AND:$<CONFIG:Debug>,$<NOT:${_as
 set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
   "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
 
-# SDL3 — единственный видео/аудио/ввода-бэкенд после миграции с DirectDraw.
+# SDL3 — единственный видео/аудио/ввода-бэкенд после полного удаления DirectDraw-фасада
+# (DDStub.cpp/h, DirectDraw Calls.cpp/h, ddraw.h, DirectX Common.cpp/h выпилены из sgp/).
 # ОБЯЗАТЕЛЬНО добавлять ДО add_compile_definitions(CINTERFACE ...) ниже:
 # CINTERFACE переключает COM-заголовки Windows в C-режим и ломает сборку SDL3
 # (GameInput/DirectSound интерфейсы в C++-файлах). Сборка из исходников даёт
@@ -257,8 +258,9 @@ foreach(app IN LISTS ApplicationTargets)
   target_link_libraries(${app}_Utils PRIVATE smacker)
 
   # For SGP only
-  # ddraw.lib is gone: direct-draw entry points are served by DDStub.cpp (in-exe stub),
-  # so the engine no longer links the platform ddraw.dll at all.
+  # ddraw.lib is gone: the DirectDraw facade (DDStub.cpp, DirectDraw Calls.cpp,
+  # ddraw.h, DirectX Common.cpp) was fully removed — the engine no longer links
+  # the platform ddraw.dll at all.
   # fmodvc.lib is gone too: the retail fmod.dll is 32-bit only, so sgp/fmod_stub.cpp
   # supplies the FSOUND_* surface and the sound manager runs hardware-less.
   target_link_libraries(${app}_sgp PRIVATE SDL3::SDL3-static)

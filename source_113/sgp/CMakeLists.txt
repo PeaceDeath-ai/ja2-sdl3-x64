@@ -7,9 +7,6 @@ set(sgpSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/DEBUG.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/DebugConsole.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/crash_report.cpp"
-"${CMAKE_CURRENT_SOURCE_DIR}/DirectDraw Calls.cpp"
-"${CMAKE_CURRENT_SOURCE_DIR}/DDStub.cpp"
-"${CMAKE_CURRENT_SOURCE_DIR}/DirectX Common.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/English.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/FileMan.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/Font.cpp"
@@ -32,6 +29,7 @@ set(sgpSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/video.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/vobject.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/vobject_blitters.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VideoSurface.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/vsurface.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/WinFont.cpp"
 PARENT_SCOPE)

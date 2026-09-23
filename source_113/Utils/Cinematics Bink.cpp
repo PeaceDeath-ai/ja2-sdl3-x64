@@ -10,10 +10,7 @@
 
 #include "DEBUG.H"
 #include "FileMan.h"
-#include "ddraw.h"
 #include "Mss.h"
-#include "DirectX Common.h"
-#include "DirectDraw Calls.h"
 #include "soundman.h"
 #include "video.h"
 
@@ -53,7 +50,7 @@ BINKFLIC BinkList[BINK_NUM_FLICS];
 UINT32	 guiBinkPixelFormat=0;
 
 //LPDIRECTDRAWSURFACE lpBinkVideoPlayback=NULL;
-LPDIRECTDRAWSURFACE2 lpBinkVideoPlayback2=NULL;
+VideoSurface *lpBinkVideoPlayback2=NULL;
 HWND				hBinkDisplayWindow=0;
 UINT32			guiHeight;
 
@@ -280,9 +277,10 @@ BOOLEAN			BinkPollFlics(void)
 {
 	UINT32 uiCount;
 	BOOLEAN fFlicStatus=FALSE;
-	DDSURFACEDESC SurfaceDescription;
 	BINKFLIC *pBink=NULL;
 	UINT32	uiCopyToBufferFlags = guiBinkPixelFormat;
+	UINT32	uiPitch = 0;
+	BYTE	*pbPixels = NULL;
 
 	//loop through all the open flics
 	for(uiCount=0; uiCount < BINK_NUM_FLICS; uiCount++)
@@ -296,20 +294,21 @@ BOOLEAN			BinkPollFlics(void)
 			//do we still have to wait for the frame to be finished being displayed
 			if( !( BinkWait( pBink->BinkHandle ) ) )
 			{
-				DDLockSurface( pBink->lpDDS, NULL, &SurfaceDescription, 0, NULL);
+				pbPixels = VideoSurface_Lock( pBink->lpDDS );
+				uiPitch = (UINT32)pBink->lpDDS->iPitch;
 
 				BinkDoFrame( pBink->BinkHandle );
 
 				BinkCopyToBuffer( pBink->BinkHandle, 
-													SurfaceDescription.lpSurface,
-													SurfaceDescription.lPitch,
+													pbPixels,
+													(INT32)uiPitch,
 													pBink->BinkHandle->Height,
 													pBink->uiLeft,
 													pBink->uiTop,
 													uiCopyToBufferFlags );
 
 
-				DDUnlockSurface( pBink->lpDDS, SurfaceDescription.lpSurface);
+				VideoSurface_Unlock( pBink->lpDDS );
 
 				// Check to see if the flic is done the last frame
 				if( pBink->BinkHandle->FrameNum == ( pBink->BinkHandle->Frames-1 ) )
@@ -337,61 +336,19 @@ BOOLEAN			BinkPollFlics(void)
 }
 
 
-
 void				BinkSetupVideo(void)
 {
-	DDSURFACEDESC SurfaceDescription;
-	UINT16 usRed, usGreen, usBlue;
 	HVSURFACE hVSurface;
 
 	GetVideoSurface( &hVSurface, FRAME_BUFFER );
 
 	lpBinkVideoPlayback2 = GetVideoSurfaceDDSurface( hVSurface );
 
-  ZEROMEM(SurfaceDescription);
-  SurfaceDescription.dwSize = sizeof (DDSURFACEDESC);
-
-  DDGetSurfaceDescription ( lpBinkVideoPlayback2, &SurfaceDescription );
- /* 
-	usRed   = (UINT16) SurfaceDescription.ddpfPixelFormat.dwRBitMask;
-	usGreen = (UINT16) SurfaceDescription.ddpfPixelFormat.dwGBitMask;
-	usBlue  = (UINT16) SurfaceDescription.ddpfPixelFormat.dwBBitMask;
-
-//	SurfaceDescription.ddpfPixelFormat
-
-	if((usRed==0xf800) && (usGreen==0x07e0) && (usBlue==0x001f))
-		guiBinkPixelFormat = BINKSURFACE565;
-	else
-		guiBinkPixelFormat = BINKSURFACE555;
-*/
 	//
-	// Get bit count for the RGB
+	// VideoSurface is always 16bpp RGB 5-6-5 (BI_BITFIELDS).
 	//
-	usRed = GetNumberOfBits( SurfaceDescription.ddpfPixelFormat.dwRBitMask );
-	usGreen = GetNumberOfBits( SurfaceDescription.ddpfPixelFormat.dwGBitMask );
-	usBlue = GetNumberOfBits( SurfaceDescription.ddpfPixelFormat.dwBBitMask );
 
-	// 555
-	if( usRed == 5 && usGreen == 5 && usBlue == 5 )
-	{
-		guiBinkPixelFormat = BINKSURFACE555;
-	}
-	//565
-	else if( usRed == 5 && usGreen == 6 && usBlue == 5 )
-	{
-		guiBinkPixelFormat = BINKSURFACE565;
-	}
-	//655
-	else if( usRed == 6 && usGreen == 5 && usBlue == 5 )
-	{
-		guiBinkPixelFormat = BINKSURFACE655;
-	}
-
-	//dont know the format, wont get video
-	else
-	{
-		guiBinkPixelFormat = 0;
-	}
+	guiBinkPixelFormat = BINKSURFACE565;
 }
 
 UINT16 GetNumberOfBits( UINT32 uiMask )
