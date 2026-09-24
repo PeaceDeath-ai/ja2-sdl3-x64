@@ -375,18 +375,6 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 	// fullscreen) would fight SDL's internal window handling.
 	switch (Message)
 	{
-	case WM_SETCURSOR:
-		if (GetForegroundWindow() != hWindow)
-		{
-			SetForegroundWindow(hWindow);
-			SetFocus(hWindow);
-			gfApplicationActive = TRUE;
-		}
-		if (iScreenMode == 1)
-			SetCursor(LoadCursor(NULL, IDC_ARROW));
-		else if (g_hSDL3BridgeInvisibleCursor != NULL)
-			SetCursor(g_hSDL3BridgeInvisibleCursor);
-		return TRUE;
 	case WM_MOUSEWHEEL:
 		// Dead-hook replacement: mirror the old MouseHandler wheel branch. Float the raw
 		// delta (positive = wheel forward) for the per-frame input poll and do NOT forward
@@ -428,8 +416,6 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 		if (g_pfGameWindowProc != NULL)
 		{
 			g_pfGameWindowProc(hWindow, Message, wParam, lParam);
-			if (Message == WM_KEYDOWN)
-				DBGC(2, "[SDL] bridge key 0x%X via subclass", (UINT)wParam);
 		}
 		break;
 	default:
@@ -698,13 +684,20 @@ static void SDL3BridgePresent(void)
 
 	// In bridge mode, FrameBuffer is the authoritative source for the rendered scene
 	pSurface = (BYTE *)LockFrameBuffer(&uiPitch);
+	BOOLEAN fLockedFrame = TRUE;
 	if (pSurface == NULL)
+	{
 		pSurface = (BYTE *)LockBackBuffer(&uiPitch);
+		fLockedFrame = FALSE;
+	}
 	if (pSurface == NULL)
 		return;
 
 	SDL_UpdateTexture(g_pSDL3BridgeTexture, NULL, pSurface, (INT32)uiPitch);
-	UnlockFrameBuffer();
+	if (fLockedFrame)
+		UnlockFrameBuffer();
+	else
+		UnlockBackBuffer();
 
 	SDL_SetRenderDrawColor(g_pSDL3BridgeRenderer, 0, 0, 0, 255);
 	SDL_RenderClear(g_pSDL3BridgeRenderer);
