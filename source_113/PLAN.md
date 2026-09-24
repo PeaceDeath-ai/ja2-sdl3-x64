@@ -430,6 +430,20 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   Плюс `[LOAD-GAME]`-маркеры в `Ja2/SaveLoadGame.cpp` (18 шт., `ALL LOAD STEPS FINISHED SUCCESSFULLY!` :6735) и fallback палитры в `sgp/vobject_blitters.cpp` (если `p16BPPPalette==NULL` — брать `pShadeCurrent`/`pShades[0]`, иначе return FALSE). Сборка зелёная, EXE обновлён. **ЖДЁТ игрового теста** — в логах маркеров пока нет.
 - [МАРКЕР ПАУЗЫ UpdateClock (2026-09-24, НЕ ЗАКОММИЧЕНО)] В `Strategic/Game Clock.cpp:796` добавлен `[CLOCK] UpdateClock paused: gfGamePaused=%d gfTimeInterruptPause=%d res=%d gsprs=%d fadeIn=%d fadeOut=%d` (res=gubClockResolution, gsprs=guiGameSecondsPerRealSecond). Анализ логов: в `debug_console_last_crash.log` `gfGamePaused=1` постоянно после входа в A9 (игра в паузе), в остальных логах `gfGamePaused=0` (часы просто неактивны: res=0, gsprs=0). Пауза при входе в сектор — штатное поведение, НЕ баг.
 
+- [РЕВЬЮ-СЕССИЯ 2026-09-25: АУДИТ КОДА ПОСЛЕ M2.20] Полный проход по коду после правок других моделей (без игровых тестов, по указанию пользователя):
+  1. **x64-касты**: поиск `(int)/(DWORD)/(long)` для HWND/указателей, GetWindowLongPtr и т.п. по всему `source_113` — **чисто**.
+  2. **SDL2-паттерны в SDL3-коде** (SDL_GetWindowWMInfo, SDL_BlitScaled, SDL_RenderCopy, `SDL_Init(...)<0`, SDL_SetWindowMouseGrab+SDL_TRUE) — **чисто** в игровом коде (совпадения только в заголовках SDL3 — норма).
+  3. **Утечки SDL** (Create* без Destroy*) — **чисто**: все Create имеют Destroy в Shutdown/ошибках; `pSurface` в `SDL3BridgeLoadBackdrop` хранится в `g_pSDL3BridgeBackdropSrf` осознанно.
+  4. **soundman.cpp** — **чисто** после M2.20: `SoundStartSample`, `SoundStartStreamFromBuffer` (SDL_LoadWAV_IO с freesrc=true — утечки io нет), `SoundStopIndex`, `SoundServiceStreams`, `SoundIsPlaying`, `SoundGetIndexByID`, `SoundSetVolumeIndex`, `SoundSetPan` (no-op осознанно). `SoundGetUniqueID` стартует с 0 (первый звук = ID 0) — легаси, НЕ менять.
+  5. **input.cpp** — **чисто**: WH_MOUSE hook жив (в логах `[IN] hook fired`), poll кнопок отключён `#if 0` (input.cpp:1224) — правильно, без дублей; клиппер корректен (`RestrictMouseCursor` :1703); комментарий «hook does not fire» устаревший (когнитивный, не баг).
+  6. **Цепочка видимости врагов** (вопрос «куда делись враги в A9»): `PrepareEnemyForSectorBattle` (Queen Command.cpp:603) создаёт врагов корректно (return FALSE только при отсутствии войск); `TacticalCreateSoldier` ставит `bLastRenderVisibleValue=-1` (Soldier Create.cpp:2120) → `RenderTiles` (renderworld.cpp:2009) пропускает рендер до fade-in; `ExecuteOverhead` (Overhead.cpp:1120-1151) включает видимость. При загрузке сейва `LOADING_SAVED_GAME` заставляет `AllTeamsLookForAll` (opplist.cpp:1635-1638) сразу return — видимость восстанавливается из сохранения (штатно). Пауза при входе в сектор — штатная. **Вывод: враги создаются, код корректен; ответ даст игровой тест с маркерами `[ENEMY-PREP]`/`[LOAD-GAME]`.**
+  7. **SaveLoadGame.cpp**: флаг `LOADING_SAVED_GAME` ставится при save (:3475) и load (:4648/:4800), снимается :6442; `UnPauseAfterSaveGame` → `UnPauseGame` (:9554-9562) — корректно.
+- [ФИКС М2.21: video.cpp МОСТ — ПАРА LOCK/UNLOCK И МЁРТВЫЙ КОД (2026-09-25)] В ходе ревью найдено и исправлено 3 косяка в `sgp/video.cpp`:
+  1. `SDL3BridgePresent` после `LockBackBuffer()` вызывал `UnlockFrameBuffer()` (непарная разблокировка) → добавлен флаг `fLockedFrame`, разблокировка теперь парная (~:699-712).
+  2. Мёртвая проверка `if (Message == WM_KEYDOWN)` в case WM_CLOSE/WM_DEVICECHANGE/WM_USER субкласса → удалена.
+  3. Дубль `case WM_SETCURSOR` в switch (первый блок всегда return TRUE — второй был мёртвым) → удалён.
+  Коммит `67ed40fdc`. Сборка x64 зелёная, EXE обновлён.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
 1. **Колёсико (MOUSE_WHEEL) мертво.** Хук не работает, а обработчик `WM_MOUSEWHEEL` в
