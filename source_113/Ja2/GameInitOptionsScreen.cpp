@@ -1,4 +1,5 @@
 #include "types.h"
+#include "DebugConsole.h"
 #include "GameInitOptionsScreen.h"
 #include "GameSettings.h"
 #include "Utilities.h"
@@ -526,6 +527,7 @@ BOOLEAN SpIniExists()
 
 UINT32	GameInitOptionsScreenInit( void )
 {
+	DBGC(0, "[GIO] GameInitOptionsScreenInit enter");
 	memset( &gGameOptions, 0, sizeof( GAME_OPTIONS ) );
 
 	// WANNE: Read initial game settings from ja2_sp.ini
@@ -2391,6 +2393,7 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	
 	gGameOptions.ubProgressSpeedOfItemsChoices = min( GIO_PROGRESS_VERY_FAST, iCurrentProgressSetting );
 	
+	DBGC(0, "[GIO] Done clicked -> exiting to INIT_SCREEN for InitNewGame()");
 	gubGIOExitScreen = INIT_SCREEN;
 	
 	//set the fact that we should do the intro videos
@@ -2893,6 +2896,7 @@ BOOLEAN SpIniExists()
 
 UINT32	GameInitOptionsScreenInit( void )
 {
+	DBGC(0, "[GIO] GameInitOptionsScreenInit enter");
 	memset( &gGameOptions, 0, sizeof( GAME_OPTIONS ) );
 
 	// WANNE: Read initial game settings from ja2_sp.ini

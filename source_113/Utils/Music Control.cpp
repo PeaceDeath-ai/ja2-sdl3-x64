@@ -213,6 +213,7 @@ static BOOLEAN MusicPlay(STR zFileName)
 	spParms.uiVolume = 0;
 	spParms.uiLoop = 1;
 	spParms.EOSCallback = MusicStopCallback;
+	spParms.pCallbackData = NULL;
 
 	uiMusicHandle = SoundPlayStreamedFile(zFileName, &spParms);
 	if (uiMusicHandle != SOUND_ERROR)

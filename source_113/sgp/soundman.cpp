@@ -904,6 +904,8 @@ SOUNDPARMS spParms;
 	if((uiChannel=SoundGetFreeChannel())!=SOUND_ERROR)
 	{
 		memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+		spParms.EOSCallback = NULL;
+		spParms.pCallbackData = NULL;
 
 		spParms.uiVolume=pSampleList[uiSample].uiVolMin+Random(pSampleList[uiSample].uiVolMax-pSampleList[uiSample].uiVolMin);
 		spParms.uiPan=pSampleList[uiSample].uiPanMin+Random(pSampleList[uiSample].uiPanMax-pSampleList[uiSample].uiPanMin);
@@ -1627,7 +1629,10 @@ UINT32 SoundStartSample(UINT32 uiSample, UINT32 uiChannel, SOUNDPARMS *pParms)
 		pSoundList[uiChannel].uiPriority = PRIORITY_MAX;
 
 	// Callback at end of playback
-	if ((pParms != NULL) && ((uintptr_t)pParms->EOSCallback != SOUND_PARMS_DEFAULT))
+	if ((pParms != NULL) &&
+	    (pParms->EOSCallback != NULL) &&
+	    ((uintptr_t)pParms->EOSCallback != (uintptr_t)SOUND_PARMS_DEFAULT) &&
+	    ((uintptr_t)pParms->EOSCallback != (uintptr_t)-1))
 	{
 		pSoundList[uiChannel].EOSCallback = pParms->EOSCallback;
 		pSoundList[uiChannel].pCallbackData = pParms->pCallbackData;
@@ -1794,7 +1799,10 @@ UINT32 SoundStartOpenedStream(UINT32 uiChannel, SOUNDPARMS *pParms, const char *
 		pSoundList[uiChannel].uiPriority = SOUND_PARMS_DEFAULT;
 
 	// Callback at end of playback
-	if ((pParms != NULL) && ((uintptr_t)pParms->EOSCallback != SOUND_PARMS_DEFAULT))
+	if ((pParms != NULL) &&
+	    (pParms->EOSCallback != NULL) &&
+	    ((uintptr_t)pParms->EOSCallback != (uintptr_t)SOUND_PARMS_DEFAULT) &&
+	    ((uintptr_t)pParms->EOSCallback != (uintptr_t)-1))
 	{
 		pSoundList[uiChannel].EOSCallback = pParms->EOSCallback;
 		pSoundList[uiChannel].pCallbackData = pParms->pCallbackData;
@@ -1932,10 +1940,14 @@ UINT32 uiSample;
 				if ( (uiSample != -1) && (pSampleList[uiSample].uiFlags&SAMPLE_RANDOM) )
 					pSampleList[uiSample].uiInstances--;
 
-				if(pSoundList[uiChannel].EOSCallback!=NULL)
+				if (pSoundList[uiChannel].EOSCallback != NULL &&
+				    ((uintptr_t)pSoundList[uiChannel].EOSCallback != (uintptr_t)SOUND_PARMS_DEFAULT) &&
+				    ((uintptr_t)pSoundList[uiChannel].EOSCallback != (uintptr_t)-1))
+				{
 					pSoundList[uiChannel].EOSCallback(pSoundList[uiChannel].pCallbackData);
+				}
 
-				if(!pSoundList[uiChannel].fLooping && !SoundSampleIsInUse(uiChannel))
+				if (!pSoundList[uiChannel].fLooping && (uiSample < SOUND_MAX_CACHED) && !SoundSampleIsInUse(uiChannel))
 					SoundRemoveSampleFlags(uiSample, SAMPLE_LOCKED);
 
 				memset(&pSoundList[uiChannel], 0, sizeof(SOUNDTAG));
@@ -1951,8 +1963,8 @@ UINT32 uiSample;
 // FUNCTIONS TO SET / RESET SAMPLE FLAGS
 void SoundSetSampleFlags( UINT32 uiSample, UINT32 uiFlags )
 {
-	// CHECK FOR VALUE SAMPLE
-	if((pSampleList[ uiSample ].uiFlags&SAMPLE_ALLOCATED) )
+	// CHECK FOR VALID SAMPLE
+	if (uiSample < SOUND_MAX_CACHED && (pSampleList[ uiSample ].uiFlags&SAMPLE_ALLOCATED))
 	{
 		// SET
 		pSampleList[uiSample].uiFlags |= uiFlags;
@@ -1962,7 +1974,7 @@ void SoundSetSampleFlags( UINT32 uiSample, UINT32 uiFlags )
 void SoundRemoveSampleFlags( UINT32 uiSample, UINT32 uiFlags )
 {
 	// CHECK FOR VALID SAMPLE
-	if((pSampleList[ uiSample ].uiFlags&SAMPLE_ALLOCATED) )
+	if (uiSample < SOUND_MAX_CACHED && (pSampleList[ uiSample ].uiFlags&SAMPLE_ALLOCATED))
 	{
 		//REMOVE
 		pSampleList[uiSample].uiFlags &= (~uiFlags);

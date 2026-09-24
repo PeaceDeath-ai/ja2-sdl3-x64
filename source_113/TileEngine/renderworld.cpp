@@ -7,6 +7,7 @@
 	#include "sysutil.h"
 	#include "vobject_blitters.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"
 	#include "WCheck.h"
 	#include "worldman.h"
 	#include "Radar Screen.h"
@@ -2007,6 +2008,9 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								// Skip if we cannot see the guy!
 								if (pSoldier->bLastRenderVisibleValue == -1 && !(gTacticalStatus.uiFlags&SHOW_ALL_MERCS))
 								{
+									if (pSoldier->bTeam == ENEMY_TEAM)
+										DBGC(0, "[ENEMY-PREP] RenderWorld: SKIPPING enemy id=%d (lastRenderVisible=-1, visible=%d, active=%d, gridno=%d)",
+											(int)pSoldier->ubID, (int)pSoldier->bVisible, (int)pSoldier->bActive, (int)pSoldier->sGridNo);
 									pNode = pNode->pNext;
 									continue;
 								}

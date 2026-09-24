@@ -1813,6 +1813,7 @@ BOOLEAN AnyUsableRealMercenariesOnTeam( void )
 
 void RequestTriggerExitFromMapscreen( INT8 bExitToWhere )
 {
+	DBGC(0, "[EXIT-MAP] RequestTriggerExitFromMapscreen(%d) enter, fLeavingMapScreen=%d, gbExitingMapScreenToWhere=%d", (int)bExitToWhere, (int)fLeavingMapScreen, (int)gbExitingMapScreenToWhere);
 #ifdef JA2UB
 	Assert( ( bExitToWhere >= MAP_EXIT_TO_LAPTOP ) && ( bExitToWhere <= MAP_EXIT_TO_INTRO_SCREEN ));//MAP_EXIT_TO_MAINMENU ) );
 #else
@@ -1866,6 +1867,11 @@ void RequestTriggerExitFromMapscreen( INT8 bExitToWhere )
 
 		//CHRISL: To force activation of tactical team panel buttons when switching to tactical
 		gfDisableTacticalPanelButtons = FALSE;
+		DBGC(0, "[EXIT-MAP] RequestTriggerExitFromMapscreen OK, gbExitingMapScreenToWhere=%d, gfOneFramePauseOnExit=%d", (int)gbExitingMapScreenToWhere, (int)gfOneFramePauseOnExit);
+	}
+	else
+	{
+		DBGC(0, "[EXIT-MAP] RequestTriggerExitFromMapscreen BLOCKED by AllowedToExitFromMapscreenTo");
 	}
 }
 

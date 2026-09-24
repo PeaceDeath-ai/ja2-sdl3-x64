@@ -6,6 +6,7 @@
 	#include "GameSettings.h"
 	#include "random.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"
 	#include "local.h"
 	#include "Font Control.h"
 	#include "Font.h"
@@ -407,6 +408,8 @@ void DisplayLoadScreenWithID( UINT8 ubLoadScreenID )
 	HVSURFACE			hVSurface;
 	UINT32				uiLoadScreen;
 
+	DBGC(0, "[LOAD-SCREEN] DisplayLoadScreenWithID enter, ubLoadScreenID=%d, gWorldSector=(%d,%d,%d)", (int)ubLoadScreenID, (int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ);
+
 	vs_desc.fCreateFlags = VSURFACE_CREATE_FROMFILE | VSURFACE_SYSTEM_MEM_USAGE | VSURFACE_CREATE_FROMPNG_FALLBACK;
 
 	szSector = szSectorMap [gWorldSectorY][gWorldSectorX];
@@ -567,4 +570,5 @@ void DisplayLoadScreenWithID( UINT8 ubLoadScreenID )
 	ExecuteBaseDirtyRectQueue();
 	EndFrameBufferRender();
 	RefreshScreen( NULL );
+	DBGC(0, "[LOAD-SCREEN] DisplayLoadScreenWithID done, image='%s'", vs_desc.ImageFile);
 }

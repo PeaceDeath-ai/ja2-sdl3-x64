@@ -2,6 +2,7 @@
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
+	#include "DebugConsole.h"
 	#include "Soldier Profile.h"
 	#include "Animation Control.h"
 	#include "Animation Data.h"
@@ -785,6 +786,10 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 			// Check if there was space!
 			if ( !fGuyAvail )
 			{ //No space, so can't create the soldier.
+				if ( Soldier.bTeam == ENEMY_TEAM )
+					DBGC(0, "[ENEMY-PREP] TacticalCreateSoldier: NO FREE SLOT for enemy (team=%d first=%d last=%d bodyType=%d gridno=%d)",
+						(int)Soldier.bTeam, (int)gTacticalStatus.Team[ Soldier.bTeam ].bFirstID,
+						(int)gTacticalStatus.Team[ Soldier.bTeam ].bLastID, (int)Soldier.ubBodyType, (int)Soldier.sInsertionGridNo);
 				return NULL;
 			}
 
@@ -1231,6 +1236,10 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 		{
 			// Increment men in sector number!
 			AddManToTeam( Soldier.bTeam );
+
+			if ( Soldier.bTeam == ENEMY_TEAM )
+				DBGC(0, "[ENEMY-PREP] TacticalCreateSoldier: enemy created id=%d bodyType=%d class=%d gridno=%d",
+					(int)Soldier.ubID, (int)Soldier.ubBodyType, (int)Soldier.ubSoldierClass, (int)Soldier.sInsertionGridNo);
 
 			//Madd: pre-load launchers
 			//DebugMsg(TOPIC_JA2,DBG_LEVEL_3,"TacticalCreateSoldier: Load launcher");

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "sgp.h"
+#include "DebugConsole.h"
 #include "gameloop.h"
 #include <Overhead Types.h>
 #include <Soldier Control.h>
@@ -205,9 +206,11 @@ UINT32 MainGameScreenShutdown(void)
 
 void FadeInGameScreen( )
 {
+	DBGC(0, "[FADE] FadeInGameScreen enter");
 	fFirstTimeInGameScreen = TRUE;
 
 	FadeInNextFrame( );
+	DBGC(0, "[FADE] FadeInGameScreen done");
 }
 
 void FadeOutGameScreen( )
@@ -1147,10 +1150,13 @@ void InitHelicopterEntranceByMercs( void )
 {
 	if( DidGameJustStart() )
 	{
+		DBGC(0, "[HELI] InitHelicopterEntranceByMercs enter, DidGameJustStart=1, iFirstArrivalDelay=%d", (int)gGameExternalOptions.iFirstArrivalDelay);
 		AIR_RAID_DEFINITION	AirRaidDef;
 
 		// Update clock ahead from STARTING_TIME to make mercs arrive!
+		DBGC(0, "[HELI] WarpGameTime(%d) enter, time before=%d:%02d", (int)gGameExternalOptions.iFirstArrivalDelay, (int)GetWorldHour(), (int)(GetWorldMinutesInDay() % 60));
 		WarpGameTime( gGameExternalOptions.iFirstArrivalDelay, WARPTIME_PROCESS_EVENTS_NORMALLY );
+		DBGC(0, "[HELI] WarpGameTime done, time after=%d:%02d", (int)GetWorldHour(), (int)(GetWorldMinutesInDay() % 60));
 
 		// WANNE: fix HOT DAY in night at arrival by night.
 		// Explanation: If game starting time + first arrival delay < 07:00 (111600) -> we arrive before the sun rises or

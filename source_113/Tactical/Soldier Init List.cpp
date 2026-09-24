@@ -22,6 +22,7 @@
 #include "Render Fun.h"
 #include "Map Screen Interface Map.h"
 #include "Debug Control.h"
+#include "DebugConsole.h"
 #include "Inventory Choosing.h"
 #include "strategic.h"
 #include "Campaign Types.h"
@@ -343,6 +344,18 @@ BOOLEAN LoadSoldiersFromMap(INT8** hBuffer, FLOAT dMajorMapVersion, UINT8 ubMino
 		sprintf(str, "Sounds\\\\cowmoo%d.wav", Random(3)+1);
 		PlayJA2SampleFromFile(str, RATE_11025, MIDVOLUME, 1, MIDDLEPAN);
 	}
+
+	UINT16 ubEnemyLoaded = 0;
+	SOLDIERINITNODE *pCount = gSoldierInitHead;
+	while( pCount )
+	{
+		if( pCount->pBasicPlacement->bTeam == ENEMY_TEAM )
+			++ubEnemyLoaded;
+		pCount = pCount->next;
+	}
+	DBGC(0, "[ENEMY-PREP] LoadSoldiersFromMap: ubNumIndividuals=%u loaded, enemyPlacements=%u",
+		(unsigned)ubNumIndividuals, (unsigned)ubEnemyLoaded);
+
 	return(TRUE);
 }
 
@@ -1081,6 +1094,18 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 	//Now count the number of nodes that are basic placements of desired team AND CLASS
 	//This information will be used to randomly determine which of these placements
 	//will be added based on the number of slots we can still add.
+	curr = gSoldierInitHead;
+	UINT16 ubEnemyPlacements = 0;
+	while( curr )
+	{
+		if( curr->pBasicPlacement->bTeam == ENEMY_TEAM )
+			++ubEnemyPlacements;
+		curr = curr->next;
+	}
+	DBGC(0, "[ENEMY-PREP] AddSoldierInitListEnemyDefenceSoldiers: requested admins=%u troops=%u elites=%u robots=%u tanks=%u jeeps=%u (total=%u) enemyPlacementsInList=%u",
+		(unsigned)ubTotalAdmin, (unsigned)ubTotalTroops, (unsigned)ubTotalElite, (unsigned)ubTotalRobots,
+		(unsigned)ubTotalTanks, (unsigned)ubTotalJeeps, (unsigned)ubMaxNum, (unsigned)ubEnemyPlacements);
+
 	curr = gSoldierInitHead;
 	while( curr && !curr->pSoldier )
 	{

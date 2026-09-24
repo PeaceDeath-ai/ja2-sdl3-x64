@@ -5,6 +5,7 @@
 	#include "strategicmap.h"
 	#include "Soldier Init List.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"
 	#include "random.h"
 	#include "Strategic Movement.h"
 	#include "Overhead.h"
@@ -709,11 +710,19 @@ BOOLEAN PrepareEnemyForSectorBattle()
 	
 	if (mapMaximumNumberOfEnemies > gGameExternalOptions.ubGameMaximumNumberOfEnemies)
 		mapMaximumNumberOfEnemies = gGameExternalOptions.ubGameMaximumNumberOfEnemies;
+
 	//is there more enemies in the sector then we can actually place on map? 
 	//are there more enemies in the sector then we can actually place on map? 
 	gfPendingNonPlayerTeam[ENEMY_TEAM] = (NumNonPlayerTeamMembersInSector( gWorldSectorX, gWorldSectorY, ENEMY_TEAM ) > mapMaximumNumberOfEnemies);
 
 	pSector = &SectorInfo[ SECTOR( gWorldSectorX, gWorldSectorY ) ];
+
+	DBGC(0, "[ENEMY-PREP] sector=(%d,%d,%d) mapMaxEnemies=%u (limit=%u) garrison: admins=%u troops=%u elites=%u robots=%u tanks=%u jeeps=%u battleGroup=%p",
+		(int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ, mapMaximumNumberOfEnemies,
+		(unsigned)gGameExternalOptions.ubGameMaximumNumberOfEnemies,
+		(unsigned)pSector->ubNumAdmins, (unsigned)pSector->ubNumTroops, (unsigned)pSector->ubNumElites,
+		(unsigned)pSector->ubNumRobots, (unsigned)pSector->ubNumTanks, (unsigned)pSector->ubNumJeeps,
+		(void*)gpBattleGroup);
 
 	// OJW - 20090403 - override max ai in co-op
 	if (is_networked && is_server && gMaxEnemiesEnabled == 1)

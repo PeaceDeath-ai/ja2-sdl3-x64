@@ -1,4 +1,5 @@
 #include "sgp.h"
+#include "DebugConsole.h"
 #include "screenids.h"
 #include "Timer Control.h"
 #include "sysutil.h"
@@ -227,6 +228,7 @@ void HandleMainMenuScreen()
 
 BOOLEAN InitMainMenu( )
 {
+	DBGC(0, "[MAINMENU] InitMainMenu enter");
 	//VOBJECT_DESC	VObjectDesc;	
 	VSURFACE_DESC		vs_desc = {};
 
@@ -488,6 +490,7 @@ void HandleMainMenuInput()
 	switch( gbHandledMainMenu )
 	{
 		case NEW_GAME:
+			DBGC(0, "[MAINMENU] Option selected: NEW_GAME -> entering GAME_INIT_OPTIONS_SCREEN");
 			giMAXIMUM_NUMBER_OF_PLAYER_SLOTS = CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS;
 			if(is_networked)
 			{

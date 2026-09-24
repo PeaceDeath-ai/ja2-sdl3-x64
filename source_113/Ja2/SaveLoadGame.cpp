@@ -1,4 +1,5 @@
 #include "types.h"
+#include "DebugConsole.h"
 #include "Soldier Profile.h"
 #include "FileMan.h"
 #include <string.h>
@@ -4664,6 +4665,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	//Create the name of the file
 	CreateSavedGameFileNameFromNumber( ubSavedGameID, zSaveGameName );
+	DBGC(0, "[LOAD-GAME] Enter LoadSavedGame(slot=%d), file='%s'", ubSavedGameID, zSaveGameName);
 
 #if LOADSAVEGAME_LOGTIME
 	TimingLogWrite("Load ");
@@ -4885,8 +4887,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	uiRelStartPerc = uiRelEndPerc;
 
 	//load the game events
+	DBGC(0, "[LOAD-GAME] Loading Strategic Events...");
 	if( !LoadStrategicEventsFromSavedGame( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadStrategicEventsFromSavedGame");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadStrategicEventsFromSavedGame failed" ) );
 		FileClose( hFile );
 		return(FALSE);
@@ -4906,8 +4910,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 
+	DBGC(0, "[LOAD-GAME] Loading Laptop Info...");
 	if( !LoadLaptopInfoFromSavedGame( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadLaptopInfoFromSavedGame");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadLaptopInfoFromSavedGame failed" ) );
 		FileClose( hFile );
 		return( FALSE );
@@ -4928,8 +4934,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	// Load all the saved Merc profiles
 	//
+	DBGC(0, "[LOAD-GAME] Loading Saved Merc Profiles...");
 	if( !LoadSavedMercProfiles( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadSavedMercProfiles");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadSavedMercProfiles failed" ) );
 		FileClose( hFile );
 		return(FALSE);
@@ -4949,8 +4957,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	// Load the soldier structure info
 	// 
+	DBGC(0, "[LOAD-GAME] Loading Soldier Structure...");
 	if( !LoadSoldierStructure( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadSoldierStructure");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadSoldierStructure failed" ) );
 		FileClose( hFile );
 		return(FALSE);
@@ -5018,6 +5028,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	if( !LoadFilesFromSavedGame( FILES_DAT_FILE, hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadFilesFromSavedGame FILES_DAT_FILE");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadFilesFromSavedGame FILES_DAT_FILE failed" ) );
 		FileClose( hFile );
 		return(FALSE);
@@ -5037,6 +5048,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	// Load the data for the emails
 	if( !LoadEmailFromSavedGame( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadEmailFromSavedGame");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadEmailFromSavedGame failed" ) );
 		FileClose( hFile );
 		return(FALSE);
@@ -5057,6 +5069,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//Load the strategic Information
 	if( !LoadStrategicInfoFromSavedFile( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadStrategicInfoFromSavedFile");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadStrategicInfoFromSavedFile failed" ) );
 		FileClose( hFile );
 		return( FALSE );
@@ -5101,6 +5114,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//Load the underground information
 	if( !LoadUnderGroundSectorInfoFromSavedGame( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadUnderGroundSectorInfoFromSavedGame");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadUnderGroundSectorInfoFromSavedGame failed" ) );
 		FileClose( hFile );
 		return( FALSE );
@@ -5121,6 +5135,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	// Load all the squad info from the saved game file 
 	if( !LoadSquadInfoFromSavedGameFile( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadSquadInfoFromSavedGameFile");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadSquadInfoFromSavedGameFile failed" ) );
 		FileClose( hFile );
 		return( FALSE );
@@ -5139,6 +5154,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//Load the group linked list
 	if( !LoadStrategicMovementGroupsFromSavedGameFile( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadStrategicMovementGroupsFromSavedGameFile");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadStrategicMovementGroupsFromSavedGameFile failed" ) );
 		FileClose( hFile );
 		return( FALSE );
@@ -5159,8 +5175,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 	// Load all the map temp files from the saved game file into the maps\temp directory
+	DBGC(0, "[LOAD-GAME] Loading Map Temp files...");
 	if( !LoadMapTempFilesFromSavedGameFile( hFile ) )
 	{
+		DBGC(0, "[LOAD-GAME] FAILED at LoadMapTempFilesFromSavedGameFile");
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadMapTempFilesFromSavedGameFile failed" ) );
 		FileClose( hFile );
 		return( FALSE );
@@ -6714,6 +6732,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 #endif
 
 	DebugQuestInfo("\n--------- Game loaded ---------");
+	DBGC(0, "[LOAD-GAME] ALL LOAD STEPS FINISHED SUCCESSFULLY! Game loaded!");
 
 	return( TRUE );
 }

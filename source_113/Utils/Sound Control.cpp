@@ -443,6 +443,8 @@ UINT32 PlayJA2Sample( UINT32 usNum, UINT32 usRate, UINT32 ubVolume, UINT32 ubLoo
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = usRate;
 
@@ -471,6 +473,8 @@ UINT32 PlayJA2StreamingSample( UINT32 usNum, UINT32 usRate, UINT32 ubVolume, UIN
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = usRate;
 
@@ -487,6 +491,8 @@ UINT32 PlayWeaponSound(STR8 szFileName, UINT32 ubVolume, UINT32 uiPan)
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 	spParms.uiSpeed = RATE_11025;
 	spParms.uiVolume = CalculateSoundEffectsVolume(ubVolume);
 	spParms.uiLoop = 1;
@@ -504,6 +510,8 @@ UINT32 PlayJA2SampleFromFile( const CHAR8* szFileName, UINT32 usRate, UINT32 ubV
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = usRate;
 
@@ -533,6 +541,8 @@ UINT32 PlayJA2StreamingSampleFromFile( STR8 szFileName, UINT32 usRate, UINT32 ub
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = usRate;
 	spParms.uiVolume = CalculateSoundEffectsVolume( ubVolume );
@@ -550,6 +560,8 @@ UINT32 PlayJA2Ambient( UINT32 usNum, UINT32 ubVolume, UINT32 ubLoops)
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiVolume = CalculateSoundEffectsVolume( ubVolume );
 	spParms.uiLoop = ubLoops;
@@ -731,6 +743,8 @@ void PlayDelayedJA2Sample( UINT32 uiDelay, UINT32 usNum, UINT32 usRate, UINT32 u
 {
 
 	memset(&gDelayedSoundParms, 0xff, sizeof(SOUNDPARMS));
+	gDelayedSoundParms.EOSCallback = NULL;
+	gDelayedSoundParms.pCallbackData = NULL;
 
 	gDelayedSoundParms.uiSpeed = usRate;
 	gDelayedSoundParms.uiVolume = CalculateSoundEffectsVolume( ubVolume );

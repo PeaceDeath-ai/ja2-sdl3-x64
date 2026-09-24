@@ -6102,6 +6102,7 @@ BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 	// check a team is ready to go
 	if( !( AnyMercsHired( ) ) )
 	{
+		DBGC(0, "[TEAM-JACKED] No mercs hired, leaving");
 		// no mercs, leave
 		return( FALSE );
 	}
@@ -6109,9 +6110,11 @@ BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 	// make sure the game just started
 	if( gTacticalStatus.fDidGameJustStart == FALSE )
 	{
+		DBGC(0, "[TEAM-JACKED] fDidGameJustStart==FALSE, leaving");
 		return( FALSE );
 	}
 
+	DBGC(0, "[TEAM-JACKED] Step1: mercs hired, game just started, selecting sector");
 	if (!is_networked)
 		// select starting sector (A9 - Omerta)
 		// HEADROCK HAM 3.5: Externalized.
@@ -6120,10 +6123,13 @@ BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 	if (is_networked)
 	{
 		// load starting sector
+		DBGC(0, "[TEAM-JACKED] Step2-net: SetCurrentWorldSector(%d,%d,0) enter", (int)gsMercArriveSectorX, (int)gsMercArriveSectorY);
 		if ( !SetCurrentWorldSector( gsMercArriveSectorX, gsMercArriveSectorY, 0 ) )
 		{
+			DBGC(0, "[TEAM-JACKED] Step2-net: SetCurrentWorldSector FAILED");
 			return( FALSE );
 		}
+		DBGC(0, "[TEAM-JACKED] Step2-net: SetCurrentWorldSector OK");
 
 		gubPBSectorX = (UINT8)gsMercArriveSectorX;
 		gubPBSectorY = (UINT8)gsMercArriveSectorY;
@@ -6132,15 +6138,18 @@ BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 	{
 		// load starting sector
 		// Externalized
+		DBGC(0, "[TEAM-JACKED] Step2: SetCurrentWorldSector(%d,%d,%d) enter", (int)gGameExternalOptions.ubDefaultArrivalSectorX, (int)gGameExternalOptions.ubDefaultArrivalSectorY, (int)startingZ);
 		if ( !SetCurrentWorldSector( gGameExternalOptions.ubDefaultArrivalSectorX, gGameExternalOptions.ubDefaultArrivalSectorY, startingZ ) )
 		{
+			DBGC(0, "[TEAM-JACKED] Step2: SetCurrentWorldSector FAILED");
 			return( FALSE );
 		}
-
+		DBGC(0, "[TEAM-JACKED] Step2: SetCurrentWorldSector OK");
 		gubPBSectorX = (UINT8)gGameExternalOptions.ubDefaultArrivalSectorX;
 		gubPBSectorY = (UINT8)gGameExternalOptions.ubDefaultArrivalSectorY;
 	}
 	gubPBSectorZ = 0;	
+	DBGC(0, "[TEAM-JACKED] Step3: PBSector=(%d,%d,%d)", (int)gubPBSectorX, (int)gubPBSectorY, (int)gubPBSectorZ);
 
 	//Setup variables in the PBI for this first battle.  We need to support the
 	//non-persistant PBI in case the user goes to mapscreen.
@@ -6149,20 +6158,29 @@ BOOLEAN HandleTimeCompressWithTeamJackedInAndGearedToGo( void )
 	{
 		gfBlitBattleSectorLocator = TRUE;
 		SetEnemyEncounterCode(ENTERING_ENEMY_SECTOR_CODE);
+		DBGC(0, "[TEAM-JACKED] Step4: enemies present, ENTERING_ENEMY_SECTOR_CODE");
 	}
 	else
 	{
 		gfBlitBattleSectorLocator = FALSE;
 		SetEnemyEncounterCode(NO_ENCOUNTER_CODE);
+		DBGC(0, "[TEAM-JACKED] Step4: no enemies, NO_ENCOUNTER_CODE");
 	}
 
+	DBGC(0, "[TEAM-JACKED] Step5: InitHelicopterEntranceByMercs enter");
 	InitHelicopterEntranceByMercs( );
+	DBGC(0, "[TEAM-JACKED] Step5: InitHelicopterEntranceByMercs OK");
 
+	DBGC(0, "[TEAM-JACKED] Step6: RequestTriggerExitFromMapscreen enter");
 	RequestTriggerExitFromMapscreen( MAP_EXIT_TO_TACTICAL );
+	DBGC(0, "[TEAM-JACKED] Step6: RequestTriggerExitFromMapscreen OK");
 
+	DBGC(0, "[TEAM-JACKED] Step7: FadeInGameScreen enter");
 	FadeInGameScreen( );
+	DBGC(0, "[TEAM-JACKED] Step7: FadeInGameScreen OK");
 
 	SetUpShutDownMapScreenHelpTextScreenMask( );
+	DBGC(0, "[TEAM-JACKED] Step8: SetUpShutDownMapScreenHelpTextScreenMask OK");
 #ifdef JA2UB
 //no ja25 UB
 #else

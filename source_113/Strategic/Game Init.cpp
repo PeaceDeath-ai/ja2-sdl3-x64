@@ -1,4 +1,5 @@
 	#include "sgp.h"
+	#include "DebugConsole.h"
 	#include "jascreens.h"
 	#include "laptop.h"
 	#include "worlddef.h"
@@ -94,6 +95,8 @@ extern UNDERGROUND_SECTORINFO* FindUnderGroundSector( INT16 sMapX, INT16 sMapY, 
 UINT8 gubCheatLevel = STARTING_CHEAT_LEVEL;
 
 UINT8			gubScreenCount=0;
+
+BOOLEAN gfSpaceGameStartTriggered = FALSE;
 
 #ifdef JA2UB
 static void InitCustomStrategicLayer ( void )
@@ -528,6 +531,8 @@ extern void DebugQuestInfo(STR szOutput);
 
 BOOLEAN InitNewGame( BOOLEAN fReset )
 {	
+	gfSpaceGameStartTriggered = FALSE;
+	DBGC(0, "[NEW-GAME] InitNewGame enter (fReset=%d, gubScreenCount=%u)", (int)fReset, (UINT)gubScreenCount);
 	DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"InitNewGame");
 
 	if( fReset )
@@ -783,6 +788,7 @@ fFirstTimeInMapScreen = TRUE;
 			SetPendingNewScreen( MAP_SCREEN );
 			
 			#else
+			DBGC(0, "[NEW-GAME] Laptop initialized, starting money & intro emails set -> transitioning to LAPTOP_SCREEN");
 			SetLaptopExitScreen( INIT_SCREEN );
 			SetPendingNewScreen(LAPTOP_SCREEN);
 			#endif

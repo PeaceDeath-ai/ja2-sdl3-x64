@@ -2358,6 +2358,8 @@ void	SOLDIERTYPE::DoNinjaAttack( void )
 
 		// Play sound!
 		memset( &spParms, 0xff, sizeof(SOUNDPARMS) );
+		spParms.EOSCallback = NULL;
+		spParms.pCallbackData = NULL;
 
 		spParms.uiSpeed = RATE_11025;
 		spParms.uiVolume = (INT8)CalculateSpeechVolume( HIGHVOLUME );
@@ -11103,6 +11105,8 @@ BOOLEAN SOLDIERTYPE::InternalDoMercBattleSound( UINT8 ubBattleSoundID, INT8 bSpe
 
 	// Play sound!
 	memset( &spParms, 0xff, sizeof(SOUNDPARMS) );
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = RATE_11025;
 	//spParms.uiVolume = CalculateSpeechVolume( pSoldier->bVocalVolume );

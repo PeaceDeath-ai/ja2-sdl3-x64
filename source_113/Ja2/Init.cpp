@@ -1421,16 +1421,15 @@ if( g_lang != i18n::Lang::en ) {
 
 UINT32 InitializeJA2(void)
 {
+	DBGC(0, "[INIT-JA2] Enter InitializeJA2...");
 	HandleJA2CDCheck( );
 
 	gfWorldLoaded = FALSE;
 
 	//Load external game mechanic data
-	//if ( !LoadExternalGameplayData(TABLEDATA_DIRECTORY))
-	//{
-	//	return( ERROR_SCREEN );
-	//}
+	DBGC(0, "[INIT-JA2] Loading external gameplay XML data...");
 	SGP_TRYCATCH_RETHROW(LoadExternalGameplayData(TABLEDATA_DIRECTORY, false),L"Loading external data failed");
+	DBGC(0, "[INIT-JA2] External gameplay XML data OK");
 
 	// sun_alf: set itemId to each Magazine to avoid searching over Item[] on each MagazineClassIndexToItemType() call.
 	for (int i = 0; i < gMAXITEMS_READ; i++)
@@ -1442,21 +1441,21 @@ UINT32 InitializeJA2(void)
 	}
 
 	// Load external text
+	DBGC(0, "[INIT-JA2] Loading external text...");
 	LoadAllExternalText();
+	DBGC(0, "[INIT-JA2] External text OK");
 
 	// Init JA2 sounds
 	InitJA2Sound( );
-
-	//dnl ch54 111009
-	//gsRenderCenterX = 805;
-	//gsRenderCenterY = 805;
 
 	// Init data
 	InitializeSystemVideoObjects( );
 
 	// Init animation system
+	DBGC(0, "[INIT-JA2] InitAnimationSystem...");
 	if ( !InitAnimationSystem( ) )
 	{
+		DBGC(0, "[INIT-JA2] InitAnimationSystem FAILED");
 		return( ERROR_SCREEN );
 	}
 
@@ -1466,14 +1465,17 @@ UINT32 InitializeJA2(void)
 	// Init dialog queue system
 	InitalizeDialogueControl();
 
+	DBGC(0, "[INIT-JA2] InitStrategicEngine...");
 	if ( !InitStrategicEngine( ) )
 	{
+		DBGC(0, "[INIT-JA2] InitStrategicEngine FAILED");
 		return( ERROR_SCREEN );
 	}
 
 	//needs to be called here to init the SectorInfo struct
 	if ( !InitStrategicMovementCosts( ) )
 	{
+		DBGC(0, "[INIT-JA2] InitStrategicMovementCosts FAILED");
 		return( ERROR_SCREEN );
 	}
 
@@ -1482,14 +1484,12 @@ UINT32 InitializeJA2(void)
 	InitMapScreenInterfaceBottomCoords();
 
 	// Init tactical engine
+	DBGC(0, "[INIT-JA2] InitTacticalEngine...");
 	if ( !InitTacticalEngine( ) )
 	{
+		DBGC(0, "[INIT-JA2] InitTacticalEngine FAILED");
 		return( ERROR_SCREEN );
 	}
-
-	// Init timer system
-	//Moved to the splash screen code.
-	//InitializeJA2Clock( );
 
 	// INit shade tables
 	BuildShadeTable( );
@@ -1498,8 +1498,10 @@ UINT32 InitializeJA2(void)
 	BuildIntensityTable( );
 
 	// Initailize World
+	DBGC(0, "[INIT-JA2] InitializeWorld...");
 	if ( !InitializeWorld( ) )
 	{
+		DBGC(0, "[INIT-JA2] InitializeWorld FAILED");
 		return( ERROR_SCREEN );
 	}
 
@@ -1517,8 +1519,10 @@ UINT32 InitializeJA2(void)
 	// Snap: Init save game directory
 	if ( !InitSaveDir() )
 	{
+		DBGC(0, "[INIT-JA2] InitSaveDir FAILED");
 		return( ERROR_SCREEN );
 	}
+	DBGC(0, "[INIT-JA2] InitializeJA2 ALL OK -> returning INIT_SCREEN");
 
 	//ADB When a merc calcs CTGT for a thrown item he uses a GLOCK temp item
 	//but we don't want to recreate it every single time CTGT is called, so init the GLOCK here

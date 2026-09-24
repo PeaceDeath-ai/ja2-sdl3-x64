@@ -401,6 +401,35 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   в тактический сектор A9.
   Коммит `0292164d3` (M2.19). Сборка зелёная, EXE обновлён.
 
+- [ФИКС М2.20: УСТРАНЕНИЕ СРЫВА СТАРТА КАМПАНИИ В SOUNDMAN И RE-ENTRANCY GUARD (2026-09-24)]
+  Свежий лог `debug_console.log` после теста из 2 нажатий пробела вскрыл истинную причину:
+  Ровно на миллисекунде 30156 при вызове `PlayJA2SampleFromFile("Final Psionic Blast 01")` внутри `BeginLoadScreen()`
+  вылетал Access Violation (`code=0xC0000005 addr=0xFFFFFFFFFFFFFFFF`), молча проглоченный `SGPExceptionFilter`.
+  Из-за краха `BeginLoadScreen()` и `EnterSector()` аварийно прерывались, `LoadWorld("A9.DAT")` не выполнялся,
+  `gfWorldLoaded` оставался `FALSE`, а вертолётный ивент `InitHelicopterEntranceByMercs()` на первом пробеле даже не вызывался!
+  На втором пробеле мир так и не был загружен, поэтому тактика мгновенно выкидывала назад на карту через `EnterMapScreen()`.
+  **ROOT CAUSE КРАХА:**
+  1. `PlayJA2Sample*` делали `memset(&spParms, 0xff, sizeof(SOUNDPARMS))`, превращая `EOSCallback` на x64 в `0xFFFFFFFFFFFFFFFF`.
+  2. `SoundStartSample` сравнивал его с 32-битным `SOUND_PARMS_DEFAULT` (0xffffffff), ошибочно принимая за валидный коллбэк.
+  3. `SoundStopIndex` прыгал на `0xFFFFFFFFFFFFFFFF` (execute-at-FFFFFFFFFFFFFFFF).
+  4. При streamed-сэмплах (`uiSample == (UINT32)-1`) `SoundRemoveSampleFlags` вылетал за границы `pSampleList` (`read at SoundRemoveSampleFlags`).
+  **ФИКС:**
+  1. В `Utils/Sound Control.cpp` во всех 6 функциях после `memset(&spParms, 0xff)` указатели `EOSCallback` и `pCallbackData` явно обнуляются (`NULL`).
+  2. В `sgp/soundman.cpp` в `SoundStartSample`, `SoundStartStream` и `SoundStopIndex` добавлена строгая проверка против `(uintptr_t)-1`, `SOUND_PARMS_DEFAULT` и `NULL`.
+  3. В `SoundSetSampleFlags`, `SoundRemoveSampleFlags` и `SoundStopIndex` добавлена проверка `uiSample < SOUND_MAX_CACHED`.
+  4. В `Strategic/mapscreen.cpp` добавлен re-entrancy guard `gfSpaceGameStartTriggered`, блокирующий повторный спам пробела на Day 1 01:00.
+  5. Внедрены маркеры сквозного трейса: `[INIT-JA2]`, `[MAINMENU]`, `[GIO]`, `[NEW-GAME]`.
+  Сборка x64 зелёная (2026-09-24 14:56:34). EXE и PDB обновлены.
+
+- [ДИАГНОСТИКА ВРАГОВ [ENEMY-PREP] (2026-09-24, НЕ ЗАКОММИЧЕНО)] Добавлены сквозные маркеры по цепочке спавна врагов в секторе A9:
+  1. `Strategic/Soldier Init List.cpp` `LoadSoldiersFromMap` — счётчик вражеских размещений из карты (`[ENEMY-PREP] LoadSoldiersFromMap: ubNumIndividuals=%u loaded, enemyPlacements=%u`).
+  2. `AddSoldierInitListEnemyDefenceSoldiers` — запрошенные admins/troops/elites/robots/tanks/jeeps и сколько размещений в списке.
+  3. `Tactical/Soldier Create.cpp` `TacticalCreateSoldier` — создание врага (`enemy created id=...`) и отказ (`NO FREE SLOT`).
+  4. `Tactical/Overhead.cpp` `ExecuteOverhead` — смена видимости врага (`visibility change lastRender=%d -> visible=%d`).
+  5. `TileEngine/renderworld.cpp` `RenderTiles` — пропуск рендера невидимого врага (`SKIPPING enemy id=...`).
+  Плюс `[LOAD-GAME]`-маркеры в `Ja2/SaveLoadGame.cpp` (18 шт., `ALL LOAD STEPS FINISHED SUCCESSFULLY!` :6735) и fallback палитры в `sgp/vobject_blitters.cpp` (если `p16BPPPalette==NULL` — брать `pShadeCurrent`/`pShades[0]`, иначе return FALSE). Сборка зелёная, EXE обновлён. **ЖДЁТ игрового теста** — в логах маркеров пока нет.
+- [МАРКЕР ПАУЗЫ UpdateClock (2026-09-24, НЕ ЗАКОММИЧЕНО)] В `Strategic/Game Clock.cpp:796` добавлен `[CLOCK] UpdateClock paused: gfGamePaused=%d gfTimeInterruptPause=%d res=%d gsprs=%d fadeIn=%d fadeOut=%d` (res=gubClockResolution, gsprs=guiGameSecondsPerRealSecond). Анализ логов: в `debug_console_last_crash.log` `gfGamePaused=1` постоянно после входа в A9 (игра в паузе), в остальных логах `gfGamePaused=0` (часы просто неактивны: res=0, gsprs=0). Пауза при входе в сектор — штатное поведение, НЕ баг.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
 1. **Колёсико (MOUSE_WHEEL) мертво.** Хук не работает, а обработчик `WM_MOUSEWHEEL` в

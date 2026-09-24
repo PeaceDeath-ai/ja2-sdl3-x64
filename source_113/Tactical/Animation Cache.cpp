@@ -50,12 +50,14 @@ void DeleteAnimationCache( SoldierID usSoldierID, AnimationSurfaceCacheType *pAn
 	{
 		AnimDebugMsg( String( "*** Removing Anim Cache surface for soldier %d", usSoldierID ) );
 		MemFree( pAnimCache->usCachedSurfaces );
+		pAnimCache->usCachedSurfaces = NULL;
 	}
 
 	if ( pAnimCache->sCacheHits != NULL )
 	{
 		AnimDebugMsg( String( "*** Removing Anim Cache hit counter for soldier %d", usSoldierID ) );
 		MemFree( pAnimCache->sCacheHits );
+		pAnimCache->sCacheHits = NULL;
 	}
 }
 
@@ -145,6 +147,9 @@ BOOLEAN GetCachedAnimationSurface( SoldierID usSoldierID, AnimationSurfaceCacheT
 void UnLoadCachedAnimationSurfaces( SoldierID usSoldierID, AnimationSurfaceCacheType *pAnimCache )
 {
 	UINT8			cnt;
+
+	if ( pAnimCache->usCachedSurfaces == NULL )
+		return;
 
 	// Check to see if surface exists already
 	for ( cnt = 0; cnt < pAnimCache->ubCacheSize; cnt++ )

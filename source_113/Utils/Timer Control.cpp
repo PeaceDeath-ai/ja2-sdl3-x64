@@ -3,6 +3,7 @@
 	#include <string.h>
 	#include "stdlib.h"
 	#include "DEBUG.H"
+	#include "DebugConsole.h"
 	#include "Timer Control.h"
 	#include "Overhead.h"
 	#include "Handle Items.h"
@@ -163,6 +164,7 @@ void CALLBACK FlashItem( UINT uiID, UINT uiMsg, DWORD_PTR dwUser, DWORD_PTR dw1,
 void CALLBACK TimeProc( UINT uID,	UINT uMsg, DWORD_PTR dwUser, DWORD_PTR dw1,	DWORD_PTR dw2	)
 {
 	static BOOLEAN fInFunction = FALSE;
+	static UINT32 uiTickCounter = 0;
 	//SOLDIERTYPE		*pSoldier;
 
 	if ( !fInFunction )
@@ -203,6 +205,11 @@ void CALLBACK TimeProc( UINT uID,	UINT uMsg, DWORD_PTR dwUser, DWORD_PTR dw1,	DW
 				UINT32 uiOldClock = guiBaseJA2Clock;
 
 				guiBaseJA2Clock += BASETIMESLICE;
+
+				if ( (++uiTickCounter % 100) == 0 )
+				{
+					DBGC(0, "[TIMER] guiBaseJA2Clock=%u gfPauseClock=%d", guiBaseJA2Clock, (int)gfPauseClock);
+				}
 
 				// Terapevt suggested fix
 				if ((INT32)guiBaseJA2Clock < 0)

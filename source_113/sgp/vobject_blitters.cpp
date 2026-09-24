@@ -9566,6 +9566,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransMirror( UINT16 *pBuffer, UINT32 uiDestPitch
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	uiDestSkip=(uiDestPitchBYTES+(usWidth*2));
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
+
 	for (UINT32 i = 0; i < usHeight; i++)
 	{
 		for (;;)
@@ -9580,7 +9584,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferTransMirror( UINT16 *pBuffer, UINT32 uiDestPitch
 				break;
 			while (ctl-- > 0)
 			{
-				*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[*SrcPtr++];
+				*(UINT16 *)DestPtr = p16BPPPalette[*SrcPtr++];
 				DestPtr -= 2;
 			}
 		}
@@ -10467,6 +10471,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutline( UINT16 *pBuffer, UINT32 uiDestPitchBYTE
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
+
 	// ETRLE walker; outline coloring: src==254 -> s16BPPColor (if fDoOutline), else palette
 	for (UINT32 i = 0; i < usHeight; i++)
 	{
@@ -10490,7 +10498,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutline( UINT16 *pBuffer, UINT32 uiDestPitchBYTE
 				}
 				else
 				{
-					*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+					*(UINT16 *)DestPtr = p16BPPPalette[pix];
 				}
 				DestPtr += 2;
 			}
@@ -10566,6 +10574,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineClip( UINT16 *pBuffer, UINT32 uiDestPitch
 	DestPtr = (UINT8 *)pBuffer + (uiDestPitchBYTES*(iTempY+TopSkip)) + ((iTempX+LeftSkip)*2);
 	LineSkip=(uiDestPitchBYTES-(BlitLength*2));
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
+
 	// ETRLE walker with clipping; outline coloring:
 	//   src==254 -> s16BPPColor (if fDoOutline), else palette
 	INT32 LSCount = 0;
@@ -10629,7 +10641,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineClip( UINT16 *pBuffer, UINT32 uiDestPitch
 						}
 						else
 						{
-							*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+							*(UINT16 *)DestPtr = p16BPPPalette[pix];
 						}
 						DestPtr += 2;
 					}
@@ -10673,7 +10685,7 @@ BlitDispatch:
 					}
 					else
 					{
-						*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+						*(UINT16 *)DestPtr = p16BPPPalette[pix];
 					}
 					DestPtr += 2;
 				}
@@ -10761,6 +10773,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZClip( UINT16 *pBuffer, UINT32 uiDestPitc
 
 	LineSkip=(uiDestPitchBYTES-(BlitLength*2));
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
+
 	// ETRLE walker with clipping and Z-buffer; outline coloring:
 	//   Z test: draw when usZValue >= zCur; src==254 -> s16BPPColor (if fDoOutline, no Z write), else palette + Z write
 	INT32 LSCount = 0;
@@ -10828,7 +10844,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZClip( UINT16 *pBuffer, UINT32 uiDestPitc
 							else
 							{
 								*(UINT16 *)ZPtr = usZValue;
-								*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+								*(UINT16 *)DestPtr = p16BPPPalette[pix];
 							}
 						}
 						DestPtr += 2;
@@ -10879,7 +10895,7 @@ BlitDispatch:
 						else
 						{
 							*(UINT16 *)ZPtr = usZValue;
-							*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+							*(UINT16 *)DestPtr = p16BPPPalette[pix];
 						}
 					}
 					DestPtr += 2;
@@ -10975,6 +10991,9 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZPixelateObscuredClip( UINT16 *pBuffer, U
 	LineSkip=(uiDestPitchBYTES-(BlitLength*2));
 	uiLineFlag=(iTempY&1);
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
 
 	// ETRLE walker with clipping, Z-buffer, pixelate/obscured checker and outline coloring:
 	//   Z pass: write Z, draw (outline color for src==254 if fDoOutline, else palette)
@@ -11046,7 +11065,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZPixelateObscuredClip( UINT16 *pBuffer, U
 							else
 							{
 								*(UINT16 *)ZPtr = usZValue;
-								*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+								*(UINT16 *)DestPtr = p16BPPPalette[pix];
 							}
 						}
 						else if ( fParityOK )
@@ -11059,7 +11078,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZPixelateObscuredClip( UINT16 *pBuffer, U
 							else
 							{
 								*(UINT16 *)ZPtr = usZValue;
-								*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+								*(UINT16 *)DestPtr = p16BPPPalette[pix];
 							}
 						}
 						DestPtr += 2;
@@ -11112,7 +11131,7 @@ BlitDispatch:
 						else
 						{
 							*(UINT16 *)ZPtr = usZValue;
-							*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+							*(UINT16 *)DestPtr = p16BPPPalette[pix];
 						}
 					}
 					else if ( fParityOK )
@@ -11125,7 +11144,7 @@ BlitDispatch:
 						else
 						{
 							*(UINT16 *)ZPtr = usZValue;
-							*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+							*(UINT16 *)DestPtr = p16BPPPalette[pix];
 						}
 					}
 					DestPtr += 2;
@@ -11441,6 +11460,9 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZ( UINT16 *pBuffer, UINT32 uiDestPitchBYT
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
 
 	// Compressed sequence consist of multiple subsequences of transparent and non - transparent bytes(SirTech have transparent color as zero).
 	// Every subsequence on transparent bytes is replaced by one byte with highest bit set to 1. Lower 7 bits hold number of transparent bytes.
@@ -11486,7 +11508,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZ( UINT16 *pBuffer, UINT32 uiDestPitchBYT
 					{
 						// normal pixel: write Z and use the palette
 						*(UINT16 *)ZPtr = usZValue;
-						*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+						*(UINT16 *)DestPtr = p16BPPPalette[pix];
 					}
 				}
 				SrcPtr++;
@@ -11542,6 +11564,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZPixelateObscured( UINT16 *pBuffer, UINT3
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 	uiLineFlag=(iTempY&1);
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
+
 	// ETRLE walker with Z-buffer and obscured pixelate; outline pixels (254) are
 	//   drawn with s16BPPColor when fDoOutline is set; Z pass is strict (usZValue > zCur)
 	for (UINT32 iLine = 0; iLine < usHeight; iLine++)
@@ -11572,7 +11598,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZPixelateObscured( UINT16 *pBuffer, UINT3
 					}
 					else
 					{
-						*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+						*(UINT16 *)DestPtr = p16BPPPalette[pix];
 					}
 				}
 				else if ( fParityOK )
@@ -11586,7 +11612,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZPixelateObscured( UINT16 *pBuffer, UINT3
 					}
 					else
 					{
-						*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+						*(UINT16 *)DestPtr = p16BPPPalette[pix];
 					}
 				}
 				SrcPtr++;
@@ -11642,6 +11668,10 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZNB( UINT16 *pBuffer, UINT32 uiDestPitchB
 	ZPtr = (UINT8 *)pZBuffer + (uiDestPitchBYTES*iTempY) + (iTempX*2);
 	LineSkip=(uiDestPitchBYTES-(usWidth*2));
 
+	UINT16 *p16BPPPalette = hSrcVObject->p16BPPPalette ? hSrcVObject->p16BPPPalette : hSrcVObject->pShadeCurrent;
+	if (p16BPPPalette == NULL) p16BPPPalette = hSrcVObject->pShades[0];
+	if (p16BPPPalette == NULL) return(FALSE);
+
 	// ETRLE walker with Z-buffer test but NO Z writes (the asm's Z write is commented out);
 	//   outline pixels (254) are drawn with s16BPPColor when fDoOutline is set
 	for (UINT32 iLine = 0; iLine < usHeight; iLine++)
@@ -11675,7 +11705,7 @@ BOOLEAN Blt8BPPDataTo16BPPBufferOutlineZNB( UINT16 *pBuffer, UINT32 uiDestPitchB
 					else
 					{
 						// normal pixel: palette only, no Z write
-						*(UINT16 *)DestPtr = hSrcVObject->p16BPPPalette[pix];
+						*(UINT16 *)DestPtr = p16BPPPalette[pix];
 					}
 				}
 				SrcPtr++;

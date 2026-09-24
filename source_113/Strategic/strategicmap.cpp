@@ -1516,6 +1516,7 @@ void BeginLoadScreen( void )
 	UINT8 ubLoadScreenID;
 
 	SetCurrentCursorFromDatabase( VIDEO_NO_CURSOR );
+	DBGC(0, "[LOAD-SCREEN] BeginLoadScreen enter, guiCurrentScreen=%d, LOADING_SAVED_GAME=%d, AreInMeanwhile=%d, fDisableStrategicTransition=%d", (int)guiCurrentScreen, (int)(gTacticalStatus.uiFlags & LOADING_SAVED_GAME), (int)AreInMeanwhile(), (int)gGameExternalOptions.fDisableStrategicTransition);
 
 #ifdef JA2UB
 	if ( guiCurrentScreen == MAP_SCREEN && !(gTacticalStatus.uiFlags & LOADING_SAVED_GAME) )
@@ -1534,14 +1535,19 @@ void BeginLoadScreen( void )
 			iPercentage = 0;
 			iLastShadePercentage = 0;
 			uiStartTime = GetJA2Clock( );
+			DBGC(0, "[LOAD-SCREEN] Transition loop start, uiStartTime=%u", uiStartTime);
 
 			BlitBufferToBuffer( FRAME_BUFFER, guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
 			PlayJA2SampleFromFile( "SOUNDS\\Final Psionic Blast 01 (16-44).wav", RATE_11025, HIGHVOLUME, 1, MIDDLEPAN );
+			UINT32 uiLoopIter = 0;
 			while ( iPercentage < 100 )
 			{
 				uiCurrTime = GetJA2Clock( );
 				iPercentage = (uiCurrTime - uiStartTime) * 100 / uiTimeRange;
 				iPercentage = min( iPercentage, 100 );
+
+				if ( (++uiLoopIter % 50) == 0 )
+					DBGC(0, "[LOAD-SCREEN] loop iter=%u pct=%d curr=%u start=%u", uiLoopIter, iPercentage, uiCurrTime, uiStartTime);
 
 				//Factor the percentage so that it is modified by a gravity falling acceleration effect.
 				iFactor = (iPercentage - 50) * 2;
@@ -1564,7 +1570,16 @@ void BeginLoadScreen( void )
 				InvalidateScreen( );
 				RefreshScreen( NULL );
 			}
+			DBGC(0, "[LOAD-SCREEN] Transition loop done, uiCurrTime=%u, elapsed=%u", uiCurrTime, uiCurrTime - uiStartTime);
 		}
+		else
+		{
+			DBGC(0, "[LOAD-SCREEN] fDisableStrategicTransition==TRUE, skipping transition loop");
+		}
+	}
+	else
+	{
+		DBGC(0, "[LOAD-SCREEN] Condition FALSE, skipping transition loop");
 	}
 
 	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Get16BPPColor( FROMRGB( 0, 0, 0 ) ) );
@@ -1594,6 +1609,7 @@ void BeginLoadScreen( void )
 			DisplayLoadScreenWithID( ubLoadScreenID );
 		}
 	}
+	DBGC(0, "[LOAD-SCREEN] DisplayLoadScreenWithID done, gfGotoSectorTransition=%d", (int)gfGotoSectorTransition);
 
 #ifdef JA2TESTVERSION
 	uiEnterSectorStartTime = 0;
@@ -2280,8 +2296,10 @@ BOOLEAN	SetCurrentWorldSector( INT16 sMapX, INT16 sMapY, INT8 bMapZ )
 	}
 
 	//Load and enter the new sector
+	DBGC(0, "[SET-WORLD] EnterSector(%d,%d,%d) enter, gfWorldLoaded=%d", (int)gWorldSectorX, (int)gWorldSectorY, (int)bMapZ, (int)gfWorldLoaded);
 	if ( EnterSector( gWorldSectorX, gWorldSectorY, bMapZ ) )
 	{
+		DBGC(0, "[SET-WORLD] EnterSector OK");
 		// CJC: moved this here Feb 17
 		if ( !(gTacticalStatus.uiFlags & LOADING_SAVED_GAME) )
 		{
@@ -2945,9 +2963,11 @@ BOOLEAN EnterSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 
 	// pause game
 	PauseGame( );
+	DBGC(0, "[SECTOR] PauseGame done, GamePaused=%d", (int)GamePaused());
 
 	// stop time for this frame
 	InterruptTime( );
+	DBGC(0, "[SECTOR] InterruptTime done");
 
 	//Setup the tactical existance of RPCs and CIVs in the last sector before moving on to a new sector.
 	//@@@Evaluate
@@ -2962,24 +2982,30 @@ BOOLEAN EnterSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 			}
 		}
 	}
+	DBGC(0, "[SECTOR] CIV-loop done, gfWorldLoaded=%d", (int)gfWorldLoaded);
 
 	if ( !(gTacticalStatus.uiFlags & LOADING_SAVED_GAME) )
 	{
 		// Handle NPC stuff related to changing sectors
 		HandleQuestCodeOnSectorEntry( sSectorX, sSectorY, bSectorZ );
 	}
+	DBGC(0, "[SECTOR] HandleQuestCodeOnSectorEntry done");
 
 	// Begin Load
+	DBGC(0, "[SECTOR] BeginLoadScreen enter");
 	BeginLoadScreen( );
+	DBGC(0, "[SECTOR] BeginLoadScreen done");
 
 	// This has tobe done before loadworld, as it will remmove old gridnos if present
 	RemoveMercsInSector( );
+	DBGC(0, "[SECTOR] RemoveMercsInSector done");
 
 	// SANDRO - reset number of enemies here
 	if ( !(gTacticalStatus.uiFlags & LOADING_SAVED_GAME) )
 	{
 		memset( &(gTacticalStatus.bNumFoughtInBattle), 0, MAXTEAMS );
 	}
+	DBGC(0, "[SECTOR] memset done");
 
 #ifdef JA2UB
 	//Ja25 No meanwhiles
@@ -2998,6 +3024,7 @@ BOOLEAN EnterSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 	{
 		SetSectorFlag( sSectorX, sSectorY, bSectorZ, SF_ALREADY_VISITED );
 	}
+	DBGC(0, "[SECTOR] SetSectorFlag done");
 
 	GetMapFileName( sSectorX, sSectorY, bSectorZ, bFilename, TRUE, TRUE );
 	DBGC(0, "[SECTOR] Map filename resolved: '%s'", bFilename);

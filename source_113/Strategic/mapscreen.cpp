@@ -7012,9 +7012,17 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 					(int)gTacticalStatus.fDidGameJustStart, (int)IsMapScreenHelpTextUp(), (int)gfPauseDueToPlayerGamePause);
 			}
 
+			extern BOOLEAN gfSpaceGameStartTriggered;
+
 			// Эмуляция нажатия стрелки сжатия времени по пробелу на старте игры (День 1, 01:00)
 			if ( InputEvent.usParam == SPACE && GetWorldDay() == 1 && GetWorldHour() == 1 )
 			{
+				if ( gfSpaceGameStartTriggered )
+				{
+					DBGC(0, "[MAP-SPACE] Day 1 01:00 transition already in progress, ignoring extra SPACE");
+					continue;
+				}
+				gfSpaceGameStartTriggered = TRUE;
 				DBGC(0, "[MAP-SPACE] MATCHED Day 1 01:00! Clicking time compress button...");
 				if ( IsMapScreenHelpTextUp() )
 				{

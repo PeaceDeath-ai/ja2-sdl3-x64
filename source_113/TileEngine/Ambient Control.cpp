@@ -257,6 +257,8 @@ UINT32 StartSteadyStateAmbient( UINT32 ubVolume, UINT32 ubLoops)
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiVolume = CalculateSoundEffectsVolume( ubVolume );
 	spParms.uiLoop = ubLoops;
@@ -412,6 +414,8 @@ void StartFireAmbient(void)
 
 	// start sound
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 	//spParms.uiVolume = CalculateSoundEffectsVolume( LOWVOLUME );
 	spParms.uiVolume = 0;
 	spParms.uiLoop = 0;
@@ -713,6 +717,8 @@ void SetSSA(void)
 
 	// start sound
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 	//spParms.uiVolume = CalculateSoundEffectsVolume( LOWVOLUME );
 	spParms.uiVolume = CalculateSoundEffectsVolume(gGameExternalOptions.ubVolumeSSA);
 	spParms.uiLoop = 0;

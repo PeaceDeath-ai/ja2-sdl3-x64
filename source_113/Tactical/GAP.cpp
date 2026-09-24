@@ -225,6 +225,8 @@ UINT32 PlayJA2GapSample( CHAR8 *zSoundFile, UINT32 usRate, UINT32 ubVolume, UINT
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = usRate;
 	spParms.uiVolume =	(UINT32) (	( ubVolume / (FLOAT) HIGHVOLUME ) * GetSpeechVolume( ) );
@@ -245,6 +247,8 @@ UINT32 PlayJA2MultipleGapSample( CHAR8 zSoundFiles[][64], UINT8 ubSoundsCount, U
 	SOUNDPARMS spParms;
 
 	memset(&spParms, 0xff, sizeof(SOUNDPARMS));
+	spParms.EOSCallback = NULL;
+	spParms.pCallbackData = NULL;
 
 	spParms.uiSpeed = usRate;
 	spParms.uiVolume =	(UINT32) (	( ubVolume / (FLOAT) HIGHVOLUME ) * GetSpeechVolume( ) );

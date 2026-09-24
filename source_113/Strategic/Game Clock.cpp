@@ -1,5 +1,6 @@
 #include "sgp.h"
 #include "Game Clock.h"
+#include "DebugConsole.h"
 #include "Font.h"
 #include "Render Dirty.h"
 #include "Timer Control.h"
@@ -400,17 +401,21 @@ void StopTimeCompression( void )
 void StartTimeCompression( void )
 {
 	DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"StartTimeCompression");
+	DBGC(0, "[COMPRESS] StartTimeCompression enter, gfTimeCompressionOn=%d, GamePaused=%d, giTimeCompressMode=%d", (int)gfTimeCompressionOn, (int)GamePaused(), (int)giTimeCompressMode);
 
 	if ( !gfTimeCompressionOn )
 	{
 		if ( GamePaused() )
 		{
 			// first have to be allowed to unpause the game
+			DBGC(0, "[COMPRESS] StartTimeCompression: UnPauseGame enter");
 			UnPauseGame( );
+			DBGC(0, "[COMPRESS] StartTimeCompression: UnPauseGame done, GamePaused=%d", (int)GamePaused());
 
 			// if we couldn't, ignore this request
 			if ( GamePaused() )
 			{
+				DBGC(0, "[COMPRESS] StartTimeCompression: still paused, return");
 				return;
 			}
 		}
@@ -420,6 +425,7 @@ void StartTimeCompression( void )
 		if ( !AllowedToTimeCompress( ) )
 		{ 
 			// not allowed to compress time
+			DBGC(0, "[COMPRESS] StartTimeCompression BLOCKED by AllowedToTimeCompress");
 			TellPlayerWhyHeCantCompressTime();
 			return;
 		}
@@ -447,6 +453,7 @@ void StartTimeCompression( void )
 			}
 		}
 	}
+	DBGC(0, "[COMPRESS] StartTimeCompression done");
 }
 
 
@@ -550,18 +557,21 @@ void SetGameTimeCompressionLevel( UINT32 uiCompressionRate )
 		if ( !AllowedToTimeCompress( ) )
 		{
 			// not allowed to compress time
+			DBGC(0, "[COMPRESS] SetGameTimeCompressionLevel(%d) BLOCKED by AllowedToTimeCompress", (int)uiCompressionRate);
 			TellPlayerWhyHeCantCompressTime();
 			return;
 		}
 	}
 
 	giTimeCompressMode = uiCompressionRate;
+	DBGC(0, "[COMPRESS] SetGameTimeCompressionLevel(%d) OK, giTimeCompressMode=%d", (int)uiCompressionRate, (int)giTimeCompressMode);
 	SetClockResolutionToCompressMode( giTimeCompressMode );
 }
 
 
 void SetClockResolutionToCompressMode( INT32 iCompressMode )
 {
+	DBGC(0, "[COMPRESS] SetClockResolutionToCompressMode(%d) enter, guiGameSecondsPerRealSecond=%d", (int)iCompressMode, (int)guiGameSecondsPerRealSecond);
 	guiGameSecondsPerRealSecond = giTimeCompressSpeeds[ iCompressMode ] * SECONDS_PER_COMPRESSION;
 
 	// ok this is a bit confusing, but for time compression (e.g. 30x60) we want updates
@@ -574,18 +584,21 @@ void SetClockResolutionToCompressMode( INT32 iCompressMode )
 	{
 		SetClockResolutionPerSecond( (UINT8) max( 1, (UINT8)(guiGameSecondsPerRealSecond / 60) ) );
 	}
+	DBGC(0, "[COMPRESS] SetClockResolutionPerSecond done, guiGameSecondsPerRealSecond=%d", (int)guiGameSecondsPerRealSecond);
 
 	// if the compress mode is X0 or X1
 	if ( iCompressMode <= TIME_COMPRESS_X1 )
 	{
 		gfTimeCompressionOn = FALSE;
+		DBGC(0, "[COMPRESS] mode<=X1, gfTimeCompressionOn=FALSE");
 	}
 	else
 	{
 		gfTimeCompressionOn = TRUE;
-
+		DBGC(0, "[COMPRESS] mode>X1, gfTimeCompressionOn=TRUE, calling HandleTimeCompressWithTeamJackedInAndGearedToGo");
 		// handle the player just starting a game
 		HandleTimeCompressWithTeamJackedInAndGearedToGo( );
+		DBGC(0, "[COMPRESS] HandleTimeCompressWithTeamJackedInAndGearedToGo returned");
 	}
 
 	fMapScreenBottomDirty = TRUE;
@@ -780,6 +793,7 @@ void UpdateClock()
 
 	if( gfGamePaused || gfTimeInterruptPause || ( gubClockResolution == 0 ) || !guiGameSecondsPerRealSecond || ARE_IN_FADE_IN( ) || gfFadeOut )
 	{
+		DBGC(0, "[CLOCK] UpdateClock paused: gfGamePaused=%d gfTimeInterruptPause=%d res=%d gsprs=%d fadeIn=%d fadeOut=%d", (int)gfGamePaused, (int)gfTimeInterruptPause, (int)gubClockResolution, (int)guiGameSecondsPerRealSecond, (int)ARE_IN_FADE_IN(), (int)gfFadeOut);
 		uiLastSecondTime = GetJA2Clock( );
 		gfTimeInterruptPause = FALSE;
 		return;

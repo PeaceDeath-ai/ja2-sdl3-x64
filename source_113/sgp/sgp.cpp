@@ -1370,6 +1370,12 @@ static void PopulateSectionFromCommandLine(vfs::PropertyContainer &oProps, vfs::
 
 static LONG __stdcall SGPExceptionFilter(int exceptionCount, EXCEPTION_POINTERS* pExceptInfo)
 {
+	if (pExceptInfo != NULL && pExceptInfo->ExceptionRecord != NULL)
+	{
+		DBGC(0, "[EXC] SGPExceptionFilter count=%d code=0x%08X addr=0x%p", exceptionCount,
+			(unsigned int)pExceptInfo->ExceptionRecord->ExceptionCode,
+			pExceptInfo->ExceptionRecord->ExceptionAddress);
+	}
 	return EXCEPTION_EXECUTE_HANDLER;
 }
 
@@ -1382,22 +1388,26 @@ static void SGPGameLoop()
 	}
 	catch(sgp::Exception &ex)
 	{
+		DBGC(0, "[EXC] SGPGameLoop caught sgp::Exception: %s", ex.what());
 		SGP_ERROR(ex.what());
 		SHOWEXCEPTION(ex);
 	}
 	catch(vfs::Exception &ex)
 	{
+		DBGC(0, "[EXC] SGPGameLoop caught vfs::Exception: %s", ex.getExceptionString().utf8().c_str());
 		SGP_ERROR(ex.what());
 		SHOWEXCEPTION(ex);
 	}
 	catch(std::exception &ex)
 	{
+		DBGC(0, "[EXC] SGPGameLoop caught std::exception: %s", ex.what());
 		sgp::Exception nex(ex.what());
 		SGP_ERROR(nex.what());
 		SHOWEXCEPTION(nex);
 	}
 	catch(const char* msg)
 	{
+		DBGC(0, "[EXC] SGPGameLoop caught const char*: %s", msg);
 		sgp::Exception ex(msg);
 		SGP_ERROR(ex.what());
 		SHOWEXCEPTION(ex);

@@ -5,6 +5,7 @@
 #include "WCheck.h"
 #include <cstdlib>
 #include "DEBUG.H"
+#include "DebugConsole.h"
 #include "worlddef.h"
 #include "worldman.h"
 #include "renderworld.h"
@@ -1118,6 +1119,10 @@ BOOLEAN ExecuteOverhead( )
             // Check if we have a new visiblity and shade accordingly down
             if ( pSoldier->bLastRenderVisibleValue != pSoldier->bVisible    )
             {
+                if ( pSoldier->bTeam == ENEMY_TEAM )
+                    DBGC(0, "[ENEMY-PREP] ExecuteOverhead: enemy id=%d visibility change lastRender=%d -> visible=%d gridno=%d active=%d",
+                        (int)pSoldier->ubID, (int)pSoldier->bLastRenderVisibleValue, (int)pSoldier->bVisible,
+                        (int)pSoldier->sGridNo, (int)pSoldier->bActive);
                 HandleCrowShadowVisibility( pSoldier );
                 // Check for fade out....
                 if ( pSoldier->bVisible == -1 && pSoldier->bLastRenderVisibleValue >= 0 )
