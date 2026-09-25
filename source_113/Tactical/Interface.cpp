@@ -594,8 +594,8 @@ BOOLEAN InitializeCurrentPanel( )
 	switch( gsCurInterfacePanel )
 	{
 		case SM_PANEL:
-			// Render tactical map full height behind interface
-			gsVIEWPORT_WINDOW_END_Y = SCREEN_HEIGHT;
+			// Viewport ends at top of single merc inventory panel
+			gsVIEWPORT_WINDOW_END_Y = INV_INTERFACE_START_Y;
 
 			// Render full
 			SetRenderFlags(RENDER_FLAG_FULL);
@@ -603,8 +603,8 @@ BOOLEAN InitializeCurrentPanel( )
 			break;
 
 		case TEAM_PANEL:
-			// Render tactical map full height behind interface
-			gsVIEWPORT_WINDOW_END_Y = SCREEN_HEIGHT;
+			// Viewport ends at top of team panel so mercs never draw over interface
+			gsVIEWPORT_WINDOW_END_Y = INTERFACE_START_Y;
 			// Render full
 			SetRenderFlags(RENDER_FLAG_FULL);
 			fOK = InitializeTEAMPanel( );

@@ -4109,7 +4109,7 @@ void ScrollWorld( )
 			}
 
 
-			if ( gusMouseYPos >= SCREEN_HEIGHT - sEdgeMargin )
+			if ( gusMouseYPos >= gsVIEWPORT_WINDOW_END_Y - sEdgeMargin )
 			{
 				fDoScroll = TRUE;
 				ScrollFlags |= SCROLL_DOWN;
@@ -4278,14 +4278,14 @@ void InitializeViewPort()
 	gsVIEWPORT_START_X			= 0;
 	gsVIEWPORT_START_Y			= 0;
 	gsVIEWPORT_WINDOW_START_Y	= 0;
-	gsVIEWPORT_WINDOW_END_Y		= SCREEN_HEIGHT;
+	gsVIEWPORT_WINDOW_END_Y		= (INTERFACE_START_Y > 0 ? (INT16)INTERFACE_START_Y : (INT16)(SCREEN_HEIGHT - 120));
 	gsVIEWPORT_END_X			= SCREEN_WIDTH;
 	gsVIEWPORT_END_Y			= SCREEN_HEIGHT;
 
 	gClippingRect.iLeft		= 0;
 	gClippingRect.iTop		= 0;
 	gClippingRect.iRight	= SCREEN_WIDTH;
-	gClippingRect.iBottom	= SCREEN_HEIGHT;
+	gClippingRect.iBottom	= gsVIEWPORT_WINDOW_END_Y;
 }
 
 void InitRenderParams( UINT8 ubRestrictionID )
