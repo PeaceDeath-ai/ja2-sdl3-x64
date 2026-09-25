@@ -714,13 +714,21 @@ void HandleDefaultEvent(InputAtom *Event)
 		RIGHT_BUTTON_DOWN|RIGHT_BUTTON_UP|MIDDLE_BUTTON_DOWN|X1_BUTTON_DOWN|X2_BUTTON_DOWN|
 		MOUSE_WHEEL_UP|MOUSE_WHEEL_DOWN;
 
-	if (Event != NULL && Event->usEvent & MouseButtonEvents)
+	if (Event != NULL && (Event->usEvent & MouseButtonEvents))
 	{
-		POINT		MousePos;
+		POINT MousePos;
 		GetCursorPos(&MousePos);
 		ScreenToClient(ghWindow, &MousePos); // In window coords!
 		SDL3BridgeClientToGame(&MousePos);   // native-res window -> game coords
-		MouseSystemHook(Event->usEvent, (UINT16)MousePos.x ,(UINT16)MousePos.y ,_LeftButtonDown, _RightButtonDown);
+
+		UINT16 evX = (UINT16)GETXPOS(Event);
+		UINT16 evY = (UINT16)GETYPOS(Event);
+		if (evX == 0 && evY == 0 && Event->uiParam == 0)
+		{
+			evX = (UINT16)MousePos.x;
+			evY = (UINT16)MousePos.y;
+		}
+		MouseSystemHook(Event->usEvent, evX, evY, _LeftButtonDown, _RightButtonDown);
 	}
 }
 
