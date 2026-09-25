@@ -1492,7 +1492,17 @@ BOOLEAN SoundInitHardware(void)
 	hSoundDriver = TRUE;
 	fDirectSound = FALSE;
 
-	DBGC(0, "[SND] SDL3 audio device opened (id=%u)", (unsigned)g_SDL3AudioDevice);
+	SDL_AudioSpec spec;
+	int sampleFrames = 0;
+	if (SDL_GetAudioDeviceFormat(g_SDL3AudioDevice, &spec, &sampleFrames))
+	{
+		DBGC(0, "[SND] SDL3 audio device opened (id=%u): %dHz %dch format=0x%x buffer=%d frames",
+			(unsigned)g_SDL3AudioDevice, spec.freq, spec.channels, (unsigned)spec.format, sampleFrames);
+	}
+	else
+	{
+		DBGC(0, "[SND] SDL3 audio device opened (id=%u)", (unsigned)g_SDL3AudioDevice);
+	}
 	SoundLog((CHAR8*)String("\tSDL3 audio device opened (id=%u)", (unsigned)g_SDL3AudioDevice));
 	return TRUE;
 }
