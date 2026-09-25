@@ -444,43 +444,41 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   3. Дубль `case WM_SETCURSOR` в switch (первый блок всегда return TRUE — второй был мёртвым) → удалён.
   Коммит `67ed40fdc`. Сборка x64 зелёная, EXE обновлён.
 
+- [ФИКС М2.22: КООРДИНАТЫ КЛИКОВ В GameLoop (2026-09-25)]
+  В `Ja2/gameloop.cpp:301` координаты событий мыши извлекались из `InputEvent.usParam & 0xFFFF` и `usParam >> 16`.
+  Но макросы `input.h` (`GETXPOS`/`GETYPOS`) и все очереди событий хранят координаты мыши в `InputEvent.uiParam`!
+  Из-за `usParam == 0` координаты события всегда обнулялись и бралась текущая позиция мыши кадра (`MousePos`), что приводило к плавающим кликам при быстром движении мыши.
+  **ФИКС:** Переведено на `GETXPOS(&InputEvent)` и `GETYPOS(&InputEvent)` в `GameLoop()` и `HandleDefaultEvent()`.
+  Коммиты `4f4a943e3` и `c31904fde`.
+
+- [ФИКС М2.23: СБРОС СОСТОЯНИЙ КНОПОК И ТАЙМЕРОВ REPEAT ПРИ ПОТЕРЕ ФОКУСА (2026-09-25)]
+  При потере фокуса окна (Alt-Tab, клик на другое приложение) зажатые кнопки мыши и таймеры автоповтора (`guiLeftButtonRepeatTimer`, `guiRightButtonRepeatTimer` и др.) могли залипать.
+  **ФИКС:** В `sgp/input.cpp` реализована `ResetMouseInputStates()`, сбрасывающая все состояния кнопок и repeat-таймеры.
+  Она вызывается в `PollMouseAndQueueEvents` при неактивном окне, а также в `video.cpp:SDL3BridgeSubclassProc` по сообщениям `WM_KILLFOCUS` и `WM_ACTIVATEAPP(FALSE)` вместе со снятием `ClipCursor(NULL)`.
+  Коммит `faf58a749`.
+
+- [ОПТИМИЗАЦИЯ М2.24: SDL3 ТЕКСТУРИРОВАНИЕ И ОЧИСТКА МЁРТВОГО КОДА (2026-09-25)]
+  1. В `video.cpp:SDL3BridgeInit()` для игровой текстуры `g_pSDL3BridgeTexture` выставлен режим масштабирования `SDL_SetTextureScaleMode(..., SDL_SCALEMODE_NEAREST)` — даёт бритвенно-чёткий пиксель-арт без билинейного размытия интерфейса и шрифтов на мониторах высокого разрешения (1440p / 4K).
+  2. Удалена неиспользуемая мёртвая переменная `g_pSDL3BridgeCursorTex`.
+  Коммит `faf58a749`.
+
+- [ОПТИМИЗАЦИЯ М2.25: ПРЕЦИЗИОННЫЙ 1мс ТАЙМЕР В ClockManager (2026-09-25)]
+  Выяснена причина лока FPS ~55-59 против ~117 у DirectDraw: Windows по умолчанию квантует `Sleep(1)` интервалом 15.6 мс (1/64 с), что искусственно душило частоту кадров в главном цикле `sgp.cpp:882`.
+  **ФИКС:** В `sgp/timer.cpp` в `InitializeClockManager()` добавлен `timeBeginPeriod(1)`, а в `ShutdownClockManager()` — `timeEndPeriod(1)`. Это задаёт глобальную точность системного таймера 1 мс, устраняет задержки планировщика и даёт ультра-плавный фреймрейт.
+  Коммит `37599b388`.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
-1. **Колёсико (MOUSE_WHEEL) мертво.** Хук не работает, а обработчик `WM_MOUSEWHEEL` в
-   `sgp.cpp WindowProcedure` (строки 205-211) **закомментирован**. Мост колесо не ползывает.
-   Это ломает тактический зум, листы сейвов, лэптоп-скроллы. **Фикс (на следующем запуске):**
-   в `SDL3BridgeSubclassProc` добавить `case WM_MOUSEWHEEL:` -> `QueueEvent(MOUSE_WHEEL, wParam, lParam);`
-   (не форвардить в игровой WindowProcedure, чтобы не задвоить).
-2. **LEFT_BUTTON_REPEAT не генерируется.** Хук при удержании кнопки ставил repeat-события.
-   Мост — нет. Может не работать удержание (скролл-стрелки, repeat-кнопки). Опционально:
-   в poll при удержании кнопки ставить repeat каждые N кадров.
-3. **Потеря фокуса не сбрасывает состояния кнопок.** При уходе в фоновый режим poll выходит
-   рано, `gfLeftButtonState/gfRightButtonState` не сбрасываются. После alt-tab при возврате,
-   если кнопка уже отпущена, может прийти «призрачный» UP (клик без нажатия). Хардненинг:
-   в ветке «не foreground» явно обнулять состояния кнопок (без очереди событий).
-4. **Классовый курсор не задан.** Штатный путь (ShowCursor(TRUE) в MessageBox, default-proc)
-   может показать стрелку, если окно долго не получает WM_SETCURSOR. Хардненинг:
-   `SetClassLongPtr(ghWindow, GCLP_HCURSOR, (LONG_PTR)g_hSDL3BridgeInvisibleCursor)` при ините —
-   тогда любой defproc-путь рисует прозрачный курсор.
-5. **Single-instance-гвардия сломана** (от прошлых шагов): `FindWindowEx` ищет окно класса
-   `APPLICATION_NAME`, а реальное окно теперь имеет другой класс. Второй запуск игры не
-   отсекается. Фикс: named mutex или `FindWindow` по заголовку «JA2 SDL3 bridge».
-6. **fps ~55-59 против ~117 у DD** (открытый вопрос). Кандидаты: полный
-   `SDL_UpdateTexture(1366x768 RGB565)` каждый кадр + `RenderPresent`; путь WM_TIMER 10мс.
-   Замерять `UpdateTexture` vs `RenderPresent` при следующем запуске; опции — dirty-регионы,
-   `SDL_LockTexture`, present без vsync (vsync уже off).
-7. **Координаты клика в gameloop.cpp:261-265** обрабатываются `MousePos` текущего кадра, а не
-   координатами события (`InputEvent.usParam`). Сейчас согласованно (короткое окно), но при
-   введении инпут-лаг клики могут «плавать». Для полного соответствия DD-эре — использовать
-   в `MouseSystemHook` координаты события (usParam), не свежий MousePos.
-8. **Прозрачный курсор создаётся один раз** (CreateCursor, хостянин GetModuleHandle(NULL)).
-   При неудаче глобал NULL и `WM_SETCURSOR` просто `return TRUE` (стрелка не появится, но и
-   прозрачности не будет). Скорее всего не случится; при желании — fallback на
-   `SetCursor(NULL)`.
-9. **cnc-ddraw `devmode=true`** отключает lock курсора. При других машинах проверить, что
-   headless-пиксельный путь и вывод картинки не изменились (рендер всё равно SDL).
-10. **Диагностика, которую можно удалить/снизить** при стабилизации: `[SDL] present cursorScreen=`
-    каждые 64 кадра, `[IN] click ... queued`, `[GL] ... consumed` (все уровня L2).
+1. **Колёсико (MOUSE_WHEEL)** — **РЕШЕНО (ранее):** `WM_MOUSEWHEEL` в субклассе собирает шаги через `SDL3BridgeGetWheelDelta`, `input.cpp:1277` шлёт `MOUSE_WHEEL_UP/DOWN`, `MSYS_WheelState` отрабатывает для ховер-региона.
+2. **LEFT_BUTTON_REPEAT** — **РЕШЕНО (ранее):** `HandleSingleClicksAndButtonRepeats()` в `input.cpp:1806` генерирует `LEFT_BUTTON_REPEAT` и `RIGHT_BUTTON_REPEAT` по таймерам.
+3. **Потеря фокуса не сбрасывает состояния кнопок** — **РЕШЕНО (М2.23):** `ResetMouseInputStates()` + `ClipCursor(NULL)` на `WM_KILLFOCUS` и `WM_ACTIVATEAPP(FALSE)`.
+4. **Классовый курсор не задан** — **РЕШЕНО (ранее):** `SetClassLongPtrW(ghWindow, GCLP_HCURSOR, (LONG_PTR)g_hSDL3BridgeInvisibleCursor)` при ините.
+5. **Single-instance-гвардия** — **РЕШЕНО (ранее):** Named Mutex `JA2_113_SDL3_SingleInstanceMutex` в `sgp.cpp:762`.
+6. **fps ~55-59 против ~117 у DD** — **РЕШЕНО (М2.25):** `timeBeginPeriod(1)` в `timer.cpp` устранил 15.6мс квантование `Sleep(1)`.
+7. **Координаты клика в gameloop.cpp** — **РЕШЕНО (М2.22):** координаты извлекаются через `GETXPOS(&InputEvent)` / `GETYPOS(&InputEvent)` из `uiParam`.
+8. **Прозрачный курсор создаётся один раз** (CreateCursor, хостянин GetModuleHandle(NULL)). При неудаче глобал NULL и `WM_SETCURSOR` просто `return TRUE`. Стабильно.
+9. **cnc-ddraw `devmode=true`** отключает lock курсора. DirectDraw интерфейсы полностью устранены из рендеринга, поверхности чисто CPU-backed.
+10. **Диагностика, которую можно удалить/снизить** при стабилизации: `[SDL] present cursorScreen=` каждые 64 кадра, `[IN] click ... queued`, `[GL] ... consumed` (все уровня L2).
 
 ## 8. Правила веток и коммитов
 

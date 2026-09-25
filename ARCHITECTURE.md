@@ -283,7 +283,7 @@ SDL_Window* g_pSDL3BridgeWindow = SDL_CreateWindow(
 1. Игра рисует тайлы, спрайты и UI в буфер `FRAME_BUFFER` (память хоста, 16 бит RGB565).
 2. Вызывается `SDL3BridgePresent()`:
    - Обновляет стриминговую текстуру SDL3:
-     `SDL_UpdateTexture(g_pSDL3Texture, NULL, pFrameBufferPixels, pitch)`.
+     `SDL_UpdateTexture(g_pSDL3Texture, NULL, pFrameBufferPixels, pitch)`. Текстура настроена на `SDL_SCALEMODE_NEAREST` для идеальной резкости пиксель-арта на 4K/1440p.
    - Очищает рендерер: `SDL_RenderClear(g_pSDL3Renderer)`.
    - Рендерит Backdrop: `SDL_RenderTexture(renderer, g_pSDL3BackdropTexture, NULL, NULL)`.
    - Рендерит игровой холст: `SDL_RenderTexture(renderer, g_pSDL3Texture, NULL, &dstFRect)`.
@@ -295,10 +295,11 @@ SDL_Window* g_pSDL3BridgeWindow = SDL_CreateWindow(
 
 1. **Субклассинг:** Оконная процедура SDL3 перехватывается функцией `SDL3BridgeSubclassProc`.
 2. **Перехват мыши:**
-   - Сообщения `WM_MOUSEMOVE`, `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_RBUTTONDOWN`, `WM_RBUTTONUP`.
+   - Сообщения `WM_MOUSEMOVE`, `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_RBUTTONDOWN`, `WM_RBUTTONUP`, `WM_MOUSEWHEEL`.
    - Конвертация координат:
      `SDL3BridgeClientToGame(&MousePos)` пересчитывает физические пиксели окна (например, на мониторе 3440x1440) в логические координаты игры (например, 1366x768).
-   - События складываются в очередь SGP: `QueueEvent(LEFT_BUTTON_DOWN, 0, uiParam)`.
+   - События складываются в очередь SGP: `QueueEvent(LEFT_BUTTON_DOWN, 0, uiParam)`. Координаты извлекаются через макросы `GETXPOS` и `GETYPOS` из `uiParam`.
+   - Потеря фокуса: при `WM_KILLFOCUS` или `WM_ACTIVATEAPP(FALSE)` вызывается `ResetMouseInputStates()` и `ClipCursor(NULL)`, предотвращая залипание кнопок и таймеров автоповтора.
 3. **Клавиатура:**
    - Сообщения `WM_KEYDOWN`, `WM_KEYUP`, `WM_CHAR`.
    - Трансляция виртуальных клавиш через `gsKeyTranslationTable` -> вызов `KeyDown(wParam, lParam)`.
@@ -330,6 +331,7 @@ SDL_Window* g_pSDL3BridgeWindow = SDL_CreateWindow(
 ## 9. Игровые часы, таймеры и сжатие времени (Game Clock)
 
 - **Базовый таймер реального времени:** `GetJA2Clock()` возвращает миллисекунды от старта игры (источник — `TimeMS()` на базе `std::chrono`).
+- **Прецизионный таймер Windows:** `timeBeginPeriod(1)` в `InitializeClockManager()` задаёт системное квантование 1 мс, исключая статтеры и лаги планировщика ОС (`Sleep(1)` спит ровно 1мс вместо 15.6мс).
 - **Игровые часы (`guiGameClock`):** текущее виртуальное время в секундах от начала кампании.
 - **Уровни сжатия времени (`giTimeCompressMode`):**
   - `TIME_COMPRESS_X0` (0) — пауза.
