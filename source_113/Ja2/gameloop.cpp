@@ -298,9 +298,9 @@ void GameLoop(void)
 	{
 		// HOOK INTO MOUSE HOOKS
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,String("GameLoop: mouse event %d", InputEvent.usEvent ));
-		UINT16 evX = (UINT16)(InputEvent.usParam & 0xFFFF);
-		UINT16 evY = (UINT16)((InputEvent.usParam >> 16) & 0xFFFF);
-		if (evX == 0 && evY == 0 && (InputEvent.usParam == 0))
+		UINT16 evX = (UINT16)GETXPOS(&InputEvent);
+		UINT16 evY = (UINT16)GETYPOS(&InputEvent);
+		if (evX == 0 && evY == 0 && (InputEvent.uiParam == 0))
 		{
 			evX = (UINT16)MousePos.x;
 			evY = (UINT16)MousePos.y;
