@@ -508,6 +508,20 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   В `TileEngine/renderworld.cpp:RenderTiles` строка лога `[ENEMY-PREP] RenderWorld: SKIPPING enemy id=...` переведена с уровня 0 на уровень 2 (`DBGC(2, ...)`). В боевом режиме она писала на диск до 50 000 строк `fprintf/fflush` за 4 минуты сессии (6.8 МБ), создавая искусственный лаг ввода-вывода внутри рендер-петли мира. Тактический рендер теперь свободен от дискового I/O.
   Коммит `cdbdfc61e`.
 
+- [ФИКС М2.36: УСТРАНЕН БАГ «ВРАГИ ХОДЯТ ПО ИНТЕРФЕЙСУ» И КЛИППИНГ VIEWPORT (2026-09-25)]
+  Пользователь предоставил скриншот: в тактическом бою вражеские солдаты (Lieutenant Charlie Jackson и др.) рендерились поверх нижней панели интерфейса (прямо на слотах наёмников).
+  **ROOT CAUSE:**
+  1. В коммите `e1282b643` другая модель переопределила `gsVIEWPORT_WINDOW_END_Y = SCREEN_HEIGHT;` в `Tactical/Interface.cpp:InitializeCurrentPanel()` в попытке заставить карту рендериться на всю высоту экрана.
+  2. Из-за этого нижняя граница отсечения мира `gClippingRect.iBottom = __min(gsVIEWPORT_WINDOW_END_Y, sBottom)` расширилась до самого низа окна (`SCREEN_HEIGHT`), убрав барьер отсечения на уровне интерфейса (`INTERFACE_START_Y`).
+  3. В `RenderDynamicWorld()` панель интерфейса рисуется на шаге 2, а динамические солдаты (`TILES_DYNAMIC_MERCS`) — на шаге 4! Без отсечения по `INTERFACE_START_Y` спрайты бойцов рисовались прямо поверх панели.
+  4. Одновременно в `ScrollWorld()` проверка нижнего края экрана `gusMouseYPos >= SCREEN_HEIGHT - sEdgeMargin` не срабатывала у панели, потому что панель находится на 120 пикселей выше (`INTERFACE_START_Y`), из-за чего та модель и сломала `gsVIEWPORT_WINDOW_END_Y`.
+  **ФИКС:**
+  1. В `Tactical/Interface.cpp:InitializeCurrentPanel()` возвращено каноническое ограничение вьюпорта `gsVIEWPORT_WINDOW_END_Y = INTERFACE_START_Y` (для `TEAM_PANEL`) и `INV_INTERFACE_START_Y` (для `SM_PANEL`).
+  2. В `TileEngine/renderworld.cpp:InitializeViewPort()` нижняя граница отсечения установлена в `INTERFACE_START_Y`.
+  3. В `TileEngine/renderworld.cpp:ScrollWorld()` проверка мышиного скролла вниз исправлена на `gusMouseYPos >= gsVIEWPORT_WINDOW_END_Y - sEdgeMargin`.
+  Все спрайты солдат, анимаций и выстрелов теперь строго отсекаются у верхнего среза интерфейсной панели, а мышиный скролл вниз срабатывает мгновенно у границы вьюпорта!
+  Коммит `e80495f4d`.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
 1. **Колёсико (MOUSE_WHEEL)** — **РЕШЕНО (ранее):** `WM_MOUSEWHEEL` в субклассе собирает шаги через `SDL3BridgeGetWheelDelta`, `input.cpp:1277` шлёт `MOUSE_WHEEL_UP/DOWN`, `MSYS_WheelState` отрабатывает для ховер-региона.

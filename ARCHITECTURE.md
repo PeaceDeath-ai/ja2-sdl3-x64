@@ -293,6 +293,11 @@ SDL_Window* g_pSDL3BridgeWindow = SDL_CreateWindow(
 - **SSE2 Color-Key Blitter (`Blt16BPPTo16BPPTrans`):** Полностью векторизован на инструкциях SSE2 (`_mm_loadu_si128`, `_mm_cmpeq_epi16`, `_mm_and_si128`, `_mm_andnot_si128`, `_mm_or_si128`, `_mm_storeu_si128`). Обрабатывает 8 пикселей (16 байт) за одну итерацию без условных переходов, исключая промахи предсказателя ветвлений.
 - **Fixed-Point DDA Stretcher (`Blt16BPPTo16BPPStretch`):** Растяжение поверхностей переведено на целочисленный 16.16 DDA-аккумулятор. Внутренний цикл полностью избавлен от 64-битных делений (`/`), что даёт прирост скорости масштабирования до 10-20 раз.
 
+### 5. Клиппинг вьюпорта и изоляция тактического интерфейса:
+- Нижняя граница мира `gsVIEWPORT_WINDOW_END_Y` строго зафиксирована на `INTERFACE_START_Y` (`SCREEN_HEIGHT - INTERFACE_HEIGHT`) для панели отряда и `INV_INTERFACE_START_Y` для инвентаря.
+- `gClippingRect.iBottom = gsVIEWPORT_WINDOW_END_Y` отсекает любые спрайты бойцов, взрывов и анимаций у верхнего среза панели, исключая наложение мира на панель управления.
+- Мышиный скролл вниз триггерится по `gusMouseYPos >= gsVIEWPORT_WINDOW_END_Y - sEdgeMargin`.
+
 ---
 
 ## 7. Подсистема ввода (Input Pipeline)
