@@ -467,6 +467,17 @@ DBGC_SNAPSHOT("rev=NNN");                    // метка версии/пози
   **ФИКС:** В `sgp/timer.cpp` в `InitializeClockManager()` добавлен `timeBeginPeriod(1)`, а в `ShutdownClockManager()` — `timeEndPeriod(1)`. Это задаёт глобальную точность системного таймера 1 мс, устраняет задержки планировщика и даёт ультра-плавный фреймрейт.
   Коммит `37599b388`.
 
+- [ФИКС М2.28: РАЗБЛОКИРОВКА СКРОЛЛА КАМЕРЫ И ГРАНИЦЫ VIEWPORT ПРИ ВХОДЕ В СЕКТОР (2026-09-25)]
+  Пользователь указал на многолетний баг: при входе в сектор изначально не работали клавиши стрелок и мышиный скролл по краям экрана, пока игрок не потаскает камеру по радару (мини-карте).
+  **ROOT CAUSE:**
+  1. В `TileEngine/renderworld.cpp:3996` внутри `ScrollWorld()` строка сброса флага `gfIgnoreScrollDueToCenterAdjust = FALSE;` была закомментирована. Если при входе в сектор или центрировании на наёмнике (`SetRenderCenter`) флаг выставлялся в `TRUE`, а буфер кадра не помечался грязным на том же такте, флаг залипал навсегда и блокировал `ScrollWorld()` в самом начале.
+  2. Начальная позиция камеры (`gsRenderCenterX/Y`) при загрузке карты или входе наёмников могла оказаться на субпиксельной границе мира (`!fScrollGood`). При штатном скролле `ApplyScrolling` вызывается с `fForceAdjust = FALSE`, поэтому отбрасывала попытки сдвига во всех направлениях. А перемещение по радару дёргало `ApplyScrolling` с `fForceAdjust = TRUE`, принудительно затягивая камеру в допустимые границы (`CorrectRenderCenter`).
+  **ФИКС:**
+  1. В `renderworld.cpp:3996` раскомментирован сброс `gfIgnoreScrollDueToCenterAdjust = FALSE;` — блокировка действует ровно один кадр, как и задумывалось архитектором.
+  2. В `Ja2/gamescreen.cpp:EnterTacticalScreen()` при входе на тактический экран принудительно сбрасываются все флаги блокировки скролла (`gfIgnoreScrolling = FALSE`, `gfIgnoreScrollDueToCenterAdjust = FALSE`, `gfScrollPending = FALSE`, `gfScrollInertia = FALSE`, `sSlideTarget = NOWHERE`), и выполняется `ApplyScrolling(gsRenderCenterX, gsRenderCenterY, TRUE, FALSE)` с авто-привязкой к границам сектора.
+  Стрелки клавиатуры и зоны краёв экрана теперь оживают мгновенно при первом же появлении сектора!
+  Коммит `ef8f025ca`.
+
 ## 7a. АНАЛИЗ: потенциальные проблемы текущего состояния (записано для дальнейшей работы)
 
 1. **Колёсико (MOUSE_WHEEL)** — **РЕШЕНО (ранее):** `WM_MOUSEWHEEL` в субклассе собирает шаги через `SDL3BridgeGetWheelDelta`, `input.cpp:1277` шлёт `MOUSE_WHEEL_UP/DOWN`, `MSYS_WheelState` отрабатывает для ховер-региона.

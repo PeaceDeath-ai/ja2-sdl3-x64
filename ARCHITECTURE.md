@@ -305,6 +305,9 @@ SDL_Window* g_pSDL3BridgeWindow = SDL_CreateWindow(
    - Трансляция виртуальных клавиш через `gsKeyTranslationTable` -> вызов `KeyDown(wParam, lParam)`.
 4. **Обработка в кадре:**
    - В начале `GameLoop()` вызывается `DequeueEvent()`, который передаёт события активному экрану и регионам мыши (`MSYS`).
+5. **Управление камерой (ScrollWorld):**
+   - Стрелки клавиатуры (`UPARROW`/`DNARROW`/`LEFTARROW`/`RIGHTARROW`) и мышиные зоны у краёв экрана (`sEdgeMargin = 16`) опрашиваются в `ScrollWorld()`.
+   - При входе в сектор (`EnterTacticalScreen`) вызывается `ApplyScrolling(gsRenderCenterX, gsRenderCenterY, TRUE, FALSE)` для автоматической калибровки начальной позиции камеры относительно границ сектора, а также сбрасываются все флаги блокировки (`gfIgnoreScrolling`, `gfIgnoreScrollDueToCenterAdjust`, `sSlideTarget`).
 
 ---
 
