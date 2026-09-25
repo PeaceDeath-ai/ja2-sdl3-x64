@@ -878,8 +878,13 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 			if (gfApplicationActive)
 			{
 				CallGameLoop(false);
+				Sleep(1);
 			}
-			Sleep(1);
+			else
+			{
+				// Conserve CPU when game is minimized / inactive in background
+				Sleep(20);
+			}
 		}
 	}
 	catch(sgp::Exception &ex)

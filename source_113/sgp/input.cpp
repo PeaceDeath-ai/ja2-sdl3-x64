@@ -1274,7 +1274,12 @@ void PollMouseAndQueueEvents(void)
 		if (iWheelSteps != 0)
 		{
 			gfSGPInputReceived = TRUE;
-			QueueEvent(iWheelSteps > 0 ? MOUSE_WHEEL_UP : MOUSE_WHEEL_DOWN, 0, uiParam);
+			INT32 nSteps = abs(iWheelSteps);
+			UINT16 evType = (iWheelSteps > 0) ? MOUSE_WHEEL_UP : MOUSE_WHEEL_DOWN;
+			for (INT32 s = 0; s < nSteps; ++s)
+			{
+				QueueEvent(evType, 0, uiParam);
+			}
 			gsMouseWheelDeltaValue = (INT16)iWheelSteps;
 		}
 	}
