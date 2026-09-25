@@ -18,6 +18,7 @@ set(sgpSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/mousesystem.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/PCX.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/PngLoader.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/PostProcessFX.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/Random.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/sgp_logger.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/shading.cpp"

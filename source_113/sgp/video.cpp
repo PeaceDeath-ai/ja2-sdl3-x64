@@ -22,6 +22,9 @@
 
 #include "local.h"
 #include "Text.h"
+#include "PostProcessFX.h"
+#include "message.h"
+#include "Font Control.h"
 
 
 extern int iScreenMode;
@@ -206,6 +209,7 @@ static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
 static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
 static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
 static SDL_Texture    *g_pSDL3BackdropTexture = NULL;
+static BYTE           *g_pSDL3StagingBuffer  = NULL;
 BOOLEAN                gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
 static INT32           g_iSDL3BridgeMonitorW = 0;
@@ -414,6 +418,18 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 		gfApplicationActive = TRUE;
 		break;
 	case WM_KEYDOWN:
+		if (wParam == VK_F11)
+		{
+			int nextPreset = PostProcessFX_CyclePreset();
+			DBGC(0, "[FX] F11 pressed: active color grading is now %d (%S)", nextPreset, PostProcessFX_GetPresetName(nextPreset));
+			ScreenMsg(FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"[GRAPHICS] Color Grading: %s", PostProcessFX_GetPresetName(nextPreset));
+		}
+		if (g_pfGameWindowProc != NULL)
+		{
+			g_pfGameWindowProc(hWindow, Message, wParam, lParam);
+		}
+		gfApplicationActive = TRUE;
+		break;
 	case WM_KEYUP:
 	case WM_SYSKEYDOWN:
 	case WM_SYSKEYUP:
@@ -686,6 +702,12 @@ static BOOLEAN SDL3BridgeInit(void)
 	}
 	SDL_SetTextureScaleMode(g_pSDL3BridgeTexture, SDL_SCALEMODE_NEAREST);
 
+	if (g_pSDL3StagingBuffer == NULL && SCREEN_WIDTH > 0 && SCREEN_HEIGHT > 0)
+	{
+		g_pSDL3StagingBuffer = (BYTE*)calloc(1, (size_t)SCREEN_WIDTH * SCREEN_HEIGHT * 2);
+	}
+	PostProcessFX_Init();
+
 	gfSDL3BridgeActive = TRUE;
 	DBGC(0, "[SDL] bridge init ok: window=%p renderer=%s(%s) texture=%p fmt=0x%x (%dx%d)",
 		(void*)g_pSDL3BridgeWindow, SDL_GetRendererName(g_pSDL3BridgeRenderer),
@@ -713,7 +735,17 @@ static void SDL3BridgePresent(void)
 	if (pSurface == NULL)
 		return;
 
-	SDL_UpdateTexture(g_pSDL3BridgeTexture, NULL, pSurface, (INT32)uiPitch);
+	BYTE *pUploadSource = pSurface;
+	if (PostProcessFX_GetPreset() != COLOR_GRADE_OFF && g_pSDL3StagingBuffer != NULL)
+	{
+		PostProcessFX_ProcessFrame(
+			(UINT16*)g_pSDL3StagingBuffer, (UINT32)SCREEN_WIDTH * 2,
+			(const UINT16*)pSurface, uiPitch,
+			SCREEN_WIDTH, SCREEN_HEIGHT);
+		pUploadSource = g_pSDL3StagingBuffer;
+	}
+
+	SDL_UpdateTexture(g_pSDL3BridgeTexture, NULL, pUploadSource, (INT32)uiPitch);
 	if (fLockedFrame)
 		UnlockFrameBuffer();
 	else
@@ -787,6 +819,7 @@ static void SDL3BridgeShutdown(void)
 	if (g_pSDL3BridgeBackdrop != NULL) { SDL_DestroyTexture(g_pSDL3BridgeBackdrop); g_pSDL3BridgeBackdrop = NULL; }
 	if (g_pSDL3BridgeBackdropBlt != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
 	if (g_pSDL3BridgeBackdropSrf != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
+	if (g_pSDL3StagingBuffer != NULL) { free(g_pSDL3StagingBuffer); g_pSDL3StagingBuffer = NULL; }
 	if (g_pSDL3BridgeRenderer != NULL) { SDL_DestroyRenderer(g_pSDL3BridgeRenderer); g_pSDL3BridgeRenderer = NULL; }
 	if (g_pSDL3BridgeWindow  != NULL)  { SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
 	// Drop the transparent class cursor before destroying the cursor handle it references.
