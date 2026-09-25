@@ -2009,7 +2009,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								if (pSoldier->bLastRenderVisibleValue == -1 && !(gTacticalStatus.uiFlags&SHOW_ALL_MERCS))
 								{
 									if (pSoldier->bTeam == ENEMY_TEAM)
-										DBGC(0, "[ENEMY-PREP] RenderWorld: SKIPPING enemy id=%d (lastRenderVisible=-1, visible=%d, active=%d, gridno=%d)",
+										DBGC(2, "[ENEMY-PREP] RenderWorld: SKIPPING enemy id=%d (lastRenderVisible=-1, visible=%d, active=%d, gridno=%d)",
 											(int)pSoldier->ubID, (int)pSoldier->bVisible, (int)pSoldier->bActive, (int)pSoldier->sGridNo);
 									pNode = pNode->pNext;
 									continue;
