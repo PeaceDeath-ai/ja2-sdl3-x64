@@ -4,6 +4,7 @@
 #include "gameloop.h"
 #include <Overhead Types.h>
 #include <Soldier Control.h>
+#include "Isometric Utils.h"
 #include "renderworld.h"
 #include "Font.h"
 #include "screenids.h"
@@ -336,6 +337,16 @@ void EnterTacticalScreen( )
 
 	// ATE: Enable messages again...
 	EnableScrollMessages( );
+
+	// Reset all scrolling blocks on sector entry so camera movement works immediately
+	gfIgnoreScrolling = FALSE;
+	gfIgnoreScrollDueToCenterAdjust = FALSE;
+	gfScrollPending = FALSE;
+	gfScrollInertia = FALSE;
+	gTacticalStatus.sSlideTarget = NOWHERE;
+
+	// Clamp render center to valid world boundaries on sector entry
+	ApplyScrolling( gsRenderCenterX, gsRenderCenterY, TRUE, FALSE );
 
 	DebugMsg(TOPIC_JA2,DBG_LEVEL_3,String("EnterTacticalScreen: done"));	
 }

@@ -3993,7 +3993,7 @@ void ScrollWorld( )
 
 	if ( gfIgnoreScrollDueToCenterAdjust )
 	{
-		//	gfIgnoreScrollDueToCenterAdjust = FALSE;
+		gfIgnoreScrollDueToCenterAdjust = FALSE;
 		return;
 	}
 
