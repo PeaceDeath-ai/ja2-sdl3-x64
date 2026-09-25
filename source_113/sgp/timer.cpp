@@ -1,5 +1,6 @@
 	#include "types.h"
 	#include <windows.h>
+	#include <timeapi.h>
 		#include "video.h"
 	#include "timer.h"
 
@@ -25,6 +26,7 @@ void CALLBACK Clock( HWND hWindow, UINT uMessage, UINT idEvent, DWORD dwTime )
 
 BOOLEAN InitializeClockManager(void)
 {
+	timeBeginPeriod(1);
 
 	// Register the start time (use WIN95 API call)
 	guiCurrentTime = guiStartupTime = GetTickCount();
@@ -39,6 +41,7 @@ void	ShutdownClockManager(void)
 
 	// Make sure we kill the timer
 	KillTimer(ghWindow, MAIN_TIMER_ID);
+	timeEndPeriod(1);
 
 }
 
