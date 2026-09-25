@@ -75,7 +75,7 @@ static InitAlphaTimesValueCache s_InitAlphaCache;
 // 2x1 checker-mask helper. A pixel at x==(dest byte offset/2) is drawn when:
 //   (uiLineFlag & 1) == (x & 1)          -- row parity
 // Dest is a byte pointer into a 16bpp buffer, so pixel parity is ((addr >> 1) & 1).
-static UINT32 vobParityOK(UINT32 uiLineFlag, const UINT8 *pDest)
+static inline UINT32 vobParityOK(UINT32 uiLineFlag, const UINT8 *pDest)
 {
 	UINT32 u = ( (UINT32)( ( (size_t)pDest ) >> 1 ) ) & 1u;
 	return ( ( uiLineFlag ^ u ) == 0u );
@@ -83,7 +83,7 @@ static UINT32 vobParityOK(UINT32 uiLineFlag, const UINT8 *pDest)
 
 // Blit ONE pixel (8bpp: palette lookup; 16bpp: direct word), honoring the flag set.
 // Advances all four pointers; the caller owns line/run bookkeeping.
-static void vobBlitPixel(
+static inline void vobBlitPixel(
 	UINT8 *&pSrc, UINT8 *&pDest, UINT8 *&pZ, UINT8 *&pAlpha,
 	const UINT16 *pPal, UINT32 uiLineFlag, UINT16 usZValue, UINT16 usColor,
 	UINT32 uFlags, INT32 iBPP)
