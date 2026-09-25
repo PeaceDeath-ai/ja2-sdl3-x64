@@ -11,6 +11,7 @@
 
 #include <map>
 #include <algorithm>
+#include <immintrin.h>
 std::map<UINT32,ClipRectangle> g_SurfaceRectangle;
 
 static UINT8 g_AlphaTimesValueCache[256][256];
@@ -1849,36 +1850,43 @@ UINT16 *pSrcPtr, *pDestPtr;
 **********************************************************************************************/
 BOOLEAN Blt16BPPTo16BPPTrans(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pSrc, UINT32 uiSrcPitch, INT32 iDestXPos, INT32 iDestYPos, INT32 iSrcXPos, INT32 iSrcYPos, UINT32 uiWidth, UINT32 uiHeight, UINT16 usTrans)
 {
-	UINT16 *pSrcPtr, *pDestPtr;
-	UINT32 uiLineSkipDest, uiLineSkipSrc;
-
 	if (uiWidth == 0 || uiHeight == 0)
 	{
 		return TRUE;
 	}
 
-	Assert(pDest!=NULL);
-	Assert(pSrc!=NULL);
+	Assert(pDest != NULL);
+	Assert(pSrc != NULL);
 
-	pSrcPtr			= (UINT16*)((UINT8 *)pSrc+(iSrcYPos*uiSrcPitch)+(iSrcXPos*2));
-	pDestPtr		= (UINT16*)((UINT8 *)pDest+(iDestYPos*uiDestPitch)+(iDestXPos*2));
-	uiLineSkipDest	= uiDestPitch - (uiWidth*2);
-	uiLineSkipSrc	= uiSrcPitch - (uiWidth*2);
-	do
+	UINT16 *pSrcRow  = (UINT16*)((UINT8 *)pSrc  + ((size_t)iSrcYPos  * uiSrcPitch)  + ((size_t)iSrcXPos  * 2));
+	UINT16 *pDestRow = (UINT16*)((UINT8 *)pDest + ((size_t)iDestYPos * uiDestPitch) + ((size_t)iDestXPos * 2));
+
+	const __m128i keyVec = _mm_set1_epi16((short)usTrans);
+
+	for (UINT32 y = 0; y < uiHeight; ++y)
 	{
-		UINT32 w = uiWidth;
-		do
+		UINT32 x = 0;
+		// 8 pixels (16 bytes) per SSE2 vector — branchless masking
+		for (; x + 8 <= uiWidth; x += 8)
 		{
-			if (*pSrcPtr != usTrans) *pDestPtr = *pSrcPtr;
-			pSrcPtr++;
-			pDestPtr++;
+			__m128i src = _mm_loadu_si128((const __m128i*)(pSrcRow + x));
+			__m128i dst = _mm_loadu_si128((const __m128i*)(pDestRow + x));
+			__m128i mask = _mm_cmpeq_epi16(src, keyVec);
+			// where mask is 0xFFFF (transparent), keep dst; where 0x0000, take src
+			__m128i res = _mm_or_si128(_mm_and_si128(mask, dst), _mm_andnot_si128(mask, src));
+			_mm_storeu_si128((__m128i*)(pDestRow + x), res);
 		}
-		while (--w != 0);
-		pSrcPtr  = (UINT16*)((UINT8*)pSrcPtr  + uiLineSkipSrc);
-		pDestPtr = (UINT16*)((UINT8*)pDestPtr + uiLineSkipDest);
+		// Remainder scalar loop
+		for (; x < uiWidth; ++x)
+		{
+			if (pSrcRow[x] != usTrans)
+				pDestRow[x] = pSrcRow[x];
+		}
+
+		pSrcRow  = (UINT16*)((UINT8*)pSrcRow  + uiSrcPitch);
+		pDestRow = (UINT16*)((UINT8*)pDestRow + uiDestPitch);
 	}
-	while (--uiHeight != 0);
-	return(TRUE);
+	return TRUE;
 }
 
 /**********************************************************************************************
