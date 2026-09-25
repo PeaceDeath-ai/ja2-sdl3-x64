@@ -290,6 +290,8 @@ static void SmkStartAudio(SMKFLIC &flic, const CHAR8 *filename)
 {
 	SOUNDPARMS params;
 	memset(&params, 0xff, sizeof(params));	// 0xffffffff in every field means "use the default"
+	params.EOSCallback = NULL;
+	params.pCallbackData = NULL;
 	params.uiLoop = 1;
 
 	for (UINT32 track = 0; track < NUM_AUDIO_TRACKS; ++track)
