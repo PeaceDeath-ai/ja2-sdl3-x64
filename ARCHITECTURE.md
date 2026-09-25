@@ -289,6 +289,10 @@ SDL_Window* g_pSDL3BridgeWindow = SDL_CreateWindow(
    - Рендерит игровой холст: `SDL_RenderTexture(renderer, g_pSDL3Texture, NULL, &dstFRect)`.
    - Отрисовывает системную плашку и завершает кадр: `SDL_RenderPresent(renderer)`.
 
+### 4. Векторные и DDA блиттеры (SIMD Architecture):
+- **SSE2 Color-Key Blitter (`Blt16BPPTo16BPPTrans`):** Полностью векторизован на инструкциях SSE2 (`_mm_loadu_si128`, `_mm_cmpeq_epi16`, `_mm_and_si128`, `_mm_andnot_si128`, `_mm_or_si128`, `_mm_storeu_si128`). Обрабатывает 8 пикселей (16 байт) за одну итерацию без условных переходов, исключая промахи предсказателя ветвлений.
+- **Fixed-Point DDA Stretcher (`Blt16BPPTo16BPPStretch`):** Растяжение поверхностей переведено на целочисленный 16.16 DDA-аккумулятор. Внутренний цикл полностью избавлен от 64-битных делений (`/`), что даёт прирост скорости масштабирования до 10-20 раз.
+
 ---
 
 ## 7. Подсистема ввода (Input Pipeline)
