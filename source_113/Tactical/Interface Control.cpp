@@ -41,6 +41,7 @@
 	#include "Civ Quotes.h"
 	#include "GameSettings.h"
 	#include "Explosion Control.h"		// added by Flugente
+	#include "TacticalHUDWings.h"
 
 #include "Text.h"
 
@@ -151,6 +152,8 @@ void RenderTacticalInterface( )
 			break;
 	}
 
+	RenderTacticalHUDWings( fInterfacePanelDirty );
+
 	// Handle faces
 	if( !(guiTacticalInterfaceFlags & INTERFACE_SHOPKEEP_INTERFACE ) )
 		HandleAutoFaces( );
@@ -195,6 +198,8 @@ void RenderTacticalInterfaceWhileScrolling( )
 			RenderTEAMPanel( fInterfacePanelDirty );
 			break;
 	}
+
+	RenderTacticalHUDWings( fInterfacePanelDirty );
 
 	// Handle faces
 	HandleAutoFaces( );
