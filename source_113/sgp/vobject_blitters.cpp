@@ -1948,21 +1948,28 @@ BOOLEAN Blt16BPPTo16BPPStretch(UINT16 *pDest, UINT32 uiDestPitch, UINT16 *pSrc, 
 		return TRUE;
 	}
 
+	const UINT32 xStep = (UINT32)(((UINT64)uiSrcWidth << 16) / uiDestWidth);
+	const UINT32 yStep = (UINT32)(((UINT64)uiSrcHeight << 16) / uiDestHeight);
+	UINT32 yAccum = 0;
+
 	for (UINT32 dy = 0; dy < uiDestHeight; ++dy)
 	{
-		const UINT32 sy = (UINT32)iSrcYPos + (UINT32)(((UINT64)dy * uiSrcHeight) / uiDestHeight);
-		UINT8 *pSrcRow  = (UINT8*)pSrc  + (SIZE_T)sy * uiSrcPitch;
-		UINT8 *pDestRow = (UINT8*)pDest + (SIZE_T)((UINT32)iDestYPos + dy) * uiDestPitch;
+		const UINT32 sy = (UINT32)iSrcYPos + (yAccum >> 16);
+		yAccum += yStep;
 
+		const UINT16 *pSrcRow = (const UINT16*)((const UINT8*)pSrc + (size_t)sy * uiSrcPitch);
+		UINT16 *pDestRow = (UINT16*)((UINT8*)pDest + (size_t)((UINT32)iDestYPos + dy) * uiDestPitch + (size_t)iDestXPos * 2);
+
+		UINT32 xAccum = 0;
 		for (UINT32 dx = 0; dx < uiDestWidth; ++dx)
 		{
-			const UINT32 sx = (UINT32)iSrcXPos + (UINT32)(((UINT64)dx * uiSrcWidth) / uiDestWidth);
-			UINT16 *pSrcPtr  = (UINT16*)(pSrcRow  + (SIZE_T)sx * 2);
-			UINT16 *pDestPtr = (UINT16*)(pDestRow + (SIZE_T)((UINT32)iDestXPos + dx) * 2);
+			const UINT32 sx = (UINT32)iSrcXPos + (xAccum >> 16);
+			xAccum += xStep;
 
-			if (*pSrcPtr != usTrans)
+			const UINT16 color = pSrcRow[sx];
+			if (color != usTrans)
 			{
-				*pDestPtr = *pSrcPtr;
+				pDestRow[dx] = color;
 			}
 		}
 	}
