@@ -206,7 +206,6 @@ static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
 static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
 static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
 static SDL_Texture    *g_pSDL3BackdropTexture = NULL;
-static SDL_Texture    *g_pSDL3BridgeCursorTex = NULL;
 BOOLEAN                gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
 static INT32           g_iSDL3BridgeMonitorW = 0;
@@ -392,15 +391,35 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 		SetFocus(hWindow);
 		gfApplicationActive = TRUE;
 		break;
+	case WM_KILLFOCUS:
+		ResetMouseInputStates();
+		ClipCursor(NULL);
+		if (g_pfGameWindowProc != NULL)
+		{
+			g_pfGameWindowProc(hWindow, Message, wParam, lParam);
+		}
+		break;
+	case WM_ACTIVATEAPP:
+		if (wParam == FALSE)
+		{
+			ResetMouseInputStates();
+			ClipCursor(NULL);
+		}
+		if (g_pfGameWindowProc != NULL)
+		{
+			g_pfGameWindowProc(hWindow, Message, wParam, lParam);
+		}
+		// In bridge mode, SDL3 manages the window and device, so surfaces never get lost.
+		// Ensure the game clock and main loop stay active.
+		gfApplicationActive = TRUE;
+		break;
 	case WM_KEYDOWN:
 	case WM_KEYUP:
 	case WM_SYSKEYDOWN:
 	case WM_SYSKEYUP:
 	case WM_CHAR:
 	case WM_TIMER:
-	case WM_ACTIVATEAPP:
 	case WM_SETFOCUS:
-	case WM_KILLFOCUS:
 	case WM_ACTIVATE:
 		if (g_pfGameWindowProc != NULL)
 		{
@@ -665,6 +684,7 @@ static BOOLEAN SDL3BridgeInit(void)
 		SDL_Quit();
 		return FALSE;
 	}
+	SDL_SetTextureScaleMode(g_pSDL3BridgeTexture, SDL_SCALEMODE_NEAREST);
 
 	gfSDL3BridgeActive = TRUE;
 	DBGC(0, "[SDL] bridge init ok: window=%p renderer=%s(%s) texture=%p fmt=0x%x (%dx%d)",

@@ -1142,6 +1142,22 @@ void GetMousePos(SGPPoint *Point)
 	return;
 }
 
+void ResetMouseInputStates(void)
+{
+	gfLeftButtonState = FALSE;
+	gfRightButtonState = FALSE;
+	gfMiddleButtonState = FALSE;
+	gfX1ButtonState = FALSE;
+	gfX2ButtonState = FALSE;
+	guiLeftButtonRepeatTimer = 0;
+	guiRightButtonRepeatTimer = 0;
+	guiMiddleButtonRepeatTimer = 0;
+	guiX1ButtonRepeatTimer = 0;
+	guiX2ButtonRepeatTimer = 0;
+	guiSingleClickTimer = 0;
+	gfRecordedLeftButtonUp = FALSE;
+}
+
 // The thread-specific WH_MOUSE hook does not fire while the SDL bridge window is active
 // (see the [IN] hook probe), so drive the game mouse entirely from real system state every
 // frame: position -> gusMouseXPos/YPos and button transitions -> the same InputAtoms the
@@ -1166,9 +1182,7 @@ void PollMouseAndQueueEvents(void)
 	{
 		// Game is not the active window and cursor is outside: release cursor and reset held buttons
 		if (s_bMouseBound) { ClipCursor(NULL); s_bMouseBound = FALSE; }
-		gfLeftButtonState = FALSE;
-		gfRightButtonState = FALSE;
-		gfMiddleButtonState = FALSE;
+		ResetMouseInputStates();
 		return;
 	}
 
