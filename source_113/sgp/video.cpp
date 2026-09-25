@@ -418,11 +418,12 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 		gfApplicationActive = TRUE;
 		break;
 	case WM_KEYDOWN:
-		if (wParam == VK_F11)
+		if (wParam == VK_F11 && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
 		{
 			int nextPreset = PostProcessFX_CyclePreset();
-			DBGC(0, "[FX] F11 pressed: active color grading is now %d (%S)", nextPreset, PostProcessFX_GetPresetName(nextPreset));
+			DBGC(0, "[FX] Ctrl+F11 pressed: active color grading is now %d (%S)", nextPreset, PostProcessFX_GetPresetName(nextPreset));
 			ScreenMsg(FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"[GRAPHICS] Color Grading: %s", PostProcessFX_GetPresetName(nextPreset));
+			return 0; // Consume the event so the game doesn't process it
 		}
 		if (g_pfGameWindowProc != NULL)
 		{
