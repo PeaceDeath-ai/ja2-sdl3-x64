@@ -821,6 +821,7 @@ static void SDL3BridgeShutdown(void)
 	if (g_pSDL3BridgeBackdropBlt != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
 	if (g_pSDL3BridgeBackdropSrf != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
 	if (g_pSDL3StagingBuffer != NULL) { free(g_pSDL3StagingBuffer); g_pSDL3StagingBuffer = NULL; }
+	PostProcessFX_Shutdown();
 	if (g_pSDL3BridgeRenderer != NULL) { SDL_DestroyRenderer(g_pSDL3BridgeRenderer); g_pSDL3BridgeRenderer = NULL; }
 	if (g_pSDL3BridgeWindow  != NULL)  { SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
 	// Drop the transparent class cursor before destroying the cursor handle it references.

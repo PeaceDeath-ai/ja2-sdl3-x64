@@ -9,6 +9,27 @@ static int g_iActivePreset = COLOR_GRADE_VIBRANT; // Default to modern vibrant c
 static UINT16 g_ColorLUT[COLOR_GRADE_MAX][65536];
 static BOOLEAN g_fPostProcessInitialized = FALSE;
 
+// ---------------------------------------------------------------------------
+// Tactical Vignette: per-preset lens darkening of the screen edges.
+// Applied AFTER color grading as a cinematic lens effect. Vanilla stays clean,
+// gritty military gets the strongest tactical tunnel-vision look.
+// ---------------------------------------------------------------------------
+static const float g_fVignetteStrength[COLOR_GRADE_MAX] =
+{
+	0.00f,  // COLOR_GRADE_OFF        - pure 1999 vanilla, no vignette
+	0.30f,  // COLOR_GRADE_VIBRANT    - subtle cinematic depth
+	0.48f,  // COLOR_GRADE_GRITTY     - strong tactical tunnel vision
+	0.42f,  // COLOR_GRADE_TWILIGHT   - moody night ops falloff
+	0.26f,  // COLOR_GRADE_WARM_RETRO - gentle golden-hour glow
+};
+
+// Per-pixel vignette factor map (0..255, 255 = no darkening), rebuilt on
+// resolution or preset change. UINT8 keeps it compact (~5MB @ 3440x1440).
+static UINT8  *g_pVignetteMap = NULL;
+static INT32   g_iVignetteW = 0;
+static INT32   g_iVignetteH = 0;
+static INT32   g_iVignettePreset = -1;
+
 // Helper: clamp float to [0.0, 1.0]
 static inline float Clamp01(float v)
 {
@@ -21,6 +42,53 @@ static inline float SCurve(float x, float strength)
 	// Hermite smoothstep blend
 	float smooth = x * x * (3.0f - 2.0f * x);
 	return x + strength * (smooth - x);
+}
+
+// Radial vignette falloff: 1.0 in the center, smoothly down to (1-strength)
+// at the corners. dx/dy are normalized to [-0.5, 0.5].
+static inline float VignetteFactor(float dx, float dy, float strength)
+{
+	float dist = sqrtf(dx * dx + dy * dy) * 2.0f; // 0 center .. ~1.41 corner
+	float t = (dist - 0.45f) / (1.30f - 0.45f);   // falloff band
+	t = Clamp01(t);
+	float s = t * t * (3.0f - 2.0f * t);          // smoothstep
+	return 1.0f - strength * s;
+}
+
+static void PostProcessFX_BuildVignetteMap(INT32 iWidth, INT32 iHeight)
+{
+	if (g_pVignetteMap != NULL)
+	{
+		free(g_pVignetteMap);
+		g_pVignetteMap = NULL;
+	}
+
+	if (iWidth <= 0 || iHeight <= 0)
+		return;
+
+	const float fStrength = g_fVignetteStrength[g_iActivePreset];
+	const float invW = 1.0f / (float)iWidth;
+	const float invH = 1.0f / (float)iHeight;
+
+	g_pVignetteMap = (UINT8*)malloc((size_t)iWidth * iHeight);
+	if (g_pVignetteMap == NULL)
+		return;
+
+	for (INT32 y = 0; y < iHeight; ++y)
+	{
+		const float dy = ((float)y + 0.5f) * invH - 0.5f;
+		UINT8 *pRow = g_pVignetteMap + (size_t)y * iWidth;
+		for (INT32 x = 0; x < iWidth; ++x)
+		{
+			const float dx = ((float)x + 0.5f) * invW - 0.5f;
+			pRow[x] = (UINT8)(255.0f * VignetteFactor(dx, dy, fStrength) + 0.5f);
+		}
+	}
+
+	g_iVignetteW = iWidth;
+	g_iVignetteH = iHeight;
+	g_iVignettePreset = g_iActivePreset;
+	DBGC(0, "[FX] Tactical vignette map rebuilt: %dx%d strength=%.2f", iWidth, iHeight, fStrength);
 }
 
 void PostProcessFX_Init( void )
@@ -147,6 +215,19 @@ void PostProcessFX_Init( void )
 	DBGC(0, "[FX] PostProcessFX initialized: 5 presets precomputed (64K LUTs)");
 }
 
+void PostProcessFX_Shutdown( void )
+{
+	if (g_pVignetteMap != NULL)
+	{
+		free(g_pVignetteMap);
+		g_pVignetteMap = NULL;
+	}
+	g_iVignetteW = 0;
+	g_iVignetteH = 0;
+	g_iVignettePreset = -1;
+	DBGC(0, "[FX] PostProcessFX shutdown: vignette tables released");
+}
+
 void PostProcessFX_SetPreset( int iPreset )
 {
 	if ( iPreset >= 0 && iPreset < COLOR_GRADE_MAX )
@@ -196,27 +277,77 @@ void PostProcessFX_ProcessFrame(
 	const size_t srcPitchWords  = uiSrcPitchBytes / sizeof(UINT16);
 	const size_t destPitchWords = uiDestPitchBytes / sizeof(UINT16);
 
+	// Fast path: preset without vignette -> pure 8x unrolled LUT pass
+	if ( g_fVignetteStrength[g_iActivePreset] <= 0.001f )
+	{
+		for ( INT32 y = 0; y < iHeight; ++y )
+		{
+			const UINT16 *pSrcRow = pSrc + y * srcPitchWords;
+			UINT16 *pDestRow = pDest + y * destPitchWords;
+
+			INT32 x = 0;
+			for ( ; x + 8 <= iWidth; x += 8 )
+			{
+				pDestRow[x + 0] = pLUT[pSrcRow[x + 0]];
+				pDestRow[x + 1] = pLUT[pSrcRow[x + 1]];
+				pDestRow[x + 2] = pLUT[pSrcRow[x + 2]];
+				pDestRow[x + 3] = pLUT[pSrcRow[x + 3]];
+				pDestRow[x + 4] = pLUT[pSrcRow[x + 4]];
+				pDestRow[x + 5] = pLUT[pSrcRow[x + 5]];
+				pDestRow[x + 6] = pLUT[pSrcRow[x + 6]];
+				pDestRow[x + 7] = pLUT[pSrcRow[x + 7]];
+			}
+			for ( ; x < iWidth; ++x )
+			{
+				pDestRow[x] = pLUT[pSrcRow[x]];
+			}
+		}
+		return;
+	}
+
+	// Vignette path: rebuild per-pixel factor map on resolution/preset change
+	if ( g_pVignetteMap == NULL ||
+	     g_iVignetteW != iWidth || g_iVignetteH != iHeight ||
+	     g_iVignettePreset != g_iActivePreset )
+	{
+		PostProcessFX_BuildVignetteMap( iWidth, iHeight );
+	}
+
+	if ( g_pVignetteMap == NULL )
+	{
+		// Allocation failed - fall back to pure LUT pass
+		for ( INT32 y = 0; y < iHeight; ++y )
+		{
+			const UINT16 *pSrcRow = pSrc + y * srcPitchWords;
+			UINT16 *pDestRow = pDest + y * destPitchWords;
+			for ( INT32 x = 0; x < iWidth; ++x )
+			{
+				pDestRow[x] = pLUT[pSrcRow[x]];
+			}
+		}
+		return;
+	}
+
 	for ( INT32 y = 0; y < iHeight; ++y )
 	{
 		const UINT16 *pSrcRow = pSrc + y * srcPitchWords;
 		UINT16 *pDestRow = pDest + y * destPitchWords;
+		const UINT8 *pVigRow = g_pVignetteMap + (size_t)y * iWidth;
 
-		INT32 x = 0;
-		// 8x unrolled loop for peak cache & instruction pipeline throughput
-		for ( ; x + 8 <= iWidth; x += 8 )
+		for ( INT32 x = 0; x < iWidth; ++x )
 		{
-			pDestRow[x + 0] = pLUT[pSrcRow[x + 0]];
-			pDestRow[x + 1] = pLUT[pSrcRow[x + 1]];
-			pDestRow[x + 2] = pLUT[pSrcRow[x + 2]];
-			pDestRow[x + 3] = pLUT[pSrcRow[x + 3]];
-			pDestRow[x + 4] = pLUT[pSrcRow[x + 4]];
-			pDestRow[x + 5] = pLUT[pSrcRow[x + 5]];
-			pDestRow[x + 6] = pLUT[pSrcRow[x + 6]];
-			pDestRow[x + 7] = pLUT[pSrcRow[x + 7]];
-		}
-		for ( ; x < iWidth; ++x )
-		{
-			pDestRow[x] = pLUT[pSrcRow[x]];
+			const UINT32 f = pVigRow[x];
+			UINT32 c = pLUT[pSrcRow[x]];
+
+			// Scale RGB565 channels by vignette factor with rounding
+			UINT32 r = (c >> 11) & 0x1F;
+			UINT32 g = (c >> 5)  & 0x3F;
+			UINT32 b = c         & 0x1F;
+			r = (r * f + 127) >> 8;
+			g = (g * f + 127) >> 8;
+			b = (b * f + 127) >> 8;
+
+			pDestRow[x] = (UINT16)((r << 11) | (g << 5) | b);
 		}
 	}
 }

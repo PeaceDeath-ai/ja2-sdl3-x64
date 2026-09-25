@@ -16,6 +16,9 @@ enum ColorGradingPreset
 // Initializes the 64K lookup tables and precomputes color curves
 void PostProcessFX_Init( void );
 
+// Frees per-resolution vignette tables (called on video bridge shutdown)
+void PostProcessFX_Shutdown( void );
+
 // Sets the active color grading preset (0..4)
 void PostProcessFX_SetPreset( int iPreset );
 
