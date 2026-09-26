@@ -223,6 +223,22 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 
 	const SGPPaletteEntry* pal = pPalette ? pPalette : hVObject->pPaletteEntry;
 
+	// Deferred upload batch: one transfer buffer per uploadable subimage, all
+	// uploaded through a SINGLE command buffer + copy pass + submit + wait.
+	struct PendingUpload
+	{
+		SDL_GPUTransferBuffer* pXfer;
+		SDL_GPUTexture*        pTexture;
+		UINT16                 usWidth;
+		UINT16                 usHeight;
+		UINT32                 uiX;
+		UINT32                 uiY;
+	};
+	std::vector<PendingUpload> pending;
+	pending.reserve(hVObject->usNumberOfObjects);
+
+	bool fAllocationFailed = false;
+
 	for (UINT16 i = 0; i < hVObject->usNumberOfObjects; ++i)
 	{
 		SpriteKey key = { uiVObjectID, i };
@@ -257,47 +273,38 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 
 		AtlasPage& page = m_Pages[pageIdx];
 
-		// Upload to GPU Texture region via transfer buffer
+		// Stage pixel data in a transfer buffer; GPU submission is deferred until all subimages are staged.
 		SDL_GPUTransferBufferCreateInfo tbci = {};
 		tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
 		tbci.size = (Uint32)rgba.size();
 
 		SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
-		if (xfer)
+		if (!xfer)
 		{
-			void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, false);
-			if (mapped)
-			{
-				memcpy(mapped, rgba.data(), rgba.size());
-				SDL_UnmapGPUTransferBuffer(m_pDevice, xfer);
-
-				SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(m_pDevice);
-				if (cmd)
-				{
-					SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
-
-					SDL_GPUTextureTransferInfo srcInfo = {};
-					srcInfo.transfer_buffer = xfer;
-					srcInfo.pixels_per_row = pObj->usWidth;
-					srcInfo.rows_per_layer = pObj->usHeight;
-
-					SDL_GPUTextureRegion dstRegion = {};
-					dstRegion.texture = page.pTexture;
-					dstRegion.x = posX;
-					dstRegion.y = posY;
-					dstRegion.w = pObj->usWidth;
-					dstRegion.h = pObj->usHeight;
-					dstRegion.d = 1;
-
-					SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, false);
-					SDL_EndGPUCopyPass(cp);
-					SDL_SubmitGPUCommandBuffer(cmd);
-
-					SDL_WaitForGPUIdle(m_pDevice);
-				}
-			}
-			SDL_ReleaseGPUTransferBuffer(m_pDevice, xfer);
+			DBGC(0, "[Atlas] SDL_CreateGPUTransferBuffer failed for VObj %u subimage %u: %s", uiVObjectID, i, SDL_GetError());
+			fAllocationFailed = true;
+			break;
 		}
+
+		void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, false);
+		if (!mapped)
+		{
+			DBGC(0, "[Atlas] SDL_MapGPUTransferBuffer failed for VObj %u subimage %u: %s", uiVObjectID, i, SDL_GetError());
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, xfer);
+			fAllocationFailed = true;
+			break;
+		}
+		memcpy(mapped, rgba.data(), rgba.size());
+		SDL_UnmapGPUTransferBuffer(m_pDevice, xfer);
+
+		PendingUpload pu = {};
+		pu.pXfer = xfer;
+		pu.pTexture = page.pTexture;
+		pu.usWidth = pObj->usWidth;
+		pu.usHeight = pObj->usHeight;
+		pu.uiX = posX;
+		pu.uiY = posY;
+		pending.push_back(pu);
 
 		AtlasSpriteDesc desc = {};
 		desc.pTexture = page.pTexture;
@@ -312,6 +319,70 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 
 		m_SpriteRegistry[key] = desc;
 	}
+
+	if (fAllocationFailed)
+	{
+		// Release any transfer buffers staged before the failure to avoid leaks.
+		for (auto& pu : pending)
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+		return false;
+	}
+
+	if (pending.empty())
+		return true; // Nothing to upload: do not acquire a command buffer at all.
+
+	SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(m_pDevice);
+	if (!cmd)
+	{
+		DBGC(0, "[Atlas] SDL_AcquireGPUCommandBuffer failed for VObj %u: %s", uiVObjectID, SDL_GetError());
+		for (auto& pu : pending)
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+		return false;
+	}
+
+	SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+	if (!cp)
+	{
+		DBGC(0, "[Atlas] SDL_BeginGPUCopyPass failed for VObj %u: %s", uiVObjectID, SDL_GetError());
+		SDL_SubmitGPUCommandBuffer(cmd); // submit empty pass to release the command buffer
+		for (auto& pu : pending)
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+		return false;
+	}
+
+	for (auto& pu : pending)
+	{
+		SDL_GPUTextureTransferInfo srcInfo = {};
+		srcInfo.transfer_buffer = pu.pXfer;
+		srcInfo.pixels_per_row = pu.usWidth;
+		srcInfo.rows_per_layer = pu.usHeight;
+
+		SDL_GPUTextureRegion dstRegion = {};
+		dstRegion.texture = pu.pTexture;
+		dstRegion.x = pu.uiX;
+		dstRegion.y = pu.uiY;
+		dstRegion.w = pu.usWidth;
+		dstRegion.h = pu.usHeight;
+		dstRegion.d = 1;
+
+		SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, false);
+	}
+
+	SDL_EndGPUCopyPass(cp);
+
+	if (!SDL_SubmitGPUCommandBuffer(cmd))
+	{
+		DBGC(0, "[Atlas] SDL_SubmitGPUCommandBuffer failed for VObj %u: %s", uiVObjectID, SDL_GetError());
+		for (auto& pu : pending)
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+		return false;
+	}
+
+	SDL_WaitForGPUIdle(m_pDevice);
+
+	// Deferred release: all transfer buffers are freed after the single submit+wait.
+	for (auto& pu : pending)
+		SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
 
 	return true;
 }
