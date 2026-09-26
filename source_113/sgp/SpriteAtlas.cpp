@@ -1,4 +1,9 @@
 // SpriteAtlas.cpp — GPU Sprite Atlas System (Phase 2)
+//
+// Phase-2 Limitations (deferred to Phase 3/4):
+// - ubShadeLevel/pShades[] shading is NOT baked into atlas tiles.
+// - ppZStripInfo Z-gradients are NOT captured.
+// - 16bpp objects bypass ETRLE atlas packing.
 #include "SpriteAtlas.h"
 #include "DebugConsole.h"
 #include <cstring>
@@ -70,13 +75,15 @@ bool SpriteAtlasManager::DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex
 
 	outPixels.assign(usWidth * usHeight * 4, 0);
 
-	const UINT8* pSrc = (const UINT8*)hVObject->pPixData + pObj->uiDataOffset;
+	const UINT8* pSrc = static_cast<const UINT8*>(hVObject->pPixData) + pObj->uiDataOffset;
+	const UINT8* pSrcEnd = pSrc + pObj->uiDataLength;
 
 	for (UINT32 y = 0; y < usHeight; ++y)
 	{
 		UINT32 x = 0;
 		while (x < usWidth)
 		{
+			if (pSrc >= pSrcEnd) { y = usHeight; break; }
 			UINT8 ctl = *pSrc++;
 			if (ctl & 0x80)
 			{
@@ -93,7 +100,7 @@ bool SpriteAtlasManager::DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex
 			{
 				// Non-transparent run of pixels
 				UINT32 run = (UINT32)ctl;
-				while (run-- > 0 && x < usWidth)
+				while (run-- > 0 && x < usWidth && pSrc < pSrcEnd)
 				{
 					UINT8 palIdx = *pSrc++;
 					const SGPPaletteEntry& pe = pal[palIdx];
@@ -198,7 +205,17 @@ bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageInd
 
 bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, const SGPPaletteEntry* pPalette)
 {
-	if (!hVObject || !hVObject->pETRLEObject)
+	if (!hVObject)
+		return false;
+
+	if (hVObject->ubBitDepth == 16 && hVObject->p16BPPObject != nullptr && hVObject->usNumberOf16BPPObjects > 0)
+	{
+		/* 16bpp objects are already unpacked RGB565; skip ETRLE atlas packing for now, log via DBGC and return true (they will be handled by a future direct-RGB565 atlas path). */
+		DBGC(0, "[Atlas] VObj %u is 16bpp (%u objs); ETRLE path skipped", uiVObjectID, hVObject->usNumberOf16BPPObjects);
+		return true;
+	}
+
+	if (!hVObject->pETRLEObject && hVObject->usNumberOfObjects > 0)
 		return false;
 
 	if (!m_pDevice)
