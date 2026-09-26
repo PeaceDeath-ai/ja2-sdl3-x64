@@ -212,6 +212,19 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 	{
 		/* 16bpp objects are already unpacked RGB565; skip ETRLE atlas packing for now, log via DBGC and return true (they will be handled by a future direct-RGB565 atlas path). */
 		DBGC(0, "[Atlas] VObj %u is 16bpp (%u objs); ETRLE path skipped", uiVObjectID, hVObject->usNumberOf16BPPObjects);
+		for (UINT16 i = 0; i < hVObject->usNumberOf16BPPObjects; ++i)
+		{
+			SpriteKey key = { uiVObjectID, i };
+			if (m_SpriteRegistry.find(key) == m_SpriteRegistry.end())
+			{
+				AtlasSpriteDesc desc = {};
+				desc.sOffsetX = 0;
+				desc.sOffsetY = 0;
+				desc.usWidth = 0;
+				desc.usHeight = 0;
+				m_SpriteRegistry[key] = desc;
+			}
+		}
 		return true;
 	}
 
