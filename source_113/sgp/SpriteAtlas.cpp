@@ -1,0 +1,310 @@
+// SpriteAtlas.cpp — GPU Sprite Atlas System (Phase 2)
+#include "SpriteAtlas.h"
+#include "DebugConsole.h"
+#include <cstring>
+#include <algorithm>
+
+SpriteAtlasManager& SpriteAtlasManager::Instance()
+{
+	static SpriteAtlasManager s_Instance;
+	return s_Instance;
+}
+
+bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
+{
+	if (!pDevice)
+	{
+		DBGC(0, "[Atlas] Init failed: invalid GPU device");
+		return false;
+	}
+
+	m_pDevice = pDevice;
+	m_uiAtlasSize = uiAtlasSize;
+	m_Pages.clear();
+	m_SpriteRegistry.clear();
+
+	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u)", m_uiAtlasSize, m_uiAtlasSize);
+	return true;
+}
+
+void SpriteAtlasManager::Shutdown()
+{
+	if (m_pDevice)
+	{
+		for (auto& page : m_Pages)
+		{
+			if (page.pTexture)
+			{
+				SDL_ReleaseGPUTexture(m_pDevice, page.pTexture);
+				page.pTexture = nullptr;
+			}
+		}
+	}
+
+	m_Pages.clear();
+	m_SpriteRegistry.clear();
+	m_pDevice = nullptr;
+}
+
+bool SpriteAtlasManager::DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex, const SGPPaletteEntry* pPalette, std::vector<UINT8>& outPixels)
+{
+	if (!hVObject || !hVObject->pETRLEObject || !hVObject->pPixData)
+		return false;
+
+	if (usSubIndex >= hVObject->usNumberOfObjects)
+		return false;
+
+	const ETRLEObject* pObj = &hVObject->pETRLEObject[usSubIndex];
+	UINT32 usWidth = (UINT32)pObj->usWidth;
+	UINT32 usHeight = (UINT32)pObj->usHeight;
+
+	if (usWidth == 0 || usHeight == 0)
+	{
+		outPixels.clear();
+		return true; // Valid empty sprite (e.g. transparent spacer)
+	}
+
+	const SGPPaletteEntry* pal = pPalette ? pPalette : hVObject->pPaletteEntry;
+	if (!pal)
+		return false;
+
+	outPixels.assign(usWidth * usHeight * 4, 0);
+
+	const UINT8* pSrc = (const UINT8*)hVObject->pPixData + pObj->uiDataOffset;
+
+	for (UINT32 y = 0; y < usHeight; ++y)
+	{
+		UINT32 x = 0;
+		while (x < usWidth)
+		{
+			UINT8 ctl = *pSrc++;
+			if (ctl & 0x80)
+			{
+				// Transparent run
+				UINT32 run = (UINT32)(ctl & 0x7F);
+				x += run;
+			}
+			else if (ctl == 0x00)
+			{
+				// End of line
+				break;
+			}
+			else
+			{
+				// Non-transparent run of pixels
+				UINT32 run = (UINT32)ctl;
+				while (run-- > 0 && x < usWidth)
+				{
+					UINT8 palIdx = *pSrc++;
+					const SGPPaletteEntry& pe = pal[palIdx];
+					size_t dstIdx = (y * usWidth + x) * 4;
+					outPixels[dstIdx + 0] = pe.peRed;
+					outPixels[dstIdx + 1] = pe.peGreen;
+					outPixels[dstIdx + 2] = pe.peBlue;
+					outPixels[dstIdx + 3] = 0xFF; // Full opacity
+					x++;
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
+bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageIndex, UINT32& outX, UINT32& outY)
+{
+	// 1 pixel border padding to prevent texture bleeding during filtering
+	const UINT32 pad = 1;
+	UINT32 allocW = usW + pad * 2;
+	UINT32 allocH = usH + pad * 2;
+
+	if (allocW > m_uiAtlasSize || allocH > m_uiAtlasSize)
+	{
+		DBGC(0, "[Atlas] Sprite %ux%u exceeds atlas page size %u", usW, usH, m_uiAtlasSize);
+		return false;
+	}
+
+	// Simple Shelf / Next-Fit bin packer
+	for (size_t i = 0; i < m_Pages.size(); ++i)
+	{
+		AtlasPage& page = m_Pages[i];
+		if (page.uiCurrentX + allocW <= page.uiWidth)
+		{
+			if (page.uiCurrentY + allocH <= page.uiHeight)
+			{
+				outPageIndex = (UINT32)i;
+				outX = page.uiCurrentX + pad;
+				outY = page.uiCurrentY + pad;
+				page.uiCurrentX += allocW;
+				page.uiMaxRowHeight = std::max(page.uiMaxRowHeight, allocH);
+				return true;
+			}
+		}
+		else
+		{
+			// Advance to next row
+			UINT32 nextY = page.uiCurrentY + page.uiMaxRowHeight;
+			if (nextY + allocH <= page.uiHeight)
+			{
+				page.uiCurrentX = 0;
+				page.uiCurrentY = nextY;
+				page.uiMaxRowHeight = allocH;
+
+				outPageIndex = (UINT32)i;
+				outX = page.uiCurrentX + pad;
+				outY = page.uiCurrentY + pad;
+				page.uiCurrentX += allocW;
+				return true;
+			}
+		}
+	}
+
+	// Create new page
+	if (!m_pDevice)
+		return false;
+
+	SDL_GPUTextureCreateInfo tci = {};
+	tci.type = SDL_GPU_TEXTURETYPE_2D;
+	tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+	tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+	tci.width = m_uiAtlasSize;
+	tci.height = m_uiAtlasSize;
+	tci.layer_count_or_depth = 1;
+	tci.num_levels = 1;
+
+	SDL_GPUTexture* pTex = SDL_CreateGPUTexture(m_pDevice, &tci);
+	if (!pTex)
+	{
+		DBGC(0, "[Atlas] Failed to create GPU texture page: %s", SDL_GetError());
+		return false;
+	}
+
+	AtlasPage newPage;
+	newPage.pTexture = pTex;
+	newPage.uiWidth = m_uiAtlasSize;
+	newPage.uiHeight = m_uiAtlasSize;
+	newPage.uiCurrentX = allocW;
+	newPage.uiCurrentY = 0;
+	newPage.uiMaxRowHeight = allocH;
+
+	m_Pages.push_back(newPage);
+	outPageIndex = (UINT32)(m_Pages.size() - 1);
+	outX = pad;
+	outY = pad;
+
+	DBGC(0, "[Atlas] Allocated new GPU atlas page #%u (%ux%u)", outPageIndex, m_uiAtlasSize, m_uiAtlasSize);
+	return true;
+}
+
+bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, const SGPPaletteEntry* pPalette)
+{
+	if (!hVObject || !hVObject->pETRLEObject)
+		return false;
+
+	if (!m_pDevice)
+		return false;
+
+	const SGPPaletteEntry* pal = pPalette ? pPalette : hVObject->pPaletteEntry;
+
+	for (UINT16 i = 0; i < hVObject->usNumberOfObjects; ++i)
+	{
+		SpriteKey key = { uiVObjectID, i };
+		if (m_SpriteRegistry.find(key) != m_SpriteRegistry.end())
+			continue; // Already packed
+
+		const ETRLEObject* pObj = &hVObject->pETRLEObject[i];
+		if (pObj->usWidth == 0 || pObj->usHeight == 0)
+		{
+			AtlasSpriteDesc desc = {};
+			desc.sOffsetX = pObj->sOffsetX;
+			desc.sOffsetY = pObj->sOffsetY;
+			desc.usWidth = 0;
+			desc.usHeight = 0;
+			m_SpriteRegistry[key] = desc;
+			continue;
+		}
+
+		std::vector<UINT8> rgba;
+		if (!DecodeETRLEToRGBA8(hVObject, i, pal, rgba))
+		{
+			DBGC(0, "[Atlas] Failed to decode ETRLE subimage %u for VObj %u", i, uiVObjectID);
+			continue;
+		}
+
+		UINT32 pageIdx = 0, posX = 0, posY = 0;
+		if (!AllocateSlot(pObj->usWidth, pObj->usHeight, pageIdx, posX, posY))
+		{
+			DBGC(0, "[Atlas] Failed to allocate atlas slot for subimage %u (%ux%u)", i, pObj->usWidth, pObj->usHeight);
+			continue;
+		}
+
+		AtlasPage& page = m_Pages[pageIdx];
+
+		// Upload to GPU Texture region via transfer buffer
+		SDL_GPUTransferBufferCreateInfo tbci = {};
+		tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+		tbci.size = (Uint32)rgba.size();
+
+		SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
+		if (xfer)
+		{
+			void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, false);
+			if (mapped)
+			{
+				memcpy(mapped, rgba.data(), rgba.size());
+				SDL_UnmapGPUTransferBuffer(m_pDevice, xfer);
+
+				SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(m_pDevice);
+				if (cmd)
+				{
+					SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+
+					SDL_GPUTextureTransferInfo srcInfo = {};
+					srcInfo.transfer_buffer = xfer;
+					srcInfo.pixels_per_row = pObj->usWidth;
+					srcInfo.rows_per_layer = pObj->usHeight;
+
+					SDL_GPUTextureRegion dstRegion = {};
+					dstRegion.texture = page.pTexture;
+					dstRegion.x = posX;
+					dstRegion.y = posY;
+					dstRegion.w = pObj->usWidth;
+					dstRegion.h = pObj->usHeight;
+					dstRegion.d = 1;
+
+					SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, false);
+					SDL_EndGPUCopyPass(cp);
+					SDL_SubmitGPUCommandBuffer(cmd);
+
+					SDL_WaitForGPUIdle(m_pDevice);
+				}
+			}
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, xfer);
+		}
+
+		AtlasSpriteDesc desc = {};
+		desc.pTexture = page.pTexture;
+		desc.u0 = (float)posX / (float)page.uiWidth;
+		desc.v0 = (float)posY / (float)page.uiHeight;
+		desc.u1 = (float)(posX + pObj->usWidth) / (float)page.uiWidth;
+		desc.v1 = (float)(posY + pObj->usHeight) / (float)page.uiHeight;
+		desc.sOffsetX = pObj->sOffsetX;
+		desc.sOffsetY = pObj->sOffsetY;
+		desc.usWidth = pObj->usWidth;
+		desc.usHeight = pObj->usHeight;
+
+		m_SpriteRegistry[key] = desc;
+	}
+
+	return true;
+}
+
+const AtlasSpriteDesc* SpriteAtlasManager::GetSpriteDesc(UINT32 uiVObjectID, UINT16 usSubIndex)
+{
+	SpriteKey key = { uiVObjectID, usSubIndex };
+	auto it = m_SpriteRegistry.find(key);
+	if (it != m_SpriteRegistry.end())
+		return &it->second;
+
+	return nullptr;
+}
