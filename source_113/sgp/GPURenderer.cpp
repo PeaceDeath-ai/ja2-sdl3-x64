@@ -30,6 +30,10 @@ static int                       g_texW           = 0;
 static int                       g_texH           = 0;
 static bool                      g_active         = false;
 
+// Shader format that matches the GPU device actually selected at init.
+// D3D12 -> DXIL, Vulkan -> SPIR-V. Set in GPURendererInit().
+static SDL_GPUShaderFormat       g_shaderFormat   = SDL_GPU_SHADERFORMAT_INVALID;
+
 // Backdrop layer (fullscreen, drawn behind the game canvas)
 static SDL_GPUTexture*           g_backdropTex    = nullptr;
 static int                       g_backdropW      = 0;
@@ -47,7 +51,7 @@ static SDL_GPUShader* MakeShader(SDL_GPUDevice* dev,
     ci.code              = reinterpret_cast<const Uint8*>(code);
     ci.code_size         = sz;
     ci.entrypoint        = (stage == SDL_GPU_SHADERSTAGE_VERTEX) ? "vs_main" : "ps_main";
-    ci.format            = SDL_GPU_SHADERFORMAT_DXIL;
+    ci.format            = g_shaderFormat;
     ci.stage             = stage;
     ci.num_samplers      = nSamplers;
     ci.num_uniform_buffers = nUBO;
@@ -135,12 +139,58 @@ static void PackB5G6R5(const void* src, int srcPitch, void* dst, int w, int h)
 // ──────────────────────────────────────────────────────────────────────────────
 bool GPURendererInit(SDL_Window* pWindow)
 {
-    g_dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_DXIL, /*debug=*/true, nullptr);
-    if (!g_dev) {
-        DBGC(0,"[GPU] D3D12/DXIL failed (%s), skip GPU renderer", SDL_GetError());
+    // ── Device creation with Vulkan-ready diagnostics ─────────────────────────
+    // Declare both DXIL (D3D12) and SPIR-V (Vulkan) capability; SDL picks the
+    // first driver that works. Driver override precedence:
+    //   JA2_GPU_DRIVER env (app-level)  >  SDL_GPU_DRIVER hint (SDL-wide)  >  auto.
+    const char* hintDriver = SDL_GetHint(SDL_HINT_GPU_DRIVER);
+    const char* envDriver  = SDL_getenv("JA2_GPU_DRIVER");
+    if (hintDriver && *hintDriver) DBGC(0,"[GPU] SDL_GPU_DRIVER hint = '%s'", hintDriver);
+    if (envDriver  && *envDriver)  DBGC(0,"[GPU] JA2_GPU_DRIVER env  = '%s'", envDriver);
+
+    SDL_PropertiesID props = SDL_CreateProperties();
+    if (props == 0) {
+        DBGC(0,"[GPU] SDL_CreateProperties failed: %s", SDL_GetError());
         return false;
     }
-    DBGC(0,"[GPU] Device: %s", SDL_GetGPUDeviceDriver(g_dev));
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_VERBOSE_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
+    if (envDriver && *envDriver) {
+        SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, envDriver);
+    }
+
+    g_dev = SDL_CreateGPUDeviceWithProperties(props);
+    SDL_DestroyProperties(props);
+    if (!g_dev) {
+        DBGC(0,"[GPU] SDL_CreateGPUDeviceWithProperties failed (%s), skip GPU renderer", SDL_GetError());
+        return false;
+    }
+
+    // Determine the shader format that matches the driver SDL actually selected.
+    const char* driver = SDL_GetGPUDeviceDriver(g_dev);
+    if (driver && SDL_strcasecmp(driver, "vulkan") == 0) {
+        g_shaderFormat = SDL_GPU_SHADERFORMAT_SPIRV;
+    } else {
+        g_shaderFormat = SDL_GPU_SHADERFORMAT_DXIL;
+    }
+
+    const char* devName = SDL_GetStringProperty(SDL_GetGPUDeviceProperties(g_dev),
+                                                SDL_PROP_GPU_DEVICE_NAME_STRING, "?");
+    DBGC(0,"[GPU] Device: driver='%s' name='%s' shaderFormat=%d (%s)",
+         driver ? driver : "?", devName ? devName : "?",
+         (int)g_shaderFormat,
+         (g_shaderFormat == SDL_GPU_SHADERFORMAT_SPIRV) ? "SPIR-V" : "DXIL");
+
+    if (g_shaderFormat == SDL_GPU_SHADERFORMAT_SPIRV) {
+        DBGC(0,"[GPU] FATAL: Vulkan selected but this build has NO SPIR-V bytecode "
+                 "(gpu_shaders.h holds DXIL only; Windows SDK dxc cannot emit SPIR-V). "
+                 "Pipeline creation would fail. Unset JA2_GPU_DRIVER / SDL_GPU_DRIVER to use D3D12.");
+        SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
+        g_shaderFormat = SDL_GPU_SHADERFORMAT_INVALID;
+        return false;
+    }
 
     if (!SDL_ClaimWindowForGPUDevice(g_dev, pWindow)) {
         DBGC(0,"[GPU] ClaimWindow failed: %s", SDL_GetError());

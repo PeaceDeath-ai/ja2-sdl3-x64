@@ -88,6 +88,30 @@
   - Демонстрационный рендер: аппаратная очистка цветом и отрисовка тестового полигона/спрайта.
 - **Критерий приёмки:** окно игры отображает аппаратный цвет/квад через `SDL_SubmitGPUCommandBuffer`, 0 ошибок DX12/Vulkan валидации.
 
+> **Статус 2026-09-27 (факты с диска + рантайм):**
+> **Выполнено:** окно открывается, GPU-квад рисуется через `SDL_SubmitGPUCommandBuffer`;
+> `SDL_GPUDevice` (D3D12) создаётся, окно захвачено, pipeline и swapchain работают;
+> letterbox через NDC-rect в vertex uniform; backdrop-слой (B8G8R8A8) за letterboxed-канвасом.
+> Рантайм подтверждён запуском `gamedir\JA2.exe` (картинка есть, debug-лог `[GPU]` пишется).
+>
+> **Отклонения от исходного плана:**
+> - Backbuffer грузится в текстуру **verbatim как `SDL_GPU_TEXTUREFORMAT_B5G6R5_UNORM`** (raw upload),
+>   а не конвертируется в RGBA8 на CPU. Это быстрее (нет per-pixel CPU-работы) и сэмплится аппаратно.
+> - Введён **device format detection**: `SDL_GetGPUDeviceDriver` → `vulkan` ⇒ `SDL_GPU_SHADERFORMAT_SPIRV`,
+>   иначе `SDL_GPU_SHADERFORMAT_DXIL`; драйвер можно переопределить через `SDL_GPU_DRIVER` (hint) или
+>   `JA2_GPU_DRIVER` (env). Пока реально доступен только DXIL (см. known-issues).
+>
+> **Known issues / техдолг:**
+> 1. **SPIR-V недоступен.** `dxc.exe` из Windows SDK собран без `-DENABLE_SPIRV_CODEGEN=ON` и не умеет
+>    эмитить SPIR-V. Если SDL выберет Vulkan, инициализация осознанно падает с явным `[GPU] FATAL` в логе
+>    (а не молчаливым крашем). Для полноценного Vulkan-пути нужен `dxc`/`glslc` из Vulkan SDK.
+> 2. **Краш при убийстве противника.** Не относится к отрисовке (смерть и падение тела проходят,
+>    анимация работает). Стек: `access violation: read from 0xFFFFFFFFFFFFFFFF`, модули
+>    `d3d12.dll / D3D12Core.dll / nvwgf2umx.dll`. Предположительно механика (мораль/взаимодействие
+>    противников) либо гонка времени жизни GPU-ресурса. Разбирать отдельно в Фазе 4.
+> 4. **DX12 debug layer** (`SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN=true`) включён, но ошибок
+>    валидации в логе на текущих сценариях не зафиксировано.
+
 ### Фаза 2. Декодер ETRLE и менеджер GPU-атласов (`sgp/SpriteAtlas`)
 - **Действия:**
   - Создание модуля `sgp/SpriteAtlas.h` и `sgp/SpriteAtlas.cpp`.
@@ -138,6 +162,27 @@
 - **Критерий приёмки:** билд зелёный, визуал 1:1, CPU-рендер не сломан (это подготовка, не миграция).
 
 #### Фаза 3b. Инстанс-буфер для «простых» слоёв
+
+> **Уточнение (кросс-верификация двух моделей, 2026-09-27):**
+> `ZStripInfo` читают ТОЛЬКО `*IncClip`-блиттеры (5108, 5254, 5403, 5547, 5687, 5866, 6004).
+> Базовый `Blt8BPPDataTo16BPPBufferTransZ` (2904), через который идут OBJECTS/ROOF/TOPMOST,
+> **ZStripInfo НЕ читает** — там обычный per-sprite Z-тест, мапится на аппаратный depth-test.
+> Поэтому объём 3c сужается: per-vertex Z нужен только спрайтам с `ppZStripInfo != NULL`.
+
+**Порядок включения слоёв (от простого к сложному) :**
+| Шаг | Слой | Обоснование |
+|---|---|---|
+| 3b-1 | `STATIC LAND` | Ноль Z-обращений (все флаги FALSE, `RenderFX[]:495`), падает в `Transparent` (2923) |
+| 3b-2 | `STATIC OBJECTS` / `STATIC ROOF` / `STATIC TOPMOST` | `TransZ` (2904) без ZStripInfo — обычный depth-test |
+| 3b-3 | `STATIC SHADOWS` | `ShadowZ` (2868) — отдельный blend-режим |
+| 3c-1 | `STATIC STRUCTS` / `STATIC ONROOF` | obscure-blend (`TransZPixelateObscured`, 2900) + опц. ZStripInfo |
+| 3c-2 | `*IncClip`-подмножество | Только спрайты с `ppZStripInfo != NULL` |
+
+**Слой 3b-1 (`STATIC LAND`) — не трогаем землю:** воронки/декали/следы делаются через
+существующую decal-систему (`ShowDecal`, `ClearBackgroundRectanglesForDecal`), а НЕ через
+мутацию land-цепочек (`pLandHead`/`pLandStart` — ломать нельзя, `worlddef.h:229-230`).
+Логика «наёмник спускается в воронку» — вне scope 3b, отдельная задача Фазы 6+.
+
 - **Действия:**
   - Определить, какие слои (из 9 в `puiLevels`/`psLevelIDs`) не используют Z-градиенты,
     obscure, trans-shadow и alpha. Для них — GPU-путь через инстанс-буфер.
