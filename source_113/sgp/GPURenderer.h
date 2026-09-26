@@ -1,5 +1,5 @@
 #pragma once
-// GPURenderer — Phase 1: SDL_GPU device, window claim, CPU-framebuffer → GPU present.
+// GPURenderer — SDL_GPU device, window claim, CPU-framebuffer → GPU present.
 // Replaces SDL_Renderer entirely. Game logic and CPU backbuffer are untouched.
 
 #include "SDL3/SDL.h"
@@ -13,6 +13,14 @@ void GPURendererShutdown();
 
 // True after a successful GPURendererInit.
 bool GPURendererIsActive();
+
+// Upload/replace the fullscreen backdrop layer drawn BEHIND the letterboxed
+// game canvas (covers the whole swapchain, so no black bars ever show).
+//   pPixels   — 32-bit BGRA source (SDL_PIXELFORMAT_ARGB8888), stretched to fill.
+//   iW / iH   — source size in pixels.
+//   iSrcPitch — source row stride in bytes.
+// Pass pPixels=NULL to clear the backdrop. Call after GPURendererInit().
+void GPURendererSetBackdrop(const void* pPixels, int iW, int iH, int iSrcPitch);
 
 // Present one frame.
 //   pPixels   — CPU backbuffer, 16-bit RGB565.

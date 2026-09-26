@@ -650,8 +650,18 @@ static BOOLEAN SDL3BridgeInit(void)
 	}
 
 	// Backdrop surfaces: loaded and ready for SDL3BridgePresent backdrop fill.
-	// (SDL_Renderer textures removed; backdrop GPU path comes in a later phase.)
 	SDL3BridgeLoadBackdrop();
+
+	// Hand the loaded ARGB surface to the GPU layer: it is drawn as a fullscreen
+	// backdrop behind the letterboxed game canvas, so ultrawide monitors never
+	// show black bars. NULL-safe: the GPU side simply skips the backdrop pass.
+	if (g_pSDL3BridgeBackdropSrf != NULL)
+	{
+		GPURendererSetBackdrop(g_pSDL3BridgeBackdropSrf->pixels,
+		                       g_pSDL3BridgeBackdropSrf->w,
+		                       g_pSDL3BridgeBackdropSrf->h,
+		                       (int)g_pSDL3BridgeBackdropSrf->pitch);
+	}
 
 	// Game buffers are 16bpp; choose exact SDL pixel format from the DD masks that
 	// GetRGBDistribution() already filled in (RGB565=0xf800/0x07e0/0x001f).

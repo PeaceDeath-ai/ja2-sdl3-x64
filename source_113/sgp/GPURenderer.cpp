@@ -1,10 +1,12 @@
-// GPURenderer.cpp — Phase 1: SDL_GPU present of the CPU framebuffer (no game logic change).
+// GPURenderer.cpp — SDL_GPU present of the CPU framebuffer + fullscreen backdrop layer.
 //
-// Flow per frame:
-//   1. Convert RGB565 → RGBA8 on CPU (into persistent transfer buffer)
-//   2. Upload via GPU copy pass → SDL_GPUTexture
-//   3. Render pass: clear to black, draw letterboxed fullscreen quad (NDC coords from push const)
-//   4. Submit & present
+// Present flow per frame:
+//   1. (once) upload CPU B5G6R5 frame into a persistent transfer buffer
+//   2. copy pass -> SDL_GPUTexture (native B5G6R5 sample)
+//   3. render pass: clear black
+//        a. draw fullscreen backdrop (B8G8R8A8, linear) if a backdrop is set
+//        b. draw the letterboxed game quad (B5G6R5, nearest) on top
+//   4. submit & present
 
 #include "GPURenderer.h"
 #include "DebugConsole.h"
@@ -17,15 +19,21 @@
 // ──────────────────────────────────────────────────────────────────────────────
 // Internal state
 // ──────────────────────────────────────────────────────────────────────────────
-static SDL_GPUDevice*            g_dev      = nullptr;
-static SDL_Window*               g_wnd      = nullptr;
-static SDL_GPUTexture*           g_tex      = nullptr;   // RGBA8 game-frame texture
-static SDL_GPUSampler*           g_sampler  = nullptr;
-static SDL_GPUGraphicsPipeline*  g_pipe     = nullptr;
-static SDL_GPUTransferBuffer*    g_xfer     = nullptr;   // persistent upload buffer
-static int                       g_texW     = 0;
-static int                       g_texH     = 0;
-static bool                      g_active   = false;
+static SDL_GPUDevice*            g_dev            = nullptr;
+static SDL_Window*               g_wnd            = nullptr;
+static SDL_GPUTexture*           g_tex            = nullptr;   // B5G6R5 game-frame texture
+static SDL_GPUSampler*           g_sampler        = nullptr;   // nearest (game pixels)
+static SDL_GPUSampler*           g_samplerLinear  = nullptr;   // linear  (backdrop scaling)
+static SDL_GPUGraphicsPipeline*  g_pipe           = nullptr;
+static SDL_GPUTransferBuffer*    g_xfer           = nullptr;   // persistent game upload buffer
+static int                       g_texW           = 0;
+static int                       g_texH           = 0;
+static bool                      g_active         = false;
+
+// Backdrop layer (fullscreen, drawn behind the game canvas)
+static SDL_GPUTexture*           g_backdropTex    = nullptr;
+static int                       g_backdropW      = 0;
+static int                       g_backdropH      = 0;
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Shader helper
@@ -47,7 +55,7 @@ static SDL_GPUShader* MakeShader(SDL_GPUDevice* dev,
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Per-resolution resource creation
+// Game-frame resources (created lazily on first present / resolution change)
 // ──────────────────────────────────────────────────────────────────────────────
 static bool AllocFrameResources(int iW, int iH)
 {
@@ -150,7 +158,6 @@ bool GPURendererInit(SDL_Window* pWindow)
         DBGC(0,"[GPU] SetSwapchainParameters failed: %s", SDL_GetError());
     }
 
-    // Nearest sampler (Phase 9 will replace with linear + upscale)
     SDL_GPUSamplerCreateInfo sci = {};
     sci.min_filter     = SDL_GPU_FILTER_NEAREST;
     sci.mag_filter     = SDL_GPU_FILTER_NEAREST;
@@ -161,10 +168,17 @@ bool GPURendererInit(SDL_Window* pWindow)
     g_sampler = SDL_CreateGPUSampler(g_dev, &sci);
     if (!g_sampler) { DBGC(0,"[GPU] CreateSampler: %s", SDL_GetError()); GPURendererShutdown(); return false; }
 
+    // Linear sampler for the backdrop: it is stretched to the whole swapchain, so
+    // nearest would alias badly on ultrawide monitors.
+    sci.min_filter  = SDL_GPU_FILTER_LINEAR;
+    sci.mag_filter  = SDL_GPU_FILTER_LINEAR;
+    g_samplerLinear = SDL_CreateGPUSampler(g_dev, &sci);
+    if (!g_samplerLinear) { DBGC(0,"[GPU] CreateLinearSampler: %s", SDL_GetError()); GPURendererShutdown(); return false; }
+
     if (!BuildPipeline()) { GPURendererShutdown(); return false; }
 
     g_active = true;
-    DBGC(0,"[GPU] GPURenderer ready (Phase 1 — CPU blit path)");
+    DBGC(0,"[GPU] GPURenderer ready (backdrop-capable present path)");
     return true;
 }
 
@@ -173,19 +187,99 @@ void GPURendererShutdown()
     g_active = false;
     if (g_dev) {
         SDL_WaitForGPUIdle(g_dev);
-        if (g_xfer)   { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer);   g_xfer   = nullptr; }
-        if (g_tex)    { SDL_ReleaseGPUTexture(g_dev, g_tex);           g_tex    = nullptr; }
-        if (g_sampler){ SDL_ReleaseGPUSampler(g_dev, g_sampler);       g_sampler= nullptr; }
-        if (g_pipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe); g_pipe   = nullptr; }
+        if (g_xfer)        { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer);        g_xfer        = nullptr; }
+        if (g_tex)         { SDL_ReleaseGPUTexture(g_dev, g_tex);                g_tex         = nullptr; }
+        if (g_backdropTex) { SDL_ReleaseGPUTexture(g_dev, g_backdropTex);        g_backdropTex = nullptr; }
+        if (g_sampler)     { SDL_ReleaseGPUSampler(g_dev, g_sampler);            g_sampler     = nullptr; }
+        if (g_samplerLinear){SDL_ReleaseGPUSampler(g_dev, g_samplerLinear);      g_samplerLinear = nullptr; }
+        if (g_pipe)        { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe);      g_pipe        = nullptr; }
         SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
     }
     g_wnd  = nullptr;
     g_texW = g_texH = 0;
+    g_backdropW = g_backdropH = 0;
 }
 
 bool GPURendererIsActive()
 {
     return g_active;
+}
+
+void GPURendererSetBackdrop(const void* pPixels, int iW, int iH, int iSrcPitch)
+{
+    if (!g_dev) return;
+
+    if (pPixels == nullptr || iW <= 0 || iH <= 0) {
+        // Clear the backdrop: release the texture, Present will just skip it.
+        if (g_backdropTex) { SDL_WaitForGPUIdle(g_dev); SDL_ReleaseGPUTexture(g_dev, g_backdropTex); g_backdropTex = nullptr; }
+        g_backdropW = g_backdropH = 0;
+        return;
+    }
+
+    // (Re)create when the source size changes.
+    if (!g_backdropTex || g_backdropW != iW || g_backdropH != iH) {
+        if (g_backdropTex) { SDL_WaitForGPUIdle(g_dev); SDL_ReleaseGPUTexture(g_dev, g_backdropTex); g_backdropTex = nullptr; }
+
+        SDL_GPUTextureCreateInfo tci = {};
+        tci.type                 = SDL_GPU_TEXTURETYPE_2D;
+        // Source is SDL_PIXELFORMAT_ARGB8888 (little-endian) = BGRA byte order = DXGI B8G8R8A8.
+        tci.format               = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM;
+        tci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        tci.width                = (Uint32)iW;
+        tci.height               = (Uint32)iH;
+        tci.layer_count_or_depth = 1;
+        tci.num_levels           = 1;
+        g_backdropTex = SDL_CreateGPUTexture(g_dev, &tci);
+        if (!g_backdropTex) { DBGC(0,"[GPU] backdrop CreateTexture failed: %s", SDL_GetError()); return; }
+        g_backdropW = iW; g_backdropH = iH;
+    }
+
+    // One-shot upload through a temporary transfer buffer.
+    SDL_GPUTransferBufferCreateInfo xci = {};
+    xci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    xci.size  = (Uint32)((size_t)iW * iH * 4);
+    SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(g_dev, &xci);
+    if (!xfer) { DBGC(0,"[GPU] backdrop xfer failed: %s", SDL_GetError()); return; }
+
+    void* mapped = SDL_MapGPUTransferBuffer(g_dev, xfer, /*cycle=*/false);
+    if (!mapped) {
+        DBGC(0,"[GPU] backdrop map failed: %s", SDL_GetError());
+        SDL_ReleaseGPUTransferBuffer(g_dev, xfer);
+        return;
+    }
+    {
+        const size_t rowBytes = (size_t)iW * 4;
+        const uint8_t* s = static_cast<const uint8_t*>(pPixels);
+        uint8_t*       d = static_cast<uint8_t*>(mapped);
+        for (int y = 0; y < iH; ++y)
+            memcpy(d + (size_t)y * rowBytes, s + (size_t)y * iSrcPitch, rowBytes);
+    }
+    SDL_UnmapGPUTransferBuffer(g_dev, xfer);
+
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+    if (!cmd) { SDL_ReleaseGPUTransferBuffer(g_dev, xfer); return; }
+
+    SDL_GPUTextureTransferInfo srcInfo = {};
+    srcInfo.transfer_buffer = xfer;
+    srcInfo.pixels_per_row  = (Uint32)iW;
+    srcInfo.rows_per_layer  = (Uint32)iH;
+
+    SDL_GPUTextureRegion dstRegion = {};
+    dstRegion.texture = g_backdropTex;
+    dstRegion.w = (Uint32)iW;
+    dstRegion.h = (Uint32)iH;
+    dstRegion.d = 1;
+
+    SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+    SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, /*cycle=*/true);
+    SDL_EndGPUCopyPass(cp);
+
+    SDL_SubmitGPUCommandBuffer(cmd);
+    // Upload is async; wait before freeing the staging buffer so it is not reused mid-flight.
+    SDL_WaitForGPUIdle(g_dev);
+    SDL_ReleaseGPUTransferBuffer(g_dev, xfer);
+
+    DBGC(0,"[GPU] backdrop set %dx%d (B8G8R8A8, linear)", iW, iH);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
@@ -255,7 +349,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
          1.0f - 2.0f * (float)(iViewY + iViewH) / fh  // bottom
     };
 
-    // ── 6. Render pass: clear black + draw letterboxed quad ─────────────────
+    // ── 6. Render pass: backdrop (optional) then the letterboxed game quad ──
     SDL_GPUColorTargetInfo ct = {};
     ct.texture    = swapTex;
     ct.load_op    = SDL_GPU_LOADOP_CLEAR;
@@ -265,13 +359,21 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     SDL_GPURenderPass* rp = SDL_BeginGPURenderPass(cmd, &ct, 1, nullptr);
     SDL_BindGPUGraphicsPipeline(rp, g_pipe);
 
+    // (a) Backdrop: fullscreen quad, linear sampler, covers the whole swapchain.
+    if (g_backdropTex) {
+        float full[4] = { -1.0f, 1.0f, 1.0f, -1.0f };  // left, top, right, bottom (NDC, Y-up)
+        SDL_GPUTextureSamplerBinding bsb = { g_backdropTex, g_samplerLinear };
+        SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
+        SDL_PushGPUVertexUniformData(cmd, 0, full, sizeof(full));
+        SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+    }
+
+    // (b) Game canvas: letterboxed quad, nearest sampler (crisp pixels).
     SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
     SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
-
-    // Push NDC rect as vertex uniform (slot 0, space1 b0 in shader)
     SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
+    SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
 
-    SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);   // 4 verts triangle-strip, 1 instance
     SDL_EndGPURenderPass(rp);
 
     SDL_SubmitGPUCommandBuffer(cmd);
