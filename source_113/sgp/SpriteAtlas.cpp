@@ -3,7 +3,7 @@
 // Phase-2 Limitations (deferred to Phase 3/4):
 // - ubShadeLevel/pShades[] shading is NOT baked into atlas tiles.
 // - ppZStripInfo Z-gradients are NOT captured.
-// - 16bpp objects bypass ETRLE atlas packing.
+// - 16bpp objects use a dedicated raw-RGB565 upload path (no ETRLE decode).
 #include "SpriteAtlas.h"
 #include "DebugConsole.h"
 #include <cstring>
@@ -212,19 +212,184 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 	{
 		/* 16bpp objects are already unpacked RGB565; skip ETRLE atlas packing for now, log via DBGC and return true (they will be handled by a future direct-RGB565 atlas path). */
 		DBGC(0, "[Atlas] VObj %u is 16bpp (%u objs); ETRLE path skipped", uiVObjectID, hVObject->usNumberOf16BPPObjects);
+
+		if (!m_pDevice)
+			return false;
+
+		// Self-contained batched upload for raw RGB565 subimages. Mirrors the
+		// ETRLE path: one transfer buffer per subimage, ONE command buffer +
+		// copy pass + submit + wait; transfer buffers freed on every exit path.
+		struct P16Upload
+		{
+			SDL_GPUTransferBuffer* pXfer;
+			SDL_GPUTexture*        pTexture;
+			UINT16                 usWidth;
+			UINT16                 usHeight;
+			UINT32                 uiX;
+			UINT32                 uiY;
+		};
+		std::vector<P16Upload> pending;
+		pending.reserve(hVObject->usNumberOf16BPPObjects);
+
+		std::vector<UINT8> rgba;
+		bool fAllocationFailed = false;
+
 		for (UINT16 i = 0; i < hVObject->usNumberOf16BPPObjects; ++i)
 		{
 			SpriteKey key = { uiVObjectID, i };
-			if (m_SpriteRegistry.find(key) == m_SpriteRegistry.end())
+			if (m_SpriteRegistry.find(key) != m_SpriteRegistry.end())
+				continue; // Already packed
+
+			const SixteenBPPObjectInfo* pInfo = &hVObject->p16BPPObject[i];
+			if (pInfo->p16BPPData == nullptr || pInfo->usWidth == 0 || pInfo->usHeight == 0)
 			{
 				AtlasSpriteDesc desc = {};
-				desc.sOffsetX = 0;
-				desc.sOffsetY = 0;
+				desc.sOffsetX = pInfo->sOffsetX;
+				desc.sOffsetY = pInfo->sOffsetY;
 				desc.usWidth = 0;
 				desc.usHeight = 0;
 				m_SpriteRegistry[key] = desc;
+				continue;
 			}
+
+			// Convert raw RGB565 -> RGBA8 row by row.
+			const UINT32 w = (UINT32)pInfo->usWidth;
+			const UINT32 h = (UINT32)pInfo->usHeight;
+			rgba.assign((size_t)w * h * 4, 0);
+			for (UINT32 y = 0; y < h; ++y)
+			{
+				const UINT16* srcRow = pInfo->p16BPPData + (size_t)y * w;
+				UINT8* dstRow = rgba.data() + (size_t)y * w * 4;
+				for (UINT32 x = 0; x < w; ++x)
+				{
+					UINT16 px = srcRow[x];
+					dstRow[x * 4 + 0] = (UINT8)(((px >> 11) & 0x1F) * 255u / 31u);
+					dstRow[x * 4 + 1] = (UINT8)(((px >>  5) & 0x3F) * 255u / 63u);
+					dstRow[x * 4 + 2] = (UINT8)(( px        & 0x1F) * 255u / 31u);
+					dstRow[x * 4 + 3] = 0xFFu;
+				}
+			}
+
+			UINT32 pageIdx = 0, posX = 0, posY = 0;
+			if (!AllocateSlot(pInfo->usWidth, pInfo->usHeight, pageIdx, posX, posY))
+			{
+				DBGC(0, "[Atlas] Failed to allocate atlas slot for 16bpp subimage %u (%ux%u)", i, pInfo->usWidth, pInfo->usHeight);
+				fAllocationFailed = true;
+				break;
+			}
+
+			AtlasPage& page = m_Pages[pageIdx];
+
+			SDL_GPUTransferBufferCreateInfo tbci = {};
+			tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+			tbci.size = (Uint32)rgba.size();
+
+			SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
+			if (!xfer)
+			{
+				DBGC(0, "[Atlas] SDL_CreateGPUTransferBuffer failed for 16bpp VObj %u subimage %u: %s", uiVObjectID, i, SDL_GetError());
+				fAllocationFailed = true;
+				break;
+			}
+
+			void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, false);
+			if (!mapped)
+			{
+				DBGC(0, "[Atlas] SDL_MapGPUTransferBuffer failed for 16bpp VObj %u subimage %u: %s", uiVObjectID, i, SDL_GetError());
+				SDL_ReleaseGPUTransferBuffer(m_pDevice, xfer);
+				fAllocationFailed = true;
+				break;
+			}
+			memcpy(mapped, rgba.data(), rgba.size());
+			SDL_UnmapGPUTransferBuffer(m_pDevice, xfer);
+
+			P16Upload pu = {};
+			pu.pXfer = xfer;
+			pu.pTexture = page.pTexture;
+			pu.usWidth = pInfo->usWidth;
+			pu.usHeight = pInfo->usHeight;
+			pu.uiX = posX;
+			pu.uiY = posY;
+			pending.push_back(pu);
+
+			AtlasSpriteDesc desc = {};
+			desc.pTexture = page.pTexture;
+			desc.u0 = (float)posX / (float)page.uiWidth;
+			desc.v0 = (float)posY / (float)page.uiHeight;
+			desc.u1 = (float)(posX + pInfo->usWidth) / (float)page.uiWidth;
+			desc.v1 = (float)(posY + pInfo->usHeight) / (float)page.uiHeight;
+			desc.sOffsetX = pInfo->sOffsetX;
+			desc.sOffsetY = pInfo->sOffsetY;
+			desc.usWidth = pInfo->usWidth;
+			desc.usHeight = pInfo->usHeight;
+
+			m_SpriteRegistry[key] = desc;
 		}
+
+		if (fAllocationFailed)
+		{
+			// Release any transfer buffers staged before the failure to avoid leaks.
+			for (auto& pu : pending)
+				SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+			return false;
+		}
+
+		if (pending.empty())
+			return true; // Nothing to upload: do not acquire a command buffer at all.
+
+		SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(m_pDevice);
+		if (!cmd)
+		{
+			DBGC(0, "[Atlas] SDL_AcquireGPUCommandBuffer failed for 16bpp VObj %u: %s", uiVObjectID, SDL_GetError());
+			for (auto& pu : pending)
+				SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+			return false;
+		}
+
+		SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+		if (!cp)
+		{
+			DBGC(0, "[Atlas] SDL_BeginGPUCopyPass failed for 16bpp VObj %u: %s", uiVObjectID, SDL_GetError());
+			SDL_SubmitGPUCommandBuffer(cmd); // submit empty pass to release the command buffer
+			for (auto& pu : pending)
+				SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+			return false;
+		}
+
+		for (auto& pu : pending)
+		{
+			SDL_GPUTextureTransferInfo srcInfo = {};
+			srcInfo.transfer_buffer = pu.pXfer;
+			srcInfo.pixels_per_row = pu.usWidth;
+			srcInfo.rows_per_layer = pu.usHeight;
+
+			SDL_GPUTextureRegion dstRegion = {};
+			dstRegion.texture = pu.pTexture;
+			dstRegion.x = pu.uiX;
+			dstRegion.y = pu.uiY;
+			dstRegion.w = pu.usWidth;
+			dstRegion.h = pu.usHeight;
+			dstRegion.d = 1;
+
+			SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, false);
+		}
+
+		SDL_EndGPUCopyPass(cp);
+
+		if (!SDL_SubmitGPUCommandBuffer(cmd))
+		{
+			DBGC(0, "[Atlas] SDL_SubmitGPUCommandBuffer failed for 16bpp VObj %u: %s", uiVObjectID, SDL_GetError());
+			for (auto& pu : pending)
+				SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+			return false;
+		}
+
+		SDL_WaitForGPUIdle(m_pDevice);
+
+		// Deferred release: all transfer buffers are freed after the single submit+wait.
+		for (auto& pu : pending)
+			SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+
 		return true;
 	}
 
