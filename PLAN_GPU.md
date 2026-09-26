@@ -109,6 +109,14 @@
 >    анимация работает). Стек: `access violation: read from 0xFFFFFFFFFFFFFFFF`, модули
 >    `d3d12.dll / D3D12Core.dll / nvwgf2umx.dll`. Предположительно механика (мораль/взаимодействие
 >    противников) либо гонка времени жизни GPU-ресурса. Разбирать отдельно в Фазе 4.
+>    **Воспроизводился ещё до GPU-миграции, на чистом SDL3** — к текущим работам отношения не имеет.
+> 3. **Краш на shutdown (crash_report_086).** Ловится при выходе из игры (Alt+X), после
+>    `[VID] ShutdownVideoManager`; окна ошибки нет, рантайм не задет. Тот же `rip=0x38F81C`,
+>    что и в `_085`, `access violation: read from 0xFFFFFFFFFFFFFFFF`. Порядок
+>    `GPURendererShutdown → SDL_DestroyWindow → SDL_Quit` в `SDL3BridgeShutdown` проверен —
+>    **корректен**. Подозрение: re-entrancy субкласс-процедуры (`SDL3BridgeSubclassProc`) при
+>    `WM_DESTROY` (WndProc отписывается после `SDL_DestroyWindow`). Правка рискованная, правится
+>    только при проявлении в рантайме — пока отложено.
 > 4. **DX12 debug layer** (`SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN=true`) включён, но ошибок
 >    валидации в логе на текущих сценариях не зафиксировано.
 
