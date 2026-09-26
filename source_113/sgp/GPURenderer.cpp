@@ -142,6 +142,14 @@ bool GPURendererInit(SDL_Window* pWindow)
     g_wnd = pWindow;
     DBGC(0,"[GPU] Swapchain fmt=%d", (int)SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd));
 
+    // Pin the swapchain to SDR + VSYNC explicitly. SDL_GPU claims this is the default,
+    // but stating it here keeps tearing-free pacing stable across SDL builds.
+    if (!SDL_SetGPUSwapchainParameters(g_dev, g_wnd,
+                                       SDL_GPU_SWAPCHAINCOMPOSITION_SDR,
+                                       SDL_GPU_PRESENTMODE_VSYNC)) {
+        DBGC(0,"[GPU] SetSwapchainParameters failed: %s", SDL_GetError());
+    }
+
     // Nearest sampler (Phase 9 will replace with linear + upscale)
     SDL_GPUSamplerCreateInfo sci = {};
     sci.min_filter     = SDL_GPU_FILTER_NEAREST;
