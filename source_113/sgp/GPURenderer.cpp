@@ -53,7 +53,9 @@ static bool AllocFrameResources(int iW, int iH)
 {
     SDL_GPUTextureCreateInfo tci = {};
     tci.type                 = SDL_GPU_TEXTURETYPE_2D;
-    tci.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    // Native JA2 backbuffer layout is little-endian RGB565 = bits 0-4 B, 5-10 G, 11-15 R,
+    // which is exactly DXGI B5G6R5. Upload it verbatim instead of converting on the CPU.
+    tci.format               = SDL_GPU_TEXTUREFORMAT_B5G6R5_UNORM;
     tci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
     tci.width                = (Uint32)iW;
     tci.height               = (Uint32)iH;
@@ -64,7 +66,7 @@ static bool AllocFrameResources(int iW, int iH)
 
     SDL_GPUTransferBufferCreateInfo xci = {};
     xci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-    xci.size  = (Uint32)(iW * iH * 4);   // RGBA8
+    xci.size  = (Uint32)(iW * iH * 2);   // B5G6R5, same 2 bytes/pixel as the CPU frame buffer
     g_xfer = SDL_CreateGPUTransferBuffer(g_dev, &xci);
     if (!g_xfer) { DBGC(0,"[GPU] CreateGPUTransferBuffer failed: %s", SDL_GetError()); return false; }
 
@@ -107,23 +109,16 @@ static bool BuildPipeline()
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// RGB565 → RGBA8 conversion (handles arbitrary row stride)
+// Raw B5G6R5 upload: pack the (possibly padded) source rows into a tight buffer.
+// The GPU samples the texture natively, so no per-pixel CPU work is needed here.
 // ──────────────────────────────────────────────────────────────────────────────
-static void ConvRGB565toRGBA8(const void* src, int srcPitch,
-                               void* dst,       int dstPitch,
-                               int w, int h)
+static void PackB5G6R5(const void* src, int srcPitch, void* dst, int w, int h)
 {
+    const size_t rowBytes = (size_t)w * 2;
+    const uint8_t* s = static_cast<const uint8_t*>(src);
+    uint8_t*       d = static_cast<uint8_t*>(dst);
     for (int y = 0; y < h; ++y) {
-        const uint16_t* s = reinterpret_cast<const uint16_t*>(
-            static_cast<const uint8_t*>(src) + (size_t)y * srcPitch);
-        uint8_t* d = static_cast<uint8_t*>(dst) + (size_t)y * dstPitch;
-        for (int x = 0; x < w; ++x) {
-            uint16_t p = s[x];
-            d[x*4+0] = (uint8_t)(((p >> 11) & 0x1F) * 255u / 31u);
-            d[x*4+1] = (uint8_t)(((p >>  5) & 0x3F) * 255u / 63u);
-            d[x*4+2] = (uint8_t)(( p        & 0x1F) * 255u / 31u);
-            d[x*4+3] = 0xFFu;
-        }
+        memcpy(d + (size_t)y * rowBytes, s + (size_t)y * srcPitch, rowBytes);
     }
 }
 
@@ -200,10 +195,10 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         if (!AllocFrameResources(iW, iH)) return;
     }
 
-    // ── 1. Convert RGB565 → RGBA8 into transfer buffer ──────────────────────
+    // ── 1. Copy the raw B5G6R5 frame into the transfer buffer ───────────────
     void* mapped = SDL_MapGPUTransferBuffer(g_dev, g_xfer, /*cycle=*/true);
     if (!mapped) { DBGC(0,"[GPU] Map XferBuf: %s", SDL_GetError()); return; }
-    ConvRGB565toRGBA8(pPixels, iSrcPitch, mapped, iW * 4, iW, iH);
+    PackB5G6R5(pPixels, iSrcPitch, mapped, iW, iH);
     SDL_UnmapGPUTransferBuffer(g_dev, g_xfer);
 
     // ── 2. Acquire command buffer ─────────────────────────────────────────────
