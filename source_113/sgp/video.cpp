@@ -206,10 +206,6 @@ void RefreshMovieCache( );
 // the SDL3 path works end-to-end while DD remains intact, and keeps the picture alive even
 // if the DD present path is broken.
 static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
-static SDL_Renderer   *g_pSDL3BridgeRenderer = NULL;
-static SDL_Texture    *g_pSDL3BridgeTexture  = NULL;
-static SDL_Texture    *g_pSDL3BridgeBackdrop = NULL;
-static SDL_Texture    *g_pSDL3BackdropTexture = NULL;
 static BYTE           *g_pSDL3StagingBuffer  = NULL;
 BOOLEAN                gfSDL3BridgeActive    = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
@@ -554,14 +550,10 @@ static void SDL3BridgeLoadBackdrop(void)
 		DBGC(0, "[SDL] bridge backdrop: loaded BACKDROP.bmp %dx%d", pSurface->w, pSurface->h);
 	}
 
-	g_pSDL3BridgeBackdrop = SDL_CreateTextureFromSurface(g_pSDL3BridgeRenderer, pSurface);
 	// Keep the raw ARGB surface around: SDL3BridgeBackdropToFrameBuffer() blits it into the
 	// game frame buffer to cover screens that would otherwise paint a flat black background.
+	// The GPU path uploads the frame buffer as a whole, so no SDL_Renderer texture is needed.
 	g_pSDL3BridgeBackdropSrf = pSurface;
-	if (g_pSDL3BridgeBackdrop != NULL)
-	{
-		DBGC(0, "[SDL] bridge backdrop texture ready (%s)", SDL_GetError());
-	}
 }
 
 static BOOLEAN SDL3BridgeInit(void)
@@ -647,8 +639,6 @@ static BOOLEAN SDL3BridgeInit(void)
 		DBGC(0, "[SDL] bridge own ghWindow FAILED (no native HWND), keeping DD window as ghWindow");
 	}
 
-	g_pSDL3BridgeRenderer = NULL; // replaced by GPURenderer
-
 	// Init SDL_GPU device and claim the SDL window — replaces SDL_Renderer entirely.
 	if (!GPURendererInit(g_pSDL3BridgeWindow))
 	{
@@ -672,8 +662,6 @@ static BOOLEAN SDL3BridgeInit(void)
 		fmt = SDL_PIXELFORMAT_RGB565;
 	}
 	g_SDL3BridgeFrameFmt = fmt;
-
-	g_pSDL3BridgeTexture = NULL; // not used; GPU upload happens in GPURenderer
 
 	if (g_pSDL3StagingBuffer == NULL && SCREEN_WIDTH > 0 && SCREEN_HEIGHT > 0)
 	{
@@ -746,15 +734,11 @@ static void SDL3BridgeShutdown(void)
 {
 	if (!gfSDL3BridgeActive)
 		return;
-	if (g_pSDL3BridgeTexture != NULL)  { /* no SDL_Renderer texture */ g_pSDL3BridgeTexture = NULL; }
-	if (g_pSDL3BackdropTexture != NULL) { /* no SDL_Renderer texture */ g_pSDL3BackdropTexture = NULL; }
-	if (g_pSDL3BridgeBackdrop != NULL) { /* no SDL_Renderer texture */ g_pSDL3BridgeBackdrop = NULL; }
 	if (g_pSDL3BridgeBackdropBlt != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
 	if (g_pSDL3BridgeBackdropSrf != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
 	if (g_pSDL3StagingBuffer != NULL) { free(g_pSDL3StagingBuffer); g_pSDL3StagingBuffer = NULL; }
 	PostProcessFX_Shutdown();
 	GPURendererShutdown();
-	if (g_pSDL3BridgeRenderer != NULL) { /* renderer replaced by GPU */ g_pSDL3BridgeRenderer = NULL; }
 	if (g_pSDL3BridgeWindow  != NULL)  { SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
 	// Drop the transparent class cursor before destroying the cursor handle it references.
 	if (g_hSDL3BridgeNative != NULL) { SetClassLongPtrW(g_hSDL3BridgeNative, GCLP_HCURSOR, 0L); g_hSDL3BridgeNative = NULL; }
