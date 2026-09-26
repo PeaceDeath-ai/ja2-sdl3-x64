@@ -1,0 +1,275 @@
+// GPURenderer.cpp — Phase 1: SDL_GPU present of the CPU framebuffer (no game logic change).
+//
+// Flow per frame:
+//   1. Convert RGB565 → RGBA8 on CPU (into persistent transfer buffer)
+//   2. Upload via GPU copy pass → SDL_GPUTexture
+//   3. Render pass: clear to black, draw letterboxed fullscreen quad (NDC coords from push const)
+//   4. Submit & present
+
+#include "GPURenderer.h"
+#include "DebugConsole.h"
+#include "gpu_shaders.h"   // kQuadVS_DXIL[], kQuadPS_DXIL[]
+
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Internal state
+// ──────────────────────────────────────────────────────────────────────────────
+static SDL_GPUDevice*            g_dev      = nullptr;
+static SDL_Window*               g_wnd      = nullptr;
+static SDL_GPUTexture*           g_tex      = nullptr;   // RGBA8 game-frame texture
+static SDL_GPUSampler*           g_sampler  = nullptr;
+static SDL_GPUGraphicsPipeline*  g_pipe     = nullptr;
+static SDL_GPUTransferBuffer*    g_xfer     = nullptr;   // persistent upload buffer
+static int                       g_texW     = 0;
+static int                       g_texH     = 0;
+static bool                      g_active   = false;
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Shader helper
+// ──────────────────────────────────────────────────────────────────────────────
+static SDL_GPUShader* MakeShader(SDL_GPUDevice* dev,
+                                 const unsigned char* code, size_t sz,
+                                 SDL_GPUShaderStage stage,
+                                 Uint32 nSamplers, Uint32 nUBO)
+{
+    SDL_GPUShaderCreateInfo ci = {};
+    ci.code              = reinterpret_cast<const Uint8*>(code);
+    ci.code_size         = sz;
+    ci.entrypoint        = (stage == SDL_GPU_SHADERSTAGE_VERTEX) ? "vs_main" : "ps_main";
+    ci.format            = SDL_GPU_SHADERFORMAT_DXIL;
+    ci.stage             = stage;
+    ci.num_samplers      = nSamplers;
+    ci.num_uniform_buffers = nUBO;
+    return SDL_CreateGPUShader(dev, &ci);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Per-resolution resource creation
+// ──────────────────────────────────────────────────────────────────────────────
+static bool AllocFrameResources(int iW, int iH)
+{
+    SDL_GPUTextureCreateInfo tci = {};
+    tci.type                 = SDL_GPU_TEXTURETYPE_2D;
+    tci.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    tci.width                = (Uint32)iW;
+    tci.height               = (Uint32)iH;
+    tci.layer_count_or_depth = 1;
+    tci.num_levels           = 1;
+    g_tex = SDL_CreateGPUTexture(g_dev, &tci);
+    if (!g_tex) { DBGC(0,"[GPU] CreateGPUTexture failed: %s", SDL_GetError()); return false; }
+
+    SDL_GPUTransferBufferCreateInfo xci = {};
+    xci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    xci.size  = (Uint32)(iW * iH * 4);   // RGBA8
+    g_xfer = SDL_CreateGPUTransferBuffer(g_dev, &xci);
+    if (!g_xfer) { DBGC(0,"[GPU] CreateGPUTransferBuffer failed: %s", SDL_GetError()); return false; }
+
+    g_texW = iW;  g_texH = iH;
+    return true;
+}
+
+static bool BuildPipeline()
+{
+    SDL_GPUShader* vs = MakeShader(g_dev,
+                                   kQuadVS_DXIL, sizeof(kQuadVS_DXIL),
+                                   SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);  // 1 UBO
+    SDL_GPUShader* ps = MakeShader(g_dev,
+                                   kQuadPS_DXIL, sizeof(kQuadPS_DXIL),
+                                   SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0); // 1 sampler
+    if (!vs || !ps) {
+        DBGC(0,"[GPU] Shader creation failed: %s", SDL_GetError());
+        if (vs) SDL_ReleaseGPUShader(g_dev, vs);
+        if (ps) SDL_ReleaseGPUShader(g_dev, ps);
+        return false;
+    }
+
+    SDL_GPUTextureFormat swapFmt = SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd);
+
+    SDL_GPUColorTargetDescription cd = {};
+    cd.format = swapFmt;
+
+    SDL_GPUGraphicsPipelineCreateInfo pci = {};
+    pci.vertex_shader   = vs;
+    pci.fragment_shader = ps;
+    pci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+    pci.target_info.color_target_descriptions = &cd;
+    pci.target_info.num_color_targets         = 1;
+
+    g_pipe = SDL_CreateGPUGraphicsPipeline(g_dev, &pci);
+    SDL_ReleaseGPUShader(g_dev, vs);
+    SDL_ReleaseGPUShader(g_dev, ps);
+    if (!g_pipe) { DBGC(0,"[GPU] CreatePipeline failed: %s", SDL_GetError()); return false; }
+    return true;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RGB565 → RGBA8 conversion (handles arbitrary row stride)
+// ──────────────────────────────────────────────────────────────────────────────
+static void ConvRGB565toRGBA8(const void* src, int srcPitch,
+                               void* dst,       int dstPitch,
+                               int w, int h)
+{
+    for (int y = 0; y < h; ++y) {
+        const uint16_t* s = reinterpret_cast<const uint16_t*>(
+            static_cast<const uint8_t*>(src) + (size_t)y * srcPitch);
+        uint8_t* d = static_cast<uint8_t*>(dst) + (size_t)y * dstPitch;
+        for (int x = 0; x < w; ++x) {
+            uint16_t p = s[x];
+            d[x*4+0] = (uint8_t)(((p >> 11) & 0x1F) * 255u / 31u);
+            d[x*4+1] = (uint8_t)(((p >>  5) & 0x3F) * 255u / 63u);
+            d[x*4+2] = (uint8_t)(( p        & 0x1F) * 255u / 31u);
+            d[x*4+3] = 0xFFu;
+        }
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Public API
+// ──────────────────────────────────────────────────────────────────────────────
+bool GPURendererInit(SDL_Window* pWindow)
+{
+    g_dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_DXIL, /*debug=*/true, nullptr);
+    if (!g_dev) {
+        DBGC(0,"[GPU] D3D12/DXIL failed (%s), skip GPU renderer", SDL_GetError());
+        return false;
+    }
+    DBGC(0,"[GPU] Device: %s", SDL_GetGPUDeviceDriver(g_dev));
+
+    if (!SDL_ClaimWindowForGPUDevice(g_dev, pWindow)) {
+        DBGC(0,"[GPU] ClaimWindow failed: %s", SDL_GetError());
+        SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
+        return false;
+    }
+    g_wnd = pWindow;
+    DBGC(0,"[GPU] Swapchain fmt=%d", (int)SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd));
+
+    // Nearest sampler (Phase 9 will replace with linear + upscale)
+    SDL_GPUSamplerCreateInfo sci = {};
+    sci.min_filter     = SDL_GPU_FILTER_NEAREST;
+    sci.mag_filter     = SDL_GPU_FILTER_NEAREST;
+    sci.mipmap_mode    = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+    sci.address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    sci.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    sci.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    g_sampler = SDL_CreateGPUSampler(g_dev, &sci);
+    if (!g_sampler) { DBGC(0,"[GPU] CreateSampler: %s", SDL_GetError()); GPURendererShutdown(); return false; }
+
+    if (!BuildPipeline()) { GPURendererShutdown(); return false; }
+
+    g_active = true;
+    DBGC(0,"[GPU] GPURenderer ready (Phase 1 — CPU blit path)");
+    return true;
+}
+
+void GPURendererShutdown()
+{
+    g_active = false;
+    if (g_dev) {
+        SDL_WaitForGPUIdle(g_dev);
+        if (g_xfer)   { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer);   g_xfer   = nullptr; }
+        if (g_tex)    { SDL_ReleaseGPUTexture(g_dev, g_tex);           g_tex    = nullptr; }
+        if (g_sampler){ SDL_ReleaseGPUSampler(g_dev, g_sampler);       g_sampler= nullptr; }
+        if (g_pipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe); g_pipe   = nullptr; }
+        SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
+    }
+    g_wnd  = nullptr;
+    g_texW = g_texH = 0;
+}
+
+bool GPURendererIsActive()
+{
+    return g_active;
+}
+
+void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
+                        int iViewX, int iViewY, int iViewW, int iViewH)
+{
+    if (!g_active || !pPixels) return;
+
+    // ── Lazy alloc / resolution change ──────────────────────────────────────
+    if (!g_tex || g_texW != iW || g_texH != iH) {
+        if (g_dev) {
+            SDL_WaitForGPUIdle(g_dev);
+            if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
+            if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
+        }
+        if (!AllocFrameResources(iW, iH)) return;
+    }
+
+    // ── 1. Convert RGB565 → RGBA8 into transfer buffer ──────────────────────
+    void* mapped = SDL_MapGPUTransferBuffer(g_dev, g_xfer, /*cycle=*/true);
+    if (!mapped) { DBGC(0,"[GPU] Map XferBuf: %s", SDL_GetError()); return; }
+    ConvRGB565toRGBA8(pPixels, iSrcPitch, mapped, iW * 4, iW, iH);
+    SDL_UnmapGPUTransferBuffer(g_dev, g_xfer);
+
+    // ── 2. Acquire command buffer ─────────────────────────────────────────────
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+    if (!cmd) { DBGC(0,"[GPU] AcquireCmdBuf: %s", SDL_GetError()); return; }
+
+    // ── 3. Copy pass: upload to GPU texture ─────────────────────────────────
+    {
+        SDL_GPUTextureTransferInfo srcInfo = {};
+        srcInfo.transfer_buffer = g_xfer;
+        srcInfo.pixels_per_row  = (Uint32)iW;
+        srcInfo.rows_per_layer  = (Uint32)iH;
+
+        SDL_GPUTextureRegion dstRegion = {};
+        dstRegion.texture = g_tex;
+        dstRegion.w = (Uint32)iW;
+        dstRegion.h = (Uint32)iH;
+        dstRegion.d = 1;
+
+        SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+        SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, /*cycle=*/true);
+        SDL_EndGPUCopyPass(cp);
+    }
+
+    // ── 4. Acquire swapchain texture ─────────────────────────────────────────
+    SDL_GPUTexture* swapTex = nullptr;
+    Uint32 swapW = 0, swapH = 0;
+    if (!SDL_AcquireGPUSwapchainTexture(cmd, g_wnd, &swapTex, &swapW, &swapH)) {
+        DBGC(0,"[GPU] AcquireSwapchain: %s", SDL_GetError());
+        SDL_CancelGPUCommandBuffer(cmd);
+        return;
+    }
+    if (!swapTex) {
+        // Swapchain unavailable (minimised / occluded) — submit empty cmd
+        SDL_SubmitGPUCommandBuffer(cmd);
+        return;
+    }
+
+    // ── 5. Build NDC letterbox rect ──────────────────────────────────────────
+    // NDC: X in [-1,1] left→right, Y in [+1,-1] top→bottom
+    float fw = (float)swapW, fh = (float)swapH;
+    float ndc[4] = {
+         2.0f * (float)iViewX           / fw - 1.0f,  // left
+         1.0f - 2.0f * (float)iViewY           / fh,  // top   (Y flipped)
+         2.0f * (float)(iViewX + iViewW) / fw - 1.0f, // right
+         1.0f - 2.0f * (float)(iViewY + iViewH) / fh  // bottom
+    };
+
+    // ── 6. Render pass: clear black + draw letterboxed quad ─────────────────
+    SDL_GPUColorTargetInfo ct = {};
+    ct.texture    = swapTex;
+    ct.load_op    = SDL_GPU_LOADOP_CLEAR;
+    ct.store_op   = SDL_GPU_STOREOP_STORE;
+    ct.clear_color = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+    SDL_GPURenderPass* rp = SDL_BeginGPURenderPass(cmd, &ct, 1, nullptr);
+    SDL_BindGPUGraphicsPipeline(rp, g_pipe);
+
+    SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
+    SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
+
+    // Push NDC rect as vertex uniform (slot 0, space1 b0 in shader)
+    SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
+
+    SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);   // 4 verts triangle-strip, 1 instance
+    SDL_EndGPURenderPass(rp);
+
+    SDL_SubmitGPUCommandBuffer(cmd);
+}
