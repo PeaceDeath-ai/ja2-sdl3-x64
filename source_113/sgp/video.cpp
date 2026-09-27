@@ -560,7 +560,10 @@ static BOOLEAN SDL3BridgeInit(void)
 {
 	SDL_PixelFormat fmt;
 
-	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) == FALSE)
+	// SDL_INIT_EVENTS is mandatory: the GPU present path relies on SDL_PumpEvents/SDL_PollEvent
+	// to drain the Win32 message queue. Without it, SDL never learns about WM_SIZE/WM_PAINT and the
+	// D3D12 swapchain is queried with a stale size, which surfaces as "Cannot use graphic pipeline".
+	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS) == FALSE)
 	{
 		DBGC(0, "[SDL] bridge SDL_Init failed: %s", SDL_GetError());
 		return FALSE;
@@ -691,6 +694,39 @@ static void SDL3BridgePresent(void)
 	BYTE  *pSurface;
 
 	if (!gfSDL3BridgeActive)
+		return;
+
+	// Drain the Win32 message queue. SDL3 keeps the window state (size, minimised flag)
+	// in sync ONLY while events are pumped; without this the D3D12 swapchain is queried
+	// with a stale size and the backend spams "Cannot use graphic pipeline".
+	SDL_Event ev;
+	while (SDL_PollEvent(&ev))
+	{
+		switch (ev.type)
+		{
+		case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+			// Swapchain will be recreated by the backend; drop per-size frame resources so
+			// the next Present() reallocates the texture + transfer buffer at the new size.
+			GPURendererInvalidateFrame();
+			break;
+
+		case SDL_EVENT_WINDOW_MINIMIZED:
+			// Nothing to draw while minimised; skip the whole frame below.
+			break;
+
+		case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+			// The Win32 subclass still owns WM_CLOSE handling; we only swallow SDL's copy
+			// so it does not leak into the queue forever.
+			break;
+
+		default:
+			break;
+		}
+	}
+
+	// Minimised windows have no valid swapchain image: touching the GPU path would only
+	// produce errors. Bail out early and let the game keep ticking.
+	if (!GPURendererShouldPresent())
 		return;
 
 	pSurface = (BYTE *)LockFrameBuffer(&uiPitch);

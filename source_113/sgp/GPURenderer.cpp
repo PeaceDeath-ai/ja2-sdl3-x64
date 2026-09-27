@@ -255,6 +255,22 @@ bool GPURendererIsActive()
     return g_active;
 }
 
+void GPURendererInvalidateFrame()
+{
+    if (!g_dev) return;
+    // Drain in-flight work before touching the resources it may still reference.
+    SDL_WaitForGPUIdle(g_dev);
+    if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
+    if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
+    g_texW = g_texH = 0;
+}
+
+bool GPURendererShouldPresent()
+{
+    if (!g_active || !g_wnd) return false;
+    return (SDL_GetWindowFlags(g_wnd) & SDL_WINDOW_MINIMIZED) == 0;
+}
+
 void GPURendererSetBackdrop(const void* pPixels, int iW, int iH, int iSrcPitch)
 {
     if (!g_dev) return;

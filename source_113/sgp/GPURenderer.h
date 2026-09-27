@@ -14,6 +14,15 @@ void GPURendererShutdown();
 // True after a successful GPURendererInit.
 bool GPURendererIsActive();
 
+// Drop per-resolution resources (frame texture + transfer buffer) WITHOUT touching the
+// GPU device, pipeline or samplers. Call on SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED so the
+// next Present() reallocates them against the fresh swapchain size.
+void GPURendererInvalidateFrame();
+
+// False when the window is minimised: AcquireGPUSwapchainTexture would fail every frame
+// and spam the log. Present() already returns early in that case, this is an explicit hint.
+bool GPURendererShouldPresent();
+
 // Upload/replace the fullscreen backdrop layer drawn BEHIND the letterboxed
 // game canvas (covers the whole swapchain, so no black bars ever show).
 //   pPixels   — 32-bit BGRA source (SDL_PIXELFORMAT_ARGB8888), stretched to fill.
