@@ -67,16 +67,26 @@ void GPURendererWorldBegin();
 
 // Append one sprite. dstX/dstY are the destination TOP-LEFT in game-space pixels,
 // already including the ETRLE offset folded in by the caller.
-//   fDepthNDC   0..1, smaller = nearer. Ignored by the painter's algorithm for now
-//               but still uploaded so later depth work needs no API change.
-//   ubShade     0..16 brightness ramp (approximates JA2's 48 shade tables).
-//   usPaletteSlot  slot returned by GPURendererWorldRegisterPalette.
-// Returns false and logs once if the sprite was rejected.
+//   fDepthNDC   0..1, smaller = nearer. IGNORED: the world is painted, not depth
+//               tested - renderworld.cpp has no Z sort anywhere, it walks 8 fixed
+//               layers in a fixed order and relies on submission order. A depth
+//               buffer would be actively wrong here, because sprites within one
+//               layer overlap at equal depth and would z-fight. The field stays only
+//               so a later API change is not needed.
+//   ubShade     0..15, indexes the VObject's real pShades[] row in the shade grid.
+//               NOT a brightness value: world_ps.hlsl does no colour arithmetic.
 bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
                           float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot);
 
 bool GPURendererWorldIsEnabled();
 void GPURendererWorldSetEnabled(bool fEnabled);
+
+// Diagnostic: suppress the CPU canvas so the GPU world is the only thing on screen.
+// The pass double-draws the sector today, which hides its own bugs behind a correct
+// picture. Solo mode makes wrong UVs, bad ETRLE offsets and misplaced tiles obvious
+// instead of inferred. OFF by default; see the comment in GPURenderer.cpp.
+void GPURendererWorldSetSoloMode(bool fSolo);
+bool GPURendererWorldIsSoloMode();
 
 // Upload a JA2 8bpp palette into the GPU palette grid and return its row slot,
 // or 0xFFFF on failure. Slot 0 is pre-filled with opaque white.

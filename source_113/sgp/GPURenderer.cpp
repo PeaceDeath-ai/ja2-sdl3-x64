@@ -107,6 +107,7 @@ static Uint32                    g_worldInstXferSz = 0;
 static SDL_GPUTexture*           g_worldPaletteTex = nullptr;
 static SDL_GPUTransferBuffer*    g_worldPaletteXfer= nullptr;
 static bool                      g_worldEnabled    = false;  // OFF until a caller exists
+static bool                      g_worldSolo       = false;  // inspect GPU world with no CPU frame under it
 static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
@@ -354,18 +355,26 @@ bool GPURendererInit(SDL_Window* pWindow)
         DBGC(0, "[GPU/World] init failed, world pass disabled (Phase 1 unaffected)");
         ShutdownWorld();
     } else {
-        // Wave 1 probe stays OFF by default. renderworld.cpp emits static-land tiles as
-        // GPU instances ON TOP of the already-correct CPU frame, so enabling it during
-        // normal play double-draws every land tile with the approximate shade ramp
-        // (1 - shade/16) instead of the real 48-entry pShadeTable. The result is visible
-        // speckle/mottling over the whole sector, not just the documented "land over
-        // soldiers" ordering gap. The CPU blit is still executed, so the picture is
-        // already correct without this pass.
+        // World pass stays OFF in normal play. renderworld.cpp emits land tiles as GPU
+        // instances ON TOP of the already-correct CPU frame, so enabling it during
+        // ordinary play double-draws the sector and the composite reads as speckle.
+        // That reason is now only about ORDER, not shading: 6332ce6e2 replaced the
+        // fabricated brightness ramp with verbatim pShades[], so the two exposures now
+        // agree on colour exactly.
         //
-        // To re-enable for probe work, call GPURendererWorldSetEnabled(true) after
-        // InitWorld, and remember you are looking at a double-exposed frame.
-        g_worldEnabled = false;
-        DBGC(0, "[GPU/World] ready but DISABLED (probe off; CPU frame is authoritative)");
+        // Two diagnostic switches, both opt-in, both harmless:
+        //   JA2_GPU_WORLD=1     - probe ON, composited over the CPU frame (A/B shading)
+        //   JA2_GPU_WORLD_SOLO=1 - GPU world ONLY, CPU canvas suppressed
+        // Solo is the one that actually debugs the pass: with the CPU frame hidden,
+        // wrong UVs, bad ETRLE offsets and misplaced tiles are visible instead of
+        // being masked by a correct picture underneath.
+        const char* pEnv     = getenv("JA2_GPU_WORLD");
+        const char* pEnvSolo = getenv("JA2_GPU_WORLD_SOLO");
+        g_worldSolo = (pEnvSolo && pEnvSolo[0] && _stricmp(pEnvSolo, "0") != 0);
+        g_worldEnabled = (pEnv && pEnv[0] && _stricmp(pEnv, "0") != 0) && !g_worldSolo;
+        DBGC(0, "[GPU/World] probe=%s solo=%s (CPU canvas %s)",
+             g_worldEnabled ? "ON " : "off", g_worldSolo ? "ON " : "off",
+             g_worldSolo ? "SUPPRESSED" : "drawn normally");
     }
 
     // Hand the live device to the sprite atlas and flush every VObject that was
@@ -895,6 +904,29 @@ UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
 }
 
 bool GPURendererWorldIsEnabled()      { return g_worldEnabled; }
+
+// DIAGNOSTIC MODE, not a shipping path.
+//
+// The world pass currently double-draws: the CPU has already painted the sector into
+// the framebuffer and the pass paints the same sprites over the top. That makes the
+// pass almost impossible to debug, because a wrong UV, a bad ETRLE offset or a
+// misplaced tile is hidden by a correct picture sitting underneath it - the eye reads
+// the composite as "fine" and the bug survives to the next wave.
+//
+// Solo mode drops the CPU canvas quad and leaves only the GPU world, so whatever the
+// pass produces is what you see: missing tiles, wrong shade, flipped V, all obvious at
+// a glance instead of inferred. It is also the honest way to answer "is the GPU world
+// any good yet", because the CPU frame is not quietly supplying the answer.
+//
+// OFF by default. With it off, behaviour is exactly the proven Phase 1 path.
+void GPURendererWorldSetSoloMode(bool fSolo)
+{
+    g_worldSolo = fSolo;
+    DBGC(0, "[GPU/World] solo mode=%s (CPU canvas %s)", g_worldSolo ? "ON" : "off",
+         g_worldSolo ? "SUPPRESSED - GPU world only" : "drawn normally");
+}
+bool GPURendererWorldIsSoloMode()    { return g_worldSolo; }
+
 void GPURendererWorldSetEnabled(bool fEnabled)
 {
     g_worldEnabled = fEnabled && g_worldReady;
@@ -1094,14 +1126,20 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     }
 
     // (b) Game canvas: letterboxed quad, nearest sampler (crisp pixels).
-    SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
-    SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
-    SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
-    SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+    //     Suppressed in world-solo mode so the GPU world can be inspected on its own.
+    if (!g_worldSolo)
+    {
+        SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
+        SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
+        SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
+        SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+    }
 
     // (c) World sprites: same pass, composited over the canvas. Off by default, and
     //     gated on readiness, so a failure anywhere above leaves Phase 1 untouched.
-    if (g_worldEnabled && g_worldReady && !constWorld.empty() && constPageTex)
+    //     Solo mode forces the pass on even when it is otherwise disabled, because the
+    //     whole point is to look at the GPU output with nothing underneath it.
+    if ((g_worldEnabled || g_worldSolo) && g_worldReady && !constWorld.empty() && constPageTex)
     {
         SDL_GPUBufferBinding bb = {};
         bb.buffer = g_worldInstBuf;
