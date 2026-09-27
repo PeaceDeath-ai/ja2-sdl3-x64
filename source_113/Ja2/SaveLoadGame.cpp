@@ -1915,6 +1915,82 @@ BOOLEAN SOLDIERTYPE::Load(HWFILE hFile)
 	//if we are at the most current version, then fine
 	if ( guiCurrentSaveGameVersion >= NIV_SAVEGAME_DATATYPE_CHANGE )
 	{
+		if ( guiCurrentSaveGameVersion == SAVE_GAME_VERSION )
+		{
+			// ---- x64 native fast path ----------------------------------------
+		// SOLDIERTYPE::Save() writes the POD region and the auxiliary structs as
+		// raw memory blocks. The field-by-field reader below can only emulate the
+		// original x86 padding (it passes uiElementSize == 1 for every pointer,
+		// i.e. "no alignment"), while x64 MSVC aligns every pointer member to 8
+		// bytes. The emulation therefore desynchronises from the real layout and
+		// the self-check `numBytesRead != SIZEOF_SOLDIERTYPE_POD` fails for every
+		// soldier. For saves produced by this exact build we mirror Save()
+		// one-to-one instead, which is correct by construction. Older save
+		// versions keep using the legacy field-by-field path below, untouched.
+		if ( !FileRead( hFile, this, SIZEOF_SOLDIERTYPE_POD, &uiNumBytesRead ) || uiNumBytesRead != SIZEOF_SOLDIERTYPE_POD )
+		{
+			return( FALSE );
+		}
+
+		if ( !this->inv.Load( hFile ) )
+		{
+			return( FALSE );
+		}
+
+		if ( !FileRead( hFile, &this->aiData,       sizeof(STRUCT_AIData),      &uiNumBytesRead ) ) { return( FALSE ); }
+		if ( !FileRead( hFile, &this->flags,        sizeof(STRUCT_Flags),       &uiNumBytesRead ) ) { return( FALSE ); }
+		if ( !FileRead( hFile, &this->timeChanges,  sizeof(STRUCT_TimeChanges), &uiNumBytesRead ) ) { return( FALSE ); }
+		if ( !FileRead( hFile, &this->timeCounters, sizeof(STRUCT_TimeCounters),&uiNumBytesRead ) ) { return( FALSE ); }
+		if ( !FileRead( hFile, &this->newdrugs,     sizeof(DRUGS),              &uiNumBytesRead ) ) { return( FALSE ); }
+		if ( !FileRead( hFile, &this->stats,        sizeof(STRUCT_Statistics),  &uiNumBytesRead ) ) { return( FALSE ); }
+		if ( !FileRead( hFile, &this->pathing,      sizeof(STRUCT_Pathing),     &uiNumBytesRead ) ) { return( FALSE ); }
+
+		// The POD block is raw memory, so it carries stale pointer values
+		// straight out of the save file. Drop every pointer member that lives
+		// inside the POD region, otherwise the soldier owns dangling pointers
+		// into a dead process image.
+		this->pTempObject				= NULL;
+		this->pKeyRing					= NULL;
+		this->p8BPPPalette				= NULL;
+		this->p16BPPPalette				= NULL;
+		memset( this->pShades, 0, sizeof( UINT16 * ) * NUM_SOLDIER_SHADES );
+		memset( this->pGlowShades, 0, sizeof( UINT16 * ) * 20 );
+		this->pCurrentShade				= NULL;
+		this->pThrowParams				= NULL;
+		this->pLevelNode				= NULL;
+		this->pExternShadowLevelNode	= NULL;
+		this->pRoofUILevelNode			= NULL;
+		this->pBackGround				= NULL;
+		this->pZBackground				= NULL;
+		this->pForcedShade				= NULL;
+		memset( this->pEffectShades, 0, sizeof( UINT16 * ) * NUM_SOLDIER_EFFECTSHADES );
+			this->pAniTile					= NULL;
+			this->pGroup					= NULL;
+			this->pMercPath				= NULL;
+
+			// AnimCache is a POD member, but it is not plain data: it holds two
+			// heap pointers and an occupancy count. DeleteAnimationCache() frees
+			// usCachedSurfaces unconditionally, so a stale value restored from the
+			// file would be a MemFree() of a foreign pointer.
+			this->AnimCache.usCachedSurfaces	= NULL;
+			this->AnimCache.sCacheHits		= NULL;
+			this->AnimCache.ubCacheSize		= 0;
+
+			// Same guard the legacy path uses as its last step. uiMercChecksum is
+			// itself part of the POD block, and GetChecksum() only hashes stats,
+			// inv and ubProfile, so the comparison stays valid after a raw block
+			// restore and still catches a save whose POD layout does not match
+			// this build.
+			if ( this->GetChecksum() != this->uiMercChecksum )
+			{
+				return( FALSE );
+			}
+
+			this->InitializeExtraData();
+
+			return( TRUE );
+		}
+
 		//the soldier type info has changed at version 102
 		//CHRISL: To accomodate future changes to this structure, we'll load each value field by field
 		numBytesRead = 0;
