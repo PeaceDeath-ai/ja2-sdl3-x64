@@ -341,12 +341,18 @@ bool GPURendererInit(SDL_Window* pWindow)
         DBGC(0, "[GPU/World] init failed, world pass disabled (Phase 1 unaffected)");
         ShutdownWorld();
     } else {
-        // Enabled for the Wave 1 probe. renderworld.cpp emits static-land tiles as
-        // GPU instances ON TOP of the CPU frame, so expect the land to appear a
-        // second time over the soldiers: that is the known compositing-order gap of
-        // this wave, not a blit error. Flip this off to get Phase 1 back instantly.
-        g_worldEnabled = true;
-        DBGC(0, "[GPU/World] ENABLED (Wave 1 probe: static land drawn over the CPU frame)");
+        // Wave 1 probe stays OFF by default. renderworld.cpp emits static-land tiles as
+        // GPU instances ON TOP of the already-correct CPU frame, so enabling it during
+        // normal play double-draws every land tile with the approximate shade ramp
+        // (1 - shade/16) instead of the real 48-entry pShadeTable. The result is visible
+        // speckle/mottling over the whole sector, not just the documented "land over
+        // soldiers" ordering gap. The CPU blit is still executed, so the picture is
+        // already correct without this pass.
+        //
+        // To re-enable for probe work, call GPURendererWorldSetEnabled(true) after
+        // InitWorld, and remember you are looking at a double-exposed frame.
+        g_worldEnabled = false;
+        DBGC(0, "[GPU/World] ready but DISABLED (probe off; CPU frame is authoritative)");
     }
 
     // Hand the live device to the sprite atlas and flush every VObject that was
