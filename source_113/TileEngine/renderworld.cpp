@@ -2401,6 +2401,44 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								}
 								else
 								{
+									// ---- GPU world pass: the single collection point -------------
+									// This is the ONE place that feeds the GPU world pass for tile
+									// layers. RenderTiles() is called once per layer in painter order
+									// (LAND -> OBJECTS -> SHADOWS -> STRUCTS -> ROOF -> ONROOF ->
+									// TOPMOST -> MERCS) and the GPU instance buffer preserves push
+									// order, so one push site here reproduces the CPU layer order for
+									// free. Do NOT scatter pushes across the blitter leaves below:
+									// that dispatch is a 10-way combinatorial nest, and every leaf
+									// would need its own copy of the same call.
+									//
+									// We emit only what the CPU actually drew as a PLAIN transparent
+									// indexed blit with no Z ordering, because that is all the
+									// painter's-algorithm pass reproduces today. Measured against
+									// sector A9: STATIC LAND pushes 10747/10747 tiles and EVERY other
+									// layer pushes 0, because the per-layer RenderFX[] table marks
+									// fZBlitter=TRUE for everything except static land. The fixed layer
+									// call order only sorts BETWEEN layers; the Z buffer sorts WITHIN
+									// a layer, which is what overlapping structs, objects and roof
+									// pieces rely on. Until the pass grows a real depth buffer this
+									// gate correctly refuses those layers instead of drawing them in
+									// the wrong order.
+									//
+									// The secondary passes (obscured, marked, dirty) re-draw the same
+									// tiles for a different purpose, so they must never be pushed or
+									// the sprite would appear twice.
+									if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
+										(fMultiZBlitter ? !fZBlitter
+										               : (!fZBlitter && !fShadowBlitter && !fIntensityBlitter && !fMultiTransShadowZBlitter && !fPixelate)) &&
+										(uiRowFlags == TILES_STATIC_LAND || uiRowFlags == TILES_STATIC_OBJECTS ||
+										 uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF ||
+										 uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_STATIC_TOPMOST ||
+										 uiRowFlags == TILES_DYNAMIC_LAND || uiRowFlags == TILES_DYNAMIC_OBJECTS ||
+										 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
+										 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST))
+									{
+										WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
+									}
+
 									/*if(fConvertTo16)
 									{
 										ConvertVObjectRegionTo16BPP(hVObject, usImageIndex, 4);
@@ -2468,7 +2506,6 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										else
 										{
 											Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-											WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
 										}
 									}
 									else
@@ -2693,7 +2730,6 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											else
 											{
 												Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-												WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
 											}
 
 										}
@@ -2928,7 +2964,6 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											else
 											{
 												Blt8BPPDataTo16BPPBufferTransparent((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
-												WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
 											}
 										}
 									}

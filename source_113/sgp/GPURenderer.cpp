@@ -911,7 +911,18 @@ UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
     return (UINT16)(uiBaseRow / kWorldShadeLevels);   // slot, not row
 }
 
-bool GPURendererWorldIsEnabled()      { return g_worldEnabled; }
+// "Is the world pass going to draw this frame?" - NOT "is g_worldEnabled set?".
+//
+// Those two are not the same question. g_worldEnabled is forced FALSE in solo mode
+// (it means "draw the world OVER the CPU canvas"), yet solo still draws the pass -
+// the render path at the bottom of this file tests (g_worldEnabled || g_worldSolo).
+// Reporting only g_worldEnabled here made the push side and the draw side disagree,
+// and because the bridge bails on this predicate before doing any work, solo mode
+// silently pushed nothing at all: zero instances, the CPU canvas stayed visible, and
+// the mode looked like it was working while rendering nothing. A diagnostic that
+// cannot fail is worse than no diagnostic, so keep this in lockstep with the draw
+// condition or both must change together.
+bool GPURendererWorldIsEnabled()      { return g_worldEnabled || g_worldSolo; }
 
 // DIAGNOSTIC MODE, not a shipping path.
 //
@@ -1135,7 +1146,14 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 
     // (b) Game canvas: letterboxed quad, nearest sampler (crisp pixels).
     //     Suppressed in world-solo mode so the GPU world can be inspected on its own.
-    if (!g_worldSolo)
+    //
+    //     BUT only while the pass actually has something to draw. Menus, the load
+    //     screen and the map screen are painted by CPU blitters, and RenderTiles
+    //     never runs there, so the instance list is empty and there is no GPU world
+    //     to look at. Suppressing the canvas there would blank the whole UI and
+    //     leave no way to ever reach a sector again. So: solo means "GPU world
+    //     alone", and with an empty instance list that is just the CPU frame.
+    if (!g_worldSolo || constWorld.empty())
     {
         SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
         SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
