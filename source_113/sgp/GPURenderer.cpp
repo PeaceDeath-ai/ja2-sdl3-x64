@@ -108,6 +108,8 @@ static SDL_GPUTexture*           g_worldPaletteTex = nullptr;
 static SDL_GPUTransferBuffer*    g_worldPaletteXfer= nullptr;
 static bool                      g_worldEnabled    = false;  // OFF until a caller exists
 static bool                      g_worldSolo       = false;  // inspect GPU world with no CPU frame under it
+static bool                      g_worldDepthEnabled=false;  // optional hardware depth buffer
+static SDL_GPUTexture*           g_worldDepthTex   = nullptr;
 static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
@@ -203,6 +205,20 @@ static bool AllocFrameResources(int iW, int iH)
     xci.size  = (Uint32)(iW * iH * 2);   // B5G6R5, same 2 bytes/pixel as the CPU frame buffer
     g_xfer = SDL_CreateGPUTransferBuffer(g_dev, &xci);
     if (!g_xfer) { DBGC(0,"[GPU] CreateGPUTransferBuffer failed: %s", SDL_GetError()); return false; }
+
+    if (g_worldDepthEnabled)
+    {
+        SDL_GPUTextureCreateInfo dtci = {};
+        dtci.type = SDL_GPU_TEXTURETYPE_2D;
+        dtci.format = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+        dtci.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+        dtci.width = (Uint32)iW;
+        dtci.height = (Uint32)iH;
+        dtci.layer_count_or_depth = 1;
+        dtci.num_levels = 1;
+        g_worldDepthTex = SDL_CreateGPUTexture(g_dev, &dtci);
+        if (!g_worldDepthTex) { DBGC(0,"[GPU] CreateGPUTexture(Depth) failed: %s", SDL_GetError()); return false; }
+    }
 
     g_texW = iW;  g_texH = iH;
     return true;
@@ -370,10 +386,13 @@ bool GPURendererInit(SDL_Window* pWindow)
         // being masked by a correct picture underneath.
         const char* pEnv     = getenv("JA2_GPU_WORLD");
         const char* pEnvSolo = getenv("JA2_GPU_WORLD_SOLO");
+        const char* pEnvDepth= getenv("JA2_GPU_WORLD_DEPTH");
         g_worldSolo = (pEnvSolo && pEnvSolo[0] && _stricmp(pEnvSolo, "0") != 0);
         g_worldEnabled = (pEnv && pEnv[0] && _stricmp(pEnv, "0") != 0) && !g_worldSolo;
-        DBGC(0, "[GPU/World] probe=%s solo=%s (CPU canvas %s)",
+        g_worldDepthEnabled = (pEnvDepth && pEnvDepth[0] && _stricmp(pEnvDepth, "0") != 0);
+        DBGC(0, "[GPU/World] probe=%s solo=%s depth=%s (CPU canvas %s)",
              g_worldEnabled ? "ON " : "off", g_worldSolo ? "ON " : "off",
+             g_worldDepthEnabled ? "ON " : "off",
              g_worldSolo ? "SUPPRESSED" : "drawn normally");
     }
 
@@ -424,6 +443,7 @@ void GPURendererInvalidateFrame()
     SDL_WaitForGPUIdle(g_dev);
     if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
     if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
+    if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
     g_texW = g_texH = 0;
 }
 
@@ -569,6 +589,19 @@ static bool BuildWorldPipeline()
     pci.target_info.color_target_descriptions = &cd;
     pci.target_info.num_color_targets         = 1;
 
+    if (g_worldDepthEnabled)
+    {
+        SDL_GPUDepthStencilState ds = {};
+        ds.enable_depth_test  = true;
+        ds.enable_depth_write = true;
+        ds.compare_op         = SDL_GPU_COMPAREOP_LESS;
+        // ds.enable_stencil_test = false;
+
+        pci.depth_stencil_state = ds;
+        pci.target_info.has_depth_stencil_target = true;
+        pci.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+    }
+
     g_worldPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &pci);
     SDL_ReleaseGPUShader(g_dev, vs);
     SDL_ReleaseGPUShader(g_dev, ps);
@@ -587,6 +620,7 @@ static void ShutdownWorld()
         if (g_worldInstBuf)    { SDL_ReleaseGPUBuffer(g_dev, g_worldInstBuf);           g_worldInstBuf    = nullptr; }
         if (g_worldPaletteXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_worldPaletteXfer);g_worldPaletteXfer= nullptr; }
         if (g_worldPaletteTex) { SDL_ReleaseGPUTexture(g_dev, g_worldPaletteTex);       g_worldPaletteTex = nullptr; }
+        if (g_worldDepthTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex);         g_worldDepthTex   = nullptr; }
         if (g_worldPipe)       { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipe);    g_worldPipe       = nullptr; }
     }
     g_worldReady       = false;
@@ -970,7 +1004,7 @@ void GPURendererWorldLogStats()
 // the SDL_GPU / atlas / palette work happens here.
 // ──────────────────────────────────────────────────────────────────────────────
 void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
-                           INT16 sXPos, INT16 sYPos, UINT8 ubShade)
+                           INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade)
 {
 	if (!GPURendererWorldIsEnabled() || !hVObject)
 		return;
@@ -997,9 +1031,13 @@ void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc))
 		return;   // not in the atlas (16bpp pool, or not uploaded yet): the CPU blit already drew it
 
-	// fDepthNDC rides along in the instance but the pass uses painter's algorithm
-	// today, so the value is cosmetic until hardware depth lands.
-	GPURendererWorldPush(*pDesc, sXPos, sYPos, 0.5f,
+	// In the CPU software renderer, a LARGER sZLevel wins (drawn on top, closer to camera)
+	// and the Z buffer is cleared to 0. Hardware depth testing with COMPARE_LESS requires
+	// NDC depth where 0.0 is nearest and 1.0 is farthest (cleared to 1.0).
+	// TOPMOST_Z_LEVEL is 32767. We invert the relation: topmost -> 0.0, zero -> 1.0.
+	float fDepthNDC = 1.0f - ((float)sZLevel / 32767.0f);
+
+	GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
 	                     (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
 }
 
@@ -1038,6 +1076,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             SDL_WaitForGPUIdle(g_dev);
             if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
             if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
+            if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
         }
         if (!AllocFrameResources(iW, iH)) return;
     }
@@ -1132,7 +1171,21 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     ct.store_op   = SDL_GPU_STOREOP_STORE;
     ct.clear_color = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    SDL_GPURenderPass* rp = SDL_BeginGPURenderPass(cmd, &ct, 1, nullptr);
+    SDL_GPUDepthStencilTargetInfo dti = {};
+    SDL_GPUDepthStencilTargetInfo* pDti = nullptr;
+    if (g_worldDepthEnabled && g_worldDepthTex)
+    {
+        dti.texture = g_worldDepthTex;
+        dti.clear_depth = 1.0f;
+        dti.load_op = SDL_GPU_LOADOP_CLEAR;
+        dti.store_op = SDL_GPU_STOREOP_DONT_CARE;
+        dti.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
+        dti.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+        dti.cycle = false;
+        pDti = &dti;
+    }
+
+    SDL_GPURenderPass* rp = SDL_BeginGPURenderPass(cmd, &ct, 1, pDti);
     SDL_BindGPUGraphicsPipeline(rp, g_pipe);
 
     // (a) Backdrop: fullscreen quad, linear sampler, covers the whole swapchain.

@@ -26,4 +26,4 @@
 // the VObject is not in the atlas (16bpp pool, or not yet uploaded), or when the
 // palette grid is exhausted. Safe to call from anywhere in the world render.
 void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
-                           INT16 sXPos, INT16 sYPos, UINT8 ubShade);
+                           INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade);

@@ -2436,7 +2436,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
 										 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST))
 									{
-										WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
+										WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel);
 									}
 
 									/*if(fConvertTo16)
