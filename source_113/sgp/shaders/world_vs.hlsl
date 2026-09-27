@@ -1,0 +1,59 @@
+cbuffer FrameConstants : register(b0, space0) {
+    float2 canvas_size;
+    uint palette_rows;
+};
+
+cbuffer PushConstants : register(b0, space1) {
+    // NDC corners of the letterboxed game canvas, as (x0, y0, x1, y1).
+    //
+    // Y-AXIS CONTRACT, do not get this backwards: JA2 game space has Y growing
+    // DOWNWARD (pixel row 0 is the top of the world), while NDC Y grows UPWARD.
+    // The mapping below therefore expects the C++ side to pass a rect that is
+    // already flipped vertically, i.e. ndc_rect.y (top) must be GREATER than
+    // ndc_rect.w (bottom). If you pass a normal bottom-up rect here, the whole
+    // world renders vertically mirrored and it will look like a plausible bug.
+    float4 ndc_rect;
+};
+
+struct VS_INPUT {
+    float2 inPos    : TEXCOORD0;   // destination top-left in game-space pixels
+    float2 inSize   : TEXCOORD1;   // size in game-space pixels
+    float4 inUV     : TEXCOORD2;   // atlas u0,v0,u1,v1
+    float  inDepth  : TEXCOORD3;   // NDC depth in [0,1]
+    uint   inShade  : TEXCOORD4;   // shade level
+    uint   inPalette: TEXCOORD5;   // palette slot index
+};
+
+struct VS_OUTPUT {
+    float4 pos      : SV_Position;
+    float2 uv       : TEXCOORD0;
+    nointerpolation uint shade   : TEXCOORD1;
+    nointerpolation uint palette : TEXCOORD2;
+};
+
+VS_OUTPUT vs_main(VS_INPUT input, uint id : SV_VertexID) {
+    VS_OUTPUT output;
+    
+    // Unit quad corners
+    float2 quadPos = float2(id & 1, id >> 1);
+    
+    // Pixel coordinates in game space
+    float2 pixelPos = input.inPos + quadPos * input.inSize;
+    
+    // Normalize to [0, 1] relative to the game canvas
+    float2 normPos = pixelPos / canvas_size;
+    
+    // Map to NDC letterbox rect (x0, y0, x1, y1)
+    float ndcX = lerp(ndc_rect.x, ndc_rect.z, normPos.x);
+    float ndcY = lerp(ndc_rect.y, ndc_rect.w, normPos.y);
+    
+    output.pos = float4(ndcX, ndcY, input.inDepth, 1.0f);
+    
+    // Lerp UV using the unit quad
+    output.uv = lerp(input.inUV.xy, input.inUV.zw, quadPos);
+    
+    output.shade = input.inShade;
+    output.palette = input.inPalette;
+    
+    return output;
+}
