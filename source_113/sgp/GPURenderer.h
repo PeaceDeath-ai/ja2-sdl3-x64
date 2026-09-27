@@ -65,8 +65,10 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 // Reset the per-frame instance list. Cheap; call once per frame.
 void GPURendererWorldBegin();
 
-// Append one sprite. dstX/dstY are the destination TOP-LEFT in game-space pixels,
-// already including the ETRLE offset folded in by the caller.
+// Append one sprite. dstX/dstY are the destination TOP-LEFT in game-space pixels, the
+// bare tile position exactly as renderworld.cpp has it. The ETRLE offset is applied
+// here from the descriptor, because the CPU blitters fold it in internally
+// (iX + pTrav->sOffsetX) and a caller that never sees it cannot add it twice.
 //   fDepthNDC   0..1, smaller = nearer. IGNORED: the world is painted, not depth
 //               tested - renderworld.cpp has no Z sort anywhere, it walks 8 fixed
 //               layers in a fixed order and relies on submission order. A depth

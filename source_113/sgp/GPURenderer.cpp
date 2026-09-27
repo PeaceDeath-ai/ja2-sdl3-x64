@@ -728,8 +728,16 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     if (g_worldInstances.size() >= kWorldMaxInstances) return false;
 
     WorldInstance inst = {};
-    inst.fPosX  = (float)dstX;
-    inst.fPosY  = (float)dstY;
+    // The ETRLE offset MUST be folded in here, and the caller cannot do it: the CPU
+    // blitters do `iTempX = iX + pTrav->sOffsetX` internally (vobject_blitters.cpp:569,
+    // :743, :1003 and a dozen more), and renderworld.cpp hands the bridge the bare
+    // tile position. Skipping it drew every sprite with a non-zero ETRLE offset a few
+    // pixels off from the CPU blit sitting right underneath, which is precisely the
+    // interleave that reads as speckle rather than as a clean double exposure.
+    // The descriptor already carries both offsets (SpriteAtlas.cpp:437-438 and the
+    // 16bpp variants), so the correct place to apply them is here.
+    inst.fPosX  = (float)(dstX + desc.sOffsetX);
+    inst.fPosY  = (float)(dstY + desc.sOffsetY);
     inst.fSizeX = (float)desc.usWidth;
     inst.fSizeY = (float)desc.usHeight;
     inst.fUV0   = desc.u0;
