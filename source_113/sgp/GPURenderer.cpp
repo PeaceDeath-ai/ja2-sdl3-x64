@@ -136,7 +136,9 @@ static void FlushPaletteGridIfDirty()
     SDL_UploadToGPUTexture(cp, &src, &dst, false);
     SDL_EndGPUCopyPass(cp);
     if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette flush submit: %s", SDL_GetError()); return; }
-    AtlasDeferredRetire(g_dev, g_worldPaletteXfer);
+    // No retire here on purpose: g_worldPaletteXfer outlives the upload and is
+    // released only by ShutdownWorld. The map above cycles, so SDL rotates to a
+    // free region and the GPU still reads valid data without any wait.
 }
 
 // Defined further down, next to the rest of the world pass.
@@ -638,7 +640,11 @@ static bool InitWorld()
         SDL_UploadToGPUTexture(cp, &src, &dst, false);
         SDL_EndGPUCopyPass(cp);
         if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette submit: %s", SDL_GetError()); return false; }
-        AtlasDeferredRetire(g_dev, g_worldPaletteXfer);
+        // NOT retired: g_worldPaletteXfer is a long-lived staging buffer owned by the
+        // world pass, not a per-upload temporary. Retiring it made the very next
+        // AtlasDeferredFlush release it, leaving a dangling handle that
+        // FlushPaletteGridIfDirty then mapped - a use-after-free. It is released
+        // exactly once, in ShutdownWorld.
     }
 
     g_worldInstances.reserve(kWorldMaxInstances);

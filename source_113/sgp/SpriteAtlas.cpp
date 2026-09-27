@@ -13,11 +13,29 @@
 // Deferred transfer-buffer retirement
 // ──────────────────────────────────────────────────────────────────────────────
 static std::vector<SDL_GPUTransferBuffer*> g_RetiredXfers;
+static std::vector<SDL_GPUTransferBuffer*> g_ReleasedXfers;   // misuse guard, bounded
 
 void AtlasDeferredRetire(SDL_GPUDevice* pDevice, SDL_GPUTransferBuffer* pXfer)
 {
 	if (!pDevice || !pXfer)
 		return;
+
+	// Refuse duplicates AND refuse handles we already handed back. Retiring the same
+	// buffer twice means AtlasDeferredFlush double-releases it, and releasing an
+	// already-retired handle means a later SDL_MapGPUTransferBuffer is a
+	// use-after-free. Both bugs are silent until the driver misbehaves, so they are
+	// rejected here where a log line can still catch them.
+	if (std::find(g_RetiredXfers.begin(), g_RetiredXfers.end(), pXfer) != g_RetiredXfers.end())
+	{
+		DBGC(0, "[Atlas] refusing duplicate retire of transfer buffer %p", (void*)pXfer);
+		return;
+	}
+	if (std::find(g_ReleasedXfers.begin(), g_ReleasedXfers.end(), pXfer) != g_ReleasedXfers.end())
+	{
+		DBGC(0, "[Atlas] refusing retire of ALREADY RELEASED transfer buffer %p (use-after-free)", (void*)pXfer);
+		return;
+	}
+
 	g_RetiredXfers.push_back(pXfer);
 }
 
@@ -29,8 +47,16 @@ void AtlasDeferredFlush(SDL_GPUDevice* pDevice)
 	// Exactly one wait for the whole batch, instead of one per VObject.
 	SDL_WaitForGPUIdle(pDevice);
 	for (SDL_GPUTransferBuffer* p : g_RetiredXfers)
+	{
 		SDL_ReleaseGPUTransferBuffer(pDevice, p);
+		g_ReleasedXfers.push_back(p);
+	}
 	g_RetiredXfers.clear();
+
+	// Keep the released-set bounded: it only exists to catch misuse, and a stale
+	// pointer from a long-dead allocation is not worth remembering forever.
+	if (g_ReleasedXfers.size() > 4096)
+		g_ReleasedXfers.erase(g_ReleasedXfers.begin(), g_ReleasedXfers.begin() + 2048);
 }
 
 UINT32 AtlasDeferredPending()
