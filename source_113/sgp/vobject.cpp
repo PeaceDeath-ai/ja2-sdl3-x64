@@ -6,6 +6,7 @@
 #include "WCheck.h"
 #include "vobject_blitters.h"
 #include "sgp.h"
+#include "SpriteAtlas.h"
 
 #include <unordered_map>
 
@@ -278,6 +279,9 @@ BOOLEAN AddStandardVideoObject( VOBJECT_DESC *pVObjectDesc, UINT32 *puiIndex )
 			guiVObjectSize = guiVObjectSize;
 		}
 	#endif
+
+	// Phase 3a: register in GPU sprite atlas (deferred if GPU not yet initialized).
+	SpriteAtlasManager::Instance().RegisterVObject( *puiIndex, hVObject, hVObject->pPaletteEntry );
 
 	return TRUE ;
 }

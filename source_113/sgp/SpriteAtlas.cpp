@@ -29,6 +29,19 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 	m_SpriteRegistry.clear();
 
 	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u)", m_uiAtlasSize, m_uiAtlasSize);
+
+	// Flush any registrations that arrived before the GPU device was ready.
+	if (!m_PendingUploads.empty())
+	{
+		// Copy to avoid iterator invalidation (RegisterVObject does not push when m_pDevice != nullptr).
+		std::vector<PendingUpload> pending = std::move(m_PendingUploads);
+		m_PendingUploads.clear();
+		for (auto& p : pending)
+		{
+			RegisterVObject(p.uiVObjectID, p.hVObject, p.pPalette);
+		}
+	}
+
 	return true;
 }
 
@@ -48,6 +61,7 @@ void SpriteAtlasManager::Shutdown()
 
 	m_Pages.clear();
 	m_SpriteRegistry.clear();
+	m_PendingUploads.clear();
 	m_pDevice = nullptr;
 }
 
@@ -207,6 +221,13 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 {
 	if (!hVObject)
 		return false;
+
+	if (m_pDevice == nullptr)
+	{
+		// Deferred: GPU not yet initialized (VObjects load before SDL_GPUDevice exists).
+		m_PendingUploads.push_back({ uiVObjectID, hVObject, pPalette });
+		return true;
+	}
 
 	if (hVObject->ubBitDepth == 16 && hVObject->p16BPPObject != nullptr && hVObject->usNumberOf16BPPObjects > 0)
 	{

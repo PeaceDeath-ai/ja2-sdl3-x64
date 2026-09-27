@@ -68,6 +68,14 @@ private:
 	SpriteAtlasManager() = default;
 	~SpriteAtlasManager() { Shutdown(); }
 
+	struct PendingUpload
+	{
+		UINT32                    uiVObjectID;
+		HVOBJECT                  hVObject;
+		const SGPPaletteEntry*    pPalette;
+	};
+	std::vector<PendingUpload> m_PendingUploads;
+
 	struct AtlasPage
 	{
 		SDL_GPUTexture* pTexture = nullptr;
