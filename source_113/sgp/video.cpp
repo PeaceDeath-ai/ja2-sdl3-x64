@@ -208,6 +208,10 @@ void RefreshMovieCache( );
 static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
 static BYTE           *g_pSDL3StagingBuffer  = NULL;
 BOOLEAN                gfSDL3BridgeActive    = FALSE;
+// Set by SDL3BridgePumpEvents() (MAIN thread only) when the swapchain size changed.
+// Read lock-free by SDL3BridgePresent() (notify thread) to drop per-resolution GPU
+// resources. NEVER call SDL_PollEvent from the notify thread: SDL asserts.
+static volatile BOOLEAN g_bSDL3BridgeFrameInvalidated = FALSE;
 static UINT32          guiSDL3BridgePresent  = 0;
 static INT32           g_iSDL3BridgeMonitorW = 0;
 static INT32           g_iSDL3BridgeMonitorH = 0;
@@ -696,32 +700,13 @@ static void SDL3BridgePresent(void)
 	if (!gfSDL3BridgeActive)
 		return;
 
-	// Drain the Win32 message queue. SDL3 keeps the window state (size, minimised flag)
-	// in sync ONLY while events are pumped; without this the D3D12 swapchain is queried
-	// with a stale size and the backend spams "Cannot use graphic pipeline".
-	SDL_Event ev;
-	while (SDL_PollEvent(&ev))
+	// Event pumping is done by SDL3BridgePumpEvents() on the MAIN thread (WinMain).
+	// RefreshScreen / SDL3BridgePresent run on the JA2 notify thread, where SDL forbids
+	// SDL_PollEvent. We only read the frame-invalidation flag set by the pump.
+	if (g_bSDL3BridgeFrameInvalidated)
 	{
-		switch (ev.type)
-		{
-		case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-			// Swapchain will be recreated by the backend; drop per-size frame resources so
-			// the next Present() reallocates the texture + transfer buffer at the new size.
-			GPURendererInvalidateFrame();
-			break;
-
-		case SDL_EVENT_WINDOW_MINIMIZED:
-			// Nothing to draw while minimised; skip the whole frame below.
-			break;
-
-		case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-			// The Win32 subclass still owns WM_CLOSE handling; we only swallow SDL's copy
-			// so it does not leak into the queue forever.
-			break;
-
-		default:
-			break;
-		}
+		g_bSDL3BridgeFrameInvalidated = FALSE;
+		GPURendererInvalidateFrame();
 	}
 
 	// Minimised windows have no valid swapchain image: touching the GPU path would only
@@ -773,6 +758,44 @@ static void SDL3BridgePresent(void)
 		DBGC(2, "[GPU] present frame=%u cursor=(%d,%d) game=(%d,%d)",
 			guiSDL3BridgePresent, (int)CurPos.x, (int)CurPos.y,
 			(int)gusMouseXPos, (int)gusMouseYPos);
+	}
+}
+
+// Pump SDL events on the MAIN thread only. SDL3 asserts if SDL_PollEvent runs on any
+// other thread, and RefreshScreen/SDL3BridgePresent can be invoked from the JA2 notify
+// thread. Call this from the WinMain loop; it is a no-op until the bridge is active and
+// before SDL_Init has run.
+void SDL3BridgePumpEvents(void)
+{
+	if (!gfSDL3BridgeActive)
+		return;
+
+	SDL_Event ev;
+	while (SDL_PollEvent(&ev))
+	{
+		switch (ev.type)
+		{
+		case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+			// Swapchain will be recreated by the backend; drop per-size frame resources so
+			// the next Present() reallocates the texture + transfer buffer at the new size.
+			g_bSDL3BridgeFrameInvalidated = TRUE;
+			break;
+
+		case SDL_EVENT_WINDOW_MINIMIZED:
+		case SDL_EVENT_WINDOW_RESTORED:
+			// Window visibility changed; per-size resources stay valid, but the backend
+			// should re-query the swapchain on the next frame.
+			g_bSDL3BridgeFrameInvalidated = TRUE;
+			break;
+
+		case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+			// The Win32 subclass still owns WM_CLOSE handling; we only swallow SDL's copy
+			// so it does not leak into the queue forever.
+			break;
+
+		default:
+			break;
+		}
 	}
 }
 

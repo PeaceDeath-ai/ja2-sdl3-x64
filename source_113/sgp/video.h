@@ -43,6 +43,11 @@ extern void SDL3BridgeBackdropToFrameBuffer(void);
 // Drains the mouse-wheel steps accumulated since the last frame (WM_MOUSEWHEEL over the bridge
 // window, replacing the dead WH_MOUSE hook). *piSteps > 0 = wheel forward, < 0 = backward.
 extern void SDL3BridgeGetWheelDelta(INT32 *piSteps);
+// Drains SDL events on the MAIN thread. MUST only be called from WinMain: SDL asserts if
+// SDL_PollEvent runs on any other thread, and RefreshScreen/SDL3BridgePresent can be invoked
+// from the JA2 notify thread. Safe no-op before the bridge is active. Sets the frame-
+// invalidation flag consumed by SDL3BridgePresent() on WINDOW_PIXEL_SIZE_CHANGED/MINIMIZED.
+extern void SDL3BridgePumpEvents(void);
 //#ifdef WINFONTS
 extern UINT32 CurrentSurface;
 //#endif

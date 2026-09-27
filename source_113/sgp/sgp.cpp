@@ -864,6 +864,11 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 		MAGIC();
 		while (gfProgramIsRunning)
 		{
+			// SDL events MUST be pumped from this thread: RefreshScreen/SDL3BridgePresent can
+			// run on the JA2 notify thread, where SDL_PollEvent asserts. This is the only
+			// place in the app that is guaranteed to be the SDL main thread.
+			SDL3BridgePumpEvents();
+
 			while (PeekMessage(&Message, NULL, 0, 0, PM_REMOVE))
 			{
 				if (Message.message == WM_QUIT)
