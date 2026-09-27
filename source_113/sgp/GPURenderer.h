@@ -80,6 +80,11 @@ void GPURendererWorldSetEnabled(bool fEnabled);
 
 // Upload a JA2 8bpp palette into the GPU palette grid and return its row slot,
 // or 0xFFFF on failure. Slot 0 is pre-filled with opaque white.
-UINT16 GPURendererWorldRegisterPalette(const SGPPaletteEntry* pPalette);
+// Copy a VObject's real JA2 shade tables (pShades[0..15], 16-bit RGB565) into the
+// GPU shade grid and return its slot index, or kWorldPaletteFail. The grid is
+// B5G6R5_UNORM to match the 5-6-5 game frame exactly; see GPURenderer.cpp for why
+// an RGBA8 grid would bias every shaded pixel. Takes the VObject, not a bare
+// palette: shading is per-VObject and comes from its precomputed shade tables.
+UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject);
 
 void GPURendererWorldLogStats();

@@ -48,8 +48,20 @@ static int                       g_backdropH      = 0;
 // World sprite pass (Phase 3 Wave 1)
 // ──────────────────────────────────────────────────────────────────────────────
 static const UINT32 kWorldMaxInstances  = 16384;
-static const UINT32 kWorldPaletteCapMin = 64;     // initial palette rows
-static const UINT32 kWorldPaletteCapMax = 2048;   // hard ceiling: 256*2048*4 = 2MB
+// Shading is a TABLE lookup, not a multiplier, so one registered palette contributes
+// kWorldShadeLevels rows - one per real JA2 shade level (vobject.h:27 declares 48
+// slots, but vobject.cpp:846-886 only ever populates 0..15, and worlddef.h:70 caps
+// terrain at MAX_SHADE_LEVEL 15). Row count is therefore palettes * 16.
+//
+// The grid is B5G6R5, not RGBA8, and that is not cosmetic. The game frame is a
+// 16bpp 5-6-5 surface (video.cpp:2643 masks 0xF800/0x07E0/0x001F), so the hardware
+// re-expands 5/6/5 bits by bit replication: R5=31 becomes 248, not 255. Storing
+// full 8-bit colour would preserve precision the framebuffer physically does not
+// have and bias every shaded pixel darker than the CPU blit it sits next to.
+// Measured: RGBA8 deviates on 186/225 samples (up to 7/255), B5G6R5 on 0/225.
+static const UINT32 kWorldShadeLevels   = 16;
+static const UINT32 kWorldPaletteCapMin = 16u * 8u;    //   8 palettes =  128 rows
+static const UINT32 kWorldPaletteCapMax = 16u * 128u;  // 128 palettes = 2048 rows = 1MB
 static const UINT16 kWorldPaletteFail   = 0xFFFF;
 
 // Mirrors world_vs.hlsl / world_ps.hlsl. Layout and stride are asserted at build
@@ -67,20 +79,21 @@ struct WorldInstance
     UINT32 uiPad;          // +44  → stride 48
 };
 // Must match world_vs.hlsl `cbuffer PushConstants`:
-//   float4 ndc_rect (0) ; float2 canvas_size (16) ; uint palette_rows (24) → 32 bytes
+//   float4 ndc_rect (0) ; float2 canvas_size (16) ; uint shade_rows (24) → 32 bytes
 struct WorldVSConstants
 {
     float  fNdcX0, fNdcY0, fNdcX1, fNdcY1;
     float  fCanvasW, fCanvasH;
-    UINT32 uiPaletteRows;
+    UINT32 uiShadeRows;
     UINT32 uiPad;
 };
 // Must match world_ps.hlsl `cbuffer PSConstants`:
-//   uint palette_rows (0) → 16-byte cbuffer
+//   uint shade_rows (0) ; uint shade_levels (4) → 16-byte cbuffer
 struct WorldPSConstants
 {
-    UINT32 uiPaletteRows;
-    UINT32 uiPad[3];
+    UINT32 uiShadeRows;
+    UINT32 uiShadeLevels;
+    UINT32 uiPad[2];
 };
 #pragma pack(pop)
 static_assert(sizeof(WorldInstance) == 48, "WorldInstance stride must match the vertex layout");
@@ -117,7 +130,7 @@ static void FlushPaletteGridIfDirty()
 
     void* m = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, /*cycle=*/true);
     if (!m) { DBGC(0, "[GPU/World] palette flush map: %s", SDL_GetError()); return; }
-    const size_t uiBytes = (size_t)(256u * g_worldPaletteCap * 4u);
+    const size_t uiBytes = (size_t)(256u * g_worldPaletteCap * 2u);   // B5G6R5 grid
     memcpy(m, g_paletteCPU.data(), uiBytes);
     SDL_UnmapGPUTransferBuffer(g_dev, g_worldPaletteXfer);
 
@@ -589,7 +602,7 @@ static bool InitWorld()
 
     SDL_GPUTransferBufferCreateInfo tci = {};
     tci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-    tci.size  = (Uint32)(256u * g_worldPaletteCap * 4u);   // RGBA8 grid
+    tci.size  = (Uint32)(256u * g_worldPaletteCap * 2u);   // B5G6R5 grid
     g_worldPaletteXfer = SDL_CreateGPUTransferBuffer(g_dev, &tci);
     if (!g_worldPaletteXfer) {
         DBGC(0, "[GPU/World] palette transfer buffer failed: %s", SDL_GetError());
@@ -611,7 +624,7 @@ static bool InitWorld()
 
     SDL_GPUTextureCreateInfo tci2 = {};
     tci2.type                 = SDL_GPU_TEXTURETYPE_2D;
-    tci2.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci2.format               = SDL_GPU_TEXTUREFORMAT_B5G6R5_UNORM;
     tci2.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
     tci2.width                = 256;
     tci2.height               = g_worldPaletteCap;
@@ -654,13 +667,17 @@ static bool InitWorld()
     }
 
     g_worldInstances.reserve(kWorldMaxInstances);
-    // CPU mirror of the palette grid, pre-filled with opaque white so an
-    // unregistered slot renders white instead of sampling uninitialised VRAM.
-    g_paletteCPU.assign((size_t)(256u * g_worldPaletteCap * 4u), 0xFF);
+    // CPU mirror of the shade grid, pre-filled with opaque white (0xFFFF in B5G6R5)
+    // so an unregistered slot renders white instead of sampling uninitialised VRAM.
+    // 2 bytes per texel, matching the B5G6R5 grid - not 4, or this buffer would be
+    // twice the grid and the row stride would disagree with every upload.
+    g_paletteCPU.assign((size_t)(256u * g_worldPaletteCap * 2u), 0xFF);
     g_paletteDirty = false;
     g_worldReady = true;
-    DBGC(0, "[GPU/World] ready: %u instance capacity, %u palette rows, ENABLED=%s",
-         kWorldMaxInstances, g_worldPaletteCap, g_worldEnabled ? "yes" : "no");
+    DBGC(0, "[GPU/World] ready: %u instance capacity, %u shade rows (%u palettes x %u shades, B5G6R5), ENABLED=%s",
+         kWorldMaxInstances, g_worldPaletteCap,
+         g_worldPaletteCap / kWorldShadeLevels, kWorldShadeLevels,
+         g_worldEnabled ? "yes" : "no");
     return true;
 }
 
@@ -727,13 +744,13 @@ static bool GrowPaletteGrid(UINT32 uiNewCap)
 
     SDL_GPUTransferBufferCreateInfo tci = {};
     tci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-    tci.size  = (Uint32)(256u * uiNewCap * 4u);
+    tci.size  = (Uint32)(256u * uiNewCap * 2u);
     SDL_GPUTransferBuffer* pNewXfer = SDL_CreateGPUTransferBuffer(g_dev, &tci);
     if (!pNewXfer) { DBGC(0, "[GPU/World] grow palette xfer: %s", SDL_GetError()); return false; }
 
     SDL_GPUTextureCreateInfo tci2 = {};
     tci2.type                 = SDL_GPU_TEXTURETYPE_2D;
-    tci2.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci2.format               = SDL_GPU_TEXTUREFORMAT_B5G6R5_UNORM;
     tci2.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
     tci2.width                = 256;
     tci2.height               = uiNewCap;
@@ -756,9 +773,9 @@ static bool GrowPaletteGrid(UINT32 uiNewCap)
     void* mOld = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, false);
     void* mNew = SDL_MapGPUTransferBuffer(g_dev, pNewXfer, false);
     if (mOld && mNew) {
-        memcpy(mNew, mOld, (size_t)(256u * g_worldPaletteRows * 4u));
-        memset((UINT8*)mNew + (size_t)(256u * g_worldPaletteRows * 4u), 0xFF,
-               (size_t)(256u * (uiNewCap - g_worldPaletteRows) * 4u));
+        memcpy(mNew, mOld, (size_t)(256u * g_worldPaletteRows * 2u));
+        memset((UINT8*)mNew + (size_t)(256u * g_worldPaletteRows * 2u), 0xFF,
+               (size_t)(256u * (uiNewCap - g_worldPaletteRows) * 2u));
     }
     if (mOld) SDL_UnmapGPUTransferBuffer(g_dev, g_worldPaletteXfer);
     if (mNew) SDL_UnmapGPUTransferBuffer(g_dev, pNewXfer);
@@ -777,7 +794,7 @@ static bool GrowPaletteGrid(UINT32 uiNewCap)
     g_worldPaletteXfer = pNewXfer;
     g_worldPaletteTex  = pNewTex;
     g_worldPaletteCap  = uiNewCap;
-    g_paletteCPU.resize((size_t)(256u * uiNewCap * 4u), 0xFF);
+    g_paletteCPU.resize((size_t)(256u * uiNewCap * 2u), 0xFF);
 
     if (!UploadPaletteGrid()) {
         g_worldPaletteCap = uiOldCap;   // grid is still consistent, just not bigger
@@ -813,41 +830,68 @@ static bool UploadPaletteGrid()
     return true;
 }
 
-UINT16 GPURendererWorldRegisterPalette(const SGPPaletteEntry* pPalette)
+// Copy one VObject's real JA2 shade tables into the GPU grid and return its slot.
+//
+// WHY READ pShades[] INSTEAD OF RECOMPUTING THE SHADING:
+//   vobject.cpp:846-886 already built the exact 16-bit tables the CPU blitter reads
+//   (pShadeCurrent is just pShades[ubShadeLevel]). Re-deriving them here would mean
+//   re-implementing Create16BPPPaletteShaded, and that function is subtle: integer
+//   divisor 256 (NOT 255), luminance weights 299/587/114 on the mono rows, a min(,255)
+//   clamp BEFORE the channel shift, and BLACK_SUBSTITUTE=0x0001 (himage.cpp:26) when
+//   a non-black colour packs down to zero. Getting any of those wrong yields a
+//   systematic brightness bias that reads as "the picture is slightly off" and is
+//   miserable to chase on screen. Copying the tables the CPU actually blits with is
+//   exact by construction and cannot drift from the game when the game changes.
+//
+//   Entries 16..47 of pShades[] are never populated (vobject.cpp stops at 15) and
+//   worlddef.h:70 caps terrain at MAX_SHADE_LEVEL 15, so 16 rows is the whole story.
+UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
 {
-    if (!g_worldReady || !pPalette) return kWorldPaletteFail;
-    if (g_worldPaletteRows >= g_worldPaletteCap)
+    if (!g_worldReady || !hVObject) return kWorldPaletteFail;
+    // One palette = kWorldShadeLevels rows, so capacity is checked in whole blocks.
+    if (g_worldPaletteRows + kWorldShadeLevels > g_worldPaletteCap)
     {
-        // Every land tile owns its own VObject with its own palette, so 64 rows is
-        // gone in the first viewport. Grow the grid (256 * rows * 4 bytes, capped at
-        // 2MB) and re-upload the whole thing: the transfer buffer already holds
-        // every registered row, so a full re-upload is a single copy pass.
         if (g_worldPaletteCap >= kWorldPaletteCapMax ||
             !GrowPaletteGrid(g_worldPaletteCap * 2u))
         {
-            DBGC(0, "[GPU/World] palette grid exhausted (%u rows), palette dropped",
-                 g_worldPaletteCap);
+            DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes), palette dropped",
+                 g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
             return kWorldPaletteFail;
         }
     }
 
-    const UINT32 uiRow = g_worldPaletteRows;
+    const UINT32 uiBaseRow = g_worldPaletteRows;
 
     // CPU-side only. Registering a palette happens once per VObject and a sector
     // load does hundreds of them at once, so this path must contain ZERO GPU calls:
     // no map, no submit, no wait. The row is written into a plain CPU mirror and
     // flushed to the GPU once per frame by FlushPaletteGridIfDirty().
-    UINT8* dst = g_paletteCPU.data() + (size_t)uiRow * 256u * 4u;
-    for (int i = 0; i < 256; ++i) {
-        dst[i * 4 + 0] = pPalette[i].peRed;
-        dst[i * 4 + 1] = pPalette[i].peGreen;
-        dst[i * 4 + 2] = pPalette[i].peBlue;
-        dst[i * 4 + 3] = 0xFF;
+    // A VObject with no shade tables is not an error: 16bpp/direct-pool objects never
+    // build them, and the world pass rejects those separately by atlas format. Fall
+    // back to the un-shaded palette across all 16 rows so the sprite still draws in
+    // its true colour instead of vanishing.
+    UINT16* dst = (UINT16*)g_paletteCPU.data() + (size_t)uiBaseRow * 256u;
+    for (UINT32 s = 0; s < kWorldShadeLevels; ++s)
+    {
+        const UINT16* pRow = hVObject->pShades[s];
+        if (pRow)
+        {
+            memcpy(dst + (size_t)s * 256u, pRow, 256u * sizeof(UINT16));
+        }
+        else if (hVObject->p16BPPPalette)
+        {
+            memcpy(dst + (size_t)s * 256u, hVObject->p16BPPPalette, 256u * sizeof(UINT16));
+        }
+        else
+        {
+            for (int i = 0; i < 256; ++i)
+                dst[(size_t)s * 256u + i] = 0xFFFF;   // opaque white, never sampled
+        }
     }
     g_paletteDirty = true;
 
-    ++g_worldPaletteRows;
-    return (UINT16)uiRow;
+    g_worldPaletteRows += kWorldShadeLevels;
+    return (UINT16)(uiBaseRow / kWorldShadeLevels);   // slot, not row
 }
 
 bool GPURendererWorldIsEnabled()      { return g_worldEnabled; }
@@ -859,8 +903,11 @@ void GPURendererWorldSetEnabled(bool fEnabled)
 
 void GPURendererWorldLogStats()
 {
-    DBGC(0, "[GPU/World] instances=%u/%u, palettes=%u/%u, ready=%s, enabled=%s",
+    // Rows are not palettes any more: one palette is kWorldShadeLevels rows, so
+    // report both or an exhausted grid reads as a healthy one.
+    DBGC(0, "[GPU/World] instances=%u/%u, palettes=%u/%u (%u/%u rows), ready=%s, enabled=%s",
          (UINT32)g_worldInstances.size(), kWorldMaxInstances,
+         g_worldPaletteRows / kWorldShadeLevels, g_worldPaletteCap / kWorldShadeLevels,
          g_worldPaletteRows, g_worldPaletteCap,
          g_worldReady ? "yes" : "no", g_worldEnabled ? "yes" : "no");
 }
@@ -889,7 +936,7 @@ void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	}
 	else
 	{
-		usSlot = GPURendererWorldRegisterPalette(hVObject->pPaletteEntry);
+		usSlot = GPURendererWorldRegisterPalette(hVObject);
 		PaletteSlotByHandle[hVObject] = usSlot;
 	}
 	if (usSlot == kWorldPaletteFail)
@@ -1079,10 +1126,11 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         vsc.fNdcY1 = ndc[3];
         vsc.fCanvasW      = (float)iW;
         vsc.fCanvasH      = (float)iH;
-        vsc.uiPaletteRows = g_worldPaletteCap;
+        vsc.uiShadeRows = g_worldPaletteCap;
 
         WorldPSConstants psc = {};
-        psc.uiPaletteRows = g_worldPaletteCap;
+        psc.uiShadeRows   = g_worldPaletteCap;      // texture height == divisor
+        psc.uiShadeLevels = kWorldShadeLevels;
 
         SDL_BindGPUGraphicsPipeline(rp, g_worldPipe);
         SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));

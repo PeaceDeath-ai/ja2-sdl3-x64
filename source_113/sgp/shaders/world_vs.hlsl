@@ -18,7 +18,8 @@ cbuffer PushConstants : register(b0, space1) {
     float4 ndc_rect;      // offset 0
 
     float2 canvas_size;   // offset 16, logical game canvas size in pixels
-    uint   palette_rows;  // offset 24, palettes stacked in the palette atlas
+    uint   shade_rows;    // offset 24, total rows in the shade grid (unused here; the
+                          // pixel stage needs it, the vertex stage never reads it)
 };
 
 struct VS_INPUT {
