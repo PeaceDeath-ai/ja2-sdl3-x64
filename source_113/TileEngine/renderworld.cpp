@@ -4031,9 +4031,8 @@ void ScrollWorld( )
 	INT16	sScrollXStep=-1;
 	INT16 sScrollYStep=-1;
 	BOOLEAN		fIgnoreInput	= FALSE;
-  static    UINT8   ubOldScrollSpeed = 0;
-  static    BOOLEAN fFirstTimeInSlideToMode = TRUE;
-
+	  static    UINT8   ubOldScrollSpeed = 0;
+	  static    BOOLEAN fFirstTimeInSlideToMode = TRUE;
 
 	if ( gfIgnoreScrollDueToCenterAdjust )
 	{
@@ -4445,17 +4444,26 @@ void InitRenderParams( UINT8 ubRestrictionID )
 // WANNE: Scrolling: Only scroll, if the map is larger than the radar map
 // For example: Do not allow scrolling in Rebel Basement.
 // Appy? HEahehahehahehae.....
+// Converts a render centre (cell coordinates) into the matching world "screen"
+// coordinate. The world is drawn as a raw isometric projection offset from the
+// centre of the world, so this is the only place that offset chain lives - the
+// bounds clamp and the final visible-corner update must agree on it exactly.
+static void RenderCenterToScreenCenter( INT16 sCellCenterX, INT16 sCellCenterY, INT16 *psScreenX, INT16 *psScreenY )
+{
+	INT16 sDistX = (INT16)( sCellCenterX - gCenterWorldX );
+	INT16 sDistY = (INT16)( sCellCenterY - gCenterWorldY );
+
+	FromCellToScreenCoordinates( sDistX, sDistY, psScreenX, psScreenY );
+
+	*psScreenX = (INT16)( *psScreenX + gsCX );
+	*psScreenY = (INT16)( *psScreenY + gsCY );
+
+	// Adjust for offset position on screen
+	*psScreenY = (INT16)( *psScreenY - 10 );
+}
+
 BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOLEAN fForceAdjust, BOOLEAN fCheckOnly )
 {
-	BOOLEAN		fScrollGood = FALSE;
-	BOOLEAN		fOutLeft = FALSE;
-	BOOLEAN		fOutRight = FALSE;
-	BOOLEAN		fOutTop = FALSE;
-	BOOLEAN		fOutBottom = FALSE;
-
-
-	double	dOpp, dAdj, dAngle;
-
 	INT16 sTopLeftWorldX, sTopLeftWorldY;
 	INT16 sTopRightWorldX, sTopRightWorldY;
 	INT16 sBottomLeftWorldX, sBottomLeftWorldY;
@@ -4463,14 +4471,9 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 
 	INT16 sTempPosX_W, sTempPosY_W;
 
-
-	// For debug text for all 4 angles
-	double at1, at2, at3, at4;
-
 	INT16	sX_S, sY_S;
 	INT16 sScreenCenterX, sScreenCenterY;
-	INT16 sDistToCenterY, sDistToCenterX;
-	INT16 sNewScreenX, sNewScreenY;
+	INT16 sFinalCenterX, sFinalCenterY;
 	INT16	sMult;
 
 	INT16 sRadarTLX, sRadarTLY;
@@ -4493,20 +4496,8 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	sTempRenderCenterY = ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 );
 
 
-	// Find the diustance from render center to true world center
-	sDistToCenterX = sTempRenderCenterX - gCenterWorldX;
-	sDistToCenterY = sTempRenderCenterY - gCenterWorldY;
-
 	// From render center in world coords, convert to render center in "screen" coords
-	FromCellToScreenCoordinates( sDistToCenterX , sDistToCenterY, &sScreenCenterX, &sScreenCenterY );
-
-	// Subtract screen center
-	sScreenCenterX += gsCX;
-	sScreenCenterY += gsCY;
-
-	// Adjust for offset position on screen
-	sScreenCenterX -= 0;
-	sScreenCenterY -= 10;
+	RenderCenterToScreenCenter( sTempRenderCenterX, sTempRenderCenterY, &sScreenCenterX, &sScreenCenterY );
 
 
 	// Get corners in screen coords
@@ -4581,83 +4572,133 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	//if ((fAllowScrollingHorizontal || fAllowScrollingVertical) && gfDialogControl)
 	//{
 
-	// Get angles
-	// TOP LEFT CORNER FIRST
-	dOpp = sTopLeftWorldY - gsTLY;
-	dAdj = sTopLeftWorldX - gsTLX;
+	// ── Scroll legality and clamping ──────────────────────────────────────────
+	// The four-corner atan2 test below used to decide legality, and it required
+	// ALL FOUR corners to be inside the map at the same time. That is just an
+	// elaborate way of saying "the viewport is this rectangle":
+	//
+	//     gsTLX + sX_S <= cx <= gsTRX - sX_S
+	//     gsTLY + sY_S <= cy <= gsBLY - sY_S
+	//
+	// but demanding all four at once is exactly what deadlocked the camera. Two
+	// corners can overhang on DIFFERENT axes at the same time (measured on a real
+	// 1904x1010 session: right edge 1912 > 1600 AND top edge 820 < 860). Pulling
+	// the right edge back in needs a press to the LEFT, pulling the top edge back
+	// in needs a press DOWN, and each single-axis press was validated in full and
+	// rejected while the other overhang was still there. There is no diagonal
+	// scroll key, so no single press could ever be accepted and the camera was
+	// mathematically stuck. Only the minimap escaped, because it asks for
+	// fForceAdjust and the snap path below dragged the centre out sideways.
+	//
+	// So: clamp into the rectangle instead. That always admits the escape
+	// direction and always refuses to go deeper, without a diagonal.
+	//
+	// CLAMPING IS DONE IN CELL SPACE, NOT SCREEN SPACE, AND THAT IS THE WHOLE
+	// POINT. The map->screen transform is an invertible integer linear form:
+	//
+	//     screenCX = 2*(cellX - cellY) + Kx,   Kx = gsCX - 2*gCenterWorldX + 2*gCenterWorldY
+	//     screenCY =    (cellX + cellY) + Ky,  Ky = gsCY - gCenterWorldX - gCenterWorldY - 10
+	//
+	// Clamping the screen centre and converting back with
+	// FromScreenToCellCoordinates() looks equivalent but is NOT: that function
+	// divides by 4 and truncates, so the round trip shifts the result by a couple
+	// of pixels and the stored centre lands back outside the very bound we just
+	// enforced - which resurrects the deadlock this code exists to remove.
+	//
+	// Let dx = cellX - cellY and sum = cellX + cellY. Both are exact integers and
+	// both are what the bounds actually constrain, so clamping them and converting
+	// back is lossless:
+	//
+	//     cellX - cellY in [ ceil((MinCX-Kx)/2), floor((MaxCX-Kx)/2) ]
+	//     cellX + cellY in [ MinCY-Ky, MaxCY-Ky ]
+	//
+	// The legal region is therefore a DIAMOND in cell space, not a box. That is
+	// correct, and it is why clamping a cell-space box produced illegal centres.
+	const INT32 sKx = (INT32)gsCX - ( 2 * (INT32)gCenterWorldX ) + ( 2 * (INT32)gCenterWorldY );
+	const INT32 sKy = (INT32)gsCY - (INT32)gCenterWorldX - (INT32)gCenterWorldY - 10;
 
-	dAngle = (double)atan2( dAdj, dOpp );
-	at1 = dAngle * 180 / PI;
+	const INT32 sMinCX = (INT32)gsTLX + (INT32)sX_S;
+	const INT32 sMaxCX = (INT32)gsTRX - (INT32)sX_S;
+	const INT32 sMinCY = (INT32)gsTLY + (INT32)sY_S;
+	const INT32 sMaxCY = (INT32)gsBLY - (INT32)sY_S;
 
-	if ( dAngle < 0 )
+	// dx bounds, rounded outward so the clamp can never land outside.
+	const INT32 sMinDX = ( ( sMinCX - sKx ) >= 0 ) ? ( ( sMinCX - sKx + 1 ) / 2 ) : ( ( sMinCX - sKx ) / 2 );
+	const INT32 sMaxDX = ( ( sMaxCX - sKx ) >= 0 ) ? ( ( sMaxCX - sKx ) / 2 ) : -(( sKx - sMaxCX + 1 ) / 2 );
+
+	INT32 sDX = (INT32)sTempRenderCenterX - (INT32)sTempRenderCenterY;
+	INT32 sSum = (INT32)sTempRenderCenterX + (INT32)sTempRenderCenterY;
+
+	const INT32 sMinSum = sMinCY - sKy;
+	const INT32 sMaxSum = sMaxCY - sKy;
+
+	if (sDX < sMinDX) { sDX = sMinDX; }
+	if (sDX > sMaxDX) { sDX = sMaxDX; }
+	if (sSum < sMinSum) { sSum = sMinSum; }
+	if (sSum > sMaxSum) { sSum = sMaxSum; }
+
+	// cellX and cellY are only both integers when dx and sum share parity. Nudge
+	// whichever axis can absorb it without leaving the box, preferring dx by one
+	// step because it only moves the screen centre by 2px.
+	if ( ((sDX + sSum) & 1) != 0 )
 	{
-		fOutLeft = TRUE;
+		if (sDX + 1 <= sMaxDX || sDX - 1 >= sMinDX)
+		{
+			if (sDX + 1 <= sMaxDX) { sDX++; }
+			else                     { sDX--; }
+		}
+		else if (sSum + 1 <= sMaxSum) { sSum++; }
+		else                          { sSum--; }
 	}
-	else	if ( dAngle > PI/2 )
+
+	const INT32 sClampedCellX = ( sSum + sDX ) / 2;
+	const INT32 sClampedCellY = ( sSum - sDX ) / 2;
+
+	// Screen position of the clamped centre, computed from the same exact form,
+	// for the edge-pinned UI flags.
+	const INT32 sClampedCX = ( 2 * sDX ) + sKx;
+	const INT32 sClampedCY = sSum + sKy;
+
+	const INT32 sCurrentCX = ( 2 * ( (INT32)gsRenderCenterX - (INT32)gsRenderCenterY ) ) + sKx;
+	const INT32 sCurrentCY = ( (INT32)gsRenderCenterX + (INT32)gsRenderCenterY ) + sKy;
+
+	// Did the clamp have to move the candidate? Only used to decide whether the
+	// cell-grid snap may be skipped further down.
+	const BOOLEAN fClampMoved = ((sClampedCellX != (INT32)sTempRenderCenterX) || (sClampedCellY != (INT32)sTempRenderCenterY));
+
+	// Parked against a map edge? This is what drives the "click here to leave the
+	// sector" affordances, so it has to survive the clamp instead of being derived
+	// from a candidate we are about to throw away.
+	const BOOLEAN fPinnedLeft   = (sCurrentCX <= sMinCX);
+	const BOOLEAN fPinnedRight  = (sCurrentCX >= sMaxCX);
+	const BOOLEAN fPinnedTop    = (sCurrentCY <= sMinCY);
+	const BOOLEAN fPinnedBottom = (sCurrentCY >= sMaxCY);
+
+	// "May the camera move?" is: does the clamped position differ from where the
+	// camera ALREADY is?
+	//
+	// It is tempting to reuse fClampMoved here, but those are different questions
+	// and conflating them pins the camera to whichever wall it happens to be
+	// touching. The isometric steps are not axis-aligned: a horizontal step is
+	// (-19,+20) cells and a vertical one is (-39,-39), so with
+	// screenCY = cellX + cellY + Ky a left/right press also creeps one pixel DOWN.
+	// Reaching the bottom wall, that creep puts the next left/right candidate out of
+	// bounds (clamp intervenes, move allowed) while a plain UP press produces a
+	// perfectly legal candidate (clamp does nothing, move refused) - the camera
+	// slides to the bottom and then sticks there forever. Comparing against the
+	// CURRENT centre answers the real question in both cases.
+	BOOLEAN fMoveAllowed = ((sClampedCellX != (INT32)gsRenderCenterX) || (sClampedCellY != (INT32)gsRenderCenterY));
+
+	if ( fMoveAllowed || fForceAdjust )
 	{
-		fOutTop = TRUE;
-	}
-
-	// TOP RIGHT CORNER
-	dOpp = sTopRightWorldY - gsTRY;
-	dAdj = gsTRX - sTopRightWorldX;
-
-	dAngle = (double)atan2( dAdj, dOpp );
-	at2 = dAngle * 180 / PI;
-
-	if ( dAngle < 0 )
-	{
-		fOutRight = TRUE;
-	}
-	else if ( dAngle > PI/2 )
-	{
-		fOutTop = TRUE;
-	}
-
-
-	// BOTTOM LEFT CORNER
-	dOpp = gsBLY - sBottomLeftWorldY;
-	dAdj = sBottomLeftWorldX - gsBLX;
-
-	dAngle = (double)atan2( dAdj, dOpp );
-	at3 = dAngle * 180 / PI;
-
-	if ( dAngle < 0 )
-	{
-		fOutLeft = TRUE;
-	}
-	else if ( dAngle > PI/2 )
-	{
-		fOutBottom = TRUE;
-	}
-
-	// BOTTOM RIGHT CORNER
-	dOpp = gsBRY - sBottomRightWorldY;
-	dAdj = gsBRX - sBottomRightWorldX;
-
-	dAngle = (double)atan2( dAdj, dOpp );
-	at4 = dAngle * 180 / PI;
-
-	if ( dAngle < 0 )
-	{
-		fOutRight = TRUE;
-	}
-	else if ( dAngle > PI/2 )
-	{
-		fOutBottom = TRUE;
-	}
-
-	sprintf( gDebugStr, "Angles: %d %d %d %d", (int)at1, (int)at2, (int)at3, (int)at4 );
-
-	if ( !fOutRight && !fOutLeft && !fOutTop && !fOutBottom )
-	{
-		fScrollGood = TRUE;
+		sTempRenderCenterX = (INT16)sClampedCellX;
+		sTempRenderCenterY = (INT16)sClampedCellY;
 	}
 
 	// If in editor, anything goes
 	if ( gfEditMode && _KeyDown( SHIFT ) )
 	{
-		fScrollGood = TRUE;
+		fMoveAllowed = TRUE;
 	}
 
 	// Reset some UI flags
@@ -4666,139 +4707,109 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	gfUIShowExitNorth								= FALSE;
 	gfUIShowExitSouth								= FALSE;
 
-
-	if ( !fScrollGood )
+	// The "leave the sector here" affordances are driven by the PINNED state, not
+	// by the candidate we just discarded: the camera is only actually against a
+	// map edge if the clamp had to stop it there.
+	if ( !fForceAdjust )
 	{
-		// Force adjustment, if true
-		if ( fForceAdjust )
+		if ( fPinnedRight  && gusMouseXPos >= SCREEN_WIDTH - 1 )
 		{
-			if ( fOutRight )
-			{
-				CorrectRenderCenter( (INT16)( gsTRX - sX_S ) , sScreenCenterY , &sNewScreenX, &sNewScreenY );
-				FromScreenToCellCoordinates( sNewScreenX, sNewScreenY , &sTempPosX_W, &sTempPosY_W );
-
-				sTempRenderCenterX = sTempPosX_W;
-				sTempRenderCenterY = sTempPosY_W;
-				fScrollGood = TRUE;
-			}
-			
-			if ( fOutTop )
-			{
-				// Adjust screen coordinates on the Y!
-				CorrectRenderCenter( sScreenCenterX, (INT16)(gsTLY + sY_S ), &sNewScreenX, &sNewScreenY );
-				FromScreenToCellCoordinates( sNewScreenX, sNewScreenY , &sTempPosX_W, &sTempPosY_W );
-
-				sTempRenderCenterX = sTempPosX_W;
-				sTempRenderCenterY = sTempPosY_W;
-
-				fScrollGood = TRUE;
-			}
-
-			if ( fOutBottom )
-			{
-				// OK, Ajust this since we get rounding errors in our two different calculations.
-				CorrectRenderCenter( sScreenCenterX, (INT16)(gsBLY - sY_S - 50 ), &sNewScreenX, &sNewScreenY );
-				FromScreenToCellCoordinates( sNewScreenX, sNewScreenY , &sTempPosX_W, &sTempPosY_W );
-
-				sTempRenderCenterX = sTempPosX_W;
-				sTempRenderCenterY = sTempPosY_W;
-				fScrollGood = TRUE;
-			}
-
-			if ( fOutLeft )
-			{
-				CorrectRenderCenter( (INT16)( gsTLX + sX_S ) , sScreenCenterY , &sNewScreenX, &sNewScreenY );
-				FromScreenToCellCoordinates( sNewScreenX, sNewScreenY , &sTempPosX_W, &sTempPosY_W );
-
-				sTempRenderCenterX = sTempPosX_W;
-				sTempRenderCenterY = sTempPosY_W;
-
-				fScrollGood = TRUE;
-			}
+			gfUIShowExitEast = TRUE;
 		}
-		else
+
+		if ( fPinnedLeft   && gusMouseXPos == 0 )
 		{
-			if ( fOutRight )
-			{
-				// Check where our cursor is!
-				if ( gusMouseXPos >= SCREEN_WIDTH - 1 )
-				{
-					gfUIShowExitEast = TRUE;
-				}
-			}
+			gfUIShowExitWest = TRUE;
+		}
 
-			if ( fOutLeft )
-			{
-				// Check where our cursor is!
-				if ( gusMouseXPos == 0 )
-				{
-					gfUIShowExitWest = TRUE;
-				}
-			}
+		if ( fPinnedTop    && gusMouseYPos == 0 )
+		{
+			gfUIShowExitNorth = TRUE;
+		}
 
-			if ( fOutTop )
-			{
-				// Check where our cursor is!
-				if ( gusMouseYPos == 0 )
-				{
-					gfUIShowExitNorth = TRUE;
-				}
-			}
-
-			if ( fOutBottom )
-			{
-				// Check where our cursor is!
-				if ( gusMouseYPos >= SCREEN_HEIGHT - 1 )
-				{
-					gfUIShowExitSouth = TRUE;
-				}
-			}
-
+		if ( fPinnedBottom && gusMouseYPos >= SCREEN_HEIGHT - 1 )
+		{
+			gfUIShowExitSouth = TRUE;
 		}
 	}
 
 
-	if ( fScrollGood )
+	if ( fMoveAllowed )
 	{
 		if ( !fCheckOnly )
 		{
-				sprintf( gDebugStr, "Center: %d %d ", (int)gsRenderCenterX, (int)gsRenderCenterY );
+			// Snap onto the cell grid, exactly as before - but never at the cost of
+			// legality. The grid snap shifts the centre by up to half a cell (~10 raw
+			// px at WORLD_TILE 40/20) and the vertical play area is only ~530 raw px
+			// tall, so snapping a position that sits exactly on a boundary throws the
+			// centre back over the line. An out-of-bounds stored centre is what caused
+			// this whole deadlock in the first place, so verify and fall back.
+			INT16 sSnappedX, sSnappedY;
 
-				//Makesure it's a multiple of 5
+			if ( fClampMoved )
+			{
+				// Already sitting on a boundary: the clamp's exact position wins.
+				sSnappedX = sTempRenderCenterX;
+				sSnappedY = sTempRenderCenterY;
+			}
+			else
+			{
 				sMult = sTempRenderCenterX / CELL_X_SIZE;
+				sSnappedX = (INT16)( ( sMult * CELL_X_SIZE ) + ( CELL_X_SIZE / 2 ) );
 
-				gsRenderCenterX = ( sMult * CELL_X_SIZE ) + ( CELL_X_SIZE / 2 );
+				sMult = sTempRenderCenterY / CELL_Y_SIZE;
+				sSnappedY = (INT16)( ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 ) );
+			}
 
-				//Makesure it's a multiple of 5
-					sMult = sTempRenderCenterY / CELL_Y_SIZE;
+			RenderCenterToScreenCenter( sSnappedX, sSnappedY, &sFinalCenterX, &sFinalCenterY );
 
-				gsRenderCenterY = ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 );
+			if ( sFinalCenterX < sMinCX || sFinalCenterX > sMaxCX || sFinalCenterY < sMinCY || sFinalCenterY > sMaxCY )
+			{
+				// The snap pushed us out; keep the unsnapped clamped cell instead.
+				sSnappedX = sTempRenderCenterX;
+				sSnappedY = sTempRenderCenterY;
+			}
 
-				//gsRenderCenterX = sTempRenderCenterX;
-				//gsRenderCenterY = sTempRenderCenterY;
+			gsRenderCenterX = sSnappedX;
+			gsRenderCenterY = sSnappedY;
 
+			// Recompute the visible-world corners from the FINAL centre.
+			//
+			// These four globals used to be written from the PRE-clamp candidate
+			// corners, which left them describing a viewport we are no longer
+			// showing. They are not cosmetic: they drive sound panning
+			// (Sound Control.cpp) and the visible-tile tests in Soldier Find.cpp /
+			// DisplayCover.cpp.
+			RenderCenterToScreenCenter( gsRenderCenterX, gsRenderCenterY, &sFinalCenterX, &sFinalCenterY );
 
-				gsTopLeftWorldX = sTopLeftWorldX - gsTLX;
-					gsTopRightWorldX = sTopRightWorldX - gsTLX;
-					gsBottomLeftWorldX = sBottomLeftWorldX - gsTLX;
-					gsBottomRightWorldX = sBottomRightWorldX - gsTLX;
+			gsTopLeftWorldX      = (INT16)( sFinalCenterX - sX_S );
+			gsTopRightWorldX     = (INT16)( sFinalCenterX + sX_S );
+			gsBottomLeftWorldX   = (INT16)( sFinalCenterX - sX_S );
+			gsBottomRightWorldX  = (INT16)( sFinalCenterX + sX_S );
 
-				gsTopLeftWorldY = sTopLeftWorldY - gsTLY;
-				gsTopRightWorldY = sTopRightWorldY - gsTLY;
-				gsBottomLeftWorldY = sBottomLeftWorldY - gsTLY;
-				gsBottomRightWorldY = sBottomRightWorldY - gsTLY;
+			gsTopLeftWorldY      = (INT16)( sFinalCenterY - sY_S );
+			gsTopRightWorldY     = (INT16)( sFinalCenterY - sY_S );
+			gsBottomLeftWorldY   = (INT16)( sFinalCenterY + sY_S );
+			gsBottomRightWorldY  = (INT16)( sFinalCenterY + sY_S );
 
-        SetPositionSndsVolumeAndPanning( );
+			SetPositionSndsVolumeAndPanning( );
 		}
+	}
 
+	// A forced adjust always ends on a legal centre, so report success - the
+	// minimap drag and SetRenderCenter both rely on that. For ordinary scrolling
+	// the answer is "will the camera actually end up somewhere new", which is
+	// what the fCheckOnly probe in HandleScrollDirections gates the whole scroll
+	// on: returning "the raw candidate was already inside" would reject the one
+	// press that escapes a camera parked outside the map.
+	if ( fForceAdjust )
+	{
 		return( TRUE );
 	}
 
-	return( FALSE );
-	//}
-
-	//return ( FALSE );
+	return( fMoveAllowed );
 }
+
 
 
 void ClearMarkedTiles(void)
@@ -7123,6 +7134,53 @@ void SetMercGlowNormal( )
 
 
 
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Clamps the render centre back inside the world.
+//
+// WHY THIS EXISTS
+//   ApplyScrolling() accepts a candidate centre only when ALL FOUR viewport
+//   corners are inside the scrollable bounding box. That test is evaluated for
+//   the *candidate* position, so the moment a corner hangs off the map the
+//   scroll fails in every direction: a one-step move cannot pull a corner back
+//   inside, so no key and no screen edge can ever scroll again. The camera is
+//   not "at the edge of the map", it is parked in a state the scroll test can
+//   never accept.
+//
+//   Loading a save drops a raw centre into gsRenderCenterX/Y with no validation
+//   (SaveLoadGame.cpp), which is precisely how that state is reached. The only
+//   thing that used to rescue it was dragging the minimap, because that path
+//   passes fForceAdjust and therefore snaps the centre - which is why the
+//   camera "came alive" with a visible jump instead of just starting to work.
+//
+//   This reuses ApplyScrolling()'s own force-adjust branch rather than
+//   reimplementing the diagonal corner test, so there stays exactly one
+//   definition of "inside the world".
+//
+// RETURNS
+//   TRUE if the centre actually had to be moved.
+// ─────────────────────────────────────────────────────────────────────────────
+BOOLEAN ClampRenderCenterIntoWorld( void )
+{
+	const INT16 sOldX = gsRenderCenterX;
+	const INT16 sOldY = gsRenderCenterY;
+
+	ApplyScrolling( gsRenderCenterX, gsRenderCenterY, TRUE, FALSE );
+
+	if ( gsRenderCenterX != sOldX || gsRenderCenterY != sOldY )
+	{
+		// Deliberately NOT requesting RENDER_FLAG_FULL here: the RENDER_FLAG_FULL
+		// branch of RenderWorld() itself calls ApplyScrolling() again, so asking
+		// for it from inside a clamp would teleport the camera in the middle of a
+		// render. Moving the centre is enough - the next frame renders from it.
+		DBGC( 0, "[CAM] clamped render centre (%d,%d) -> (%d,%d)",
+			 (int)sOldX, (int)sOldY, (int)gsRenderCenterX, (int)gsRenderCenterY );
+		return( TRUE );
+	}
+
+	return( FALSE );
+}
 
 
 void SetRenderCenter( INT16 sNewX, INT16 sNewY )

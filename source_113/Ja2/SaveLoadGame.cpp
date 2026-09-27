@@ -9012,6 +9012,13 @@ BOOLEAN LoadGeneralInfo( HWFILE hFile )
 	gsRenderCenterX = sGeneralInfo.sRenderCenterX;
 	gsRenderCenterY = sGeneralInfo.sRenderCenterY;
 
+	// The saved centre is trusted blindly above, and a centre that leaves a
+	// viewport corner outside the map makes ApplyScrolling() reject EVERY scroll
+	// direction - not just the ones into the wall - so the camera comes back
+	// dead and only revives when the minimap force-adjusts it with a visible
+	// jump. Clamp it into the world right here, before anyone can observe it.
+	ClampRenderCenterIntoWorld();
+
 	gfAtLeastOneMercWasHired = sGeneralInfo.fAtLeastOneMercWasHired;
 
 

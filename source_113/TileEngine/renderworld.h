@@ -195,6 +195,11 @@ void ConcealAllWalls(void);
 
 BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOLEAN fForceAdjust, BOOLEAN fCheckOnly );
 
+// Snaps the render centre back inside the world if it is parked somewhere the
+// scroll test can never accept. See the implementation for why that state is
+// unrecoverable without this. Returns TRUE if the centre had to be moved.
+BOOLEAN ClampRenderCenterIntoWorld( void );
+
 BOOLEAN Blt8BPPDataTo16BPPBufferTransZIncClip( UINT16 *pBuffer, UINT32 uiDestPitchBYTES, UINT16 *pZBuffer, UINT16 usZValue, HVOBJECT hSrcVObject, INT32 iX, INT32 iY, UINT16 usIndex, SGPRect *clipregion);
 
 void RenderStaticWorldRect(INT16, INT16, INT16, INT16, BOOLEAN );
