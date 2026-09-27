@@ -3740,6 +3740,43 @@ void RenderDynamicWorld(  )
 
 
 
+// ScrollBackground() is NOT a cheap call. With gfDoVideoScroll == FALSE (the
+// default in this build) it memsets the Z buffer and re-renders the whole viewport
+// through RenderStaticWorldRect(); with it TRUE it queues a blit shift of
+// gsScrollX/YIncrement. Either way it is only worth doing when the camera actually
+// moved, so it has to hang off ApplyScrolling()'s return value.
+//
+// The invariant this relies on:
+//   For a real pass (fCheckOnly == FALSE), ApplyScrolling() stores the new
+//   gsRenderCenterX/Y inside `if ( fMoveAllowed )` and then RETURNS that same
+//   fMoveAllowed. So FALSE is not a hint, it is proof that the centre was left
+//   untouched - the viewport still shows the exact same world pixels the previous
+//   frame drew, and there is nothing to repaint. TRUE can never happen without the
+//   move having been applied. The only path that sets fMoveAllowed afterwards is
+//   the gfEditMode+SHIFT override, and it sets it to TRUE, i.e. in the safe
+//   direction.
+//
+// Why skipping is safe even though this used to run unconditionally:
+//   * The probe pass (fCheckOnly == TRUE) never called ScrollBackground() anyway, so
+//     fAGoodMove - the value ScrollWorld() gates the real pass on - is untouched by
+//     this. The probe writes nothing (that is what fCheckOnly is for) and the
+//     single-axis decisions are therefore identical in both passes.
+//   * A real pass only ever exists because the probe accepted a direction, so at
+//     least one ScrollBackground() call in a real pass always follows an
+//     ApplyScrolling() that really moved the camera. The calls this change removes
+//     are the redundant ones (two opposite scroll flags in the same pass, where one
+//     axis is refused and the other accepted) and the frame they used to draw is
+//     drawn anyway by the surviving call later in the same pass.
+//   * The incremental scroll bookkeeping (guiScrollDirection, gfRenderScroll,
+//     gfScrollStart, gsScrollX/YIncrement) is produced ONLY inside ScrollBackground()
+//     and consumed ONLY by ScrollJA2Background(), which runs under that very same
+//     gfRenderScroll flag; the increments are zeroed at the start of every scroll
+//     burst. Not touching them here cannot queue up a stale shift.
+//
+// The diagonal branches below need no extra condition: each ScrollBackground() call
+// sits in the branch of the axis that ApplyScrolling() accepted (see the else-if
+// chain), which is exactly the same "the camera moved" test - and it is passed the
+// fallback direction, not the rejected diagonal, which is what the blit shift needs.
 static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, INT16 sScrollYStep, INT16 *psTempRenderCenterX, INT16 *psTempRenderCenterY, BOOLEAN fCheckOnly )
 {
 	BOOLEAN fAGoodMove = FALSE, fMovedPos = FALSE;
@@ -3763,7 +3800,9 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 			fAGoodMove = TRUE;
 		}
 
-		if ( !fCheckOnly )
+		// fMovedPos == FALSE means the centre did not budge (see the invariant at
+		// the top of this function), so there is nothing new to repaint.
+		if ( !fCheckOnly && fMovedPos )
 		{
 			ScrollBackground(SCROLL_LEFT, sScrollXStep, sScrollYStep );
 		}
@@ -3775,16 +3814,16 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 			FromScreenToCellCoordinates( sScrollXStep, 0, &sTempX_W, &sTempY_W );
 			sTempRenderCenterX = gsRenderCenterX + sTempX_W;
 			sTempRenderCenterY = gsRenderCenterY + sTempY_W;
-			fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
-			if ( fMovedPos )
-			{
+		fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
+		if ( fMovedPos )
+		{
 				fAGoodMove = TRUE;
-			}
+		}
 
-			if ( !fCheckOnly )
-			{
-				ScrollBackground(SCROLL_RIGHT, sScrollXStep, sScrollYStep );
-			}
+		if ( !fCheckOnly && fMovedPos )
+		{
+			ScrollBackground(SCROLL_RIGHT, sScrollXStep, sScrollYStep );
+		}
 	}
 
 	if ( ScrollFlags & SCROLL_UP )
@@ -3792,16 +3831,16 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 			FromScreenToCellCoordinates( 0, (INT16)-sScrollYStep, &sTempX_W, &sTempY_W );
 			sTempRenderCenterX = gsRenderCenterX + sTempX_W;
 			sTempRenderCenterY = gsRenderCenterY + sTempY_W;
-			fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
-			if ( fMovedPos )
-			{
+		fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
+		if ( fMovedPos )
+		{
 				fAGoodMove = TRUE;
-			}
+		}
 
-			if ( !fCheckOnly )
-			{
-				ScrollBackground(SCROLL_UP, sScrollXStep, sScrollYStep );
-			}
+		if ( !fCheckOnly && fMovedPos )
+		{
+			ScrollBackground(SCROLL_UP, sScrollXStep, sScrollYStep );
+		}
 	}
 
 	if ( ScrollFlags & SCROLL_DOWN )
@@ -3815,10 +3854,10 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 				fAGoodMove = TRUE;
 			}
 
-			if ( !fCheckOnly )
-			{
-				ScrollBackground(SCROLL_DOWN, sScrollXStep, sScrollYStep );
-			}
+		if ( !fCheckOnly && fMovedPos )
+		{
+			ScrollBackground(SCROLL_DOWN, sScrollXStep, sScrollYStep );
+		}
 
 	}
 
