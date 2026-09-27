@@ -38,6 +38,7 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 	m_IndexedPages.clear();
 	m_DirectPages.clear();
 	m_SpriteRegistry.clear();
+	m_HandleToID.clear();
 
 	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u)", m_uiAtlasSize, m_uiAtlasSize);
 
@@ -111,6 +112,7 @@ void SpriteAtlasManager::Shutdown()
 	m_IndexedPages.clear();
 	m_DirectPages.clear();
 	m_SpriteRegistry.clear();
+	m_HandleToID.clear();
 	m_PendingUploads.clear();
 	m_pDevice = nullptr;
 }
@@ -316,6 +318,12 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 {
 	if (!hVObject)
 		return false;
+
+	// Record the handle → id mapping up front so it is populated on BOTH paths:
+	// the deferred pre-init path and the live path. The world renderer only ever
+	// has an HVOBJECT, so without this the atlas is unreachable from renderworld.
+	m_HandleToID[hVObject] = uiVObjectID;
+
 
 	if (m_pDevice == nullptr)
 	{
@@ -705,4 +713,21 @@ const AtlasSpriteDesc* SpriteAtlasManager::GetSpriteDesc(UINT32 uiVObjectID, UIN
 		return &it->second;
 
 	return nullptr;
+}
+
+bool SpriteAtlasManager::GetSpriteDescByHandle(HVOBJECT hVObject, UINT16 usSubIndex, const AtlasSpriteDesc** ppDesc)
+{
+	if (!hVObject || !ppDesc)
+		return false;
+
+	auto itID = m_HandleToID.find(hVObject);
+	if (itID == m_HandleToID.end())
+		return false;
+
+	const AtlasSpriteDesc* pDesc = GetSpriteDesc(itID->second, usSubIndex);
+	if (!pDesc)
+		return false;
+
+	*ppDesc = pDesc;
+	return true;
 }

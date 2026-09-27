@@ -11,6 +11,7 @@
 #include "GPURenderer.h"
 #include "DebugConsole.h"
 #include "SpriteAtlas.h"
+#include "WorldRenderBridge.h"
 #include "gpu_shaders.h"   // kQuadVS_DXIL[], kQuadPS_DXIL[]  (FROZEN, proven)
 #include "gpu_shaders_world.h"  // kWorldVS_DXIL[], kWorldPS_DXIL[]
 
@@ -18,6 +19,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#include <unordered_map>
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Internal state
@@ -46,7 +48,8 @@ static int                       g_backdropH      = 0;
 // World sprite pass (Phase 3 Wave 1)
 // ──────────────────────────────────────────────────────────────────────────────
 static const UINT32 kWorldMaxInstances  = 16384;
-static const UINT32 kWorldPaletteCap    = 64;     // palette rows in the grid
+static const UINT32 kWorldPaletteCapMin = 64;     // initial palette rows
+static const UINT32 kWorldPaletteCapMax = 2048;   // hard ceiling: 256*2048*4 = 2MB
 static const UINT16 kWorldPaletteFail   = 0xFFFF;
 
 // Mirrors world_vs.hlsl / world_ps.hlsl. Layout and stride are asserted at build
@@ -94,6 +97,7 @@ static bool                      g_worldEnabled    = false;  // OFF until a call
 static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
+static UINT32                    g_worldPaletteCap = kWorldPaletteCapMin;
 static std::vector<WorldInstance> g_worldInstances;
 static SDL_GPUTexture*           g_worldPageTex    = nullptr;  // page bound for this pass
 
@@ -101,6 +105,7 @@ static SDL_GPUTexture*           g_worldPageTex    = nullptr;  // page bound for
 static bool BuildWorldPipeline();
 static bool InitWorld();
 static void ShutdownWorld();
+static bool GrowPaletteGrid(UINT32 uiNewCap);
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Shader helper
@@ -295,6 +300,13 @@ bool GPURendererInit(SDL_Window* pWindow)
     if (!InitWorld()) {
         DBGC(0, "[GPU/World] init failed, world pass disabled (Phase 1 unaffected)");
         ShutdownWorld();
+    } else {
+        // Enabled for the Wave 1 probe. renderworld.cpp emits static-land tiles as
+        // GPU instances ON TOP of the CPU frame, so expect the land to appear a
+        // second time over the soldiers: that is the known compositing-order gap of
+        // this wave, not a blit error. Flip this off to get Phase 1 back instantly.
+        g_worldEnabled = true;
+        DBGC(0, "[GPU/World] ENABLED (Wave 1 probe: static land drawn over the CPU frame)");
     }
 
     // Hand the live device to the sprite atlas and flush every VObject that was
@@ -531,7 +543,7 @@ static bool InitWorld()
 
     SDL_GPUTransferBufferCreateInfo tci = {};
     tci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-    tci.size  = (Uint32)(256u * kWorldPaletteCap * 4u);   // RGBA8 grid
+    tci.size  = (Uint32)(256u * g_worldPaletteCap * 4u);   // RGBA8 grid
     g_worldPaletteXfer = SDL_CreateGPUTransferBuffer(g_dev, &tci);
     if (!g_worldPaletteXfer) {
         DBGC(0, "[GPU/World] palette transfer buffer failed: %s", SDL_GetError());
@@ -556,7 +568,7 @@ static bool InitWorld()
     tci2.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
     tci2.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
     tci2.width                = 256;
-    tci2.height               = kWorldPaletteCap;
+    tci2.height               = g_worldPaletteCap;
     tci2.layer_count_or_depth = 1;
     tci2.num_levels           = 1;
     g_worldPaletteTex = SDL_CreateGPUTexture(g_dev, &tci2);
@@ -579,11 +591,11 @@ static bool InitWorld()
         SDL_GPUTextureTransferInfo src = {};
         src.transfer_buffer = g_worldPaletteXfer;
         src.pixels_per_row  = 256;
-        src.rows_per_layer  = kWorldPaletteCap;
+        src.rows_per_layer  = g_worldPaletteCap;
         SDL_GPUTextureRegion dst = {};
         dst.texture = g_worldPaletteTex;
         dst.w = 256;
-        dst.h = kWorldPaletteCap;
+        dst.h = g_worldPaletteCap;
         dst.d = 1;
         SDL_UploadToGPUTexture(cp, &src, &dst, false);
         SDL_EndGPUCopyPass(cp);
@@ -594,7 +606,7 @@ static bool InitWorld()
     g_worldInstances.reserve(kWorldMaxInstances);
     g_worldReady = true;
     DBGC(0, "[GPU/World] ready: %u instance capacity, %u palette rows, ENABLED=%s",
-         kWorldMaxInstances, kWorldPaletteCap, g_worldEnabled ? "yes" : "no");
+         kWorldMaxInstances, g_worldPaletteCap, g_worldEnabled ? "yes" : "no");
     return true;
 }
 
@@ -651,12 +663,103 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     return true;
 }
 
+static bool UploadPaletteGrid();   // defined below, used by InitWorld and GrowPaletteGrid
+
+// Replace the palette grid with a taller one and re-upload every registered row.
+static bool GrowPaletteGrid(UINT32 uiNewCap)
+{
+    if (uiNewCap > kWorldPaletteCapMax)
+        return false;
+
+    SDL_GPUTransferBufferCreateInfo tci = {};
+    tci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    tci.size  = (Uint32)(256u * uiNewCap * 4u);
+    SDL_GPUTransferBuffer* pNewXfer = SDL_CreateGPUTransferBuffer(g_dev, &tci);
+    if (!pNewXfer) { DBGC(0, "[GPU/World] grow palette xfer: %s", SDL_GetError()); return false; }
+
+    SDL_GPUTextureCreateInfo tci2 = {};
+    tci2.type                 = SDL_GPU_TEXTURETYPE_2D;
+    tci2.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci2.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    tci2.width                = 256;
+    tci2.height               = uiNewCap;
+    tci2.layer_count_or_depth = 1;
+    tci2.num_levels           = 1;
+    SDL_GPUTexture* pNewTex = SDL_CreateGPUTexture(g_dev, &tci2);
+    if (!pNewTex) {
+        SDL_ReleaseGPUTransferBuffer(g_dev, pNewXfer);
+        DBGC(0, "[GPU/World] grow palette texture: %s", SDL_GetError());
+        return false;
+    }
+
+    // Carry the already-registered rows over, white-filling the new tail.
+    void* mOld = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, false);
+    void* mNew = SDL_MapGPUTransferBuffer(g_dev, pNewXfer, false);
+    if (mOld && mNew) {
+        memcpy(mNew, mOld, (size_t)(256u * g_worldPaletteRows * 4u));
+        memset((UINT8*)mNew + (size_t)(256u * g_worldPaletteRows * 4u), 0xFF,
+               (size_t)(256u * (uiNewCap - g_worldPaletteRows) * 4u));
+    }
+    if (mOld) SDL_UnmapGPUTransferBuffer(g_dev, g_worldPaletteXfer);
+    if (mNew) SDL_UnmapGPUTransferBuffer(g_dev, pNewXfer);
+    if (!mOld || !mNew) {
+        SDL_ReleaseGPUTransferBuffer(g_dev, pNewXfer);
+        SDL_ReleaseGPUTexture(g_dev, pNewTex);
+        return false;
+    }
+
+    const UINT32 uiOldCap = g_worldPaletteCap;
+    g_worldPaletteXfer = pNewXfer;
+    g_worldPaletteTex  = pNewTex;
+    g_worldPaletteCap  = uiNewCap;
+
+    if (!UploadPaletteGrid()) {
+        g_worldPaletteCap = uiOldCap;   // grid is still consistent, just not bigger
+        return false;
+    }
+
+    DBGC(0, "[GPU/World] palette grid grown %u -> %u rows", uiOldCap, uiNewCap);
+    return true;
+}
+
+// One copy pass uploading the entire grid from the staging buffer.
+static bool UploadPaletteGrid()
+{
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+    if (!cmd) { DBGC(0, "[GPU/World] palette cmd buffer: %s", SDL_GetError()); return false; }
+    SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTextureTransferInfo src = {};
+    src.transfer_buffer = g_worldPaletteXfer;
+    src.pixels_per_row  = 256;
+    src.rows_per_layer  = g_worldPaletteCap;
+    SDL_GPUTextureRegion dst = {};
+    dst.texture = g_worldPaletteTex;
+    dst.w = 256;
+    dst.h = g_worldPaletteCap;
+    dst.d = 1;
+    SDL_UploadToGPUTexture(cp, &src, &dst, false);
+    SDL_EndGPUCopyPass(cp);
+    if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette submit: %s", SDL_GetError()); return false; }
+    SDL_WaitForGPUIdle(g_dev);
+    return true;
+}
+
 UINT16 GPURendererWorldRegisterPalette(const SGPPaletteEntry* pPalette)
 {
     if (!g_worldReady || !pPalette) return kWorldPaletteFail;
-    if (g_worldPaletteRows >= kWorldPaletteCap) {
-        DBGC(0, "[GPU/World] palette grid full (%u rows), palette dropped", kWorldPaletteCap);
-        return kWorldPaletteFail;
+    if (g_worldPaletteRows >= g_worldPaletteCap)
+    {
+        // Every land tile owns its own VObject with its own palette, so 64 rows is
+        // gone in the first viewport. Grow the grid (256 * rows * 4 bytes, capped at
+        // 2MB) and re-upload the whole thing: the transfer buffer already holds
+        // every registered row, so a full re-upload is a single copy pass.
+        if (g_worldPaletteCap >= kWorldPaletteCapMax ||
+            !GrowPaletteGrid(g_worldPaletteCap * 2u))
+        {
+            DBGC(0, "[GPU/World] palette grid exhausted (%u rows), palette dropped",
+                 g_worldPaletteCap);
+            return kWorldPaletteFail;
+        }
     }
 
     const UINT32 uiRow = g_worldPaletteRows;
@@ -708,14 +811,70 @@ void GPURendererWorldLogStats()
 {
     DBGC(0, "[GPU/World] instances=%u/%u, palettes=%u/%u, ready=%s, enabled=%s",
          (UINT32)g_worldInstances.size(), kWorldMaxInstances,
-         g_worldPaletteRows, kWorldPaletteCap,
+         g_worldPaletteRows, g_worldPaletteCap,
          g_worldReady ? "yes" : "no", g_worldEnabled ? "yes" : "no");
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// WorldRenderBridge implementation (sgp side).
+//
+// TileEngine cannot include SDL headers, so it calls exactly one function and all
+// the SDL_GPU / atlas / palette work happens here.
+// ──────────────────────────────────────────────────────────────────────────────
+void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
+                           INT16 sXPos, INT16 sYPos, UINT8 ubShade)
+{
+	if (!GPURendererWorldIsEnabled() || !hVObject)
+		return;
+
+	// Every land tile owns a VObject with its own palette, so cache the GPU palette
+	// row per handle instead of re-uploading the same 256 RGBA entries every frame.
+	static std::unordered_map<HVOBJECT, UINT16> PaletteSlotByHandle;
+
+	UINT16 usSlot;
+	auto it = PaletteSlotByHandle.find(hVObject);
+	if (it != PaletteSlotByHandle.end())
+	{
+		usSlot = it->second;
+	}
+	else
+	{
+		usSlot = GPURendererWorldRegisterPalette(hVObject->pPaletteEntry);
+		PaletteSlotByHandle[hVObject] = usSlot;
+	}
+	if (usSlot == kWorldPaletteFail)
+		return;
+
+	const AtlasSpriteDesc* pDesc = nullptr;
+	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc))
+		return;   // not in the atlas (16bpp pool, or not uploaded yet): the CPU blit already drew it
+
+	// fDepthNDC rides along in the instance but the pass uses painter's algorithm
+	// today, so the value is cosmetic until hardware depth lands.
+	GPURendererWorldPush(*pDesc, sXPos, sYPos, 0.5f,
+	                     (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
                         int iViewX, int iViewY, int iViewW, int iViewH)
 {
     if (!g_active || !pPixels) return;
+
+    // Consume the frame's instance list. Snapshot it into a local and clear the
+    // globals immediately, so every early return below (minimised, swapchain
+    // unavailable, upload failure) still leaves the queue empty for the next frame
+    // instead of growing it forever.
+    std::vector<WorldInstance> constWorld = std::move(g_worldInstances);
+    g_worldInstances.clear();
+    SDL_GPUTexture* const constPageTex = g_worldPageTex;
+    g_worldPageTex = nullptr;
+    static UINT32 uiWorldFrameNo = 0;
+    ++uiWorldFrameNo;
+    if (!constWorld.empty() && (uiWorldFrameNo % 120u) == 1u)
+    {
+        DBGC(0, "[GPU/World] frame %u: %u instances submitted, %u palette rows",
+             uiWorldFrameNo, (UINT32)constWorld.size(), g_worldPaletteRows);
+    }
 
     // ── Lazy alloc / resolution change ──────────────────────────────────────
     if (!g_tex || g_texW != iW || g_texH != iH) {
@@ -757,14 +916,14 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         // World instances ride along in the SAME copy pass. They must be uploaded
         // before the render pass opens: acquiring a command buffer while a render
         // pass is open is illegal in SDL_GPU, so nothing below may do that.
-        if (g_worldEnabled && g_worldReady && !g_worldInstances.empty() && g_worldPageTex)
+        if (g_worldEnabled && g_worldReady && !constWorld.empty() && constPageTex)
         {
-            const Uint32 uiBytes = (Uint32)(g_worldInstances.size() * sizeof(WorldInstance));
+            const Uint32 uiBytes = (Uint32)(constWorld.size() * sizeof(WorldInstance));
             if (uiBytes <= g_worldInstXferSz)
             {
                 void* mw = SDL_MapGPUTransferBuffer(g_dev, g_worldInstXfer, /*cycle=*/true);
                 if (mw) {
-                    memcpy(mw, g_worldInstances.data(), (size_t)uiBytes);
+                    memcpy(mw, constWorld.data(), (size_t)uiBytes);
                     SDL_UnmapGPUTransferBuffer(g_dev, g_worldInstXfer);
 
                     SDL_GPUTransferBufferLocation loc = {};
@@ -837,7 +996,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 
     // (c) World sprites: same pass, composited over the canvas. Off by default, and
     //     gated on readiness, so a failure anywhere above leaves Phase 1 untouched.
-    if (g_worldEnabled && g_worldReady && !g_worldInstances.empty() && g_worldPageTex)
+    if (g_worldEnabled && g_worldReady && !constWorld.empty() && constPageTex)
     {
         SDL_GPUBufferBinding bb = {};
         bb.buffer = g_worldInstBuf;
@@ -847,7 +1006,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         // SDL 3.4 binds fragment resources only as texture+sampler PAIRS, so the
         // atlas and the palette grid need one binding each.
         SDL_GPUTextureSamplerBinding tsb[2] = {
-            { g_worldPageTex,    g_sampler },
+            { constPageTex,     g_sampler },
             { g_worldPaletteTex, g_sampler },
         };
         SDL_BindGPUFragmentSamplers(rp, 0, tsb, 2);
@@ -862,15 +1021,15 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         vsc.fNdcY1 = ndc[3];
         vsc.fCanvasW      = (float)iW;
         vsc.fCanvasH      = (float)iH;
-        vsc.uiPaletteRows = kWorldPaletteCap;
+        vsc.uiPaletteRows = g_worldPaletteCap;
 
         WorldPSConstants psc = {};
-        psc.uiPaletteRows = kWorldPaletteCap;
+        psc.uiPaletteRows = g_worldPaletteCap;
 
         SDL_BindGPUGraphicsPipeline(rp, g_worldPipe);
         SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
         SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
-        SDL_DrawGPUPrimitives(rp, 4, (Uint32)g_worldInstances.size(), 0, 0);
+        SDL_DrawGPUPrimitives(rp, 4, (Uint32)constWorld.size(), 0, 0);
     }
 
     SDL_EndGPURenderPass(rp);

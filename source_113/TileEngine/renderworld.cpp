@@ -1,4 +1,4 @@
-﻿///////////////////////////
+///////////////////////////
 // C file include here
 #include "Render Z.h"
 ///////////////////////////
@@ -23,6 +23,8 @@
 	#include "LogicalBodyTypes/BodyTypeDB.h"
 
 #include "Utilities.h"
+#include "WorldRenderBridge.h"
+
 
 UINT32 guiShieldGraphic = 0;
 BOOLEAN fShieldGraphicInit = FALSE;
@@ -2466,6 +2468,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										else
 										{
 											Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+											WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
 										}
 									}
 									else
@@ -2688,7 +2691,10 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 											}
 											else
+											{
 												Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+												WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
+											}
 
 										}
 										else if (bBlitClipVal == FALSE)
@@ -2920,7 +2926,10 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 											}
 											else
+											{
 												Blt8BPPDataTo16BPPBufferTransparent((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+												WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, pNode->ubShadeLevel);
+											}
 										}
 									}
 

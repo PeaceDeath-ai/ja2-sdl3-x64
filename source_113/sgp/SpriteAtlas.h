@@ -69,6 +69,15 @@ public:
 	// Retrieve sprite descriptor (UVs, offsets, texture) for GPU rendering
 	const AtlasSpriteDesc* GetSpriteDesc(UINT32 uiVObjectID, UINT16 usSubIndex);
 
+	// Same, but looked up by HVOBJECT.
+	//
+	// The world renderer only ever holds an HVOBJECT: JA2's render path has no idea
+	// what numeric VObject index a handle was created with, and the index is what the
+	// atlas is keyed by. This reverse map is populated by RegisterVObject.
+	// Returns false and leaves *ppDesc untouched when the handle or sub-image is
+	// unknown (e.g. a 16bpp object, or a VObject created before this session).
+	bool GetSpriteDescByHandle(HVOBJECT hVObject, UINT16 usSubIndex, const AtlasSpriteDesc** ppDesc);
+
 	// Dump per-pool page counts, byte usage and registry size to the debug log.
 	// Safe to call at any time; purely diagnostic.
 	void LogStats(const char* pTag) const;
@@ -101,6 +110,8 @@ private:
 	std::vector<AtlasPage> m_IndexedPages;
 	std::vector<AtlasPage> m_DirectPages;
 	std::unordered_map<SpriteKey, AtlasSpriteDesc, SpriteKeyHash> m_SpriteRegistry;
+	// HVOBJECT → uiVObjectID, so callers that only have a handle can still reach the atlas.
+	std::unordered_map<HVOBJECT, UINT32> m_HandleToID;
 
 	// Allocate a slot in the page pool matching eFormat, or create a new page there.
 	// uiVObjectID is used for diagnostics only.
