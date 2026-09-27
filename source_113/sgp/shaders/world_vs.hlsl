@@ -1,8 +1,11 @@
-cbuffer FrameConstants : register(b0, space0) {
-    float2 canvas_size;
-    uint palette_rows;
-};
-
+// SDL 3.4 DXIL binding order (see SDL_gpu.h "Shader resource bindings"):
+//   vertex:  (t,space0) textures, (s,space0) samplers, (b,space1) uniform buffers
+//   pixel:   (t,space2) textures, (s,space2) samplers, (b,space3) uniform buffers
+//
+// This SDL version has no SDL_SetGPUUniformBuffer at all: uniform buffers are fed
+// exclusively through SDL_PushGPUVertexUniformData / ...FragmentUniformData. So the
+// whole vertex-side constant block lives in ONE space1 b0 cbuffer, pushed with
+// SDL_PushGPUVertexUniformData(cmd, slot 0, ...). Keep the C++ struct in sync.
 cbuffer PushConstants : register(b0, space1) {
     // NDC corners of the letterboxed game canvas, as (x0, y0, x1, y1).
     //
@@ -12,7 +15,10 @@ cbuffer PushConstants : register(b0, space1) {
     // already flipped vertically, i.e. ndc_rect.y (top) must be GREATER than
     // ndc_rect.w (bottom). If you pass a normal bottom-up rect here, the whole
     // world renders vertically mirrored and it will look like a plausible bug.
-    float4 ndc_rect;
+    float4 ndc_rect;      // offset 0
+
+    float2 canvas_size;   // offset 16, logical game canvas size in pixels
+    uint   palette_rows;  // offset 24, palettes stacked in the palette atlas
 };
 
 struct VS_INPUT {

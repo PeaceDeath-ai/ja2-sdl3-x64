@@ -3,6 +3,7 @@
 // Replaces SDL_Renderer entirely. Game logic and CPU backbuffer are untouched.
 
 #include "SDL3/SDL.h"
+#include "SpriteAtlas.h"   // AtlasSpriteDesc + SGPPaletteEntry, needed by the world pass API
 
 // Init: create SDL_GPUDevice, claim pWindow.
 // Must be called INSTEAD of SDL_CreateRenderer, before the first frame.
@@ -39,3 +40,46 @@ void GPURendererSetBackdrop(const void* pPixels, int iW, int iH, int iSrcPitch);
 //                  Pass iViewX=0,iViewY=0,iViewW=iW,iViewH=iH for 1:1.
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
                         int iViewX, int iViewY, int iViewW, int iViewH);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// World sprite pass (Phase 3, Wave 1)
+//
+// Usage per frame:
+//     GPURendererWorldBegin();
+//     for each sprite:  GPURendererWorldPush(desc, x, y, z, shade, paletteSlot);
+//     ...the existing code then calls GPURendererPresent() as usual, and
+//     Present consumes the accumulated list from inside its own command buffer.
+//
+// Design notes you must know before changing this:
+//  * The pass is DISABLED by default. Enable it with
+//    GPURendererWorldSetEnabled(true) only once you have a caller.
+//  * There is no depth buffer yet: submission order IS the Z order (painter's
+//    algorithm). Hardware depth testing lands in a later wave.
+//  * Wave 1 supports ONE atlas page per pass, because a draw call binds a single
+//    texture and reordering instances to group by page would break painter order.
+//    Mixing pages inside one pass is rejected and logged.
+//  * Only the indexed (8bpp) pool is rendered. The 16bpp "direct" pool uses a
+//    separate shader that does not exist yet; pushing one is rejected.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Reset the per-frame instance list. Cheap; call once per frame.
+void GPURendererWorldBegin();
+
+// Append one sprite. dstX/dstY are the destination TOP-LEFT in game-space pixels,
+// already including the ETRLE offset folded in by the caller.
+//   fDepthNDC   0..1, smaller = nearer. Ignored by the painter's algorithm for now
+//               but still uploaded so later depth work needs no API change.
+//   ubShade     0..16 brightness ramp (approximates JA2's 48 shade tables).
+//   usPaletteSlot  slot returned by GPURendererWorldRegisterPalette.
+// Returns false and logs once if the sprite was rejected.
+bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
+                          float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot);
+
+bool GPURendererWorldIsEnabled();
+void GPURendererWorldSetEnabled(bool fEnabled);
+
+// Upload a JA2 8bpp palette into the GPU palette grid and return its row slot,
+// or 0xFFFF on failure. Slot 0 is pre-filled with opaque white.
+UINT16 GPURendererWorldRegisterPalette(const SGPPaletteEntry* pPalette);
+
+void GPURendererWorldLogStats();
