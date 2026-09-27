@@ -12,6 +12,8 @@
 #include <vector>
 #include <unordered_map>
 
+enum class AtlasFormat : UINT8 { INDEXED = 0, DIRECT = 1 };
+
 struct AtlasSpriteDesc
 {
 	SDL_GPUTexture* pTexture;   // GPU Texture containing the sprite
@@ -21,6 +23,7 @@ struct AtlasSpriteDesc
 	INT16           sOffsetY;   // Original ETRLE offset Y
 	UINT16          usWidth;    // Sprite width in pixels
 	UINT16          usHeight;   // Sprite height in pixels
+	AtlasFormat     eFormat;    // How the pixel payload is encoded
 };
 
 // Unique key for a sprite: Video Object Handle (or ID) + sub-image index
@@ -54,9 +57,11 @@ public:
 	// Free all GPU textures and cached atlas pages
 	void Shutdown();
 
-	// Unpack an ETRLE subimage from HVOBJECT directly into an RGBA8 pixel buffer (width * height * 4 bytes)
-	// Returns false if sprite is empty or decompression fails.
-	static bool DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex, const SGPPaletteEntry* pPalette, std::vector<UINT8>& outPixels);
+	// Unpack an 8bpp ETRLE subimage from HVOBJECT into an INDEXED pixel buffer
+	// (width * height * 4 bytes). Emits RGBA8 where R=G=B hold the raw 8bpp
+	// palette index and A holds coverage (0 for transparent runs, 255 for opaque
+	// runs). Palette lookup happens on the GPU, so no palette is required here.
+	static bool DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubIndex, std::vector<UINT8>& outPixels);
 
 	// Register a video object and upload all its sub-images into atlas pages
 	bool RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, const SGPPaletteEntry* pPalette = nullptr);

@@ -10,6 +10,7 @@
 
 #include "GPURenderer.h"
 #include "DebugConsole.h"
+#include "SpriteAtlas.h"
 #include "gpu_shaders.h"   // kQuadVS_DXIL[], kQuadPS_DXIL[]
 
 #include <cstdint>
@@ -227,6 +228,14 @@ bool GPURendererInit(SDL_Window* pWindow)
 
     if (!BuildPipeline()) { GPURendererShutdown(); return false; }
 
+    // Hand the live device to the sprite atlas and flush every VObject that was
+    // registered before the GPU existed. Until this runs, SpriteAtlasManager::RegisterVObject
+    // only appends to m_PendingUploads and no atlas page is ever allocated.
+    if (!SpriteAtlasManager::Instance().Init(g_dev))
+    {
+        DBGC(0, "[GPU] SpriteAtlas init FAILED — sprite GPU path unavailable");
+    }
+
     g_active = true;
     DBGC(0,"[GPU] GPURenderer ready (backdrop-capable present path)");
     return true;
@@ -237,6 +246,9 @@ void GPURendererShutdown()
     g_active = false;
     if (g_dev) {
         SDL_WaitForGPUIdle(g_dev);
+        // Atlas pages are GPU textures owned by the device: they MUST be released
+        // while g_dev is still alive, otherwise SDL asserts on a dead device handle.
+        SpriteAtlasManager::Instance().Shutdown();
         if (g_xfer)        { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer);        g_xfer        = nullptr; }
         if (g_tex)         { SDL_ReleaseGPUTexture(g_dev, g_tex);                g_tex         = nullptr; }
         if (g_backdropTex) { SDL_ReleaseGPUTexture(g_dev, g_backdropTex);        g_backdropTex = nullptr; }

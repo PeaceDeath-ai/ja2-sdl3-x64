@@ -23,6 +23,16 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 		return false;
 	}
 
+	// A previous Shutdown() drops every page texture but the VObjects themselves stay
+	// alive and are never re-registered, so a device re-init would leave the atlas
+	// permanently empty. Warn loudly instead of failing silently.
+	if (!m_SpriteRegistry.empty())
+	{
+		DBGC(0, "[Atlas] WARNING: re-Init over a non-empty registry (%u sprites) — "
+		           "those sprites must be re-registered or they will not render",
+		     (UINT32)m_SpriteRegistry.size());
+	}
+
 	m_pDevice = pDevice;
 	m_uiAtlasSize = uiAtlasSize;
 	m_Pages.clear();
@@ -31,16 +41,33 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u)", m_uiAtlasSize, m_uiAtlasSize);
 
 	// Flush any registrations that arrived before the GPU device was ready.
-	if (!m_PendingUploads.empty())
+	// NOTE: the queue stores raw HVOBJECT pointers, so it is only safe because every
+	// VObject is loaded before the video/GPU subsystem comes up. Never let it grow
+	// unbounded: that would mean something is registering VObjects from a live world.
+	const size_t deferredCount = m_PendingUploads.size();
+	if (deferredCount > 0)
 	{
+		DBGC(0, "[Atlas] Flushing %u deferred registrations", (UINT32)deferredCount);
+
 		// Copy to avoid iterator invalidation (RegisterVObject does not push when m_pDevice != nullptr).
 		std::vector<PendingUpload> pending = std::move(m_PendingUploads);
 		m_PendingUploads.clear();
+
+		UINT32 uiSucceeded = 0;
+		UINT32 uiFailed = 0;
 		for (auto& p : pending)
 		{
-			RegisterVObject(p.uiVObjectID, p.hVObject, p.pPalette);
+			if (RegisterVObject(p.uiVObjectID, p.hVObject, p.pPalette))
+				uiSucceeded++;
+			else
+				uiFailed++;
 		}
+
+		DBGC(0, "[Atlas] Deferred flush done: %u ok, %u failed", uiSucceeded, uiFailed);
 	}
+
+	DBGC(0, "[Atlas] Ready: %u pages, %u sprites, %u bytes/pixel budget per page",
+	     (UINT32)m_Pages.size(), (UINT32)m_SpriteRegistry.size(), 4u);
 
 	return true;
 }
@@ -65,7 +92,7 @@ void SpriteAtlasManager::Shutdown()
 	m_pDevice = nullptr;
 }
 
-bool SpriteAtlasManager::DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex, const SGPPaletteEntry* pPalette, std::vector<UINT8>& outPixels)
+bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubIndex, std::vector<UINT8>& outPixels)
 {
 	if (!hVObject || !hVObject->pETRLEObject || !hVObject->pPixData)
 		return false;
@@ -82,10 +109,6 @@ bool SpriteAtlasManager::DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex
 		outPixels.clear();
 		return true; // Valid empty sprite (e.g. transparent spacer)
 	}
-
-	const SGPPaletteEntry* pal = pPalette ? pPalette : hVObject->pPaletteEntry;
-	if (!pal)
-		return false;
 
 	outPixels.assign(usWidth * usHeight * 4, 0);
 
@@ -117,11 +140,10 @@ bool SpriteAtlasManager::DecodeETRLEToRGBA8(HVOBJECT hVObject, UINT16 usSubIndex
 				while (run-- > 0 && x < usWidth && pSrc < pSrcEnd)
 				{
 					UINT8 palIdx = *pSrc++;
-					const SGPPaletteEntry& pe = pal[palIdx];
 					size_t dstIdx = (y * usWidth + x) * 4;
-					outPixels[dstIdx + 0] = pe.peRed;
-					outPixels[dstIdx + 1] = pe.peGreen;
-					outPixels[dstIdx + 2] = pe.peBlue;
+					outPixels[dstIdx + 0] = palIdx;
+					outPixels[dstIdx + 1] = palIdx;
+					outPixels[dstIdx + 2] = palIdx;
 					outPixels[dstIdx + 3] = 0xFF; // Full opacity
 					x++;
 				}
@@ -225,10 +247,18 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 	if (m_pDevice == nullptr)
 	{
 		// Deferred: GPU not yet initialized (VObjects load before SDL_GPUDevice exists).
+		// Hard bound: if the GPU never comes up, this vector would otherwise eat the heap
+		// silently. 256k entries is far above any legitimate pre-init VObject count.
+		static constexpr size_t kMaxDeferredUploads = 262144;
+		if (m_PendingUploads.size() >= kMaxDeferredUploads)
+		{
+			DBGC(0, "[Atlas] Deferred queue overflow (%u entries) — dropping VObj %u",
+			     (UINT32)m_PendingUploads.size(), uiVObjectID);
+			return false;
+		}
 		m_PendingUploads.push_back({ uiVObjectID, hVObject, pPalette });
 		return true;
 	}
-
 	if (hVObject->ubBitDepth == 16 && hVObject->p16BPPObject != nullptr && hVObject->usNumberOf16BPPObjects > 0)
 	{
 		/* 16bpp objects are already unpacked RGB565; skip ETRLE atlas packing for now, log via DBGC and return true (they will be handled by a future direct-RGB565 atlas path). */
@@ -264,16 +294,18 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			const SixteenBPPObjectInfo* pInfo = &hVObject->p16BPPObject[i];
 			if (pInfo->p16BPPData == nullptr || pInfo->usWidth == 0 || pInfo->usHeight == 0)
 			{
-				AtlasSpriteDesc desc = {};
-				desc.sOffsetX = pInfo->sOffsetX;
-				desc.sOffsetY = pInfo->sOffsetY;
-				desc.usWidth = 0;
-				desc.usHeight = 0;
-				m_SpriteRegistry[key] = desc;
-				continue;
-			}
+			AtlasSpriteDesc desc = {};
+			desc.sOffsetX = pInfo->sOffsetX;
+			desc.sOffsetY = pInfo->sOffsetY;
+			desc.usWidth = 0;
+			desc.usHeight = 0;
+			desc.eFormat = AtlasFormat::DIRECT;
+			m_SpriteRegistry[key] = desc;
+			continue;
+		}
 
-			// Convert raw RGB565 -> RGBA8 row by row.
+		// Convert raw RGB565 -> RGBA8 row by row.
+		// Raw RGB565 is intentional — matches the original game data which passes a NULL palette to vblitETRLE.
 			const UINT32 w = (UINT32)pInfo->usWidth;
 			const UINT32 h = (UINT32)pInfo->usHeight;
 			rgba.assign((size_t)w * h * 4, 0);
@@ -343,6 +375,7 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			desc.sOffsetY = pInfo->sOffsetY;
 			desc.usWidth = pInfo->usWidth;
 			desc.usHeight = pInfo->usHeight;
+			desc.eFormat = AtlasFormat::DIRECT;
 
 			m_SpriteRegistry[key] = desc;
 		}
@@ -420,7 +453,10 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 	if (!m_pDevice)
 		return false;
 
-	const SGPPaletteEntry* pal = pPalette ? pPalette : hVObject->pPaletteEntry;
+	// pPalette is intentionally unused in the indexed path: the atlas stores raw
+	// 8bpp palette indices in R=G=B and resolves them on the GPU through the
+	// per-instance palette page (see PLAN_GPU.md, Wave 1b). Kept in the public
+	// signature because palette-page upload and 16bpp diagnostics need it.
 
 	// Deferred upload batch: one transfer buffer per uploadable subimage, all
 	// uploaded through a SINGLE command buffer + copy pass + submit + wait.
@@ -452,12 +488,13 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			desc.sOffsetY = pObj->sOffsetY;
 			desc.usWidth = 0;
 			desc.usHeight = 0;
+			desc.eFormat = AtlasFormat::INDEXED;
 			m_SpriteRegistry[key] = desc;
 			continue;
 		}
 
 		std::vector<UINT8> rgba;
-		if (!DecodeETRLEToRGBA8(hVObject, i, pal, rgba))
+		if (!DecodeETRLEToIndexed(hVObject, i, rgba))
 		{
 			DBGC(0, "[Atlas] Failed to decode ETRLE subimage %u for VObj %u", i, uiVObjectID);
 			continue;
@@ -515,6 +552,7 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 		desc.sOffsetY = pObj->sOffsetY;
 		desc.usWidth = pObj->usWidth;
 		desc.usHeight = pObj->usHeight;
+		desc.eFormat = AtlasFormat::INDEXED;
 
 		m_SpriteRegistry[key] = desc;
 	}
