@@ -1,6 +1,7 @@
 #include "KeyMap.h"
 #include <windows.h>
 #include "Text.h"
+#include "DebugConsole.h"
 
 static Str8EnumLookupType gKeyTable[] = 
 {
@@ -237,15 +238,33 @@ extern BOOLEAN IsKeyPressed(int value)
 		return 0;
 
 	BOOLEAN ok = 0;
-	UINT8* ptr = (UINT8*)&value;
+	const UINT8* ptr = (const UINT8*)&value;
 	int len = sizeof(int) / sizeof(UINT8);
-	for (int i=0;i<len && ptr[i];++i)
+
+	// `ptr[i] == 0` is an UNWRITTEN slot, not a terminator. ParseKeyString now
+	// refuses a combo containing an unknown key and refuses more than four keys,
+	// so a zero byte here can only be padding - but the old code used it as a loop
+	// terminator, which meant it stopped scanning entirely and never tested a
+	// real key that happened to sit above the gap. Skipping is the correct
+	// behaviour: keep going, and require every real key to be down.
+	//
+	// Also switched to const: this function only reads the caller's value.
+	for (int i=0;i<len;++i)
 	{
+		if (ptr[i] == 0)
+			continue;
+
 		if ( 0 != GetAsyncKeyState( (INT32)ptr[i] ) )
 			ok = 1;
 		else
 			return 0;
 	}
+
+	// ok is only meaningful if at least one real key was actually tested. A value
+	// whose bytes are all zero is already rejected by the `!value` guard above,
+	// so reaching here with ok == FALSE cannot happen; assert it in spirit rather
+	// than returning a bare FALSE that would read as "no keys held" instead of
+	// "nothing to test".
 	return ok;
 }
 
@@ -263,8 +282,30 @@ extern int ParseKeyString(const STR value)
 	{
 		Trim(key);
 		int ichr = StringToEnum(key, gKeyTable);
-		if (ichr > 0 && ichr <= 0xFF)
-			ptr[idx++] = (UINT8)ichr;
+		if (ichr <= 0 || ichr > 0xFF)
+		{
+			// A token we do not recognise - a typo, or a key that is not remappable
+			// here. This used to be skipped SILENTLY without advancing idx, which
+			// shifted every following key one byte down: "LEFT+BOGUSKEYNAME+F8"
+			// packed to exactly the same value as "LEFT+F8", so a typo quietly
+			// rebound the shortcut instead of failing loudly.
+			//
+			// Bailing out is the honest response: a combo with a bad key in it is
+			// not the combo the player asked for, and half of it is worse than
+			// none of it. The setting is free text from the ini
+			// (FAST_FORWARD_KEY), so nobody catches this for them.
+			DBGC(0, "[KeyMap] FAST_FORWARD_KEY: unknown key '%s', combo ignored", key);
+			return 0;
+		}
+		if (idx >= (int)sizeof(int) / (int)sizeof(UINT8))
+		{
+			// More than four keys in one combo cannot be packed. Previously this
+			// wrote past the end of `iresult` and corrupted the caller's stack.
+			DBGC(0, "[KeyMap] FAST_FORWARD_KEY: more than %d keys, combo ignored",
+				 (int)(sizeof(int) / sizeof(UINT8)));
+			return 0;
+		}
+		ptr[idx++] = (UINT8)ichr;
 	}
 	return iresult;
 }
