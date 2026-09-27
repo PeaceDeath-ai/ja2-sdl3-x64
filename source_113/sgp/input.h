@@ -118,6 +118,19 @@ INT16 GetMouseWheelDeltaValue( UINT32 wParam );
 extern void DequeueAllKeyBoardEvents();
 extern BOOLEAN PeekSpecificEvent(UINT32 uiMaskFlags);//dnl ch74 221013
 
+// Drop every latched key, modifier and mouse button, and discard queued keyboard
+// events. Call whenever the window loses focus.
+//
+// WHY THIS EXISTS: WM_KEYUP is delivered to whichever window has focus. Press
+// Alt+Tab and the KEYDOWN for ALT reaches us, but the matching KEYUP goes to the
+// window that took focus and never arrives. gfKeyState[ALT] then stays TRUE for
+// the rest of the session, and every bare keypress silently becomes a shortcut:
+//   L -> Alt+L (quick load), R -> Alt+R (reload) instead of run,
+// and a held ALT on the new-game screen selects INTRO_ENDING.
+// Same class of problem leaves stale KEY_DOWN events in the queue, which is why
+// the tactical view goes unresponsive after a sector load until focus cycles.
+void ReleaseAllInputStates(void);
+
 extern BOOLEAN	gfKeyState[256];	// TRUE = Pressed, FALSE = Not Pressed
 
 extern INT16	gusMouseXPos;		// X position of the mouse on screen

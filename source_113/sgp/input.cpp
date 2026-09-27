@@ -239,6 +239,33 @@ LRESULT CALLBACK MouseHandler(int Code, WPARAM wParam, LPARAM lParam)
 
 
 
+void ReleaseAllInputStates(void)
+{
+	// Every latched key goes up at once. Doing this one at a time would leave
+	// modifier edge-cases behind, and the whole point is to distrust the OS's
+	// idea of what is held right now.
+	memset(gfKeyState, FALSE, 256);
+
+	gfShiftState	= FALSE;
+	gfAltState		= FALSE;
+	gfCtrlState		= FALSE;
+
+	gfLeftButtonState	= FALSE;
+	gfRightButtonState	= FALSE;
+	gfMiddleButtonState	= FALSE;
+
+	// Drop stale KEY_DOWN entries. Stale ones make the tactical view look frozen:
+	// the screen is waiting on a key that was released long ago, usually right
+	// after a sector load.
+	//
+	// Deliberately NOT DequeueAllKeyBoardEvents(): that helper PeekMessage +
+	// DispatchMessage, i.e. it REDISPATCHES key messages into our own WndProc.
+	// Calling it from inside a WM_KILLFOCUS handler is re-entrant and can recurse.
+	gusQueueCount	= 0;
+	gusHeadIndex	= 0;
+	gusTailIndex	= 0;
+}
+
 BOOLEAN InitializeInputManager(void)
 {
 	// Link to debugger

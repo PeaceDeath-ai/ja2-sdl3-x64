@@ -275,6 +275,13 @@ INT32 FAR PASCAL WindowProcedure(HWND hWindow, UINT16 Message, WPARAM wParam, LP
 			break;
 		case FALSE:
 			// In modern SDL3 windowed mode, do not freeze or crash timers on alt-tab
+			// but DO drop latched input. WM_KEYUP for ALT/TAB is delivered to whichever
+			// window ends up with focus, so after an Alt+Tab the KEYDOWN for ALT is
+			// already recorded here while its KEYUP never arrives. gfKeyState[ALT]
+			// then stays TRUE forever and every bare keypress silently becomes a
+			// shortcut: L -> Alt+L quick load, R -> Alt+R reload instead of run,
+			// and a held ALT on the new-game screen picks INTRO_ENDING.
+			ReleaseAllInputStates();
 			break;
 		}
 		break;
@@ -303,6 +310,9 @@ INT32 FAR PASCAL WindowProcedure(HWND hWindow, UINT16 Message, WPARAM wParam, LP
 			// Set a flag to restore surfaces once a WM_ACTIVEATEAPP is received
 			fRestore = TRUE;
 		}
+		// Same reasoning as WM_ACTIVATEAPP/FALSE: never trust held-key state across a
+		// focus change, and never let queued KEY_DOWN events survive it.
+		ReleaseAllInputStates();
 		break;
 
 	case	WM_DEVICECHANGE:
