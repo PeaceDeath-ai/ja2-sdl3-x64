@@ -20,6 +20,7 @@
 #include <vfs/Aspects/vfs_settings.h>
 #include <vfs/Core/vfs.h>
 #include <vfs/Core/vfs_init.h>
+#include <vfs/Core/vfs_os_functions.h>
 #include <vfs/Tools/vfs_log.h>
 #include "sgp_logger.h"
 #include "DebugConsole.h"
@@ -442,11 +443,11 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 	DBGC(0, "[SGP] Video Object + Surface Managers OK");
 	DBGC(0, "[INIT-SGP] step 1: VFS init...");
 
-	//vfs::Path exe_dir, exe_file;
-	//os::getExecutablePath(exe_dir, exe_file);
-
-	//// set current directory to exe's directory 
-	//os::setCurrectDirectory(exe_dir);
+	// The working directory was already anchored to the executable's directory at the
+	// top of WinMain, which has to be early: GetRuntimeSettings and the backdrop
+	// loader read files long before this point. Kept as a no-op re-assert because the
+	// VFS is the one consumer that hard-fails (SGP_THROW_IFFALSE below) if the data
+	// roots are wrong, and that failure surfaces as a bare abort() with no cause.
 
 	SGP_THROW_IFFALSE( vfs_init::initVirtualFileSystem( vfs_config_ini ), L"Initializing Virtual File System failed");
 
@@ -716,6 +717,26 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 	//   [Ja2 Settings]  DEBUG_CONSOLE = TRUE / FALSE (see PLAN.md).
 	DebugConsole_Init();
 	DBGC(0, "[BOOT] WinMain enter (hInstance=%p, cmd='%s')", hInstance, pCommandLine ? pCommandLine : "");
+
+	// Anchor the working directory to the executable's directory FIRST, before any
+	// subsystem touches the filesystem.
+	//
+	// This has to happen here, not at VFS init time. GetRuntimeSettings() reads
+	// Ja2.ini and the backdrop loader opens BACKDROP.bmp, and both run long before
+	// step 1 - so anchoring later left the game booting at the 800x600 default with a
+	// generated gradient instead of the configured resolution and art. Anchoring at
+	// the top of WinMain makes the executable relocatable: it can be started from a
+	// shortcut, a debugger, or any working directory and still find its data.
+	//
+	// The API is vfs::OS::*, and setCurrectDirectory is a real (mis)spelling in
+	// ext/VFS/include/vfs/Core/vfs_os_functions.h - do not "fix" it.
+	{
+		vfs::Path exeDir, exeFile;
+		vfs::OS::getExecutablePath(exeDir, exeFile);
+		vfs::OS::setCurrectDirectory(exeDir);
+		DBGC(0, "[BOOT] working directory anchored to exe dir: %s",
+		     exeDir.to_string().c_str());
+	}
 
 	AddVectoredExceptionHandler(1, VectoredCrashHandler); // 1 = call first
 	sgp::setCrashBuildId(czVersionString); // packaged: the commit SHA whose PDB we kept
