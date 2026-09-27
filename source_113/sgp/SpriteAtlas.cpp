@@ -35,7 +35,8 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 
 	m_pDevice = pDevice;
 	m_uiAtlasSize = uiAtlasSize;
-	m_Pages.clear();
+	m_IndexedPages.clear();
+	m_DirectPages.clear();
 	m_SpriteRegistry.clear();
 
 	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u)", m_uiAtlasSize, m_uiAtlasSize);
@@ -66,17 +67,38 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 		DBGC(0, "[Atlas] Deferred flush done: %u ok, %u failed", uiSucceeded, uiFailed);
 	}
 
-	DBGC(0, "[Atlas] Ready: %u pages, %u sprites, %u bytes/pixel budget per page",
-	     (UINT32)m_Pages.size(), (UINT32)m_SpriteRegistry.size(), 4u);
+	LogStats("init");
 
 	return true;
+}
+
+void SpriteAtlasManager::LogStats(const char* pTag) const
+{
+	const UINT32 uiPageBytes = m_uiAtlasSize * m_uiAtlasSize;
+	const UINT32 uiIndexedBytes = (UINT32)m_IndexedPages.size() * uiPageBytes * 2u;
+	const UINT32 uiDirectBytes = (UINT32)m_DirectPages.size() * uiPageBytes * 4u;
+
+	DBGC(0, "[Atlas] %s: pools -> indexed %u pages (%u KB, R16), direct %u pages (%u KB, RGBA8); "
+	           "%u sprites registered, %u deferred waiting",
+	     pTag ? pTag : "stats",
+	     (UINT32)m_IndexedPages.size(), uiIndexedBytes / 1024u,
+	     (UINT32)m_DirectPages.size(), uiDirectBytes / 1024u,
+	     (UINT32)m_SpriteRegistry.size(), (UINT32)m_PendingUploads.size());
 }
 
 void SpriteAtlasManager::Shutdown()
 {
 	if (m_pDevice)
 	{
-		for (auto& page : m_Pages)
+		for (auto& page : m_IndexedPages)
+		{
+			if (page.pTexture)
+			{
+				SDL_ReleaseGPUTexture(m_pDevice, page.pTexture);
+				page.pTexture = nullptr;
+			}
+		}
+		for (auto& page : m_DirectPages)
 		{
 			if (page.pTexture)
 			{
@@ -86,7 +108,8 @@ void SpriteAtlasManager::Shutdown()
 		}
 	}
 
-	m_Pages.clear();
+	m_IndexedPages.clear();
+	m_DirectPages.clear();
 	m_SpriteRegistry.clear();
 	m_PendingUploads.clear();
 	m_pDevice = nullptr;
@@ -110,7 +133,7 @@ bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubInd
 		return true; // Valid empty sprite (e.g. transparent spacer)
 	}
 
-	outPixels.assign(usWidth * usHeight * 4, 0);
+	outPixels.assign((size_t)usWidth * usHeight * 2, 0);
 
 	const UINT8* pSrc = static_cast<const UINT8*>(hVObject->pPixData) + pObj->uiDataOffset;
 	const UINT8* pSrcEnd = pSrc + pObj->uiDataLength;
@@ -125,6 +148,8 @@ bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubInd
 			if (ctl & 0x80)
 			{
 				// Transparent run
+				// 0 is the correct sentinel for transparency in R16_UNORM index format.
+				// Buffer is already zero-filled.
 				UINT32 run = (UINT32)(ctl & 0x7F);
 				x += run;
 			}
@@ -140,11 +165,10 @@ bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubInd
 				while (run-- > 0 && x < usWidth && pSrc < pSrcEnd)
 				{
 					UINT8 palIdx = *pSrc++;
-					size_t dstIdx = (y * usWidth + x) * 4;
-					outPixels[dstIdx + 0] = palIdx;
-					outPixels[dstIdx + 1] = palIdx;
-					outPixels[dstIdx + 2] = palIdx;
-					outPixels[dstIdx + 3] = 0xFF; // Full opacity
+					UINT32 dstIdx = (y * usWidth + x) * 2;
+					UINT16 val = (UINT16)palIdx + 1;
+					outPixels[dstIdx + 0] = (UINT8)(val & 0xFF);
+					outPixels[dstIdx + 1] = (UINT8)(val >> 8);
 					x++;
 				}
 			}
@@ -154,12 +178,12 @@ bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubInd
 	return true;
 }
 
-bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageIndex, UINT32& outX, UINT32& outY)
+bool SpriteAtlasManager::AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, UINT16 usW, UINT16 usH, UINT32& outPageIndex, UINT32& outX, UINT32& outY)
 {
 	// 1 pixel border padding to prevent texture bleeding during filtering
 	const UINT32 pad = 1;
-	UINT32 allocW = usW + pad * 2;
-	UINT32 allocH = usH + pad * 2;
+	UINT32 allocW = (UINT32)usW + pad * 2;
+	UINT32 allocH = (UINT32)usH + pad * 2;
 
 	if (allocW > m_uiAtlasSize || allocH > m_uiAtlasSize)
 	{
@@ -167,15 +191,17 @@ bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageInd
 		return false;
 	}
 
+	std::vector<AtlasPage>& pool = (eFormat == AtlasFormat::INDEXED) ? m_IndexedPages : m_DirectPages;
+
 	// Simple Shelf / Next-Fit bin packer
-	for (size_t i = 0; i < m_Pages.size(); ++i)
+	for (UINT32 i = 0; i < (UINT32)pool.size(); ++i)
 	{
-		AtlasPage& page = m_Pages[i];
+		AtlasPage& page = pool[i];
 		if (page.uiCurrentX + allocW <= page.uiWidth)
 		{
 			if (page.uiCurrentY + allocH <= page.uiHeight)
 			{
-				outPageIndex = (UINT32)i;
+				outPageIndex = i;
 				outX = page.uiCurrentX + pad;
 				outY = page.uiCurrentY + pad;
 				page.uiCurrentX += allocW;
@@ -193,7 +219,7 @@ bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageInd
 				page.uiCurrentY = nextY;
 				page.uiMaxRowHeight = allocH;
 
-				outPageIndex = (UINT32)i;
+				outPageIndex = i;
 				outX = page.uiCurrentX + pad;
 				outY = page.uiCurrentY + pad;
 				page.uiCurrentX += allocW;
@@ -208,7 +234,7 @@ bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageInd
 
 	SDL_GPUTextureCreateInfo tci = {};
 	tci.type = SDL_GPU_TEXTURETYPE_2D;
-	tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+	tci.format = (eFormat == AtlasFormat::INDEXED) ? SDL_GPU_TEXTUREFORMAT_R16_UNORM : SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 	tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
 	tci.width = m_uiAtlasSize;
 	tci.height = m_uiAtlasSize;
@@ -222,6 +248,49 @@ bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageInd
 		return false;
 	}
 
+	UINT32 bpp = (eFormat == AtlasFormat::INDEXED) ? 2 : 4;
+	UINT32 pageSize = m_uiAtlasSize * m_uiAtlasSize * bpp;
+	
+	SDL_GPUTransferBufferCreateInfo tbci = {};
+	tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+	tbci.size = pageSize;
+	
+	SDL_GPUTransferBuffer* pClearTB = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
+	if (pClearTB)
+	{
+		void* pMap = SDL_MapGPUTransferBuffer(m_pDevice, pClearTB, false);
+		if (pMap)
+		{
+			memset(pMap, 0, pageSize);
+			SDL_UnmapGPUTransferBuffer(m_pDevice, pClearTB);
+		}
+		
+		SDL_GPUCommandBuffer* pCmd = SDL_AcquireGPUCommandBuffer(m_pDevice);
+		if (pCmd)
+		{
+			SDL_GPUCopyPass* pCopy = SDL_BeginGPUCopyPass(pCmd);
+			if (pCopy)
+			{
+				SDL_GPUTextureTransferInfo src = {};
+				src.transfer_buffer = pClearTB;
+				
+				SDL_GPUTextureRegion dst = {};
+				dst.texture = pTex;
+				dst.w = m_uiAtlasSize;
+				dst.h = m_uiAtlasSize;
+				dst.d = 1;
+				
+				SDL_UploadToGPUTexture(pCopy, &src, &dst, false);
+				SDL_EndGPUCopyPass(pCopy);
+			}
+			if (SDL_SubmitGPUCommandBuffer(pCmd))
+			{
+				SDL_WaitForGPUIdle(m_pDevice);
+			}
+		}
+		SDL_ReleaseGPUTransferBuffer(m_pDevice, pClearTB);
+	}
+
 	AtlasPage newPage;
 	newPage.pTexture = pTex;
 	newPage.uiWidth = m_uiAtlasSize;
@@ -230,12 +299,16 @@ bool SpriteAtlasManager::AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageInd
 	newPage.uiCurrentY = 0;
 	newPage.uiMaxRowHeight = allocH;
 
-	m_Pages.push_back(newPage);
-	outPageIndex = (UINT32)(m_Pages.size() - 1);
+	pool.push_back(newPage);
+	outPageIndex = (UINT32)(pool.size() - 1);
 	outX = pad;
 	outY = pad;
 
-	DBGC(0, "[Atlas] Allocated new GPU atlas page #%u (%ux%u)", outPageIndex, m_uiAtlasSize, m_uiAtlasSize);
+	DBGC(0, "[Atlas] New %s page [%u] (%ux%u %s, %u KB) for VObj %u sprite %ux%u",
+	     (eFormat == AtlasFormat::INDEXED) ? "indexed" : "direct",
+	     outPageIndex, m_uiAtlasSize, m_uiAtlasSize,
+	     (eFormat == AtlasFormat::INDEXED) ? "R16" : "RGBA8",
+	     pageSize / 1024u, uiVObjectID, usW, usH);
 	return true;
 }
 
@@ -324,14 +397,14 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			}
 
 			UINT32 pageIdx = 0, posX = 0, posY = 0;
-			if (!AllocateSlot(pInfo->usWidth, pInfo->usHeight, pageIdx, posX, posY))
+			if (!AllocateSlot(AtlasFormat::DIRECT, uiVObjectID, pInfo->usWidth, pInfo->usHeight, pageIdx, posX, posY))
 			{
 				DBGC(0, "[Atlas] Failed to allocate atlas slot for 16bpp subimage %u (%ux%u)", i, pInfo->usWidth, pInfo->usHeight);
 				fAllocationFailed = true;
 				break;
 			}
 
-			AtlasPage& page = m_Pages[pageIdx];
+			AtlasPage& page = m_DirectPages[pageIdx];
 
 			SDL_GPUTransferBufferCreateInfo tbci = {};
 			tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
@@ -501,13 +574,13 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 		}
 
 		UINT32 pageIdx = 0, posX = 0, posY = 0;
-		if (!AllocateSlot(pObj->usWidth, pObj->usHeight, pageIdx, posX, posY))
+		if (!AllocateSlot(AtlasFormat::INDEXED, uiVObjectID, pObj->usWidth, pObj->usHeight, pageIdx, posX, posY))
 		{
 			DBGC(0, "[Atlas] Failed to allocate atlas slot for subimage %u (%ux%u)", i, pObj->usWidth, pObj->usHeight);
 			continue;
 		}
 
-		AtlasPage& page = m_Pages[pageIdx];
+		AtlasPage& page = m_IndexedPages[pageIdx];
 
 		// Stage pixel data in a transfer buffer; GPU submission is deferred until all subimages are staged.
 		SDL_GPUTransferBufferCreateInfo tbci = {};

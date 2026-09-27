@@ -58,9 +58,9 @@ public:
 	void Shutdown();
 
 	// Unpack an 8bpp ETRLE subimage from HVOBJECT into an INDEXED pixel buffer
-	// (width * height * 4 bytes). Emits RGBA8 where R=G=B hold the raw 8bpp
-	// palette index and A holds coverage (0 for transparent runs, 255 for opaque
-	// runs). Palette lookup happens on the GPU, so no palette is required here.
+	// (width * height * 2 bytes). Emits 2 bytes per pixel where 0 is transparent
+	// and 1..256 is the opaque palette index + 1.
+	// Palette lookup happens on the GPU, so no palette is required here.
 	static bool DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubIndex, std::vector<UINT8>& outPixels);
 
 	// Register a video object and upload all its sub-images into atlas pages
@@ -68,6 +68,10 @@ public:
 
 	// Retrieve sprite descriptor (UVs, offsets, texture) for GPU rendering
 	const AtlasSpriteDesc* GetSpriteDesc(UINT32 uiVObjectID, UINT16 usSubIndex);
+
+	// Dump per-pool page counts, byte usage and registry size to the debug log.
+	// Safe to call at any time; purely diagnostic.
+	void LogStats(const char* pTag) const;
 
 private:
 	SpriteAtlasManager() = default;
@@ -94,9 +98,11 @@ private:
 
 	SDL_GPUDevice* m_pDevice = nullptr;
 	UINT32 m_uiAtlasSize = 2048;
-	std::vector<AtlasPage> m_Pages;
+	std::vector<AtlasPage> m_IndexedPages;
+	std::vector<AtlasPage> m_DirectPages;
 	std::unordered_map<SpriteKey, AtlasSpriteDesc, SpriteKeyHash> m_SpriteRegistry;
 
-	// Allocate a slot in an atlas page or create a new page
-	bool AllocateSlot(UINT16 usW, UINT16 usH, UINT32& outPageIndex, UINT32& outX, UINT32& outY);
+	// Allocate a slot in the page pool matching eFormat, or create a new page there.
+	// uiVObjectID is used for diagnostics only.
+	bool AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, UINT16 usW, UINT16 usH, UINT32& outPageIndex, UINT32& outX, UINT32& outY);
 };
