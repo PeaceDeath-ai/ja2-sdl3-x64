@@ -276,5 +276,13 @@ void DebugConsole_Log(int level, const char* fmt, ...)
 	if (g_ConsoleOn && stdout)
 		fprintf(stdout, "[+%8u][L%d] %s\n", ms, level, buf);
 
+	// FLUSH ON EVERY LINE. The CRT buffers the file, so a hard crash (access
+	// violation, fast-fail, stack overflow) used to eat the last few KB - which
+	// is precisely the part you need to diagnose the crash. Log volume is low
+	// enough that the syscall cost is irrelevant next to losing the evidence.
+	fflush(g_LogFile);
+	if (g_ConsoleOn)
+		fflush(stdout);
+
 	LeaveCriticalSection(&g_CS);
 }

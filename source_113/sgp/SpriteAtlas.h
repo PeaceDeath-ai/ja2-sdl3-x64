@@ -12,6 +12,25 @@
 #include <vector>
 #include <unordered_map>
 
+// Deferred transfer-buffer retirement.
+//
+// WHY: uploading a sprite used to do submit + SDL_WaitForGPUIdle + release, per
+// VObject. Loading a sector registers hundreds of VObjects at once, and a GPU idle
+// wait per VObject with VSYNC on looks exactly like a freeze. Worse, the transfer
+// buffer was mapped with cycle=false, so the NEXT upload could overwrite pixels the
+// GPU had not read yet.
+//
+// So: map with cycle=true (SDL rotates to a free region), park the buffer on a retire
+// list instead of blocking, and flush the whole list with ONE wait per frame at a
+// controlled point. Correctness is preserved, the stall is gone.
+void AtlasDeferredRetire(SDL_GPUDevice* pDevice, SDL_GPUTransferBuffer* pXfer);
+
+// One wait, then release every retired buffer. Call once per frame.
+void AtlasDeferredFlush(SDL_GPUDevice* pDevice);
+
+// Number of buffers still parked, for diagnostics.
+UINT32 AtlasDeferredPending();
+
 enum class AtlasFormat : UINT8 { INDEXED = 0, DIRECT = 1 };
 
 struct AtlasSpriteDesc

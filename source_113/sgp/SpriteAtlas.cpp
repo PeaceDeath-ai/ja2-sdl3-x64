@@ -9,6 +9,35 @@
 #include <cstring>
 #include <algorithm>
 
+// ──────────────────────────────────────────────────────────────────────────────
+// Deferred transfer-buffer retirement
+// ──────────────────────────────────────────────────────────────────────────────
+static std::vector<SDL_GPUTransferBuffer*> g_RetiredXfers;
+
+void AtlasDeferredRetire(SDL_GPUDevice* pDevice, SDL_GPUTransferBuffer* pXfer)
+{
+	if (!pDevice || !pXfer)
+		return;
+	g_RetiredXfers.push_back(pXfer);
+}
+
+void AtlasDeferredFlush(SDL_GPUDevice* pDevice)
+{
+	if (!pDevice || g_RetiredXfers.empty())
+		return;
+
+	// Exactly one wait for the whole batch, instead of one per VObject.
+	SDL_WaitForGPUIdle(pDevice);
+	for (SDL_GPUTransferBuffer* p : g_RetiredXfers)
+		SDL_ReleaseGPUTransferBuffer(pDevice, p);
+	g_RetiredXfers.clear();
+}
+
+UINT32 AtlasDeferredPending()
+{
+	return (UINT32)g_RetiredXfers.size();
+}
+
 SpriteAtlasManager& SpriteAtlasManager::Instance()
 {
 	static SpriteAtlasManager s_Instance;
@@ -260,7 +289,7 @@ bool SpriteAtlasManager::AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, U
 	SDL_GPUTransferBuffer* pClearTB = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
 	if (pClearTB)
 	{
-		void* pMap = SDL_MapGPUTransferBuffer(m_pDevice, pClearTB, false);
+		void* pMap = SDL_MapGPUTransferBuffer(m_pDevice, pClearTB, /*cycle=*/true);
 		if (pMap)
 		{
 			memset(pMap, 0, pageSize);
@@ -287,10 +316,13 @@ bool SpriteAtlasManager::AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, U
 			}
 			if (SDL_SubmitGPUCommandBuffer(pCmd))
 			{
-				SDL_WaitForGPUIdle(m_pDevice);
+				AtlasDeferredRetire(m_pDevice, pClearTB);
+			}
+			else
+			{
+				SDL_ReleaseGPUTransferBuffer(m_pDevice, pClearTB);
 			}
 		}
-		SDL_ReleaseGPUTransferBuffer(m_pDevice, pClearTB);
 	}
 
 	AtlasPage newPage;
@@ -426,7 +458,7 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 				break;
 			}
 
-			void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, false);
+			void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, /*cycle=*/true);
 			if (!mapped)
 			{
 				DBGC(0, "[Atlas] SDL_MapGPUTransferBuffer failed for 16bpp VObj %u subimage %u: %s", uiVObjectID, i, SDL_GetError());
@@ -519,13 +551,12 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			return false;
 		}
 
-		SDL_WaitForGPUIdle(m_pDevice);
+	// Park the staging buffers on the deferred list: ONE wait per frame in
+	// AtlasDeferredFlush instead of one per VObject.
+	for (auto& pu : pending)
+		AtlasDeferredRetire(m_pDevice, pu.pXfer);
 
-		// Deferred release: all transfer buffers are freed after the single submit+wait.
-		for (auto& pu : pending)
-			SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
-
-		return true;
+	return true;
 	}
 
 	if (!hVObject->pETRLEObject && hVObject->usNumberOfObjects > 0)
@@ -603,7 +634,7 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			break;
 		}
 
-		void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, false);
+		void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, /*cycle=*/true);
 		if (!mapped)
 		{
 			DBGC(0, "[Atlas] SDL_MapGPUTransferBuffer failed for VObj %u subimage %u: %s", uiVObjectID, i, SDL_GetError());
@@ -696,11 +727,11 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 		return false;
 	}
 
-	SDL_WaitForGPUIdle(m_pDevice);
-
-	// Deferred release: all transfer buffers are freed after the single submit+wait.
+	// Park the staging buffers on the deferred list: ONE wait per frame in
+	// AtlasDeferredFlush instead of one per VObject. That single change is what
+	// stops a sector load (hundreds of VObjects) from looking like a freeze.
 	for (auto& pu : pending)
-		SDL_ReleaseGPUTransferBuffer(m_pDevice, pu.pXfer);
+		AtlasDeferredRetire(m_pDevice, pu.pXfer);
 
 	return true;
 }

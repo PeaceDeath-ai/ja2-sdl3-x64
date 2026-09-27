@@ -101,6 +101,44 @@ static UINT32                    g_worldPaletteCap = kWorldPaletteCapMin;
 static std::vector<WorldInstance> g_worldInstances;
 static SDL_GPUTexture*           g_worldPageTex    = nullptr;  // page bound for this pass
 
+// CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
+// here; the GPU copy happens once per frame. This is what keeps a sector load from
+// stalling on hundreds of GPU idle waits.
+static std::vector<UINT8>         g_paletteCPU;
+static bool                       g_paletteDirty = false;
+
+// Upload the palette grid once per frame, in its own command buffer, with no wait:
+// the staging buffer goes on the deferred retire list and is reclaimed next frame.
+static void FlushPaletteGridIfDirty()
+{
+    if (!g_paletteDirty || !g_worldPaletteXfer || !g_worldPaletteTex)
+        return;
+    g_paletteDirty = false;
+
+    void* m = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, /*cycle=*/true);
+    if (!m) { DBGC(0, "[GPU/World] palette flush map: %s", SDL_GetError()); return; }
+    const size_t uiBytes = (size_t)(256u * g_worldPaletteCap * 4u);
+    memcpy(m, g_paletteCPU.data(), uiBytes);
+    SDL_UnmapGPUTransferBuffer(g_dev, g_worldPaletteXfer);
+
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+    if (!cmd) { DBGC(0, "[GPU/World] palette flush cmd: %s", SDL_GetError()); return; }
+    SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTextureTransferInfo src = {};
+    src.transfer_buffer = g_worldPaletteXfer;
+    src.pixels_per_row  = 256;
+    src.rows_per_layer  = g_worldPaletteCap;
+    SDL_GPUTextureRegion dst = {};
+    dst.texture = g_worldPaletteTex;
+    dst.w = 256;
+    dst.h = g_worldPaletteCap;
+    dst.d = 1;
+    SDL_UploadToGPUTexture(cp, &src, &dst, false);
+    SDL_EndGPUCopyPass(cp);
+    if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette flush submit: %s", SDL_GetError()); return; }
+    AtlasDeferredRetire(g_dev, g_worldPaletteXfer);
+}
+
 // Defined further down, next to the rest of the world pass.
 static bool BuildWorldPipeline();
 static bool InitWorld();
@@ -580,7 +618,7 @@ static bool InitWorld()
     // Slot 0 must not be uninitialised memory: an uninitialised palette row would
     // sample garbage. Fill the whole grid with opaque white once.
     {
-        void* m = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, false);
+        void* m = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, /*cycle=*/true);
         if (!m) { DBGC(0, "[GPU/World] palette map failed: %s", SDL_GetError()); return false; }
         memset(m, 0xFF, (size_t)tci.size);
         SDL_UnmapGPUTransferBuffer(g_dev, g_worldPaletteXfer);
@@ -600,10 +638,14 @@ static bool InitWorld()
         SDL_UploadToGPUTexture(cp, &src, &dst, false);
         SDL_EndGPUCopyPass(cp);
         if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette submit: %s", SDL_GetError()); return false; }
-        SDL_WaitForGPUIdle(g_dev);
+        AtlasDeferredRetire(g_dev, g_worldPaletteXfer);
     }
 
     g_worldInstances.reserve(kWorldMaxInstances);
+    // CPU mirror of the palette grid, pre-filled with opaque white so an
+    // unregistered slot renders white instead of sampling uninitialised VRAM.
+    g_paletteCPU.assign((size_t)(256u * g_worldPaletteCap * 4u), 0xFF);
+    g_paletteDirty = false;
     g_worldReady = true;
     DBGC(0, "[GPU/World] ready: %u instance capacity, %u palette rows, ENABLED=%s",
          kWorldMaxInstances, g_worldPaletteCap, g_worldEnabled ? "yes" : "no");
@@ -693,6 +735,12 @@ static bool GrowPaletteGrid(UINT32 uiNewCap)
     }
 
     // Carry the already-registered rows over, white-filling the new tail.
+    // NOTE: the staging buffer is mapped with cycle=false on purpose. The palette
+    // grid is the ONE upload that must read back what it previously wrote, and a
+    // cycling map would hand back a rotated region, so the memcpy would copy
+    // garbage. Growth is rare (a few doublings per session), so the single wait
+    // below is affordable - unlike the per-VObject waits this design removed.
+    SDL_WaitForGPUIdle(g_dev);
     void* mOld = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, false);
     void* mNew = SDL_MapGPUTransferBuffer(g_dev, pNewXfer, false);
     if (mOld && mNew) {
@@ -708,15 +756,24 @@ static bool GrowPaletteGrid(UINT32 uiNewCap)
         return false;
     }
 
+    // Release the resources we are about to stop using. Without this the old grid
+    // leaked a texture plus an 8MB-class transfer buffer on every growth.
     const UINT32 uiOldCap = g_worldPaletteCap;
+    SDL_GPUTransferBuffer* pOldXfer = g_worldPaletteXfer;
+    SDL_GPUTexture* pOldTex = g_worldPaletteTex;
+
     g_worldPaletteXfer = pNewXfer;
     g_worldPaletteTex  = pNewTex;
     g_worldPaletteCap  = uiNewCap;
+    g_paletteCPU.resize((size_t)(256u * uiNewCap * 4u), 0xFF);
 
     if (!UploadPaletteGrid()) {
         g_worldPaletteCap = uiOldCap;   // grid is still consistent, just not bigger
         return false;
     }
+
+    AtlasDeferredRetire(g_dev, pOldXfer);
+    SDL_ReleaseGPUTexture(g_dev, pOldTex);
 
     DBGC(0, "[GPU/World] palette grid grown %u -> %u rows", uiOldCap, uiNewCap);
     return true;
@@ -763,38 +820,19 @@ UINT16 GPURendererWorldRegisterPalette(const SGPPaletteEntry* pPalette)
     }
 
     const UINT32 uiRow = g_worldPaletteRows;
-    const Uint32 uiOffset = uiRow * 256u * 4u;
 
-    void* m = SDL_MapGPUTransferBuffer(g_dev, g_worldPaletteXfer, false);
-    if (!m) { DBGC(0, "[GPU/World] palette map failed: %s", SDL_GetError()); return kWorldPaletteFail; }
-
-    UINT8* dst = static_cast<UINT8*>(m) + uiOffset;
+    // CPU-side only. Registering a palette happens once per VObject and a sector
+    // load does hundreds of them at once, so this path must contain ZERO GPU calls:
+    // no map, no submit, no wait. The row is written into a plain CPU mirror and
+    // flushed to the GPU once per frame by FlushPaletteGridIfDirty().
+    UINT8* dst = g_paletteCPU.data() + (size_t)uiRow * 256u * 4u;
     for (int i = 0; i < 256; ++i) {
         dst[i * 4 + 0] = pPalette[i].peRed;
         dst[i * 4 + 1] = pPalette[i].peGreen;
         dst[i * 4 + 2] = pPalette[i].peBlue;
         dst[i * 4 + 3] = 0xFF;
     }
-    SDL_UnmapGPUTransferBuffer(g_dev, g_worldPaletteXfer);
-
-    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
-    if (!cmd) { DBGC(0, "[GPU/World] palette cmd buffer: %s", SDL_GetError()); return kWorldPaletteFail; }
-    SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
-    SDL_GPUTextureTransferInfo src = {};
-    src.transfer_buffer = g_worldPaletteXfer;
-    src.offset          = uiOffset;
-    src.pixels_per_row  = 256;
-    src.rows_per_layer  = 1;
-    SDL_GPUTextureRegion dstRegion = {};
-    dstRegion.texture = g_worldPaletteTex;
-    dstRegion.w = 256;
-    dstRegion.h = 1;
-    dstRegion.d = 1;
-    dstRegion.y = uiRow;
-    SDL_UploadToGPUTexture(cp, &src, &dstRegion, false);
-    SDL_EndGPUCopyPass(cp);
-    if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette submit: %s", SDL_GetError()); return kWorldPaletteFail; }
-    SDL_WaitForGPUIdle(g_dev);
+    g_paletteDirty = true;
 
     ++g_worldPaletteRows;
     return (UINT16)uiRow;
@@ -866,14 +904,22 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     // instead of growing it forever.
     std::vector<WorldInstance> constWorld = std::move(g_worldInstances);
     g_worldInstances.clear();
+    // std::move leaves the source with no capacity, so without this the instance
+    // vector would reallocate a dozen times EVERY frame as pushes arrive.
+    g_worldInstances.reserve(kWorldMaxInstances);
     SDL_GPUTexture* const constPageTex = g_worldPageTex;
     g_worldPageTex = nullptr;
+
+    // One GPU wait per frame for every staging buffer the atlas and the palette
+    // grid parked since the last frame, instead of one wait per VObject.
+    AtlasDeferredFlush(g_dev);
+    FlushPaletteGridIfDirty();
     static UINT32 uiWorldFrameNo = 0;
     ++uiWorldFrameNo;
-    if (!constWorld.empty() && (uiWorldFrameNo % 120u) == 1u)
+    if (!constWorld.empty() && (uiWorldFrameNo % 30u) == 1u)
     {
-        DBGC(0, "[GPU/World] frame %u: %u instances submitted, %u palette rows",
-             uiWorldFrameNo, (UINT32)constWorld.size(), g_worldPaletteRows);
+        DBGC(0, "[GPU/World] frame %u: %u instances, %u palette rows, %u xfers pending retire",
+             uiWorldFrameNo, (UINT32)constWorld.size(), g_worldPaletteRows, AtlasDeferredPending());
     }
 
     // ── Lazy alloc / resolution change ──────────────────────────────────────
