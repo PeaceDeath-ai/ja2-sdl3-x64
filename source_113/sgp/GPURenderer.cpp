@@ -110,6 +110,8 @@ static bool                      g_worldEnabled    = false;  // OFF until a call
 static bool                      g_worldSolo       = false;  // inspect GPU world with no CPU frame under it
 static bool                      g_worldDepthEnabled=false;  // optional hardware depth buffer
 static SDL_GPUTexture*           g_worldDepthTex   = nullptr;
+static Uint32                    g_worldDepthW     = 0;      // swapchain size the depth
+static Uint32                    g_worldDepthH     = 0;      // attachment was made for
 static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
@@ -206,22 +208,65 @@ static bool AllocFrameResources(int iW, int iH)
     g_xfer = SDL_CreateGPUTransferBuffer(g_dev, &xci);
     if (!g_xfer) { DBGC(0,"[GPU] CreateGPUTransferBuffer failed: %s", SDL_GetError()); return false; }
 
-    if (g_worldDepthEnabled)
-    {
-        SDL_GPUTextureCreateInfo dtci = {};
-        dtci.type = SDL_GPU_TEXTURETYPE_2D;
-        dtci.format = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
-        dtci.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
-        dtci.width = (Uint32)iW;
-        dtci.height = (Uint32)iH;
-        dtci.layer_count_or_depth = 1;
-        dtci.num_levels = 1;
-        g_worldDepthTex = SDL_CreateGPUTexture(g_dev, &dtci);
-        if (!g_worldDepthTex) { DBGC(0,"[GPU] CreateGPUTexture(Depth) failed: %s", SDL_GetError()); return false; }
-    }
+    // NOTE: the world DEPTH texture is deliberately NOT created here. The colour
+    // target of the render pass is the swapchain image (SDL_AcquireGPUSwapchainTexture),
+    // not the canvas, and the swapchain size is not known until a command buffer
+    // exists. SDL's D3D12 backend derives the framebuffer size as the MINIMUM across
+    // every colour and depth target attached to the pass and sets the viewport and
+    // scissor from it, so a depth attachment sized to the canvas (640x480) against a
+    // 3440x1440 colour target scissors the ENTIRE frame - backdrop, canvas and world
+    // alike - down to the top-left corner. See EnsureWorldDepthTexture below, which
+    // runs after the swapchain image is acquired.
 
     g_texW = iW;  g_texH = iH;
     return true;
+}
+
+// Creates the world depth attachment at the SWAPCHAIN resolution, which is what the
+// render pass actually renders into. Separate from AllocFrameResources because the
+// canvas size and the swapchain size are different things, and only the former is
+// known at frame-resource time.
+static bool EnsureWorldDepthTexture(Uint32 uiSwapW, Uint32 uiSwapH)
+{
+    if (!g_worldDepthEnabled) return true;   // depth off: never allocate anything
+    if (uiSwapW == 0 || uiSwapH == 0)      return true;   // nothing to draw into yet
+
+    if (g_worldDepthTex && g_worldDepthW == uiSwapW && g_worldDepthH == uiSwapH)
+        return true;                        // already the right size
+
+    // Recreating for a new size: the old image may still be referenced by in-flight
+    // work. D3D12 defers the actual destroy behind a fence, but wait anyway - this
+    // only happens on an actual resize, and being idle here costs nothing.
+    SDL_WaitForGPUIdle(g_dev);
+
+    if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
+
+    SDL_GPUTextureCreateInfo dtci = {};
+    dtci.type                 = SDL_GPU_TEXTURETYPE_2D;
+    dtci.format               = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+    dtci.usage                = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+    dtci.width                = uiSwapW;
+    dtci.height               = uiSwapH;
+    dtci.layer_count_or_depth = 1;
+    dtci.num_levels           = 1;
+
+    g_worldDepthTex = SDL_CreateGPUTexture(g_dev, &dtci);
+    if (!g_worldDepthTex) {
+        DBGC(0, "[GPU/World] depth texture %ux%u failed: %s", uiSwapW, uiSwapH, SDL_GetError());
+        return false;
+    }
+
+    g_worldDepthW = uiSwapW;
+    g_worldDepthH = uiSwapH;
+    DBGC(0, "[GPU/World] depth attachment %ux%u (swapchain size, D24_UNORM)", uiSwapW, uiSwapH);
+    return true;
+}
+
+static void ReleaseWorldDepthTexture()
+{
+    if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
+    g_worldDepthW = 0;
+    g_worldDepthH = 0;
 }
 
 static bool BuildPipeline()
@@ -365,6 +410,22 @@ bool GPURendererInit(SDL_Window* pWindow)
 
     if (!BuildPipeline()) { GPURendererShutdown(); return false; }
 
+    // The world env switches are read HERE, before InitWorld(), and not inside the
+    // else-branch below as it used to be. BuildWorldPipeline() and
+    // AllocFrameResources() both branch on g_worldDepthEnabled, and InitWorld()
+    // runs the first of those; reading the flag afterwards left the pipeline with
+    // NO depth state while the render pass still attached a depth target, so
+    // JA2_GPU_WORLD_DEPTH=1 produced a wired-up DSV with depth testing permanently
+    // disabled. The feature was dead on arrival.
+    {
+        const char* pEnv      = getenv("JA2_GPU_WORLD");
+        const char* pEnvSolo  = getenv("JA2_GPU_WORLD_SOLO");
+        const char* pEnvDepth = getenv("JA2_GPU_WORLD_DEPTH");
+        g_worldSolo       = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
+        g_worldEnabled    = (pEnv      && pEnv[0]      && _stricmp(pEnv,      "0") != 0) && !g_worldSolo;
+        g_worldDepthEnabled = (pEnvDepth && pEnvDepth[0] && _stricmp(pEnvDepth, "0") != 0);
+    }
+
     // World sprite pass. Failure here must NEVER abort init: Phase 1 is proven and
     // must keep working even if the experimental world path is unavailable.
     if (!InitWorld()) {
@@ -381,15 +442,10 @@ bool GPURendererInit(SDL_Window* pWindow)
         // Two diagnostic switches, both opt-in, both harmless:
         //   JA2_GPU_WORLD=1     - probe ON, composited over the CPU frame (A/B shading)
         //   JA2_GPU_WORLD_SOLO=1 - GPU world ONLY, CPU canvas suppressed
+        //   JA2_GPU_WORLD_DEPTH=1 - hardware depth test in the world pass
         // Solo is the one that actually debugs the pass: with the CPU frame hidden,
         // wrong UVs, bad ETRLE offsets and misplaced tiles are visible instead of
         // being masked by a correct picture underneath.
-        const char* pEnv     = getenv("JA2_GPU_WORLD");
-        const char* pEnvSolo = getenv("JA2_GPU_WORLD_SOLO");
-        const char* pEnvDepth= getenv("JA2_GPU_WORLD_DEPTH");
-        g_worldSolo = (pEnvSolo && pEnvSolo[0] && _stricmp(pEnvSolo, "0") != 0);
-        g_worldEnabled = (pEnv && pEnv[0] && _stricmp(pEnv, "0") != 0) && !g_worldSolo;
-        g_worldDepthEnabled = (pEnvDepth && pEnvDepth[0] && _stricmp(pEnvDepth, "0") != 0);
         DBGC(0, "[GPU/World] probe=%s solo=%s depth=%s (CPU canvas %s)",
              g_worldEnabled ? "ON " : "off", g_worldSolo ? "ON " : "off",
              g_worldDepthEnabled ? "ON " : "off",
@@ -443,7 +499,6 @@ void GPURendererInvalidateFrame()
     SDL_WaitForGPUIdle(g_dev);
     if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
     if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
-    if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
     g_texW = g_texH = 0;
 }
 
@@ -591,15 +646,23 @@ static bool BuildWorldPipeline()
 
     if (g_worldDepthEnabled)
     {
+        // The CPU reference (vobject_blitters.cpp vobBlitPixel) tests
+        // `zCur <= usZValue` against a zeroed buffer, so a LARGER sZLevel wins and
+        // means "closer to the camera". NDC has 0.0 as the NEAR plane, so the range
+        // is inverted: depth = 1 - sZLevel/TOPMOST_Z_LEVEL, and the test is LESS
+        // (smaller depth wins). Clearing to 1.0 is the inverse of the CPU's memset(0).
+        // Getting this non-inverted makes every occlusion resolve backwards, which
+        // looks like a plausible bug rather than an obvious one.
         SDL_GPUDepthStencilState ds = {};
         ds.enable_depth_test  = true;
         ds.enable_depth_write = true;
         ds.compare_op         = SDL_GPU_COMPAREOP_LESS;
-        // ds.enable_stencil_test = false;
+        ds.enable_stencil_test= false;
 
         pci.depth_stencil_state = ds;
         pci.target_info.has_depth_stencil_target = true;
         pci.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+        DBGC(0, "[GPU/World] pipeline built WITH depth (COMPAREOP_LESS, clear 1.0)");
     }
 
     g_worldPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &pci);
@@ -620,7 +683,7 @@ static void ShutdownWorld()
         if (g_worldInstBuf)    { SDL_ReleaseGPUBuffer(g_dev, g_worldInstBuf);           g_worldInstBuf    = nullptr; }
         if (g_worldPaletteXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_worldPaletteXfer);g_worldPaletteXfer= nullptr; }
         if (g_worldPaletteTex) { SDL_ReleaseGPUTexture(g_dev, g_worldPaletteTex);       g_worldPaletteTex = nullptr; }
-        if (g_worldDepthTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex);         g_worldDepthTex   = nullptr; }
+        if (g_worldDepthTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex);         g_worldDepthTex   = nullptr; g_worldDepthW = 0; g_worldDepthH = 0; }
         if (g_worldPipe)       { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipe);    g_worldPipe       = nullptr; }
     }
     g_worldReady       = false;
@@ -1031,11 +1094,21 @@ void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc))
 		return;   // not in the atlas (16bpp pool, or not uploaded yet): the CPU blit already drew it
 
-	// In the CPU software renderer, a LARGER sZLevel wins (drawn on top, closer to camera)
-	// and the Z buffer is cleared to 0. Hardware depth testing with COMPARE_LESS requires
-	// NDC depth where 0.0 is nearest and 1.0 is farthest (cleared to 1.0).
-	// TOPMOST_Z_LEVEL is 32767. We invert the relation: topmost -> 0.0, zero -> 1.0.
-	float fDepthNDC = 1.0f - ((float)sZLevel / 32767.0f);
+	// In the CPU software renderer, a LARGER sZLevel wins (drawn on top, closer to
+	// camera) and the Z buffer is cleared to 0 - see vobBlitPixel() in
+	// vobject_blitters.cpp, where the test is `zCur <= usZValue`. NDC is the other
+	// way round (0.0 = nearest), so the range is INVERTED: topmost -> 0.0, zero -> 1.0.
+	//
+	// The clamp is not cosmetic. GetMapXYWorldY() is
+	// `distToCenterX + distToCenterY + gCY - gTLY`, which is NEGATIVE for the
+	// upper-left half of the screen, and only ShadowZLevel() clamps its result to 0
+	// - ObjectZLevel, RoofZLevel and OnRoofZLevel do not. An unclamped negative
+	// sZLevel would yield a depth above 1.0, which leaves the [0,1] range the
+	// rasteriser expects and is undefined behaviour. It is not reachable yet because
+	// the collection gate only admits the Z-blitter-free static-land layer, but the
+	// gate is explicitly marked as waiting for a real depth buffer, so clamp now.
+	const float fZClamped = (sZLevel < 0) ? 0.0f : ((float)sZLevel > 32767.0f ? 32767.0f : (float)sZLevel);
+	float fDepthNDC = 1.0f - (fZClamped / 32767.0f);   // TOPMOST_Z_LEVEL, renderworld.h:47
 
 	GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
 	                     (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
@@ -1076,7 +1149,6 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             SDL_WaitForGPUIdle(g_dev);
             if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
             if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
-            if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
         }
         if (!AllocFrameResources(iW, iH)) return;
     }
@@ -1150,6 +1222,16 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     }
     if (!swapTex) {
         // Swapchain unavailable (minimised / occluded) — submit empty cmd
+        SDL_SubmitGPUCommandBuffer(cmd);
+        return;
+    }
+
+    // The depth attachment must match the SWAPCHAIN, not the canvas. This runs here,
+    // after the swapchain image is acquired and before the render pass opens, because
+    // the swapchain size is the only thing that tells us the right dimensions and SDL
+    // forbids acquiring a command buffer while a render pass is open.
+    // EnsureWorldDepthTexture() is a no-op when depth is disabled.
+    if (!EnsureWorldDepthTexture(swapW, swapH)) {
         SDL_SubmitGPUCommandBuffer(cmd);
         return;
     }
