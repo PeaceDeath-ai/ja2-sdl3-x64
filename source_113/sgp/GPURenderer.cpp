@@ -1341,3 +1341,26 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 
     SDL_SubmitGPUCommandBuffer(cmd);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Bridge: is hardware depth actually resolving this frame?
+//
+// g_worldDepthEnabled alone is not enough. It is a configuration flag read once at
+// init, and it can be true while the pass still draws nothing: the instance list
+// may be empty (menus, load screen, map screen) and no world sprite is submitted,
+// so no depth test runs at all. The collection gate must not be opened on the
+// strength of a flag when the pass that would use it is not drawing.
+//
+// So require all four: depth configured, pipeline built with a depth state, the
+// depth attachment allocated at the current swapchain size, and instances
+// actually present this frame.
+// ─────────────────────────────────────────────────────────────────────────────
+bool WorldRenderBridgeDepthIsActive()
+{
+    if (!g_worldDepthEnabled)  return false;
+    if (!g_worldReady)         return false;
+    if (!g_worldPipe)          return false;
+    if (!g_worldDepthTex)      return false;
+    if (g_worldInstances.empty()) return false;
+    return true;
+}

@@ -27,3 +27,17 @@
 // palette grid is exhausted. Safe to call from anywhere in the world render.
 void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
                            INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade);
+
+// True only when the world pass is running WITH hardware depth testing.
+//
+// The collection gate in renderworld.cpp needs this to decide whether Z-ordered
+// layers are safe to emit. RenderTiles() sorts BETWEEN layers, so within a layer
+// the push order is the tile traversal order and overlaps resolve by luck. The
+// layers the CPU marks fZBlitter=TRUE - objects, structures, roof, topmost,
+// mercs - are exactly the ones that rely on the Z buffer to sort against each
+// other, so they may only be pushed when a real depth test is resolving it.
+// Without depth the gate must keep refusing them, or they draw in the wrong order.
+//
+// Deliberately SDL-free like the push above: this header is included by TileEngine,
+// which has no SDL3 include paths.
+bool WorldRenderBridgeDepthIsActive();

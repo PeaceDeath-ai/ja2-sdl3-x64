@@ -1186,6 +1186,15 @@ inline static UINT16 * GetShadeTable(LEVELNODE * pNode, SOLDIERTYPE * pSoldier, 
 /* 
 MONSTERS BE HERE!
 */
+
+// Is the GPU world pass resolving Z order with a real depth test this frame?
+// Refreshed once per frame at the top of RenderWorld() from
+// WorldRenderBridgeDepthIsActive(); the tile collection gate inside RenderTiles()
+// reads it so that Z-blitting layers are only pushed when something can actually
+// sort them. Declared before RenderTiles() because the reader comes first in this
+// file. SDL-free by design: TileEngine has no SDL3 include paths.
+static BOOLEAN gWorldDepthIsLive = FALSE;
+
 static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY_M, INT32 iStartPointX_S, INT32 iStartPointY_S, INT32 iEndXS, INT32 iEndYS, UINT8 ubNumLevels, UINT32 *puiLevels, UINT16 *psLevelIDs)
 {
 
@@ -2401,43 +2410,57 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								}
 								else
 								{
-									// ---- GPU world pass: the single collection point -------------
-									// This is the ONE place that feeds the GPU world pass for tile
-									// layers. RenderTiles() is called once per layer in painter order
-									// (LAND -> OBJECTS -> SHADOWS -> STRUCTS -> ROOF -> ONROOF ->
-									// TOPMOST -> MERCS) and the GPU instance buffer preserves push
-									// order, so one push site here reproduces the CPU layer order for
-									// free. Do NOT scatter pushes across the blitter leaves below:
-									// that dispatch is a 10-way combinatorial nest, and every leaf
-									// would need its own copy of the same call.
-									//
-									// We emit only what the CPU actually drew as a PLAIN transparent
-									// indexed blit with no Z ordering, because that is all the
-									// painter's-algorithm pass reproduces today. Measured against
-									// sector A9: STATIC LAND pushes 10747/10747 tiles and EVERY other
-									// layer pushes 0, because the per-layer RenderFX[] table marks
-									// fZBlitter=TRUE for everything except static land. The fixed layer
-									// call order only sorts BETWEEN layers; the Z buffer sorts WITHIN
-									// a layer, which is what overlapping structs, objects and roof
-									// pieces rely on. Until the pass grows a real depth buffer this
-									// gate correctly refuses those layers instead of drawing them in
-									// the wrong order.
-									//
-									// The secondary passes (obscured, marked, dirty) re-draw the same
-									// tiles for a different purpose, so they must never be pushed or
-									// the sprite would appear twice.
-									if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
-										(fMultiZBlitter ? !fZBlitter
-										               : (!fZBlitter && !fShadowBlitter && !fIntensityBlitter && !fMultiTransShadowZBlitter && !fPixelate)) &&
-										(uiRowFlags == TILES_STATIC_LAND || uiRowFlags == TILES_STATIC_OBJECTS ||
-										 uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF ||
-										 uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_STATIC_TOPMOST ||
-										 uiRowFlags == TILES_DYNAMIC_LAND || uiRowFlags == TILES_DYNAMIC_OBJECTS ||
-										 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
-										 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST))
-									{
-										WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel);
-									}
+								// ---- GPU world pass: the single collection point -------------
+								// This is the ONE place that feeds the GPU world pass for tile
+								// layers. RenderTiles() is called once per layer in painter order
+								// (LAND -> OBJECTS -> SHADOWS -> STRUCTS -> ROOF -> ONROOF ->
+								// TOPMOST -> MERCS) and the GPU instance buffer preserves push
+								// order, so one push site here reproduces the CPU layer order for
+								// free. Do NOT scatter pushes across the blitter leaves below:
+								// that dispatch is a 10-way combinatorial nest, and every leaf
+								// would need its own copy of the same call.
+								//
+								// Z-ORDERED LAYERS (gDepthIsLive)
+								//   The per-layer RenderFX[] table marks fZBlitter=TRUE for
+								//   everything except static land. The fixed layer call order
+								//   sorts BETWEEN layers, but the Z buffer sorts WITHIN one, and
+								//   that is what overlapping objects, structures, roof pieces
+								//   and mercs rely on. So those layers may only be pushed once a
+								//   real depth test is resolving it - measured before the depth
+								//   buffer existed: static land pushed 10747/10747 tiles and
+								//   EVERY other layer pushed 0.
+								//
+								//   The question is asked through the bridge because the answer
+								//   depends on GPU state TileEngine cannot see: not just the
+								//   JA2_GPU_WORLD_DEPTH flag, but whether the pipeline was built
+								//   with a depth state, whether the attachment exists at the
+								//   current swapchain size, and whether any instance exists this
+								//   frame at all. With depth off the gate is exactly as it was.
+								//
+								// The secondary passes (obscured, marked, dirty) re-draw the same
+								// tiles for a different purpose, so they must never be pushed or
+								// the sprite would appear twice.
+								const BOOLEAN fPlainBlit =
+									(fMultiZBlitter ? !fZBlitter
+									                : (!fZBlitter && !fShadowBlitter && !fIntensityBlitter && !fMultiTransShadowZBlitter && !fPixelate));
+								const BOOLEAN fLayerAllowed =
+									(uiRowFlags == TILES_STATIC_LAND || uiRowFlags == TILES_STATIC_OBJECTS ||
+									 uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF ||
+									 uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_STATIC_TOPMOST ||
+									 uiRowFlags == TILES_DYNAMIC_LAND || uiRowFlags == TILES_DYNAMIC_OBJECTS ||
+									 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
+									 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST);
+
+								// A Z-blitting layer is only safe when the GPU has a depth test
+								// to sort it with. A plain blit is safe either way: the painter
+								// order already reproduces it.
+								const BOOLEAN fZOrderSatisfied = fZBlitter ? gWorldDepthIsLive : TRUE;
+
+								if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
+									fPlainBlit && fLayerAllowed && fZOrderSatisfied)
+								{
+									WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel);
+								}
 
 									/*if(fConvertTo16)
 									{
@@ -3191,6 +3214,12 @@ TILE_ANIMATION_DATA		*pAnimData;
 UINT32 cnt = 0;
 
 	gfRenderFullThisFrame = FALSE;
+
+	// Once per frame, not per tile: the collection gate below runs millions of
+	// times a frame and this state lives on the GPU side where TileEngine cannot
+	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
+	// frame decides against the same answer.
+	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
 
 	// If we are testing renderer, set background to pink!
 	if ( gTacticalStatus.uiFlags & DEBUGCLIFFS )
