@@ -350,20 +350,26 @@ static void SDL3BridgeCreateInvisibleCursor(void)
 
 static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARAM wParam, LPARAM lParam)
 {
-	// Handle WM_SETCURSOR: in windowed mode show a crisp standard arrow cursor,
-	// in fullscreen keep the transparent cursor so the game decoration overlay takes over.
-	if (Message == WM_SETCURSOR)
-	{
-		if (iScreenMode == 1)
-		{
-			SetCursor(LoadCursor(NULL, IDC_ARROW));
-		}
-		else if (g_hSDL3BridgeInvisibleCursor != NULL)
-		{
-			SetCursor(g_hSDL3BridgeInvisibleCursor);
-		}
-		return TRUE;
-	}
+    // WM_SETCURSOR: the game draws its own software cursor into the backbuffer, so the OS
+    // pointer must stay invisible over the game window in BOTH windowed and fullscreen mode.
+    // The transparent cursor is already installed as the window CLASS cursor in
+    // SDL3BridgeInit, but that only covers pointer *entry* into the window; every WM_SETCURSOR
+    // (which fires continuously while the mouse moves) would otherwise restore the class
+    // default. Re-asserting the transparent handle here is what keeps the two cursors from
+    // doubleing up.
+    //
+    // Do NOT substitute SetCursor(NULL) here to "hide" the pointer: it does not hide anything,
+    // it resets the cursor to the window class default, i.e. a visible arrow. The same stale
+    // misconception appears in InitializeVideoManager and in sgp.cpp's WndProc; both are
+    // overridden by this subclass and are left alone only because they are unreachable.
+    if (Message == WM_SETCURSOR)
+    {
+        if (g_hSDL3BridgeInvisibleCursor != NULL)
+        {
+            SetCursor(g_hSDL3BridgeInvisibleCursor);
+        }
+        return TRUE;
+    }
 
 	// Let SDL3's own window proc see the message first so its internal state stays
 	// consistent (focus, resize, activation, raw input).
