@@ -801,26 +801,30 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 
 	ConvertGridNoToCenterCellXY(sGridNo, &sX, &sY);
 
-	// Get screen coordinates for current position of soldier
-	GetWorldXYAbsoluteScreenXY( (INT16)(sX/CELL_X_SIZE), (INT16)(sY/CELL_Y_SIZE), &sWorldX, &sWorldY);
+	// The target and the current render centre MUST be projected into the same
+	// screen space, and that space is the one RenderCenterToScreenCenter() defines:
+	// no gsTLX/gsTLY subtraction, and a -10 Y bias.
+	//
+	// GetWorldXYAbsoluteScreenXY() subtracts gsTLX/gsTLY, so it lives in a different
+	// space. Mixing the two left a constant offset between the target and the screen
+	// centre; the scroll flags were then computed from that bogus difference, which is
+	// exactly why the camera drove to one corner and stayed pinned there no matter how
+	// far it travelled.
+	sDistToCenterX = sX - gCenterWorldX;
+	sDistToCenterY = sY - gCenterWorldY;
+	FromCellToScreenCoordinates( sDistToCenterX, sDistToCenterY, &sWorldX, &sWorldY );
+	sWorldX += gsCX;
+	sWorldY += gsCY;
+	sWorldY -= 10;
 
-	// Find the diustance from render center to true world center
 	sDistToCenterX = gsRenderCenterX - gCenterWorldX;
 	sDistToCenterY = gsRenderCenterY - gCenterWorldY;
-
-	// From render center in world coords, convert to render center in "screen" coords
-	FromCellToScreenCoordinates( sDistToCenterX , sDistToCenterY, &sScreenCenterX, &sScreenCenterY );
-
-	// Subtract screen center
+	FromCellToScreenCoordinates( sDistToCenterX, sDistToCenterY, &sScreenCenterX, &sScreenCenterY );
 	sScreenCenterX += gsCX;
 	sScreenCenterY += gsCY;
-
-	// Adjust for offset origin!
-	sScreenCenterX += 0;
-	sScreenCenterY += 10;
+	sScreenCenterY -= 10;
 
 	// Get direction
-	//*pbDirection = atan8( sScreenCenterX, sScreenCenterY, sWorldX, sWorldY );
 	*pbDirection = atan8( gsRenderCenterX, gsRenderCenterY, (INT16)(sX), (INT16)(sY) );
 
 	// Check values!

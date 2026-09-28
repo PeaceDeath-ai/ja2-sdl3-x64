@@ -4270,7 +4270,7 @@ void ScrollWorld( )
 				// sized for it cannot be overstepped on either axis.
 				const INT32 sSlideZonePx = (INT32)gubNewScrollYSpeeds[ gfDoVideoScroll ][ _KeyDown( SHIFT ) ? 3 : gubCurScrollSpeedID ];
 
-				if ( SoldierLocationRelativeToScreen( gTacticalStatus.sSlideTarget, &bDirection, &ScrollFlags, sSlideZonePx ) && GridNoOnVisibleWorldTile( gTacticalStatus.sSlideTarget ) )
+				if ( SoldierLocationRelativeToScreen( gTacticalStatus.sSlideTarget, &bDirection, &ScrollFlags, sSlideZonePx ) && GridNoOnVisibleWorldTile( gTacticalStatus.sSlideTarget ) && ScrollFlags != 0 )
 				{
 					// USE THE DISTANCE-BASED FLAGS THAT THE FUNCTION JUST COMPUTED.
 					//
