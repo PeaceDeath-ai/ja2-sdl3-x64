@@ -1939,6 +1939,23 @@ void RefreshScreen(void *DummyVariable)
 	/////////////////////////////////////////////////////////////////////////////////////////////
 
 
+	// Surface the software cursor lives on. It must be the one that actually reaches the
+	// screen, and BOTH the cursor blit and the erase below have to agree on it - they touch
+	// different halves of the save/restore pair, and pointing them at different surfaces
+	// leaves an un-erased smear wherever the mouse used to be.
+	//
+	// Pre-SDL3 the DD page-flip presented BACK_BUFFER, so that is where the cursor went. With
+	// the SDL3 bridge up, SDL3BridgePresent() uploads FRAME_BUFFER (its pixels come from
+	// LockFrameBuffer) and the DD Blt/Flip plus its post-flip resync are bypassed entirely,
+	// so BACK_BUFFER is never displayed and anything blitted there is thrown away. That
+	// mismatch is why this whole block used to be gated off behind '!gfSDL3BridgeActive': the
+	// migration disabled the software cursor instead of retargeting it, leaving the Windows
+	// arrow as the only pointer on screen.
+	//
+	// Ordering holds in bridge mode: the world refresh override has already run, the cursor is
+	// composited further down, and SDL3BridgePresent() uploads the result last.
+	VideoSurface *pCursorSurface = gfSDL3BridgeActive ? gpFrameBuffer : gpBackBuffer;
+
 	// RESTORE OLD POSITION OF MOUSE
 	if (gMouseCursorBackground[CURRENT_MOUSE_DATA].fRestore == TRUE )
 	{
@@ -1947,7 +1964,7 @@ void RefreshScreen(void *DummyVariable)
 		Region.right = gMouseCursorBackground[CURRENT_MOUSE_DATA].usRight;
 		Region.bottom = gMouseCursorBackground[CURRENT_MOUSE_DATA].usBottom;
 
-		VideoSurface_BlitFast( gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, (const RECT*)&Region, VS_BLT_FAST );
+		VideoSurface_BlitFast( pCursorSurface, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, (const RECT*)&Region, VS_BLT_FAST );
 
 		// Save position into other background region
 		memcpy( &(gMouseCursorBackground[PREVIOUS_MOUSE_DATA] ), &(gMouseCursorBackground[CURRENT_MOUSE_DATA] ), sizeof( MouseCursorBackground ) );
@@ -2225,13 +2242,17 @@ void RefreshScreen(void *DummyVariable)
 	//
 	// If fMouseState == TRUE
 	//
-	// (1) Save mouse background from gpBackBuffer to gpMouseCursorBackground
-	// (2) If step (1) is successfull blit mouse cursor onto gpBackBuffer
+	// (1) Save mouse background from the cursor surface to gpMouseCursorBackground
+	// (2) If step (1) is successfull blit mouse cursor onto the same cursor surface
 	//
 	///////////////////////////////////////////////////////////////////////////////////////////////
 
-	if ( fShowMouse == TRUE && !gfSDL3BridgeActive )
+	if ( fShowMouse == TRUE )
 	{
+		// Composites the cursor onto pCursorSurface, which is selected above: FRAME_BUFFER
+		// under the SDL3 bridge, BACK_BUFFER on the legacy DD path. The background save above
+		// and this blit must target the same surface or the old cursor position never gets
+		// erased.
 		//
 		// Step (1) - Save mouse background
 		//
@@ -2293,7 +2314,7 @@ void RefreshScreen(void *DummyVariable)
 				// Ok, do the actual data save to the mouse background
 				//
 
-				VideoSurface_BlitFast( gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, gMouseCursorBackground[CURRENT_MOUSE_DATA].usLeft, gMouseCursorBackground[CURRENT_MOUSE_DATA].usTop, gpBackBuffer, &Region, VS_BLT_FAST );
+				VideoSurface_BlitFast( gMouseCursorBackground[CURRENT_MOUSE_DATA].pSurface, gMouseCursorBackground[CURRENT_MOUSE_DATA].usLeft, gMouseCursorBackground[CURRENT_MOUSE_DATA].usTop, pCursorSurface, &Region, VS_BLT_FAST );
 
 				//
 				// Step (2) - Blit mouse cursor to back buffer
@@ -2304,7 +2325,7 @@ void RefreshScreen(void *DummyVariable)
 				Region.right = gMouseCursorBackground[CURRENT_MOUSE_DATA].usRight;
 				Region.bottom = gMouseCursorBackground[CURRENT_MOUSE_DATA].usBottom;
 
-				VideoSurface_BlitFast( gpBackBuffer, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gpMouseCursor, &Region, VS_BLT_FAST | VS_BLT_USECOLORKEY );
+				VideoSurface_BlitFast( pCursorSurface, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseXPos, gMouseCursorBackground[CURRENT_MOUSE_DATA].usMouseYPos, gpMouseCursor, &Region, VS_BLT_FAST | VS_BLT_USECOLORKEY );
 			}
 			else
 			{
