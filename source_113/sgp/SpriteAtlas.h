@@ -25,8 +25,15 @@
 // controlled point. Correctness is preserved, the stall is gone.
 void AtlasDeferredRetire(SDL_GPUDevice* pDevice, SDL_GPUTransferBuffer* pXfer);
 
-// One wait, then release every retired buffer. Call once per frame.
+// Releases every retired buffer whose fence has signalled. Buffers still in
+// flight are left for a later frame, so this does NOT block. Call once per frame.
 void AtlasDeferredFlush(SDL_GPUDevice* pDevice);
+
+// Ties every buffer queued since the last call to a fence taken from the command
+// buffer that reads them, which is what lets AtlasDeferredFlush poll instead of
+// stalling. Call right after submitting that command buffer. Passing nullptr is
+// legal: those buffers simply fall back to being waited on.
+void AtlasDeferredAttachFence(SDL_GPUFence* pFence);
 
 // Number of buffers still parked, for diagnostics.
 UINT32 AtlasDeferredPending();

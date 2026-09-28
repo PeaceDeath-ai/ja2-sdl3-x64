@@ -1339,7 +1339,28 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 
     SDL_EndGPURenderPass(rp);
 
-    SDL_SubmitGPUCommandBuffer(cmd);
+    // Take a fence on this submission and hand it to the atlas retire list.
+    //
+    // The retired staging buffers were uploaded into THIS command buffer, so this
+    // fence is exactly the "the GPU is done with them" signal. That lets
+    // AtlasDeferredFlush poll instead of calling SDL_WaitForGPUIdle(), which used
+    // to stall the CPU until every submission to date had retired - a full
+    // pipeline bubble on any frame that uploaded a sprite.
+    //
+    // SDL_SubmitGPUCommandBufferAndAcquireFence returns NULL on failure. That is
+    // fine: those buffers then carry no fence and fall back to the old behaviour,
+    // which is slower but still correct.
+    {
+        SDL_GPUFence* pFrameFence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+        if (pFrameFence)
+        {
+            AtlasDeferredAttachFence(pFrameFence);
+        }
+        else
+        {
+            DBGC(0, "[GPU] submit+acquire fence failed: %s", SDL_GetError());
+        }
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

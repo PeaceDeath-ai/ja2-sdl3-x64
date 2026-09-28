@@ -11,12 +11,33 @@
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Deferred transfer-buffer retirement
+//
+// Why this exists at all: SDL_ReleaseGPUTransferBuffer does NOT defer. The
+// staging memory can go away while the GPU is still reading it, so a buffer
+// cannot be released until the work that references it has completed.
+//
+// Why a fence rather than a wait: AtlasDeferredFlush used to call
+// SDL_WaitForGPUIdle(), which stalls the CPU until EVERYTHING submitted so far
+// has finished - including the frame just built. That is a full pipeline bubble
+// on every frame in which any sprite was uploaded, for a release that almost
+// always concerned work from an earlier frame.
+//
+// So each buffer is paired with the fence of the command buffer that will read
+// it. A buffer is released only once its fence reports signalled, polled rather
+// than waited on, so a buffer that is still in flight simply waits one more
+// frame instead of stalling this one.
 // ──────────────────────────────────────────────────────────────────────────────
-static std::vector<SDL_GPUTransferBuffer*> g_RetiredXfers;
+struct AtlasRetiredXfer
+{
+	SDL_GPUTransferBuffer* pBuf;
+	SDL_GPUFence*         pFence;      // null => no fence could be acquired for this buffer
+	BOOLEAN               bOwnsFence;  // exactly one entry of a batch releases the fence handle
+};
+
+static std::vector<AtlasRetiredXfer> g_RetiredXfers;
 
 // Refuses a buffer that is ALREADY waiting to be released, i.e. a genuine
-// double-retire from two upload sites in the same batch. AtlasDeferredFlush
-// would release it twice.
+// double-retire from two upload sites in the same batch.
 //
 // This guard deliberately looks ONLY at the pending set, never at a record of
 // already-released handles. It used to consult a `g_ReleasedXfers` graveyard of
@@ -28,39 +49,84 @@ static std::vector<SDL_GPUTransferBuffer*> g_RetiredXfers;
 // meant those buffers were never queued for release at all - a real leak, and
 // the warning was mislabelled while blocking the very cleanup it claimed to
 // protect. A raw pointer is not a stable identity, so it cannot be used this
-// way. The duplicate-in-flight check above is sound because those handles are
-// still owned and unique.
+// way. The duplicate-in-flight check is sound because those handles are still
+// owned and unique.
 void AtlasDeferredRetire(SDL_GPUDevice* pDevice, SDL_GPUTransferBuffer* pXfer)
 {
 	if (!pDevice || !pXfer)
 		return;
 
-	if (std::find(g_RetiredXfers.begin(), g_RetiredXfers.end(), pXfer) != g_RetiredXfers.end())
+	const bool bAlreadyPending = std::any_of(g_RetiredXfers.begin(), g_RetiredXfers.end(),
+		[pXfer](const AtlasRetiredXfer& e) { return e.pBuf == pXfer; });
+
+	if (bAlreadyPending)
 	{
 		DBGC(0, "[Atlas] refusing duplicate retire of transfer buffer %p (double release)", (void*)pXfer);
 		return;
 	}
 
-	g_RetiredXfers.push_back(pXfer);
+	g_RetiredXfers.push_back({ pXfer, nullptr, FALSE });
 }
 
+// Releases whatever the GPU has finished with. Buffers still in flight are left
+// for a later frame - that is the entire point, and it is why this no longer
+// blocks the frame.
 void AtlasDeferredFlush(SDL_GPUDevice* pDevice)
 {
 	if (!pDevice || g_RetiredXfers.empty())
 		return;
 
-	// Exactly one wait for the whole batch, instead of one per VObject.
-	// This is a full CPU stall every frame that anything was uploaded, but a
-	// transfer buffer is NOT safe to release or remap before the GPU is done
-	// with it and SDL has no reference counting for them. Replacing it with
-	// per-buffer fences is the correct follow-up; until then this is correct and
-	// merely slow.
-	SDL_WaitForGPUIdle(pDevice);
-	for (SDL_GPUTransferBuffer* p : g_RetiredXfers)
+	UINT32 uiReleased = 0;
+
+	for (size_t i = g_RetiredXfers.size(); i > 0; --i)
 	{
-		SDL_ReleaseGPUTransferBuffer(pDevice, p);
+		const size_t idx = i - 1;
+		AtlasRetiredXfer& e = g_RetiredXfers[idx];
+
+		if (e.pFence)
+		{
+			// Query, do not wait: a buffer that is still in flight must NOT make
+			// this frame block, it simply comes back on a later frame.
+			if (!SDL_QueryGPUFence(pDevice, e.pFence))
+				continue;
+
+			// One fence handle can be referenced by every buffer of a batch, so
+			// only its owner releases the handle. Releasing it twice would be a
+			// use-after-free of the fence itself.
+			if (e.bOwnsFence)
+				SDL_ReleaseGPUFence(pDevice, e.pFence);
+		}
+
+		SDL_ReleaseGPUTransferBuffer(pDevice, e.pBuf);
+		g_RetiredXfers.erase(g_RetiredXfers.begin() + (std::ptrdiff_t)idx);
+		++uiReleased;
 	}
-	g_RetiredXfers.clear();
+
+	if (uiReleased)
+	{
+		DBGC(2, "[Atlas] retired %u transfer buffer(s), %u still in flight",
+			 uiReleased, (UINT32)g_RetiredXfers.size());
+	}
+}
+
+// Attaches a fence to every buffer queued since the last call, so the next
+// flush can poll instead of stalling. Call this right after submitting the
+// command buffer that reads those buffers.
+void AtlasDeferredAttachFence(SDL_GPUFence* pFence)
+{
+	if (!pFence)
+		return;
+
+	BOOLEAN bFirst = TRUE;
+
+	for (AtlasRetiredXfer& e : g_RetiredXfers)
+	{
+		if (e.pFence)
+			continue;                   // already tracked by an earlier fence
+		e.pFence    = pFence;
+		e.bOwnsFence= bFirst;          // the batch shares one handle; one owner
+		bFirst      = FALSE;
+	}
 }
 
 UINT32 AtlasDeferredPending()
