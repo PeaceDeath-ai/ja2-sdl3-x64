@@ -118,6 +118,9 @@ static UINT32                    g_worldPaletteRows= 0;
 static UINT32                    g_worldPaletteCap = kWorldPaletteCapMin;
 static std::vector<WorldInstance> g_worldInstances;
 static SDL_GPUTexture*           g_worldPageTex    = nullptr;  // page bound for this pass
+static bool                      g_worldPageIsDirect = false;  // true => bound page is the 16bpp pool
+static SDL_GPUGraphicsPipeline*  g_worldPipeDirect = nullptr;
+static bool                      g_worldDirectEnabled = false;  // JA2_GPU_WORLD_DIRECT, default off
 
 // CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
 // here; the GPU copy happens once per frame. This is what keeps a sector load from
@@ -424,6 +427,8 @@ bool GPURendererInit(SDL_Window* pWindow)
         g_worldSolo       = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
         g_worldEnabled    = (pEnv      && pEnv[0]      && _stricmp(pEnv,      "0") != 0) && !g_worldSolo;
         g_worldDepthEnabled = (pEnvDepth && pEnvDepth[0] && _stricmp(pEnvDepth, "0") != 0);
+        const char* pEnvDirect = getenv("JA2_GPU_WORLD_DIRECT");
+        g_worldDirectEnabled = (pEnvDirect && pEnvDirect[0] && _stricmp(pEnvDirect, "0") != 0);
     }
 
     // World sprite pass. Failure here must NEVER abort init: Phase 1 is proven and
@@ -446,9 +451,10 @@ bool GPURendererInit(SDL_Window* pWindow)
         // Solo is the one that actually debugs the pass: with the CPU frame hidden,
         // wrong UVs, bad ETRLE offsets and misplaced tiles are visible instead of
         // being masked by a correct picture underneath.
-        DBGC(0, "[GPU/World] probe=%s solo=%s depth=%s (CPU canvas %s)",
+        DBGC(0, "[GPU/World] probe=%s solo=%s depth=%s direct=%s (CPU canvas %s)",
              g_worldEnabled ? "ON " : "off", g_worldSolo ? "ON " : "off",
              g_worldDepthEnabled ? "ON " : "off",
+             g_worldDirectEnabled ? "ON " : "off",
              g_worldSolo ? "SUPPRESSED" : "drawn normally");
     }
 
@@ -672,6 +678,45 @@ static bool BuildWorldPipeline()
         DBGC(0, "[GPU/World] CreatePipeline failed: %s", SDL_GetError());
         return false;
     }
+
+    // ── Direct (16bpp) pipeline ────────────────────────────────────────────
+    // Same vertex stage and the same instance layout, but a pixel stage that
+    // samples the R8G8B8A8 direct page and outputs it unchanged. It needs only
+    // ONE texture+sampler pair, not two: the indexed pass also reads the shade
+    // grid, these sprites already carry their shade in their pixels.
+    //
+    // Failure here must NOT take down the indexed path - a sector that draws
+    // trees and walls is still worth looking at if the house sprites are missing.
+    if (g_worldDirectEnabled)
+    {
+        SDL_GPUShader* dvs = MakeShader(g_dev, kWorldVS_DXIL, sizeof(kWorldVS_DXIL),
+                                        SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
+        SDL_GPUShader* dps = MakeShader(g_dev, kWorldDirectPS_DXIL, sizeof(kWorldDirectPS_DXIL),
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0); // 1 pair, no UBO
+        if (dvs && dps)
+        {
+            // Copy the indexed description for the state that must match - depth
+            // test, blend, vertex layout, primitive type - but NOT its shaders:
+            // `vs` and `ps` were released just above, and copying pci wholesale
+            // would hand SDL_CreateGPUGraphicsPipeline a dangling vertex_shader.
+            // It crashed the process during development of this very feature.
+            SDL_GPUGraphicsPipelineCreateInfo dpci = pci;
+            dpci.vertex_shader   = dvs;
+            dpci.fragment_shader = dps;
+
+            g_worldPipeDirect = SDL_CreateGPUGraphicsPipeline(g_dev, &dpci);
+            if (!g_worldPipeDirect) {
+                DBGC(0, "[GPU/World] direct CreatePipeline failed (indexed path unaffected): %s", SDL_GetError());
+            }
+        }
+        else {
+            DBGC(0, "[GPU/World] direct shader creation failed (indexed path unaffected): %s", SDL_GetError());
+        }
+
+        if (dvs) SDL_ReleaseGPUShader(g_dev, dvs);
+        if (dps) SDL_ReleaseGPUShader(g_dev, dps);
+    }
+
     return true;
 }
 
@@ -684,6 +729,7 @@ static void ShutdownWorld()
         if (g_worldPaletteXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_worldPaletteXfer);g_worldPaletteXfer= nullptr; }
         if (g_worldPaletteTex) { SDL_ReleaseGPUTexture(g_dev, g_worldPaletteTex);       g_worldPaletteTex = nullptr; }
         if (g_worldDepthTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex);         g_worldDepthTex   = nullptr; g_worldDepthW = 0; g_worldDepthH = 0; }
+        if (g_worldPipeDirect) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipeDirect); g_worldPipeDirect = nullptr; }
         if (g_worldPipe)       { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipe);    g_worldPipe       = nullptr; }
     }
     g_worldReady       = false;
@@ -791,6 +837,7 @@ void GPURendererWorldBegin()
 {
     g_worldInstances.clear();
     g_worldPageTex = nullptr;
+    g_worldPageIsDirect = false;
     g_worldLogged  = false;
 }
 
@@ -800,22 +847,41 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     if (!g_worldReady || !g_worldEnabled) return false;
     if (desc.pTexture == nullptr || desc.usWidth == 0 || desc.usHeight == 0) return false;
 
-    // The 16bpp direct pool needs a different shader that does not exist yet.
-    if (desc.eFormat != AtlasFormat::INDEXED) {
-        if (!g_worldLogged) {
-            DBGC(0, "[GPU/World] DIRECT (16bpp) sprites not supported yet, ignoring");
-            g_worldLogged = true;
+    // The 16bpp direct pool has its own pixel stage (world_direct_ps.hlsl), which
+    // samples the R8G8B8A8 page and returns it unchanged - those sprites already
+    // carry their shade in their pixels, see that file for why applying a
+    // brightness factor here would double-darken them.
+    if (desc.eFormat != AtlasFormat::INDEXED)
+    {
+        if (!g_worldDirectEnabled || !g_worldPipeDirect)
+        {
+            if (!g_worldLogged) {
+                DBGC(0, "[GPU/World] DIRECT (16bpp) sprites ignored (JA2_GPU_WORLD_DIRECT off)");
+                g_worldLogged = true;
+            }
+            return false;
         }
-        return false;
     }
 
     // One draw call binds one texture, and reordering to group by page would break
     // painter's-algorithm Z order, so Wave 1 accepts a single page per pass.
-    if (g_worldPageTex == nullptr) {
-        g_worldPageTex = desc.pTexture;
-    } else if (g_worldPageTex != desc.pTexture) {
+    //
+    // The atlas keeps the two pools in SEPARATE page lists, so a page belongs to
+    // exactly one format and that format is stable for the whole pass. That is what
+    // lets the pass pick one pipeline instead of splitting the draw mid-frame.
+    // Both formats bind the page at slot 0; only the pixel stage differs.
+    const bool         fThisIsDirect = (desc.eFormat != AtlasFormat::INDEXED);
+    SDL_GPUTexture*    pThisPage     = desc.pTexture;
+
+    if (g_worldPageTex == nullptr)
+    {
+        g_worldPageTex       = pThisPage;
+        g_worldPageIsDirect  = fThisIsDirect;
+    }
+    else if (g_worldPageTex != pThisPage || g_worldPageIsDirect != fThisIsDirect)
+    {
         if (!g_worldLogged) {
-            DBGC(0, "[GPU/World] mixed atlas pages in one pass, extra sprites ignored "
+            DBGC(0, "[GPU/World] mixed atlas pages or formats in one pass, extra sprites ignored "
                     "(page grouping is a later wave)");
             g_worldLogged = true;
         }
@@ -1129,6 +1195,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     // vector would reallocate a dozen times EVERY frame as pushes arrive.
     g_worldInstances.reserve(kWorldMaxInstances);
     SDL_GPUTexture* const constPageTex = g_worldPageTex;
+    const bool        constPageIsDirect = g_worldPageIsDirect;
     g_worldPageTex = nullptr;
 
     // One GPU wait per frame for every staging buffer the atlas and the palette
@@ -1307,13 +1374,19 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         bb.offset = 0;
         SDL_BindGPUVertexBuffers(rp, 0, &bb, 1);
 
-        // SDL 3.4 binds fragment resources only as texture+sampler PAIRS, so the
-        // atlas and the palette grid need one binding each.
+        // SDL 3.4 binds fragment resources only as texture+sampler PAIRS.
+        //
+        // The indexed pass needs two: the atlas page plus the shade grid. The direct
+        // pass needs only the page, because those sprites carry their shade in their
+        // pixels. Binding the same page at slot 0 in both cases keeps the C++ side
+        // uniform; only the count and the pipeline change.
+        const bool bUseDirect = constPageIsDirect && g_worldPipeDirect != nullptr;
+
         SDL_GPUTextureSamplerBinding tsb[2] = {
             { constPageTex,     g_sampler },
             { g_worldPaletteTex, g_sampler },
         };
-        SDL_BindGPUFragmentSamplers(rp, 0, tsb, 2);
+        SDL_BindGPUFragmentSamplers(rp, 0, tsb, bUseDirect ? 1 : 2);
 
         // ndc[] is already {left, top, right, bottom} with a Y flip, so ndc[1] > ndc[3]:
         // exactly the flipped contract world_vs.hlsl demands. Get this wrong and the
@@ -1331,9 +1404,12 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         psc.uiShadeRows   = g_worldPaletteCap;      // texture height == divisor
         psc.uiShadeLevels = kWorldShadeLevels;
 
-        SDL_BindGPUGraphicsPipeline(rp, g_worldPipe);
+        SDL_BindGPUGraphicsPipeline(rp, bUseDirect ? g_worldPipeDirect : g_worldPipe);
         SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
-        SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
+        if (!bUseDirect)
+        {
+            SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
+        }
         SDL_DrawGPUPrimitives(rp, 4, (Uint32)constWorld.size(), 0, 0);
     }
 

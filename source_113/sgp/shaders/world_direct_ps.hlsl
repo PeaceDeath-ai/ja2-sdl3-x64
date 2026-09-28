@@ -1,0 +1,50 @@
+// world_direct_ps.hlsl - pixel stage for the GPU world sprite pass (16bpp "direct" pool).
+//
+// WHY A SEPARATE SHADER
+//   world_ps.hlsl serves the indexed 8bpp pool, whose texels are palette INDICES
+//   that need a shade-grid lookup to become colour. The direct pool is the
+//   opposite: the texels are already final colour. The atlas deliberately keeps
+//   the two in separate page pools (SpriteAtlas.cpp m_IndexedPages / m_DirectPages)
+//   precisely so a single draw call binds one payload format, so the two cannot be
+//   multiplexed through one pixel stage.
+//
+// WHY THERE IS NO SHADE MATH HERE - THE MOST IMPORTANT THING IN THIS FILE
+//   It is tempting to darken these sprites by shade level, and that would be wrong.
+//   Shade is already baked into these pixels on the CPU side: 16bpp regions are
+//   expanded through ConvertVObjectRegionTo16BPP() in vobject.cpp, which walks a
+//   16bpp shade palette, and p16BPPObject[] holds one entry per (region, shade)
+//   pair - Get16BPPObjectForIndex() matches on BOTH usRegionIndex and ubShadeLevel
+//   for exactly that reason. By the time a direct sprite reaches the atlas, the
+//   correct shade is in the RGB values.
+//
+//   Applying any brightness factor here would darken an already-shaded sprite a
+//   second time, so a merc standing in shadow would be dimmer than the CPU blit it
+//   is supposed to match. InShade is therefore deliberately ignored below. The
+//   whole point of the shade grid for the indexed pool is parity with pShades[];
+//   parity here comes from not touching the pixels at all.
+//
+// ATLAS ENCODING CONTRACT (must match SpriteAtlas.cpp exactly):
+//   Direct pages are R8G8B8A8_UNORM. The uploader expands the source RGB565 to
+//   full 8-bit channels and writes alpha 0xFF, so alpha is opaque throughout.
+//   The same nearest sampler is used as the indexed pass: these are pixel-art
+//   sprites and any filtering would soften them.
+//
+// SDL 3.4 binds every fragment texture as a texture+sampler PAIR via
+// SDL_BindGPUFragmentSamplers, and a direct sprite needs only the page, so this
+// shader declares a single pair. The indexed pass needs two because it also reads
+// the shade grid. Slot 0 is the page in both, so the C++ side binds slot 0
+// regardless of which pipeline is current.
+
+Texture2D<float4> direct_tex : register(t0, space2);  // R8G8B8A8_UNORM direct page
+SamplerState      direct_smp : register(s0, space2);
+
+struct PS_INPUT {
+    float4 pos      : SV_Position;
+    float2 uv       : TEXCOORD0;
+    nointerpolation uint shade   : TEXCOORD1;  // ignored on purpose, see above
+    nointerpolation uint palette : TEXCOORD2;  // ignored, no palette for direct sprites
+};
+
+float4 ps_main(PS_INPUT input) : SV_Target {
+    return direct_tex.Sample(direct_smp, input.uv);
+}
