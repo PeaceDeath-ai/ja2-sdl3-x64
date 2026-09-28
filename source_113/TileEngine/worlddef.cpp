@@ -1816,13 +1816,25 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 	CHAR8			aFilename[2*FILENAME_BUFLEN];//dnl ch81 021213
 	UINT8			ubCombine;
 //	UINT8			bCounts[ WORLD_MAX ][8];
-	UINT8**			bCounts = NULL;
+
+	// ONE flat buffer, not WORLD_MAX separate 8-byte allocations.
+	//
+	// This used to be a UINT8** with a MemAlloc(8) per tile: 25601 heap
+	// allocations to hold 204800 bytes that fit in a single block, and six abort
+	// paths (the `return FALSE` on the per-layer count checks) that left both the
+	// outer array and all 25600 inner blocks leaked. The load paths in this same
+	// file - at 2488, 2953 and 3387 - already allocate it flat as
+	// `MemAlloc(WORLD_MAX*8)`, so this was the odd one out.
+	//
+	// The subscripting is unchanged: `bCounts[cnt][n]` indexes a UINT8[8] row
+	// identically whether the rows are separately allocated or contiguous.
+	UINT8			(*bCounts)[8] = NULL;
 	INT32			i;
 
-	bCounts = (UINT8**)MemAlloc(WORLD_MAX*sizeof(UINT8*));
-	for(i = 0; i<WORLD_MAX; i++)
-		bCounts[i] = (UINT8*)MemAlloc(8);
-	
+	bCounts = (UINT8(*)[8])MemAlloc(WORLD_MAX*8);
+	CHECKF( bCounts != NULL );
+	memset( bCounts, 0, (size_t)WORLD_MAX * 8 );
+
 
 	sprintf( aFilename, "MAPS\\%s", puiFilename );
 	FileDelete(aFilename);// If file exist FileOpen will not truncate, so delete.
@@ -1898,6 +1910,12 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				LayerCount, cnt, uiNumWarningsCaught );
 			gfErrorCatch = TRUE;
 			FileClose( hfile );
+			// Every one of these per-layer count aborts used to return without
+			// releasing bCounts, leaking the whole per-tile allocation on each of
+			// the six paths. A map that trips a count warning and then saves again
+			// leaked once per attempt.
+			MemFree(bCounts);
+			bCounts = NULL;
 			return FALSE;
 		}
 		if( LayerCount > 10 )
@@ -1938,6 +1956,12 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				ObjectCount, cnt, uiNumWarningsCaught );
 			gfErrorCatch = TRUE;
 			FileClose( hfile );
+			// Every one of these per-layer count aborts used to return without
+			// releasing bCounts, leaking the whole per-tile allocation on each of
+			// the six paths. A map that trips a count warning and then saves again
+			// leaked once per attempt.
+			MemFree(bCounts);
+			bCounts = NULL;
 			return FALSE;
 		}
 		if( ObjectCount > 10 )
@@ -1968,6 +1992,12 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				StructCount, cnt, uiNumWarningsCaught );
 			gfErrorCatch = TRUE;
 			FileClose( hfile );
+			// Every one of these per-layer count aborts used to return without
+			// releasing bCounts, leaking the whole per-tile allocation on each of
+			// the six paths. A map that trips a count warning and then saves again
+			// leaked once per attempt.
+			MemFree(bCounts);
+			bCounts = NULL;
 			return FALSE;
 		}
 		if( StructCount > 10 )
@@ -2003,6 +2033,12 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				ShadowCount, cnt, uiNumWarningsCaught );
 			gfErrorCatch = TRUE;
 			FileClose( hfile );
+			// Every one of these per-layer count aborts used to return without
+			// releasing bCounts, leaking the whole per-tile allocation on each of
+			// the six paths. A map that trips a count warning and then saves again
+			// leaked once per attempt.
+			MemFree(bCounts);
+			bCounts = NULL;
 			return FALSE;
 		}
 		if( ShadowCount > 10 )
@@ -2033,6 +2069,12 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				RoofCount, cnt, uiNumWarningsCaught );
 			gfErrorCatch = TRUE;
 			FileClose( hfile );
+			// Every one of these per-layer count aborts used to return without
+			// releasing bCounts, leaking the whole per-tile allocation on each of
+			// the six paths. A map that trips a count warning and then saves again
+			// leaked once per attempt.
+			MemFree(bCounts);
+			bCounts = NULL;
 			return FALSE;
 		}
 		if( RoofCount > 10 )
@@ -2066,6 +2108,12 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				OnRoofCount, cnt, uiNumWarningsCaught );
 			gfErrorCatch = TRUE;
 			FileClose( hfile );
+			// Every one of these per-layer count aborts used to return without
+			// releasing bCounts, leaking the whole per-tile allocation on each of
+			// the six paths. A map that trips a count warning and then saves again
+			// leaked once per attempt.
+			MemFree(bCounts);
+			bCounts = NULL;
 			return FALSE;
 		}
 		if( OnRoofCount > 10 )
@@ -2075,7 +2123,13 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			swprintf( gzErrorCatchString, L"Warnings %d -- Last warning:	OnRoof count warning of %d for gridno %d.",
 				uiNumWarningsCaught, OnRoofCount, cnt );
 		}
-		bCounts[ cnt ][ 5 ] = RoofCount;
+		// Slot 5 is the OnRoof count - LoadWorld reads it back at 2513/3014/3428. It
+	// used to be assigned RoofCount here, a copy-paste slip from the roof block
+	// above. The file itself was unaffected because the real OnRoof count is
+	// written separately on the next lines and bCounts is never read back on this
+	// path, so it was a dead write - but a live landmine sitting in the save
+	// routine, one edit away from corrupting the on-roof count.
+	bCounts[ cnt ][ 5 ] = OnRoofCount;
 
 
 		// Write combination of onroof and nothing...
@@ -2301,9 +2355,10 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 	sprintf( gubFilename, puiFilename );
 
 
-	for(i = 0; i<WORLD_MAX; i++)
-		MemFree(bCounts[i]);
+	// One flat allocation, one free. The per-tile loop that used to be here
+	// matched the old UINT8** shape and would have been a type error.
 	MemFree(bCounts);
+	bCounts = NULL;
 
 #endif //JA2EDITOR
 

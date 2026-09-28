@@ -63,10 +63,12 @@ INT16 OnRoofZLevel( INT16 sMapX, INT16 sMapY, INT16& sWorldY, UINT32 uiLevelNode
 {
 	sWorldY = GetMapXYWorldY( sMapX, sMapY );
 
-	if ( uiLevelNodeFlags & LEVELNODE_ROTTINGCORPSE )
-	{
-		sWorldY += ( WALL_HEIGHT + 40 );
-	}
+	// This used to be TWO consecutive `if`s testing the identical
+	// LEVELNODE_ROTTINGCORPSE flag, the first without an `else`. A rotting corpse
+	// on a roof therefore got +(WALL_HEIGHT + 40) applied twice, 2*WALL_HEIGHT + 80
+	// in total, while every other node on a roof got +WALL_HEIGHT. The second
+	// if/else pair is also entirely redundant with the first, so the whole thing
+	// reduces to a single test: a rotting corpse sits 40px proud of the roof.
 	if ( uiLevelNodeFlags & LEVELNODE_ROTTINGCORPSE )
 	{
 		sWorldY += ( WALL_HEIGHT + 40 );
