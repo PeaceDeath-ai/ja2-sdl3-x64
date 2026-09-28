@@ -1195,6 +1195,81 @@ MONSTERS BE HERE!
 // file. SDL-free by design: TileEngine has no SDL3 include paths.
 static BOOLEAN gWorldDepthIsLive = FALSE;
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Per-layer push accounting for the GPU world pass.
+//
+// WHY THIS EXISTS: the layer gate in RenderTiles() below decides per tile whether
+// to push, so "how much of the sector actually reached the GPU" is not visible
+// anywhere. The numbers that DO exist in a log - instance count, atlas pages -
+// say nothing about which layers made it. Before the depth buffer the answer was
+// known by construction (static land only); with the gate open it must be
+// measured, because a layer silently pushing zero is exactly the failure this
+// whole pass cares about.
+//
+// The row flags are single bits, so a bitmask counter covers all of them at once
+// and cannot go stale when a new layer is added to the table.
+// ─────────────────────────────────────────────────────────────────────────────
+static UINT32 gWorldLayerPushCount[17] = {};
+static UINT32 gWorldLayerPushFrame  = 0;
+
+static const UINT32 kWorldLayerBits[17] =
+{
+	TILES_STATIC_LAND, TILES_STATIC_OBJECTS, TILES_STATIC_SHADOWS,
+	TILES_STATIC_STRUCTURES, TILES_STATIC_ROOF, TILES_STATIC_ONROOF,
+	TILES_STATIC_TOPMOST, TILES_DYNAMIC_LAND, TILES_DYNAMIC_OBJECTS,
+	TILES_DYNAMIC_SHADOWS, TILES_DYNAMIC_STRUCTURES, TILES_DYNAMIC_ROOF,
+	TILES_DYNAMIC_ONROOF, TILES_DYNAMIC_TOPMOST, TILES_DYNAMIC_MERCS,
+	TILES_DYNAMIC_HIGHMERCS, TILES_DYNAMIC_STRUCT_MERCS,
+};
+
+static const char* const kWorldLayerName[17] =
+{
+	"st.land", "st.obj", "st.shadow", "st.struct", "st.roof", "st.onroof", "st.topmost",
+	"dy.land", "dy.obj", "dy.shadow", "dy.struct", "dy.roof", "dy.onroof", "dy.topmost",
+	"dy.mercs", "dy.highmercs", "dy.structmercs",
+};
+
+static void WorldLayerCountPush(UINT32 uiRowFlags)
+{
+	for (UINT32 i = 0; i < 17; ++i)
+	{
+		if (uiRowFlags & kWorldLayerBits[i])
+		{
+			++gWorldLayerPushCount[i];
+			break;   // exactly one layer bit is expected; don't double count if not
+		}
+	}
+}
+
+static void WorldLayerLogAndReset(void)
+{
+	static UINT32 sDbgFrame = 0;
+
+	// Log periodically, and only on frames that actually rendered tiles, otherwise
+	// the log fills with zeroes while sitting on a menu.
+	if (++sDbgFrame % 150u != 1u)
+		return;
+
+	UINT32 uiTotal = 0;
+	for (UINT32 i = 0; i < 17; ++i)
+		uiTotal += gWorldLayerPushCount[i];
+
+	if (uiTotal == 0)
+		return;
+
+	DBGC(0, "[GPU/World] layer pushes (depth=%s):", gWorldDepthIsLive ? "ON" : "off");
+	for (UINT32 i = 0; i < 17; ++i)
+	{
+		if (gWorldLayerPushCount[i])
+		{
+			DBGC(0, "[GPU/World]   %-14s %6u", kWorldLayerName[i], gWorldLayerPushCount[i]);
+		}
+	}
+	DBGC(0, "[GPU/World]   %-14s %6u", "TOTAL", uiTotal);
+
+	memset(gWorldLayerPushCount, 0, sizeof(gWorldLayerPushCount));
+}
+
 static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY_M, INT32 iStartPointX_S, INT32 iStartPointY_S, INT32 iEndXS, INT32 iEndYS, UINT8 ubNumLevels, UINT32 *puiLevels, UINT16 *psLevelIDs)
 {
 
@@ -2459,6 +2534,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
 									fPlainBlit && fLayerAllowed && fZOrderSatisfied)
 								{
+									WorldLayerCountPush(uiRowFlags);
 									WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel);
 								}
 
@@ -3220,6 +3296,7 @@ UINT32 cnt = 0;
 	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
 	// frame decides against the same answer.
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
+	WorldLayerLogAndReset();
 
 	// If we are testing renderer, set background to pink!
 	if ( gTacticalStatus.uiFlags & DEBUGCLIFFS )
