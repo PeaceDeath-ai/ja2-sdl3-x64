@@ -40,7 +40,14 @@ BOOLEAN CycleSoldierFindStack( INT32 usMapPos );
 BOOLEAN GridNoOnScreen( INT32 sGridNo );
 
 BOOLEAN SoldierOnScreen( SoldierID usID );
-BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT32 *puiScrollFlags );
+// Computes which way the camera should scroll to bring sGridNo into view, into
+// *puiScrollFlags, using a dead zone of sZonePx screen pixels on each axis.
+//
+// sZonePx must be at least the current scroll step, otherwise the step carries
+// the camera clean past the target and the flags reverse, so the camera orbits
+// the target instead of settling on it. Pass the step; the caller is the only
+// one that knows it. Values below 20 are raised to 20.
+BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT32 *puiScrollFlags, INT32 sZonePx );
 void GetSoldierScreenPos( SOLDIERTYPE *pSoldier, INT16 *psScreenX, INT16 *psScreenY );
 void GetSoldierAnimDims( SOLDIERTYPE *pSoldier, INT16 *psHeight, INT16 *psWidth );
 void GetSoldierAnimOffsets( SOLDIERTYPE *pSoldier, INT16 *sOffsetX, INT16 *sOffsetY );

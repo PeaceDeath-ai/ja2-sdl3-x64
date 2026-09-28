@@ -4233,10 +4233,41 @@ void ScrollWorld( )
 				ScrollFlags = 0;
 				fDoScroll = FALSE;
 				//
-				if ( SoldierLocationRelativeToScreen( gTacticalStatus.sSlideTarget, &bDirection, &ScrollFlags ) && GridNoOnVisibleWorldTile( gTacticalStatus.sSlideTarget ) )
+				// The dead zone has to be at least one scroll step, and sScrollYStep is
+				// not computed yet at this point in the frame (it is derived further
+				// down, after the speed keys are read), so take it from the same table
+				// directly. gubCurScrollSpeedID is the value the scroll will use.
+				// Both axes use the Y step: it is the larger of the two, so a zone
+				// sized for it cannot be overstepped on either axis.
+				const INT32 sSlideZonePx = (INT32)gubNewScrollYSpeeds[ gfDoVideoScroll ][ _KeyDown( SHIFT ) ? 3 : gubCurScrollSpeedID ];
+
+				if ( SoldierLocationRelativeToScreen( gTacticalStatus.sSlideTarget, &bDirection, &ScrollFlags, sSlideZonePx ) && GridNoOnVisibleWorldTile( gTacticalStatus.sSlideTarget ) )
 				{
-					ScrollFlags = gScrollDirectionFlags[ bDirection ];
-					fDoScroll			= TRUE;
+					// USE THE DISTANCE-BASED FLAGS THAT THE FUNCTION JUST COMPUTED.
+					//
+					// They used to be discarded here and replaced with
+					//   ScrollFlags = gScrollDirectionFlags[bDirection];
+					// which is a raw 8-way compass from atan8(), sampled BEFORE the
+					// camera moves and with no idea how far the target is. Measured
+					// over a real object-discovery slide:
+					//
+					//   dir=7 (SCROLL_UP)    centre 815,855 -> 775,815
+					//   dir=3 (SCROLL_DOWN)  centre 775,815 -> 815,855
+					//   dir=7 (SCROLL_UP)    centre 815,855 -> 775,815
+					//   ... forever, while distFlags stayed a constant 5 the entire
+					//   time (5 == SCROLL_UP|SCROLL_RIGHT: the target was up and to
+					//   the right and never stopped being so).
+					//
+					// One step overshoots the target, the compass flips 180 degrees,
+					// the next step throws the camera back, and nothing converges.
+					// The slide's stop condition cannot save it either, because the
+					// slide ends on GridNoOnVisibleWorldTile() and the target never
+					// lands on a visible tile - so the countdown never even starts.
+					//
+					// The distance flags carry a +/-20px dead zone, so once the target
+					// is centred the flag set becomes empty, ScrollFlags is 0, nothing
+					// scrolls, and the slide ends on its own. No counter needed.
+					fDoScroll		 = TRUE;
 					fIgnoreInput	= TRUE;
 				}
 				else

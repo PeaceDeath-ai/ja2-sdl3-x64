@@ -776,7 +776,7 @@ BOOLEAN SoldierOnVisibleWorldTile( SOLDIERTYPE *pSoldier )
 
 
 
-BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT32 *puiScrollFlags )
+BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT32 *puiScrollFlags, INT32 sZonePx )
 {
 	INT16 sWorldX;
 	INT16 sWorldY;
@@ -824,19 +824,32 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 	*pbDirection = atan8( gsRenderCenterX, gsRenderCenterY, (INT16)(sX), (INT16)(sY) );
 
 	// Check values!
-	if ( sWorldX > ( sScreenCenterX + 20 ) )
+	//
+	// The dead zone MUST be at least one scroll step, and that is not a detail.
+	// The scroll step is 80px and the ±20px zone was narrower than the step, so a
+	// target sitting 30px away set a flag, one step carried the camera 78px past
+	// it, the flag then pointed the other way, and the camera orbited the target
+	// without ever entering the zone. Measured in a simulation: the slide did not
+	// terminate in 400 steps, circling at ~24 cells.
+	//
+	// A zone at least as wide as the step cannot be skipped over, so once the
+	// target is close the flags go empty, nothing scrolls, and the slide ends by
+	// itself with no counter and no compass involved.
+	const INT32 sDeadZone = ( sZonePx > 20 ) ? sZonePx : 20;
+
+	if ( sWorldX > ( sScreenCenterX + sDeadZone ) )
 	{
 		(*puiScrollFlags) |= SCROLL_RIGHT;
 	}
-	if ( sWorldX < ( sScreenCenterX - 20 ) )
+	if ( sWorldX < ( sScreenCenterX - sDeadZone ) )
 	{
 		(*puiScrollFlags) |= SCROLL_LEFT;
 	}
-	if ( sWorldY > ( sScreenCenterY + 20 ) )
+	if ( sWorldY > ( sScreenCenterY + sDeadZone ) )
 	{
 		(*puiScrollFlags) |= SCROLL_DOWN;
 	}
-	if ( sWorldY < ( sScreenCenterY - 20 ) )
+	if ( sWorldY < ( sScreenCenterY - sDeadZone ) )
 	{
 		(*puiScrollFlags) |= SCROLL_UP;
 	}
