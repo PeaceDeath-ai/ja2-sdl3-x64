@@ -4774,6 +4774,12 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	INT32 sDX = (INT32)sTempRenderCenterX - (INT32)sTempRenderCenterY;
 	INT32 sSum = (INT32)sTempRenderCenterX + (INT32)sTempRenderCenterY;
 
+	// The same two quantities for where the camera ALREADY is. Needed to tell a
+	// recovery clamp (camera already outside, must be let out) from a push into a
+	// wall (camera inside, move must be refused) - see below.
+	const INT32 sCurrentDX = (INT32)gsRenderCenterX - (INT32)gsRenderCenterY;
+	const INT32 sCurrentSum = (INT32)gsRenderCenterX + (INT32)gsRenderCenterY;
+
 	const INT32 sMinSum = sMinCY - sKy;
 	const INT32 sMaxSum = sMaxCY - sKy;
 
@@ -4833,6 +4839,33 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	// slides to the bottom and then sticks there forever. Comparing against the
 	// CURRENT centre answers the real question in both cases.
 	BOOLEAN fMoveAllowed = ((sClampedCellX != (INT32)gsRenderCenterX) || (sClampedCellY != (INT32)gsRenderCenterY));
+
+	// ── Why a legal centre REFUSES an illegal move, instead of clamping to it ──
+	// Clamping is only correct as a RECOVERY, i.e. when the camera is already
+	// parked somewhere the scroll test can never accept. That is the deadlock this
+	// clamp exists to break, and there clamping is the whole point.
+	//
+	// Applying it unconditionally, as this did before, was wrong: a press that
+	// vanilla REFUSED at a wall was instead executed as a jump of however many
+	// pixels it took to reach the boundary. During a slide-to-target that is
+	// hundreds of pixels in a single frame, so centring on a merc or on a
+	// highlighted item made the camera leap across the map - the reported jump.
+	// A jump is never acceptable for a camera, however legal the destination is.
+	//
+	// So: if the current centre is already outside the map, clamp and let the
+	// camera escape. If it is inside, an out-of-bounds candidate is simply not a
+	// move - refuse it, exactly as before, and the camera stops at the edge.
+	const BOOLEAN fCurrentOutside =
+		(sCurrentDX < sMinDX) || (sCurrentDX > sMaxDX) ||
+		(sCurrentSum < sMinSum) || (sCurrentSum > sMaxSum);
+
+	if ( !fCurrentOutside && fClampMoved )
+	{
+		// Legal now, illegal candidate: no move at all.
+		fMoveAllowed = FALSE;
+		sTempRenderCenterX = gsRenderCenterX;
+		sTempRenderCenterY = gsRenderCenterY;
+	}
 
 	if ( fMoveAllowed || fForceAdjust )
 	{
