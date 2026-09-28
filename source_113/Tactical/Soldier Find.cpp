@@ -781,7 +781,19 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 	INT16 sWorldX;
 	INT16 sWorldY;
 	INT16 sY, sX;
-	static BOOLEAN fCountdown = 0;
+	// A real counter, NOT a BOOLEAN.
+	//
+	// It is compared against gScrollSlideInertiaDirection[], whose three DIAGONAL
+	// entries are 3, so a value that can only be 0 or 1 can never satisfy `> 3`
+	// and the slide could never finish. That is exactly the reported symptom:
+	// reaching an item that sits off to the side is a diagonal slide, which never
+	// terminates, and because ScrollWorld() overrides the scroll flags with the
+	// raw 8-way compass direction, the direction flips the moment the camera steps
+	// past the target - so it rattles back and forth forever. Declared BOOLEAN,
+	// the counter saturated at 1 and silently disabled the whole stop condition.
+	// The cardinal directions have a threshold of 0 and stopped after one frame,
+	// which is why the jitter only ever showed up on diagonals.
+	static INT16 fCountdown = 0;
 	INT16 sScreenCenterX, sScreenCenterY;
 	INT16 sDistToCenterY, sDistToCenterX;
 
@@ -835,7 +847,7 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 			sWorldY >= gsTopLeftWorldY	&& sWorldY <= ( gsBottomRightWorldY + 20 ) )
 	{
 		// CHECK IF WE ARE DONE...
-		if ( fCountdown > gScrollSlideInertiaDirection[ *pbDirection ] )
+		if ( fCountdown > (INT16)gScrollSlideInertiaDirection[ *pbDirection ] )
 		{
 			fCountdown = 0;
 			return( FALSE );
@@ -844,6 +856,15 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 		{
 			fCountdown++;
 		}
+	}
+	else
+	{
+		// Not in view yet: the slide is in progress, so the run of consecutive
+		// "target is visible" frames has to restart. Without this the counter kept
+		// whatever it had accumulated from a previous target and the next slide
+		// could end immediately - or, worse, inherit a value that was never
+		// reset because the previous slide never completed.
+		fCountdown = 0;
 	}
 
 	return( TRUE );
