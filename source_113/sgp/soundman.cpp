@@ -991,7 +991,13 @@ UINT32 uiCount;
 	{
 		for(uiCount=0; uiCount < SOUND_MAX_CHANNELS; uiCount++)
 		{
-			if( (pSoundList[uiCount].hStream!=NULL) && (pSoundList[uiCount].uiSample==-1) )
+			// Original (1.13, MSS): this block was gated on "the channel owns any
+			// sound handle" - hMSS || hMSSStream || hM3D. The SDL3 port added an
+			// extra "&& uiSample == -1", which inverted the intent: a channel only
+			// got serviced when it had NO active sample. Playing channels were
+			// therefore never serviced at all - volume fades never ran and finished
+			// streams were never reaped, so the 128 channels leaked until exhausted.
+			if( pSoundList[uiCount].hStream != NULL )
 			{
 				// If a sound has a handle, but isn't playing, stop it and free up the handle
 				// (Only for non-looping sounds - looping sounds re-use their buffer or stream continuously)

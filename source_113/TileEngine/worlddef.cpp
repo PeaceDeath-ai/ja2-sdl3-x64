@@ -4697,20 +4697,29 @@ void SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
 	memset(gubFOVDebugInfoInfo, 0, WORLD_MAX);
 #endif
 
+	// Neighbour stepping is COLUMN-based in every direction that changes the row.
+	// The static initialisers (PATHAI.cpp and Isometric Utils.cpp) are written this
+	// way; this runtime refresh used WORLD_ROWS for S/SW/NW, which is only
+	// indistinguishable while the map is square. With runtime world dimensions
+	// (guiWorldCols/guiWorldRows) a non-square map walked A*, LOS and door
+	// placement by the wrong stride.
 	dirDelta[0]= -WORLD_COLS;
 	dirDelta[1]= 1-WORLD_COLS;
+	dirDelta[2]= 1;
 	dirDelta[3]= 1+WORLD_COLS;
-	dirDelta[4]= WORLD_ROWS;
-	dirDelta[5]= WORLD_ROWS-1;
-	dirDelta[7]= -WORLD_ROWS-1;
+	dirDelta[4]= WORLD_COLS;
+	dirDelta[5]= WORLD_COLS-1;
+	dirDelta[6]= -1;
+	dirDelta[7]= -WORLD_COLS-1;
 
-	DirIncrementer[0] = -WORLD_ROWS;
-	DirIncrementer[1] = 1-WORLD_ROWS;
-	DirIncrementer[3] = 1+WORLD_ROWS;
-	DirIncrementer[4] = WORLD_ROWS;
-	DirIncrementer[5] = WORLD_ROWS-1;
+	DirIncrementer[0] = (INT16)(-WORLD_COLS);
+	DirIncrementer[1] = (INT16)(1-WORLD_COLS);
+	DirIncrementer[2] = 1;
+	DirIncrementer[3] = (INT16)(1+WORLD_COLS);
+	DirIncrementer[4] = (INT16)WORLD_COLS;
+	DirIncrementer[5] = (INT16)(WORLD_COLS-1);
 	DirIncrementer[6] = -1;
-	DirIncrementer[7] = -WORLD_ROWS-1;
+	DirIncrementer[7] = (INT16)(-WORLD_COLS-1);
 
 	gsTempActionGridNo = NOWHERE;
 	gsOverItemsGridNo = NOWHERE;

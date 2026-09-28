@@ -40,7 +40,14 @@ typedef struct
 } HWINFONT;
 
 LONG gWinFontAdjust;
-HWINFONT WinFonts[WIN_LASTFONT + 2]; // extra space for the tooltip fonts
+
+// Real slot count of WinFonts. MAX_WINFONTMAP (25) is the size of the WinFontMap
+// LOOKUP table, which is a different array: three of its entries legitimately map
+// to -1. Bounding WinFonts walks by MAX_WINFONTMAP indexed three elements past the
+// end of the array. Measured with MSVC x64: sizeof(HWINFONT)=152, slots=22.
+#define WINFONT_SLOTS (WIN_LASTFONT + 2)
+
+HWINFONT WinFonts[WINFONT_SLOTS]; // extra space for the tooltip fonts
 
 INT32 WinFontMap[MAX_WINFONTMAP];
 
@@ -262,7 +269,7 @@ void InitWinFonts( )
 
 void ShutdownWinFonts( )
 {
-	for (int i=0; i<MAX_WINFONTMAP; i++)
+	for (int i=0; i<WINFONT_SLOTS; i++)
 		{DeleteWinFont(i);}
 }
 
@@ -295,7 +302,10 @@ INT32 FindFreeWinFont( void )
 {
 	INT32 iCount;
 
-	for( iCount = 0; iCount < MAX_WINFONTMAP; iCount++ )
+	// Bounded by the real slot count, not by MAX_WINFONTMAP: the map is longer
+	// than the array, so this used to hand out indices 22..24, which
+	// CreateWinFont then wrote a full HWINFONT (152 bytes) past the end of.
+	for( iCount = 0; iCount < WINFONT_SLOTS; iCount++ )
 	{
 		if( WinFonts[ iCount ].hFont == NULL )
 	{
@@ -309,7 +319,7 @@ INT32 FindFreeWinFont( void )
 
 HWINFONT *GetWinFont( INT32 iFont )
 {
-	if (iFont == -1 || iFont >= sizeof(WinFonts) )
+	if (iFont == -1 || iFont < 0 || iFont >= WINFONT_SLOTS )
 	{
 	return( NULL );
 	}
