@@ -121,6 +121,10 @@ static SDL_GPUTexture*           g_worldPageTex    = nullptr;  // page bound for
 static bool                      g_worldPageIsDirect = false;  // true => bound page is the 16bpp pool
 static SDL_GPUGraphicsPipeline*  g_worldPipeDirect = nullptr;
 static bool                      g_worldDirectEnabled = false;  // JA2_GPU_WORLD_DIRECT, default off
+// When true, a sprite the GPU accepted is NOT blitted on the CPU, so the GPU
+// output becomes the only copy of it. This is the step from "probe composited
+// over the CPU frame" to an authoritative GPU world. Default off.
+static bool                      g_worldOwnsBlits      = false;
 
 // CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
 // here; the GPU copy happens once per frame. This is what keeps a sector load from
@@ -429,6 +433,8 @@ bool GPURendererInit(SDL_Window* pWindow)
         g_worldDepthEnabled = (pEnvDepth && pEnvDepth[0] && _stricmp(pEnvDepth, "0") != 0);
         const char* pEnvDirect = getenv("JA2_GPU_WORLD_DIRECT");
         g_worldDirectEnabled = (pEnvDirect && pEnvDirect[0] && _stricmp(pEnvDirect, "0") != 0);
+        const char* pEnvOwns = getenv("JA2_GPU_WORLD_OWNS_BLITS");
+        g_worldOwnsBlits = (pEnvOwns && pEnvOwns[0] && _stricmp(pEnvOwns, "0") != 0);
     }
 
     // World sprite pass. Failure here must NEVER abort init: Phase 1 is proven and
@@ -451,10 +457,11 @@ bool GPURendererInit(SDL_Window* pWindow)
         // Solo is the one that actually debugs the pass: with the CPU frame hidden,
         // wrong UVs, bad ETRLE offsets and misplaced tiles are visible instead of
         // being masked by a correct picture underneath.
-        DBGC(0, "[GPU/World] probe=%s solo=%s depth=%s direct=%s (CPU canvas %s)",
+        DBGC(0, "[GPU/World] probe=%s solo=%s depth=%s direct=%s ownsBlits=%s (CPU canvas %s)",
              g_worldEnabled ? "ON " : "off", g_worldSolo ? "ON " : "off",
              g_worldDepthEnabled ? "ON " : "off",
              g_worldDirectEnabled ? "ON " : "off",
+             g_worldOwnsBlits ? "ON " : "off",
              g_worldSolo ? "SUPPRESSED" : "drawn normally");
     }
 
@@ -1132,11 +1139,11 @@ void GPURendererWorldLogStats()
 // TileEngine cannot include SDL headers, so it calls exactly one function and all
 // the SDL_GPU / atlas / palette work happens here.
 // ──────────────────────────────────────────────────────────────────────────────
-void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
-                           INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade)
+bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
+	INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade)
 {
 	if (!GPURendererWorldIsEnabled() || !hVObject)
-		return;
+		return false;
 
 	// Every land tile owns a VObject with its own palette, so cache the GPU palette
 	// row per handle instead of re-uploading the same 256 RGBA entries every frame.
@@ -1154,11 +1161,11 @@ void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 		PaletteSlotByHandle[hVObject] = usSlot;
 	}
 	if (usSlot == kWorldPaletteFail)
-		return;
+		return false;   // palette grid exhausted: the CPU has to draw this one
 
 	const AtlasSpriteDesc* pDesc = nullptr;
 	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc))
-		return;   // not in the atlas (16bpp pool, or not uploaded yet): the CPU blit already drew it
+		return false;   // not in the atlas (16bpp pool, or not uploaded yet): the CPU has to draw it
 
 	// In the CPU software renderer, a LARGER sZLevel wins (drawn on top, closer to
 	// camera) and the Z buffer is cleared to 0 - see vobBlitPixel() in
@@ -1176,8 +1183,8 @@ void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	const float fZClamped = (sZLevel < 0) ? 0.0f : ((float)sZLevel > 32767.0f ? 32767.0f : (float)sZLevel);
 	float fDepthNDC = 1.0f - (fZClamped / 32767.0f);   // TOPMOST_Z_LEVEL, renderworld.h:47
 
-	GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
-	                     (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
+	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
+	                            (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
@@ -1454,10 +1461,38 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 // ─────────────────────────────────────────────────────────────────────────────
 bool WorldRenderBridgeDepthIsActive()
 {
-    if (!g_worldDepthEnabled)  return false;
-    if (!g_worldReady)         return false;
-    if (!g_worldPipe)          return false;
-    if (!g_worldDepthTex)      return false;
-    if (g_worldInstances.empty()) return false;
-    return true;
+	if (!g_worldDepthEnabled)  return false;
+	if (!g_worldReady)         return false;
+	if (!g_worldPipe)          return false;
+	if (!g_worldDepthTex)      return false;
+	if (g_worldInstances.empty()) return false;
+	return true;
+}
+
+// Is the GPU allowed to be the ONLY copy of the sprites it accepts?
+//
+// The world pass has composited over a complete CPU frame so far, so every world
+// pixel was drawn twice - the GPU output could never be authoritative, and the
+// whole migration stalled behind that. With this on, a sprite whose push
+// succeeded is not blitted on the CPU at all.
+//
+// Deliberately conservative. It refuses unless the single-page-per-pass
+// constraint is not in play, because that constraint is a REAL correctness
+// hazard for ownership rather than a cosmetic limitation: if a second atlas page
+// is bound, the later sprites are dropped from the GPU while the earlier ones
+// were accepted, and dropping the CPU copy of an accepted sprite would leave a
+// hole in the frame. Per frame that means: at most one page, and no DIRECT
+// sprites mixed in (they need a different pipeline and therefore a separate
+// draw call).
+//
+// It also requires the pipeline and, when depth is on, the attachment, to be
+// real - an accepted push that cannot be drawn is a hole, not a frame.
+bool WorldRenderBridgeOwnsBlits()
+{
+	if (!g_worldOwnsBlits)        return false;
+	if (!g_worldReady)            return false;
+	if (!g_worldPipe)             return false;
+	if (g_worldDepthEnabled && !g_worldDepthTex) return false;
+	if (g_worldPageTex)           return false;   // a page is already bound: mixed-page risk
+	return true;
 }

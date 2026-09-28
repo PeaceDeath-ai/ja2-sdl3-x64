@@ -25,8 +25,27 @@
 // Emit one sprite into the GPU world pass. A no-op when the pass is disabled, when
 // the VObject is not in the atlas (16bpp pool, or not yet uploaded), or when the
 // palette grid is exhausted. Safe to call from anywhere in the world render.
-void WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
+//
+// Returns TRUE only when the sprite was ACTUALLY queued for the GPU. This is what
+// lets the caller hand ownership over: the bridge rejects sprites for several
+// reasons that are invisible from TileEngine (pass disabled, sprite not in the
+// atlas, a second atlas page in the same pass, instance buffer full, 16bpp with
+// the direct path off). In every one of those cases the CPU must still draw it,
+// so the return value has to mean "the GPU has it" and not merely "I was called".
+bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
                            INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade);
+
+// True when the GPU world pass is running AND is allowed to take sole ownership of
+// the sprites it accepts, so the CPU blitter must skip them.
+//
+// This is the step toward an authoritative GPU world: today the pass composites
+// ON TOP of a correct CPU frame, so every world pixel is drawn twice. When this
+// returns TRUE, a sprite whose push succeeded is NOT drawn on the CPU, and the GPU
+// output becomes the only copy of it. Anything the bridge rejects still falls back
+// to the CPU blitter, so the frame stays complete either way.
+//
+// SDL-free by design, like everything else in this header.
+bool WorldRenderBridgeOwnsBlits();
 
 // True only when the world pass is running WITH hardware depth testing.
 //

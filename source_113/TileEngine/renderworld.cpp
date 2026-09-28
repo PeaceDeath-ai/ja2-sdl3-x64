@@ -1195,6 +1195,11 @@ MONSTERS BE HERE!
 // file. SDL-free by design: TileEngine has no SDL3 include paths.
 static BOOLEAN gWorldDepthIsLive = FALSE;
 
+// Is the GPU the sole owner of sprites it accepts? Refreshed once per frame like
+// the depth flag, for the same reason: the collection gate runs millions of times
+// a frame and this state lives on the GPU side, where TileEngine cannot see it.
+static BOOLEAN gWorldOwnsBlits = FALSE;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Per-layer push accounting for the GPU world pass.
 //
@@ -2531,11 +2536,24 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								// order already reproduces it.
 								const BOOLEAN fZOrderSatisfied = fZBlitter ? gWorldDepthIsLive : TRUE;
 
+								// TRUE when the GPU took this sprite AND is allowed to be its only
+								// copy, in which case the CPU blitters below must be skipped.
+								BOOLEAN fGpuOwnsThisBlit = FALSE;
+
 								if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
 									fPlainBlit && fLayerAllowed && fZOrderSatisfied)
 								{
 									WorldLayerCountPush(uiRowFlags);
-									WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel);
+
+									// The bridge's return value is the only trustworthy signal: it
+									// rejects for reasons invisible from here (pass off, sprite not in
+									// the atlas, second page in the same pass, instance buffer full,
+									// 16bpp with the direct path off). If it said no, the CPU MUST
+									// still draw, or the sprite vanishes from the frame entirely.
+									if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel))
+									{
+										fGpuOwnsThisBlit = gWorldOwnsBlits;
+									}
 								}
 
 									/*if(fConvertTo16)
@@ -2604,7 +2622,12 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										}
 										else
 										{
-											Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+											// Skipped when the GPU world owns this sprite - see the
+											// collection point above.
+											if (!fGpuOwnsThisBlit)
+											{
+												Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+											}
 										}
 									}
 									else
@@ -2826,12 +2849,17 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 												}
 
 											}
-											else
+										else
+										{
+											// Skipped when the GPU world owns this sprite - see the
+											// collection point above.
+											if (!fGpuOwnsThisBlit)
 											{
 												Blt8BPPDataTo16BPPBufferTransparentClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
 											}
-
 										}
+
+									}
 										else if (bBlitClipVal == FALSE)
 										{
 											if (fPixelate)
@@ -3296,6 +3324,7 @@ UINT32 cnt = 0;
 	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
 	// frame decides against the same answer.
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
+	gWorldOwnsBlits   = WorldRenderBridgeOwnsBlits();
 	WorldLayerLogAndReset();
 
 	// If we are testing renderer, set background to pink!
