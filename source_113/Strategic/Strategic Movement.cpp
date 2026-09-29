@@ -4052,8 +4052,32 @@ BOOLEAN SaveStrategicMovementGroupsToSaveGameFile( HWFILE hFile )
 	//Loop through the linked lists and add each node
 	while( pGroup )
 	{
+		// GROUP is serialised raw with sizeof(). On x64 the three pointer members
+		// (pWaypoints, the pPlayerList/pEnemyGroup union and next) are 8 bytes each
+		// instead of 4, so the record is 104 bytes here versus 84 in the stock x86
+		// build - and writing them verbatim would bake live heap addresses into the
+		// save file, which is an ASLR information leak for any player who shares or
+		// uploads a save.
+		// The loader rebuilds both linked lists from scratch (LoadWayPointList and
+		// the player/enemy list rebuilds overwrite whatever came off disk), so these
+		// fields are dead weight in the record. Blank them for the duration of the
+		// write. sizeof(GROUP) is unchanged, so a save from this build still loads
+		// in this build.
+		WAYPOINT *const pSavedWaypoints = pGroup->pWaypoints;
+		PLAYERGROUP *const pSavedPlayerList = pGroup->pPlayerList;
+		GROUP *const pSavedNext = pGroup->next;
+
+		pGroup->pWaypoints   = NULL;
+		pGroup->pPlayerList  = NULL;
+		pGroup->next         = NULL;
+
 		// Save each node in the LL
 		FileWrite( hFile, pGroup, sizeof( GROUP ), &uiNumBytesWritten );
+
+		pGroup->pWaypoints   = pSavedWaypoints;
+		pGroup->pPlayerList  = pSavedPlayerList;
+		pGroup->next         = pSavedNext;
+
 		if( uiNumBytesWritten != sizeof( GROUP ) )
 		{
 			//Error Writing group node to disk
@@ -4491,11 +4515,22 @@ BOOLEAN SaveWayPointList( HWFILE hFile, GROUP *pGroup )
 		pWayPoints = pGroup->pWaypoints;
 		for(cnt=0; cnt<uiNumberOfWayPoints; ++cnt)
 		{
+			// Same raw-serialisation hazard as GROUP: WAYPOINT carries a 'next'
+			// pointer that is 8 bytes on x64 (record is 16 bytes vs 8 in stock x86),
+			// and writing it verbatim leaks a live heap address into the save file.
+			// LoadWayPointList relinks the list itself, so the stored pointer is
+			// never followed. Blank it for the write; sizeof(WAYPOINT) is unchanged.
+			WAYPOINT *const pSavedNextWaypoint = pWayPoints->next;
+			pWayPoints->next = NULL;
+
 			//Save the waypoint node
 			FileWrite( hFile, pWayPoints, sizeof( WAYPOINT ), &uiNumBytesWritten );
+
+			pWayPoints->next = pSavedNextWaypoint;
+
 			if( uiNumBytesWritten != sizeof( WAYPOINT ) )
 			{
-				//Error Writing size of L.L. to disk
+				//Error Writing L.L. to disk
 				return( FALSE );
 			}
 

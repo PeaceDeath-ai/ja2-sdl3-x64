@@ -1570,9 +1570,12 @@ void RecompileLocalMovementCosts( INT32 sCentreGridNo )
 		for( sGridX = sCentreGridX - LOCAL_RADIUS; sGridX < sCentreGridX + LOCAL_RADIUS; sGridX++ )
 		{
 			usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
-			// times 2 for 2 levels, times 2 for UINT16s
+				// times 2 for 2 levels, times 2 for UINT16s
 //			memset( &(gubWorldMovementCosts[usGridNo]), 0, MAXDIR * 2 * 2 );
-			if (usGridNo < WORLD_MAX)
+				// MAPROWCOLTOPOS returns 0xFFFFFFFF for out-of-range rows/cols and
+				// usGridNo is INT32, so the sentinel arrives here as -1. A bare upper
+				// bound test lets it through and writes gubWorldMovementCosts[-1].
+				if (usGridNo >= 0 && usGridNo < WORLD_MAX)
 			{
 				for( bDirLoop = 0; bDirLoop < MAXDIR; bDirLoop++)
 				{
@@ -1590,7 +1593,7 @@ void RecompileLocalMovementCosts( INT32 sCentreGridNo )
 		for( sGridX = sCentreGridX - LOCAL_RADIUS - 1; sGridX < sCentreGridX + LOCAL_RADIUS + 1; sGridX++ )
 		{
 			usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
-			if (usGridNo < WORLD_MAX)
+			if (usGridNo >= 0 && usGridNo < WORLD_MAX)
 			{
 				CompileTileMovementCosts( usGridNo );
 			}
@@ -1626,7 +1629,7 @@ void RecompileLocalMovementCostsFromRadius( INT32 sCentreGridNo, INT8 bRadius )
 				usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
 				// times 2 for 2 levels, times 2 for UINT16s
 	//			memset( &(gubWorldMovementCosts[usGridNo]), 0, MAXDIR * 2 * 2 );
-				if (usGridNo < WORLD_MAX)
+				if (usGridNo >= 0 && usGridNo < WORLD_MAX)
 				{
 					for( bDirLoop = 0; bDirLoop < MAXDIR; bDirLoop++)
 					{
@@ -1643,10 +1646,11 @@ void RecompileLocalMovementCostsFromRadius( INT32 sCentreGridNo, INT8 bRadius )
 		{
 			for( sGridX = sCentreGridX - bRadius - 1; sGridX < sCentreGridX + bRadius + 1; sGridX++ )
 			{
-				usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
-				if (usGridNo < WORLD_MAX)
-				{
-					CompileTileMovementCosts( usGridNo );
+			usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
+			// Same sentinel trap as above: reject the 0xFFFFFFFF/-1 case too.
+			if (usGridNo >= 0 && usGridNo < WORLD_MAX)
+			{
+				CompileTileMovementCosts( usGridNo );
 				}
 			}
 		}
@@ -1705,7 +1709,7 @@ void RecompileLocalMovementCostsInAreaWithFlags( void )
 		for( sGridX = gsRecompileAreaLeft; sGridX < gsRecompileAreaRight; sGridX++ )
 		{
 			usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
-			if ( usGridNo < WORLD_MAX && gpWorldLevelData[ usGridNo ].ubExtFlags[0] & MAPELEMENT_EXT_RECALCULATE_MOVEMENT )
+			if ( usGridNo >= 0 && usGridNo < WORLD_MAX && gpWorldLevelData[ usGridNo ].ubExtFlags[0] & MAPELEMENT_EXT_RECALCULATE_MOVEMENT )
 			{
 				// wipe MPs in this tile!
 				for( bDirLoop = 0; bDirLoop < MAXDIR; bDirLoop++)
@@ -1724,7 +1728,7 @@ void RecompileLocalMovementCostsInAreaWithFlags( void )
 		for( sGridX = gsRecompileAreaLeft; sGridX <= gsRecompileAreaRight; sGridX++ )
 		{
 			usGridNo = MAPROWCOLTOPOS( sGridY, sGridX );
-			if (usGridNo < WORLD_MAX)
+			if (usGridNo >= 0 && usGridNo < WORLD_MAX)
 			{
 				CompileTileMovementCosts( usGridNo );
 			}
