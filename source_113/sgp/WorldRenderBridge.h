@@ -39,6 +39,13 @@ void WorldRenderBridgeBeginFrame();
 bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
                            INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade);
 
+// Push a soldier/merc animation sprite to the GPU with its active shade table
+// (from GetShadeTable()). Soldiers use per-character custom palettes rather
+// than fixed VObject palettes, so their active 256-color table is provided directly.
+bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
+                               INT16 sXPos, INT16 sYPos, INT16 sZLevel,
+                               const UINT16* pShadeTable);
+
 // True when the GPU world pass is running AND is allowed to take sole ownership of
 // the sprites it accepts, so the CPU blitter must skip them.
 //

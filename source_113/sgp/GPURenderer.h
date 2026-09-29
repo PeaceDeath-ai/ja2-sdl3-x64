@@ -99,5 +99,6 @@ bool GPURendererWorldIsSoloMode();
 // palette: shading is per-VObject and comes from its precomputed shade tables.
 UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject);
 void   GPURendererWorldReleasePalette(HVOBJECT hVObject);
+UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable);
 
 void GPURendererWorldLogStats();

@@ -138,6 +138,9 @@ static bool                      g_worldOwnsBlits      = false;
 // GPURendererWorldReleasePalette when a VObject is destroyed.
 static std::unordered_map<HVOBJECT, UINT16> s_PaletteSlotByHandle;
 
+// Tracks assigned palette grid rows per active 256-color shade table (mercs).
+static std::unordered_map<const UINT16*, UINT16> s_ShadeTableSlots;
+
 // CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
 // here; the GPU copy happens once per frame. This is what keeps a sector load from
 // stalling on hundreds of GPU idle waits.
@@ -756,6 +759,7 @@ static void ShutdownWorld()
     g_worldBatches.clear();
     g_worldInstances.clear();
     s_PaletteSlotByHandle.clear();
+    s_ShadeTableSlots.clear();
 }
 
 static bool InitWorld()
@@ -1156,6 +1160,42 @@ void GPURendererWorldReleasePalette(HVOBJECT hVObject)
     }
 }
 
+UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable)
+{
+    if (!g_worldReady || !pShadeTable) return kWorldPaletteFail;
+
+    auto it = s_ShadeTableSlots.find(pShadeTable);
+    if (it != s_ShadeTableSlots.end())
+    {
+        return it->second;
+    }
+
+    if (g_worldPaletteRows + kWorldShadeLevels > g_worldPaletteCap)
+    {
+        if (g_worldPaletteCap >= kWorldPaletteCapMax ||
+            !GrowPaletteGrid(g_worldPaletteCap * 2u))
+        {
+            DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes), merc palette dropped",
+                 g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
+            return kWorldPaletteFail;
+        }
+    }
+
+    const UINT32 uiBaseRow = g_worldPaletteRows;
+    g_worldPaletteRows += kWorldShadeLevels;
+
+    UINT16* dst = (UINT16*)g_paletteCPU.data() + (size_t)uiBaseRow * 256u;
+    for (UINT32 s = 0; s < kWorldShadeLevels; ++s)
+    {
+        memcpy(dst + (size_t)s * 256u, pShadeTable, 256u * sizeof(UINT16));
+    }
+    g_paletteDirty = true;
+
+    const UINT16 usSlot = (UINT16)(uiBaseRow / kWorldShadeLevels);
+    s_ShadeTableSlots[pShadeTable] = usSlot;
+    return usSlot;
+}
+
 // ──────────────────────────────────────────────────────────────────────────────
 // WorldRenderBridge implementation (sgp side).
 //
@@ -1204,6 +1244,28 @@ bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 
 	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
 	                            (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
+}
+
+bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
+                               INT16 sXPos, INT16 sYPos, INT16 sZLevel,
+                               const UINT16* pShadeTable)
+{
+	if (!GPURendererWorldIsEnabled() || !hVObject || !pShadeTable)
+		return false;
+
+	UINT16 usSlot = GPURendererWorldRegisterShadeTable(pShadeTable);
+	if (usSlot == kWorldPaletteFail)
+		return false;
+
+	const AtlasSpriteDesc* pDesc = nullptr;
+	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc))
+		return false;
+
+	const float fZClamped = (sZLevel < 0) ? 0.0f : ((float)sZLevel > 32767.0f ? 32767.0f : (float)sZLevel);
+	float fDepthNDC = 1.0f - (fZClamped / 32767.0f);
+
+	// ubShade = 0 because pShadeTable already incorporates the active shade level
+	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,

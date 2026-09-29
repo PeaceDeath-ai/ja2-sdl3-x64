@@ -2655,6 +2655,13 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											}
 											else if (fMerc)
 											{
+												// Phase 4: Push merc sprite to GPU world pass with active shade table.
+												WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
+												if (hVObjectAlpha != NULL)
+												{
+													WorldRenderBridgePushMerc(hVObjectAlpha, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
+												}
+
 												if (fZBlitter)
 												{
 													if (fZWrite)
