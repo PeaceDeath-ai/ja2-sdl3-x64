@@ -98,5 +98,6 @@ bool GPURendererWorldIsSoloMode();
 // an RGBA8 grid would bias every shaded pixel. Takes the VObject, not a bare
 // palette: shading is per-VObject and comes from its precomputed shade tables.
 UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject);
+void   GPURendererWorldReleasePalette(HVOBJECT hVObject);
 
 void GPURendererWorldLogStats();

@@ -7,6 +7,7 @@
 #include "vobject_blitters.h"
 #include "sgp.h"
 #include "SpriteAtlas.h"
+#include "GPURenderer.h"
 
 #include <unordered_map>
 
@@ -760,6 +761,11 @@ BOOLEAN DeleteVideoObject( HVOBJECT hVObject )
 
 	// Assertions
 	CHECKF( hVObject != NULL );
+
+	// Unregister from GPU atlas and release palette slot before memory is freed,
+	// preventing stale pointer aliasing when a new VObject is allocated at the same address.
+	SpriteAtlasManager::Instance().UnregisterVObject( hVObject );
+	GPURendererWorldReleasePalette( hVObject );
 
 	DestroyObjectPaletteTables(hVObject);
 

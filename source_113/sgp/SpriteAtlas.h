@@ -92,6 +92,11 @@ public:
 	// Register a video object and upload all its sub-images into atlas pages
 	bool RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, const SGPPaletteEntry* pPalette = nullptr);
 
+	// Unregister a video object being destroyed. Removes it from m_HandleToID
+	// and clears its sprite registry entries so a newly allocated HVOBJECT
+	// at the same pointer address doesn't collide with stale descriptors.
+	void UnregisterVObject(HVOBJECT hVObject);
+
 	// Retrieve sprite descriptor (UVs, offsets, texture) for GPU rendering
 	const AtlasSpriteDesc* GetSpriteDesc(UINT32 uiVObjectID, UINT16 usSubIndex);
 

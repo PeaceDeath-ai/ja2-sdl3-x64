@@ -858,3 +858,30 @@ bool SpriteAtlasManager::GetSpriteDescByHandle(HVOBJECT hVObject, UINT16 usSubIn
 	*ppDesc = pDesc;
 	return true;
 }
+
+void SpriteAtlasManager::UnregisterVObject(HVOBJECT hVObject)
+{
+	if (!hVObject)
+		return;
+
+	auto itID = m_HandleToID.find(hVObject);
+	if (itID != m_HandleToID.end())
+	{
+		const UINT32 uiVObjectID = itID->second;
+		m_HandleToID.erase(itID);
+
+		for (UINT16 i = 0; i < hVObject->usNumberOfObjects; ++i)
+		{
+			SpriteKey key = { uiVObjectID, i };
+			m_SpriteRegistry.erase(key);
+		}
+		if (hVObject->ubBitDepth == 16 && hVObject->p16BPPObject != nullptr)
+		{
+			for (UINT16 i = 0; i < hVObject->usNumberOf16BPPObjects; ++i)
+			{
+				SpriteKey key = { uiVObjectID, i };
+				m_SpriteRegistry.erase(key);
+			}
+		}
+	}
+}

@@ -134,6 +134,10 @@ static bool                        g_worldDirectEnabled = false;  // JA2_GPU_WOR
 // over the CPU frame" to an authoritative GPU world. Default off.
 static bool                      g_worldOwnsBlits      = false;
 
+// Tracks assigned palette grid rows per VObject handle. Cleaned by
+// GPURendererWorldReleasePalette when a VObject is destroyed.
+static std::unordered_map<HVOBJECT, UINT16> s_PaletteSlotByHandle;
+
 // CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
 // here; the GPU copy happens once per frame. This is what keeps a sector load from
 // stalling on hundreds of GPU idle waits.
@@ -751,6 +755,7 @@ static void ShutdownWorld()
     g_worldPaletteRows = 0;
     g_worldBatches.clear();
     g_worldInstances.clear();
+    s_PaletteSlotByHandle.clear();
 }
 
 static bool InitWorld()
@@ -1143,6 +1148,14 @@ void GPURendererWorldLogStats()
          g_worldReady ? "yes" : "no", g_worldEnabled ? "yes" : "no");
 }
 
+void GPURendererWorldReleasePalette(HVOBJECT hVObject)
+{
+    if (hVObject)
+    {
+        s_PaletteSlotByHandle.erase(hVObject);
+    }
+}
+
 // ──────────────────────────────────────────────────────────────────────────────
 // WorldRenderBridge implementation (sgp side).
 //
@@ -1155,20 +1168,16 @@ bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	if (!GPURendererWorldIsEnabled() || !hVObject)
 		return false;
 
-	// Every land tile owns a VObject with its own palette, so cache the GPU palette
-	// row per handle instead of re-uploading the same 256 RGBA entries every frame.
-	static std::unordered_map<HVOBJECT, UINT16> PaletteSlotByHandle;
-
 	UINT16 usSlot;
-	auto it = PaletteSlotByHandle.find(hVObject);
-	if (it != PaletteSlotByHandle.end())
+	auto it = s_PaletteSlotByHandle.find(hVObject);
+	if (it != s_PaletteSlotByHandle.end())
 	{
 		usSlot = it->second;
 	}
 	else
 	{
 		usSlot = GPURendererWorldRegisterPalette(hVObject);
-		PaletteSlotByHandle[hVObject] = usSlot;
+		s_PaletteSlotByHandle[hVObject] = usSlot;
 	}
 	if (usSlot == kWorldPaletteFail)
 		return false;   // palette grid exhausted: the CPU has to draw this one
