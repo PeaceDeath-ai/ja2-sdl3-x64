@@ -7148,8 +7148,22 @@ BOOLEAN SaveLaptopInfoToSavedGame( HWFILE hFile )
 	UINT32	uiNumBytesWritten=0;
 	UINT32	uiSize;
 
+	// Blank the two heap pointers embedded in LaptopSaveInfoStruct before writing.
+	// Both arrays are serialized separately right below, and LoadLaptopInfoFromSavedGame
+	// allocates and assigns them cleanly, so these pointer members are dead weight
+	// on disk that would otherwise leak real ASLR addresses into the save file.
+	BobbyRayOrderStruct* const pSavedBobby = LaptopSaveInfo.BobbyRayOrdersOnDeliveryArray;
+	LIFE_INSURANCE_PAYOUT* const pSavedPayouts = LaptopSaveInfo.pLifeInsurancePayouts;
+
+	LaptopSaveInfo.BobbyRayOrdersOnDeliveryArray = NULL;
+	LaptopSaveInfo.pLifeInsurancePayouts = NULL;
+
 	// Save The laptop information
 	FileWrite( hFile, &LaptopSaveInfo, sizeof( LaptopSaveInfoStruct ), &uiNumBytesWritten );
+
+	LaptopSaveInfo.BobbyRayOrdersOnDeliveryArray = pSavedBobby;
+	LaptopSaveInfo.pLifeInsurancePayouts = pSavedPayouts;
+
 	if( uiNumBytesWritten != sizeof( LaptopSaveInfoStruct ) )
 	{
 		return(FALSE);
@@ -7220,6 +7234,10 @@ BOOLEAN LoadLaptopInfoFromSavedGame( HWFILE hFile )
 	{
 		return(FALSE);
 	}
+
+	// Drop stale pointer values straight out of the save file before reading arrays.
+	LaptopSaveInfo.BobbyRayOrdersOnDeliveryArray = NULL;
+	LaptopSaveInfo.pLifeInsurancePayouts = NULL;
 
 	//If there is anything in the Bobby Ray Orders on Delivery
 	if( LaptopSaveInfo.usNumberOfBobbyRayOrderUsed )

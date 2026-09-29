@@ -1833,7 +1833,40 @@ BOOLEAN SOLDIERTYPE::Save(HWFILE hFile)
 	UINT32 uiNumBytesWritten;
 	// calculate checksum for soldier
 	this->uiMercChecksum = this->GetChecksum();
-	if ( !FileWrite( hFile, this, SIZEOF_SOLDIERTYPE_POD, &uiNumBytesWritten ) )
+
+	// Snapshot POD region to sanitize pointer members before writing to disk.
+	// The POD block contains 12 live heap pointers (palette pointers, shading
+	// tables, level nodes, anim cache). Writing them verbatim bakes real ASLR
+	// heap addresses into the save file for all 256 soldiers. Load() already
+	// nullifies them upon reading; sanitizing a copy here guarantees clean on-disk
+	// data without disturbing the live soldier in memory.
+	std::vector<char> podCopy(SIZEOF_SOLDIERTYPE_POD);
+	memcpy(podCopy.data(), this, SIZEOF_SOLDIERTYPE_POD);
+	SOLDIERTYPE* pSanitized = (SOLDIERTYPE*)podCopy.data();
+
+	pSanitized->pTempObject             = NULL;
+	pSanitized->pKeyRing                = NULL;
+	pSanitized->p8BPPPalette            = NULL;
+	pSanitized->p16BPPPalette           = NULL;
+	memset( pSanitized->pShades, 0, sizeof( UINT16 * ) * NUM_SOLDIER_SHADES );
+	memset( pSanitized->pGlowShades, 0, sizeof( UINT16 * ) * 20 );
+	pSanitized->pCurrentShade           = NULL;
+	pSanitized->pThrowParams            = NULL;
+	pSanitized->pLevelNode              = NULL;
+	pSanitized->pExternShadowLevelNode  = NULL;
+	pSanitized->pRoofUILevelNode        = NULL;
+	pSanitized->pBackGround             = NULL;
+	pSanitized->pZBackground            = NULL;
+	pSanitized->pForcedShade            = NULL;
+	memset( pSanitized->pEffectShades, 0, sizeof( UINT16 * ) * NUM_SOLDIER_EFFECTSHADES );
+	pSanitized->pAniTile                = NULL;
+	pSanitized->pGroup                  = NULL;
+	pSanitized->pMercPath               = NULL;
+	pSanitized->AnimCache.usCachedSurfaces = NULL;
+	pSanitized->AnimCache.sCacheHits    = NULL;
+	pSanitized->AnimCache.ubCacheSize   = 0;
+
+	if ( !FileWrite( hFile, podCopy.data(), SIZEOF_SOLDIERTYPE_POD, &uiNumBytesWritten ) )
 	{
 		return(FALSE);
 	}
