@@ -116,11 +116,19 @@ static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
 static UINT32                    g_worldPaletteCap = kWorldPaletteCapMin;
-static std::vector<WorldInstance> g_worldInstances;
-static SDL_GPUTexture*           g_worldPageTex    = nullptr;  // page bound for this pass
-static bool                      g_worldPageIsDirect = false;  // true => bound page is the 16bpp pool
-static SDL_GPUGraphicsPipeline*  g_worldPipeDirect = nullptr;
-static bool                      g_worldDirectEnabled = false;  // JA2_GPU_WORLD_DIRECT, default off
+
+struct WorldDrawBatch
+{
+    SDL_GPUTexture* pPageTexture;
+    bool            bDirect;
+    Uint32          firstInstance;
+    Uint32          instanceCount;
+};
+
+static std::vector<WorldInstance>  g_worldInstances;
+static std::vector<WorldDrawBatch> g_worldBatches;
+static SDL_GPUGraphicsPipeline*    g_worldPipeDirect    = nullptr;
+static bool                        g_worldDirectEnabled = false;  // JA2_GPU_WORLD_DIRECT, default off
 // When true, a sprite the GPU accepted is NOT blitted on the CPU, so the GPU
 // output becomes the only copy of it. This is the step from "probe composited
 // over the CPU frame" to an authoritative GPU world. Default off.
@@ -740,8 +748,8 @@ static void ShutdownWorld()
         if (g_worldPipe)       { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipe);    g_worldPipe       = nullptr; }
     }
     g_worldReady       = false;
-    g_worldPageTex     = nullptr;
     g_worldPaletteRows = 0;
+    g_worldBatches.clear();
     g_worldInstances.clear();
 }
 
@@ -843,9 +851,13 @@ static bool InitWorld()
 void GPURendererWorldBegin()
 {
     g_worldInstances.clear();
-    g_worldPageTex = nullptr;
-    g_worldPageIsDirect = false;
+    g_worldBatches.clear();
     g_worldLogged  = false;
+}
+
+void WorldRenderBridgeBeginFrame()
+{
+    GPURendererWorldBegin();
 }
 
 bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
@@ -858,7 +870,8 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     // samples the R8G8B8A8 page and returns it unchanged - those sprites already
     // carry their shade in their pixels, see that file for why applying a
     // brightness factor here would double-darken them.
-    if (desc.eFormat != AtlasFormat::INDEXED)
+    const bool fThisIsDirect = (desc.eFormat != AtlasFormat::INDEXED);
+    if (fThisIsDirect)
     {
         if (!g_worldDirectEnabled || !g_worldPipeDirect)
         {
@@ -870,32 +883,29 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
         }
     }
 
-    // One draw call binds one texture, and reordering to group by page would break
-    // painter's-algorithm Z order, so Wave 1 accepts a single page per pass.
-    //
-    // The atlas keeps the two pools in SEPARATE page lists, so a page belongs to
-    // exactly one format and that format is stable for the whole pass. That is what
-    // lets the pass pick one pipeline instead of splitting the draw mid-frame.
-    // Both formats bind the page at slot 0; only the pixel stage differs.
-    const bool         fThisIsDirect = (desc.eFormat != AtlasFormat::INDEXED);
-    SDL_GPUTexture*    pThisPage     = desc.pTexture;
-
-    if (g_worldPageTex == nullptr)
-    {
-        g_worldPageTex       = pThisPage;
-        g_worldPageIsDirect  = fThisIsDirect;
-    }
-    else if (g_worldPageTex != pThisPage || g_worldPageIsDirect != fThisIsDirect)
-    {
-        if (!g_worldLogged) {
-            DBGC(0, "[GPU/World] mixed atlas pages or formats in one pass, extra sprites ignored "
-                    "(page grouping is a later wave)");
-            g_worldLogged = true;
-        }
-        return false;
-    }
-
     if (g_worldInstances.size() >= kWorldMaxInstances) return false;
+
+    SDL_GPUTexture* pThisPage = desc.pTexture;
+    const Uint32 instIdx = (Uint32)g_worldInstances.size();
+
+    // Group contiguous sprites sharing the same atlas page and format into a draw
+    // batch. Sprites are pushed in painter's-algorithm order, so batching preserves
+    // draw order while lifting the Wave 1 single-page-per-pass limit.
+    if (g_worldBatches.empty() ||
+        g_worldBatches.back().pPageTexture != pThisPage ||
+        g_worldBatches.back().bDirect != fThisIsDirect)
+    {
+        WorldDrawBatch newBatch;
+        newBatch.pPageTexture  = pThisPage;
+        newBatch.bDirect       = fThisIsDirect;
+        newBatch.firstInstance = instIdx;
+        newBatch.instanceCount = 1;
+        g_worldBatches.push_back(newBatch);
+    }
+    else
+    {
+        g_worldBatches.back().instanceCount++;
+    }
 
     WorldInstance inst = {};
     // The ETRLE offset MUST be folded in here, and the caller cannot do it: the CPU
@@ -1196,14 +1206,14 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     // globals immediately, so every early return below (minimised, swapchain
     // unavailable, upload failure) still leaves the queue empty for the next frame
     // instead of growing it forever.
-    std::vector<WorldInstance> constWorld = std::move(g_worldInstances);
+    std::vector<WorldInstance>  constWorld   = std::move(g_worldInstances);
+    std::vector<WorldDrawBatch> constBatches = std::move(g_worldBatches);
     g_worldInstances.clear();
+    g_worldBatches.clear();
     // std::move leaves the source with no capacity, so without this the instance
     // vector would reallocate a dozen times EVERY frame as pushes arrive.
     g_worldInstances.reserve(kWorldMaxInstances);
-    SDL_GPUTexture* const constPageTex = g_worldPageTex;
-    const bool        constPageIsDirect = g_worldPageIsDirect;
-    g_worldPageTex = nullptr;
+    g_worldBatches.reserve(64);
 
     // One GPU wait per frame for every staging buffer the atlas and the palette
     // grid parked since the last frame, instead of one wait per VObject.
@@ -1213,8 +1223,8 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     ++uiWorldFrameNo;
     if (!constWorld.empty() && (uiWorldFrameNo % 30u) == 1u)
     {
-        DBGC(0, "[GPU/World] frame %u: %u instances, %u palette rows, %u xfers pending retire",
-             uiWorldFrameNo, (UINT32)constWorld.size(), g_worldPaletteRows, AtlasDeferredPending());
+        DBGC(0, "[GPU/World] frame %u: %u instances in %u batches, %u palette rows, %u xfers pending retire",
+             uiWorldFrameNo, (UINT32)constWorld.size(), (UINT32)constBatches.size(), g_worldPaletteRows, AtlasDeferredPending());
     }
 
     // ── Lazy alloc / resolution change ──────────────────────────────────────
@@ -1257,7 +1267,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         // World instances ride along in the SAME copy pass. They must be uploaded
         // before the render pass opens: acquiring a command buffer while a render
         // pass is open is illegal in SDL_GPU, so nothing below may do that.
-        if (g_worldEnabled && g_worldReady && !constWorld.empty() && constPageTex)
+        if ((g_worldEnabled || g_worldSolo) && g_worldReady && !constWorld.empty() && !constBatches.empty())
         {
             const Uint32 uiBytes = (Uint32)(constWorld.size() * sizeof(WorldInstance));
             if (uiBytes <= g_worldInstXferSz)
@@ -1374,26 +1384,12 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     //     gated on readiness, so a failure anywhere above leaves Phase 1 untouched.
     //     Solo mode forces the pass on even when it is otherwise disabled, because the
     //     whole point is to look at the GPU output with nothing underneath it.
-    if ((g_worldEnabled || g_worldSolo) && g_worldReady && !constWorld.empty() && constPageTex)
+    if ((g_worldEnabled || g_worldSolo) && g_worldReady && !constWorld.empty() && !constBatches.empty())
     {
         SDL_GPUBufferBinding bb = {};
         bb.buffer = g_worldInstBuf;
         bb.offset = 0;
         SDL_BindGPUVertexBuffers(rp, 0, &bb, 1);
-
-        // SDL 3.4 binds fragment resources only as texture+sampler PAIRS.
-        //
-        // The indexed pass needs two: the atlas page plus the shade grid. The direct
-        // pass needs only the page, because those sprites carry their shade in their
-        // pixels. Binding the same page at slot 0 in both cases keeps the C++ side
-        // uniform; only the count and the pipeline change.
-        const bool bUseDirect = constPageIsDirect && g_worldPipeDirect != nullptr;
-
-        SDL_GPUTextureSamplerBinding tsb[2] = {
-            { constPageTex,     g_sampler },
-            { g_worldPaletteTex, g_sampler },
-        };
-        SDL_BindGPUFragmentSamplers(rp, 0, tsb, bUseDirect ? 1 : 2);
 
         // ndc[] is already {left, top, right, bottom} with a Y flip, so ndc[1] > ndc[3]:
         // exactly the flipped contract world_vs.hlsl demands. Get this wrong and the
@@ -1406,18 +1402,36 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         vsc.fCanvasW      = (float)iW;
         vsc.fCanvasH      = (float)iH;
         vsc.uiShadeRows = g_worldPaletteCap;
+        SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
 
         WorldPSConstants psc = {};
         psc.uiShadeRows   = g_worldPaletteCap;      // texture height == divisor
         psc.uiShadeLevels = kWorldShadeLevels;
 
-        SDL_BindGPUGraphicsPipeline(rp, bUseDirect ? g_worldPipeDirect : g_worldPipe);
-        SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
-        if (!bUseDirect)
+        // Iterate through batches in arrival (painter's) order. Each batch binds its
+        // specific atlas page and appropriate pipeline (indexed or direct 16bpp).
+        for (const auto& batch : constBatches)
         {
-            SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
+            if (batch.instanceCount == 0 || !batch.pPageTexture) continue;
+
+            const bool bUseDirect = batch.bDirect && g_worldPipeDirect != nullptr;
+            SDL_GPUGraphicsPipeline* pPipe = bUseDirect ? g_worldPipeDirect : g_worldPipe;
+            if (!pPipe) continue;
+
+            SDL_BindGPUGraphicsPipeline(rp, pPipe);
+
+            SDL_GPUTextureSamplerBinding tsb[2] = {
+                { batch.pPageTexture, g_sampler },
+                { g_worldPaletteTex,  g_sampler },
+            };
+            SDL_BindGPUFragmentSamplers(rp, 0, tsb, bUseDirect ? 1 : 2);
+
+            if (!bUseDirect)
+            {
+                SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
+            }
+            SDL_DrawGPUPrimitives(rp, 4, batch.instanceCount, 0, batch.firstInstance);
         }
-        SDL_DrawGPUPrimitives(rp, 4, (Uint32)constWorld.size(), 0, 0);
     }
 
     SDL_EndGPURenderPass(rp);
@@ -1465,7 +1479,6 @@ bool WorldRenderBridgeDepthIsActive()
 	if (!g_worldReady)         return false;
 	if (!g_worldPipe)          return false;
 	if (!g_worldDepthTex)      return false;
-	if (g_worldInstances.empty()) return false;
 	return true;
 }
 
@@ -1476,23 +1489,13 @@ bool WorldRenderBridgeDepthIsActive()
 // whole migration stalled behind that. With this on, a sprite whose push
 // succeeded is not blitted on the CPU at all.
 //
-// Deliberately conservative. It refuses unless the single-page-per-pass
-// constraint is not in play, because that constraint is a REAL correctness
-// hazard for ownership rather than a cosmetic limitation: if a second atlas page
-// is bound, the later sprites are dropped from the GPU while the earlier ones
-// were accepted, and dropping the CPU copy of an accepted sprite would leave a
-// hole in the frame. Per frame that means: at most one page, and no DIRECT
-// sprites mixed in (they need a different pipeline and therefore a separate
-// draw call).
-//
-// It also requires the pipeline and, when depth is on, the attachment, to be
-// real - an accepted push that cannot be drawn is a hole, not a frame.
+// Multi-page batching eliminates the single-page drop hazard: sprites from any
+// page or format are accepted and drawn in their respective batch in arrival order.
 bool WorldRenderBridgeOwnsBlits()
 {
 	if (!g_worldOwnsBlits)        return false;
 	if (!g_worldReady)            return false;
 	if (!g_worldPipe)             return false;
 	if (g_worldDepthEnabled && !g_worldDepthTex) return false;
-	if (g_worldPageTex)           return false;   // a page is already bound: mixed-page risk
 	return true;
 }

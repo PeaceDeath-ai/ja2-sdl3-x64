@@ -3323,6 +3323,7 @@ UINT32 cnt = 0;
 	// times a frame and this state lives on the GPU side where TileEngine cannot
 	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
 	// frame decides against the same answer.
+	WorldRenderBridgeBeginFrame();
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
 	gWorldOwnsBlits   = WorldRenderBridgeOwnsBlits();
 	WorldLayerLogAndReset();

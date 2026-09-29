@@ -22,6 +22,10 @@
 
 #include "vobject.h"
 
+// Called once at the start of RenderWorld() before tile passes begin, resetting
+// the frame's instance buffer and batch descriptors.
+void WorldRenderBridgeBeginFrame();
+
 // Emit one sprite into the GPU world pass. A no-op when the pass is disabled, when
 // the VObject is not in the atlas (16bpp pool, or not yet uploaded), or when the
 // palette grid is exhausted. Safe to call from anywhere in the world render.
