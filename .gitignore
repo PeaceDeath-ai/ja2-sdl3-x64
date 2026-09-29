@@ -1,0 +1,15 @@
+# MSVC probe output.
+# Structure-size measurements are compiled with cl.exe, which writes the .obj
+# next to wherever it is invoked. Probes belong under the temp directory, but
+# this guard stops one from ever reaching a commit if a probe is run from here.
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.idb
+
+# Editor/OS noise
+*.user
+.vs/
+Thumbs.db
+desktop.ini
