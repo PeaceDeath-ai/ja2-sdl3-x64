@@ -2973,7 +2973,11 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	if(gfResizeMapOnLoading && gMapTrn.SetTrnPar(iRowSize, iColSize, iNewMapWorldRows, iNewMapWorldCols))
 	{
 		// We enlarge the map
-		SetWorldSize(iNewMapWorldRows, iNewMapWorldCols);
+		if (!SetWorldSize(iNewMapWorldRows, iNewMapWorldCols))
+		{
+			DBGC(0, "[WORLD] LoadWorld(%s) editor resize to %dx%d rejected", puiFilename, iNewMapWorldCols, iNewMapWorldRows);
+			return(FALSE);
+		}
 
 		// Uncheck "vanilla map saving", because it is not allowed on maps > 160x160
 		gfVanillaMode = FALSE;//dnl ch74 191013
@@ -2985,7 +2989,11 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	else
 	{
 		// Mapsize has not changed
-		SetWorldSize(iRowSize, iColSize);
+		if (!SetWorldSize(iRowSize, iColSize))
+		{
+			DBGC(0, "[WORLD] LoadWorld(%s) rejected a %dx%d world from the map header", puiFilename, iColSize, iRowSize);
+			return(FALSE);
+		}
 
 		// We still have the "normal" map size AND the map is saved in vanilla format
 		if ((iRowSize <= OLD_WORLD_ROWS && iColSize <= OLD_WORLD_COLS) && (dMajorMapVersion == VANILLA_MAJOR_MAP_VERSION && ubMinorMapVersion == VANILLA_MINOR_MAP_VERSION))
@@ -3006,10 +3014,24 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	UnclickEditorButton(OPTIONS_RESIZE_MAP_ON_LOADING);
 
 #else
-	SetWorldSize(iRowSize, iColSize);
+	// iRowSize and iColSize were just read out of the map file header, so they are
+	// untrusted input. SetWorldSize now rejects sizes the engine cannot represent
+	// (degenerate, over the hard cap, or overflowing the INT16 grid number) and
+	// also fails cleanly instead of memset-ing a NULL pointer on OOM. Bail out
+	// rather than carry on with a half-initialised world.
+	if (!SetWorldSize(iRowSize, iColSize))
+	{
+		DBGC(0, "[WORLD] LoadWorld(%s) rejected a %dx%d world from the map header", puiFilename, iColSize, iRowSize);
+		return(FALSE);
+	}
 #endif
 
 	bCounts = (UINT8(*)[8])MemAlloc(WORLD_MAX*8);
+	if (bCounts == NULL)
+	{
+		DBGC(0, "[WORLD] LoadWorld(%s) out of memory for the tile counts buffer", puiFilename);
+		return(FALSE);
+	}
 	memset(bCounts, 0, sizeof(UINT8)*WORLD_MAX*8);
 
 	// Read FLAGS FOR WORLD
@@ -3679,7 +3701,11 @@ BOOLEAN NewWorld( INT32 nMapRows,  INT32 nMapCols )
 	TrashWorld();
 
 	//SB
-	SetWorldSize(nMapRows, nMapCols);
+	if (!SetWorldSize(nMapRows, nMapCols))
+	{
+		DBGC(0, "[WORLD] NewWorld(%dx%d) rejected the requested world size", nMapCols, nMapRows);
+		return(FALSE);
+	}
 
 	// Create world randomly from tiles
 	for ( cnt = 0; cnt < WORLD_MAX; cnt++ )
@@ -4645,8 +4671,41 @@ BOOLEAN IsRoofVisibleForWireframe( INT32 sMapPos )
 }
 
 //dnl ch43 260909
-void SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
+// The engine addresses tiles by a flat index (row * cols + col). That index is
+// stored in several INT16 fields that were never widened when the world size was
+// made dynamic: SOLDIERTYPE::sGridNo and ::sPreCombatGridNo (plus the _old_*
+// copies in every profile variant), WORLD_ITEM::sGridNo, ExitGrid::usGridNo,
+// and the Map Information adjacency fields. So 32767 is a hard ceiling, and
+// WORLD_COLS_MAX/WORLD_ROWS_MAX (2000 x 2000 = 4 000 000 tiles) advertises a
+// capability the code does not have. Measured limit: a square map may be at
+// most 181 x 181 (181*181-1 = 32760).
+#define WORLD_MAX_GRIDNO 32767
+
+BOOLEAN SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
 {
+	if (nWorldRows < 1 || nWorldCols < 1)
+	{
+		DBGC(0, "[WORLD] SetWorldSize rejected degenerate size %dx%d", nWorldCols, nWorldRows);
+		return(FALSE);
+	}
+
+	if (nWorldRows > WORLD_ROWS_MAX || nWorldCols > WORLD_COLS_MAX)
+	{
+		DBGC(0, "[WORLD] SetWorldSize rejected %dx%d: exceeds hard cap %dx%d",
+		     nWorldCols, nWorldRows, WORLD_COLS_MAX, WORLD_ROWS_MAX);
+		return(FALSE);
+	}
+
+	// Dimensions arrive straight from the map file header. Without this a corrupt
+	// or hostile header would size every world array from an unchecked value and
+	// then memset it.
+	if ((INT64)nWorldRows * (INT64)nWorldCols > WORLD_MAX_GRIDNO)
+	{
+		DBGC(0, "[WORLD] SetWorldSize rejected %dx%d: %lld tiles overflow the INT16 grid number used by SOLDIERTYPE::sGridNo",
+		     nWorldCols, nWorldRows, (long long)nWorldRows * (long long)nWorldCols);
+		return(FALSE);
+	}
+
 	gMapTrn.ResizeTrnCfg(WORLD_ROWS, WORLD_COLS, nWorldRows, nWorldCols);//dnl ch45 011009
 
 	INT32 o_WORLD_MAX = WORLD_MAX;
@@ -4656,40 +4715,59 @@ void SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
 	ResetScrollOverheadMap();//dnl ch45 031009
 	CenterScreenAtMapIndex(MAPROWCOLTOPOS(WORLD_ROWS/2, WORLD_COLS/2));//dnl ch54 111009
 
+	// Every allocation below was previously unchecked and immediately memset.
+	// A failure here used to be a NULL dereference; now it is a clean error.
+#define ALLOC_WORLD_ARRAY(ptr, count, value) \
+	do { \
+		(ptr) = (value); \
+		if ((ptr) == NULL) \
+		{ \
+			DBGC(0, "[WORLD] SetWorldSize out of memory at %s (%u bytes)", #ptr, (UINT32)(count)); \
+			if (gubGridNoMarkers)  { MemFree(gubGridNoMarkers);   gubGridNoMarkers = NULL; } \
+			if (gsCoverValue)      { MemFree(gsCoverValue);       gsCoverValue = NULL; } \
+			if (gubBuildingInfo)   { MemFree(gubBuildingInfo);    gubBuildingInfo = NULL; } \
+			if (gusWorldRoomInfo)  { MemFree(gusWorldRoomInfo);   gusWorldRoomInfo = NULL; } \
+			if (gubWorldMovementCosts) { MemFree(gubWorldMovementCosts); gubWorldMovementCosts = NULL; } \
+			if (gpWorldLevelData)  { MemFree(gpWorldLevelData);   gpWorldLevelData = NULL; } \
+			return(FALSE); \
+		} \
+	} while (0)
+
 	if(gubGridNoMarkers)
 		MemFree(gubGridNoMarkers);
-	gubGridNoMarkers = (UINT8*)MemAlloc(WORLD_MAX);
+	ALLOC_WORLD_ARRAY(gubGridNoMarkers, WORLD_MAX, (UINT8*)MemAlloc(WORLD_MAX));
 	memset(gubGridNoMarkers, 0, sizeof(UINT8)*WORLD_MAX);
 
 	if(gsCoverValue)
 		MemFree(gsCoverValue);
-	gsCoverValue = (INT16*)MemAlloc(sizeof(INT16)*WORLD_MAX);
+	ALLOC_WORLD_ARRAY(gsCoverValue, sizeof(INT16)*WORLD_MAX, (INT16*)MemAlloc(sizeof(INT16)*WORLD_MAX));
 	memset(gsCoverValue, 0x7F, sizeof(INT16)*WORLD_MAX);
 
 	// Init building structures and variables
 	if(gubBuildingInfo)
 		MemFree(gubBuildingInfo);
-	gubBuildingInfo = (UINT8*)MemAlloc(WORLD_MAX);
+	ALLOC_WORLD_ARRAY(gubBuildingInfo, WORLD_MAX, (UINT8*)MemAlloc(WORLD_MAX));
 	memset(gubBuildingInfo, 0, sizeof(UINT8)*WORLD_MAX);
 
 	// Init room numbers
 	//DBrot: More Rooms
 	if(gusWorldRoomInfo)
 		MemFree(gusWorldRoomInfo);
-	gusWorldRoomInfo = (UINT16*)MemAlloc(sizeof(UINT16)*WORLD_MAX);
+	ALLOC_WORLD_ARRAY(gusWorldRoomInfo, sizeof(UINT16)*WORLD_MAX, (UINT16*)MemAlloc(sizeof(UINT16)*WORLD_MAX));
 	memset(gusWorldRoomInfo, 0, sizeof(UINT16)*WORLD_MAX);
 
 	if(gubWorldMovementCosts)
 		MemFree(gubWorldMovementCosts);
-	gubWorldMovementCosts = (UINT8(*)[MAXDIR][2])MemAlloc(WORLD_MAX*MAXDIR*2);
+	ALLOC_WORLD_ARRAY(gubWorldMovementCosts, WORLD_MAX*MAXDIR*2, (UINT8(*)[MAXDIR][2])MemAlloc(WORLD_MAX*MAXDIR*2));
 	memset(gubWorldMovementCosts, 0, sizeof(UINT8)*WORLD_MAX*MAXDIR*2);
 
 	if(gpWorldLevelData != NULL)
 		MemFree(gpWorldLevelData);
 	// Initialize world data
-	gpWorldLevelData = (MAP_ELEMENT*)MemAlloc(sizeof(MAP_ELEMENT)*WORLD_MAX);
+	ALLOC_WORLD_ARRAY(gpWorldLevelData, sizeof(MAP_ELEMENT)*WORLD_MAX, (MAP_ELEMENT*)MemAlloc(sizeof(MAP_ELEMENT)*WORLD_MAX));
 	// Zero world
 	memset(gpWorldLevelData, 0, sizeof(MAP_ELEMENT)*WORLD_MAX);
+#undef ALLOC_WORLD_ARRAY
 
 	ShutDownPathAI();
 	InitPathAI();
@@ -4698,7 +4776,15 @@ void SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
 	if(gubFOVDebugInfoInfo)
 		MemFree(gubFOVDebugInfoInfo);
 	gubFOVDebugInfoInfo = (UINT8*)MemAlloc(WORLD_MAX);
-	memset(gubFOVDebugInfoInfo, 0, WORLD_MAX);
+	if (gubFOVDebugInfoInfo == NULL)
+	{
+		DBGC(0, "[WORLD] SetWorldSize out of memory for the FOV debug buffer");
+		gubFOVDebugInfoInfo = NULL;
+	}
+	else
+	{
+		memset(gubFOVDebugInfoInfo, 0, WORLD_MAX);
+	}
 #endif
 
 	// Neighbour stepping is COLUMN-based in every direction that changes the row.
@@ -4731,6 +4817,8 @@ void SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
 	gsUITargetShotGridNo = NOWHERE;
 	gsUIHandleShowMoveGridLocation = NOWHERE;	
 	gusCurMousePos = 0;
+
+	return(TRUE);
 }
 
 //dnl ch44 290909 Translation routine

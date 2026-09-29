@@ -6933,9 +6933,6 @@ void InitializeWorldSize(INT16 sSectorX, INT16 sSectorY , INT8 bSectorZ)
 {
 	CHAR8 datFilename[ 50 ];
 	CHAR8 mapFilename[ 50 ];
-	UINT32					uiFileSize;
-	INT8					*pBuffer;
-	INT8					*pBufferHead;
 	UINT32					uiBytesRead;
 	UINT8					ubMinorMapVersion;
 	FLOAT					dMajorMapVersion;
@@ -6961,13 +6958,26 @@ void InitializeWorldSize(INT16 sSectorX, INT16 sSectorY , INT8 bSectorZ)
 	}
 	else
 	{
-		//Get the file size and alloc one huge buffer for it.
-		//We will use this buffer to transfer all of the data from.
-		uiFileSize = FileGetSize( hfile );
-		pBuffer = (INT8*)MemAlloc( uiFileSize );
-		pBufferHead = pBuffer;
-		FileRead( hfile, pBuffer, uiFileSize, &uiBytesRead );
+		// Only the leading version + dimensions are needed: 4 (FLOAT major) + 1
+		// (minor) + 4 + 4 (rows, cols) = 13 bytes. The previous code slurped the
+		// ENTIRE map file into a heap buffer and never freed it, so every call
+		// leaked a whole map's worth of bytes. Read the header into a stack buffer
+		// instead - no allocation, no leak, and far less I/O.
+		UINT8 abHeader[16];
+		memset( abHeader, 0, sizeof( abHeader ) );
+
+		FileSeek( hfile, 0, FILE_SEEK_FROM_START );
+		FileRead( hfile, abHeader, sizeof( abHeader ), &uiBytesRead );
 		FileClose( hfile );
+
+		if (uiBytesRead < 13)
+		{
+			DBGC(0, "[WORLD] map header is only %u bytes; treating it as the stock 160x160 world", (UINT32)uiBytesRead);
+			SetWorldSize(OLD_WORLD_ROWS, OLD_WORLD_COLS);
+			return;
+		}
+
+		INT8 *pBuffer = (INT8 *)abHeader;
 
 		// Read JA2 Version ID
 		LOADDATA( &dMajorMapVersion, pBuffer, sizeof( FLOAT ) );
@@ -6981,7 +6991,16 @@ void InitializeWorldSize(INT16 sSectorX, INT16 sSectorY , INT8 bSectorZ)
 			INT32 iRowSize = 0, iColSize = 0;
 			LOADDATA( &iRowSize, pBuffer, sizeof( INT32 ) );
 			LOADDATA( &iColSize, pBuffer, sizeof( INT32 ) );
-			SetWorldSize(iRowSize, iColSize);
+
+			// iRowSize/iColSize come from the file. If they describe a world this
+			// engine cannot represent, fall back to the stock 160x160 rather than
+			// leaving every world array NULL.
+			if (!SetWorldSize(iRowSize, iColSize))
+			{
+				DBGC(0, "[WORLD] map header asked for %dx%d; falling back to %dx%d",
+				     iColSize, iRowSize, OLD_WORLD_COLS, OLD_WORLD_ROWS);
+				SetWorldSize(OLD_WORLD_ROWS, OLD_WORLD_COLS);
+			}
 		}
 	}
 }

@@ -371,6 +371,10 @@ BOOLEAN OpenableAtGridNo( INT32 iMapIndex );
 void RecompileLocalMovementCostsInAreaWithFlags( void );
 void AddTileToRecompileArea( INT32 sGridNo );
 
-void SetWorldSize(INT32 nWorldRows, INT32 nWorldCols);
+// Resizes and (re)allocates every world array. Returns FALSE and allocates
+// nothing if the requested size is degenerate, exceeds the hard cap, or if an
+// allocation fails - the map dimensions come from the map file header, so they
+// are untrusted input. Do not ignore the result when loading a map.
+BOOLEAN SetWorldSize(INT32 nWorldRows, INT32 nWorldCols);
 
 #endif
