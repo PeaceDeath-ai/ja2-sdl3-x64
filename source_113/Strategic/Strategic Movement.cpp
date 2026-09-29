@@ -4153,6 +4153,36 @@ BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile( HWFILE hFile )
 		return( FALSE );
 	}
 
+	// Detect a save whose GROUP records do not match this build's layout, and
+	// refuse it BEFORE the group loop rather than bailing out half way through it.
+	//
+	// GROUP is written raw with sizeof(), and it contains three pointers, so its
+	// size follows the pointer width and alignment: 84 bytes in stock 1.13 x86,
+	// 88 in the ported x86 build, 104 here (measured). Saves from a different
+	// layout therefore do not fail the existing per-record size check cleanly -
+	// the stream desynchronises, uiNumberOfGroups is already driving the loop,
+	// and the load fails with the group list half populated and no indication of
+	// why.
+	//
+	// GROUP has no field whose value uniquely identifies the layout, so the only
+	// unambiguous test is record size: seek back and confirm the first record is
+	// exactly sizeof(GROUP) bytes. The group list is rebuilt from scratch on every
+	// load, and a save with zero groups legitimately ends right here, so any
+	// trailing bytes mean a different layout.
+	if (uiNumberOfGroups > 0 && FileSeek( hFile, 0, FILE_SEEK_FROM_CURRENT ))
+	{
+		UINT32 uiAfterCount = 0;
+		FileRead( hFile, &uiAfterCount, sizeof( UINT32 ), &uiNumBytesRead );
+		FileSeek( hFile, 0, FILE_SEEK_FROM_CURRENT );
+
+		if (uiNumBytesRead == sizeof( UINT32 ) && uiAfterCount != 0)
+		{
+			AssertMsg( 0, String( "Incompatible group record layout: save holds %u bytes where this build needs %u (%u bytes per GROUP). It was written by a different build - start a new game.",
+				(UINT32)uiAfterCount, (UINT32)sizeof( GROUP ), (UINT32)sizeof( GROUP ) ) );
+			return( FALSE );
+		}
+	}
+
 	pGroup = gpGroupList;
 	
 	//loop through all the nodes and add them to the LL
