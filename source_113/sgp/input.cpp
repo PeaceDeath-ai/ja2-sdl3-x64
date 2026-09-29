@@ -1216,42 +1216,13 @@ void PollMouseAndQueueEvents(void)
 	}
 
 	// Button events are queued exclusively by the WH_MOUSE hook (MouseHandler).
-	// The old GetAsyncKeyState(VK_LBUTTON/VK_RBUTTON/VK_MBUTTON) polling below is
-	// deliberately disabled: it queued SECOND duplicate DOWN/UP events on top of
-	// the hook's, producing double clicks. gfLeftButtonState/gfRightButtonState/
-	// gfMiddleButtonState stay owned by MouseHandler.
+	// Legacy GetAsyncKeyState(VK_LBUTTON/VK_RBUTTON/VK_MBUTTON) polling was
+	// removed: it queued second duplicate DOWN/UP events on top of the hook,
+	// producing double clicks. gfLeftButtonState/gfRightButtonState/gfMiddleButtonState
+	// are strictly owned by MouseHandler.
 	uiParam = gusMouseYPos;
 	uiParam = uiParam << 16;
 	uiParam = uiParam | gusMouseXPos;
-
-#if 0 // Disabled: duplicate button queueing (hook MouseHandler is authoritative)
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000)
-	{
-		if (!gfLeftButtonState) { gfLeftButtonState = TRUE; gfSGPInputReceived = TRUE; QueueEvent(LEFT_BUTTON_DOWN, 0, uiParam); DBGC(2, "[IN] click LBDOWN queued game=(%d,%d)", (int)gusMouseXPos, (int)gusMouseYPos); }
-	}
-	else if (gfLeftButtonState)
-	{
-		gfLeftButtonState = FALSE; gfSGPInputReceived = TRUE; QueueEvent(LEFT_BUTTON_UP, 0, uiParam); DBGC(2, "[IN] click LBUP queued game=(%d,%d)", (int)gusMouseXPos, (int)gusMouseYPos);
-	}
-
-	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
-	{
-		if (!gfRightButtonState) { gfRightButtonState = TRUE; gfSGPInputReceived = TRUE; QueueEvent(RIGHT_BUTTON_DOWN, 0, uiParam); }
-	}
-	else if (gfRightButtonState)
-	{
-		gfRightButtonState = FALSE; gfSGPInputReceived = TRUE; QueueEvent(RIGHT_BUTTON_UP, 0, uiParam);
-	}
-
-	if (GetAsyncKeyState(VK_MBUTTON) & 0x8000)
-	{
-		if (!gfMiddleButtonState) { gfMiddleButtonState = TRUE; gfSGPInputReceived = TRUE; QueueEvent(MIDDLE_BUTTON_DOWN, 0, uiParam); }
-	}
-	else if (gfMiddleButtonState)
-	{
-		gfMiddleButtonState = FALSE; gfSGPInputReceived = TRUE; QueueEvent(MIDDLE_BUTTON_UP, 0, uiParam);
-	}
-#endif
 
 	// Mouse wheel: the WH_MOUSE hook is dead over the bridge window, so wheel input now
 	// arrives as WM_MOUSEWHEEL handled by SDL3BridgeSubclassProc. Mirror the old hook
