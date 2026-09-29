@@ -1000,6 +1000,9 @@ INT32 DoMessageBox( UINT8 ubStyle, const CHAR16* zString, UINT32 uiExitScreen, U
 	GetRestrictedClipCursor( &gOldCursorLimitRectangle );
 	FreeMouseCursor( FALSE );
 
+	gMsgBox.usCursor = usCursor;
+	SetCurrentCursorFromDatabase( usCursor );
+
 	gfNewMessageBox = TRUE;
 
 	gfInMsgBox			= TRUE;
@@ -1449,6 +1452,10 @@ UINT32	MessageBoxScreenHandle( )
 
 			gfStartedFromGameScreen = FALSE;
 			gfStartedFromMapScreen = FALSE;
+
+			// Ensure the dialog's arrow cursor is active rather than a hidden
+			// or cleared tactical cursor.
+			SetCurrentCursorFromDatabase( gMsgBox.usCursor );
 /*
 			// Save what we have under here...
 			pDestBuf = LockVideoSurface( gMsgBox.uiSaveBuffer, &uiDestPitchBYTES);

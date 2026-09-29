@@ -95,6 +95,7 @@ typedef struct
 	MOUSE_REGION			BackRegion;
 	UINT16						usWidth;
 	UINT16						usHeight;
+	UINT16						usCursor;
 	INT32							iButtonImages;
 	union
 	{
