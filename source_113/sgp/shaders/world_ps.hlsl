@@ -78,6 +78,14 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     // Stored value is palIdx + 1, so undo the bias.
     uint palIdx = stored - 1u;
 
+    // Index 254 is VOBF_SHADOW: semi-transparent shadow darkening the background.
+    // In JA2 software blitters this applied a 50-60% shade lookup to the destination pixel.
+    // Under hardware alpha blending (SRC_ALPHA=0.5, INV_SRC_ALPHA=0.5), black at 50% alpha
+    // darkens the underlying background by exactly half.
+    if (palIdx == 254u) {
+        return float4(0.0f, 0.0f, 0.0f, 0.5f);
+    }
+
     // Shade row for this sprite: its palette slot times the rows-per-palette, plus the
     // shade level the CPU blit would have used. shade_levels is a constant (16) but it
     // is fed from the CPU struct so the two sides can never drift apart silently.
