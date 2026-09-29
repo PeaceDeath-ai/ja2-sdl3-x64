@@ -414,7 +414,7 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 
 
 	FastDebugMsg("Initializing Video Manager");
-	// Initialize DirectDraw (DirectX 2)
+	// Initialize the video manager (SDL3 window + present path)
 	DBGC(0, "[SGP] InitializeVideoManager (windowed=%d) ...", 1==iScreenMode);
 	if (InitializeVideoManager(hInstance, (UINT16) sCommandShow, (void *) WindowProcedure) == FALSE)
 	{

@@ -339,7 +339,7 @@ BOOLEAN	ConvertTGAToSystemBPPFormat( HIMAGE hImage )
 
 	// Basic algorithm for coonverting to different rgb distributions
 
-	// Get current Pixel Format from DirectDraw
+	// Get the current pixel format from the video manager's RGB distribution
 	CHECKF( GetPrimaryRGBDistributionMasks( &uiRBitMask, &uiGBitMask, &uiBBitMask ) );
 
 	// Only convert if different

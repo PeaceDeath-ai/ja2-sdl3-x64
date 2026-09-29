@@ -1475,8 +1475,8 @@ UINT32 uiCount;
 //*******************************************************************************
 // SoundInitHardware
 //
-//		Initializes the sound hardware through Windows/DirectX. THe highest possible
-//	mixing rate and capabilities set are searched out and used.
+//		Initializes the sound hardware through the SDL3 audio device, letting it pick the
+//	best available output format and mixing rate.
 //
 //	Returns:	TRUE if the hardware was initialized, FALSE otherwise.
 //

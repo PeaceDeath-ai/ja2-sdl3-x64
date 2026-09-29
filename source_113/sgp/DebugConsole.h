@@ -14,8 +14,8 @@
 //
 // IMPORTANT: the FILE (debug_console.log next to the exe = gamedir) is the
 // primary sink and works whether or not AllocConsole manages to open a window.
-// This is deliberate: after we pull DirectDraw out and hand rendering to SDL3,
-// the console window must not be a dependency for diagnosing a missing picture.
+// This is deliberate: rendering now goes through SDL3, so the console window must not be
+// a dependency for diagnosing a missing picture.
 // The window is only a live mirror; the file is the truth.
 //
 // Level semantics (see PLAN.md, section "Маркеры"):

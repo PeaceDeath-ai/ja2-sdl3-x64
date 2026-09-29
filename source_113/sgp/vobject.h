@@ -240,8 +240,9 @@ extern BOOLEAN gfVideoObjectsInit;
 //
 // ****************************************************************************
 
-// These blitting functions more-or less encapsolate all of the functionality of DirectDraw
-// Blitting, giving an API layer for portability. 
+// These blitting functions are the API layer the rest of the game blits through. They were
+// written as a portability shim over DirectDraw; the backend they wrapped is gone, but the
+// abstraction is still the right one, so it stays.
 
 BOOLEAN BltVideoObjectToBuffer( UINT16 *pBuffer, UINT32 uiDestPitchBYTES, HVOBJECT hSrcVObject, UINT16 usIndex, INT32 iDestX, INT32 iDestY, INT32 fBltFlags, blt_fx *pBltFx );
 

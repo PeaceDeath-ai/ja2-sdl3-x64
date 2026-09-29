@@ -201,10 +201,11 @@ void SnapshotSmall( void );
 void VideoMovieCapture( BOOLEAN fEnable );
 void RefreshMovieCache( );
 
-// SDL3-migration bridge (step 3): DirectDraw is still the pixel source, but every presented
-// frame is ALSO pushed into an SDL3 streaming texture and presented through SDL3. This proves
-// the SDL3 path works end-to-end while DD remains intact, and keeps the picture alive even
-// if the DD present path is broken.
+// SDL3 bridge. History, for context only: this started as a step-3 migration layer that ran
+// DirectDraw and SDL3 side by side. DirectDraw is gone now, so SDL3 is the ONLY pipeline - the
+// game paints CPU-backed VideoSurfaces, SDL3BridgePresent() uploads the backbuffer and
+// GPURenderer submits it. There is no second backend to fall back to, and nothing here needs
+// keeping "alive" behind a broken DD present path.
 static SDL_Window     *g_pSDL3BridgeWindow   = NULL;
 static BYTE           *g_pSDL3StagingBuffer  = NULL;
 BOOLEAN                gfSDL3BridgeActive    = FALSE;
@@ -320,16 +321,6 @@ void SDL3BridgeGameToClient(POINT *pt)
 
 	pt->x = iOffX + ((INT32)pt->x * iViewW) / SCREEN_WIDTH;
 	pt->y = iOffY + ((INT32)pt->y * iViewH) / SCREEN_HEIGHT;
-}
-
-// Drop-in replacement for the old "GetCursorPos + ScreenToClient(ghWindow)" idiom that
-// every in-game hover/click check uses. Returns GAME coords already.
-void SDL3BridgeGetCursorPos(POINT *pt)
-{
-	GetCursorPos(pt);
-	if (ghWindow != NULL)
-		ScreenToClient(ghWindow, pt);
-	SDL3BridgeClientToGame(pt);
 }
 
 // The game draws its own software cursor into the backbuffer, so the OS pointer is kept
@@ -620,7 +611,7 @@ static BOOLEAN SDL3BridgeInit(void)
 	// real system pointer. No mouse grab: SDL's grab+hidden management warps the pointer
 	// away on every click.
 	SDL3BridgeCreateInvisibleCursor();
-	// ghWindow is still the DD window here, so warp to the center of the monitor-sized
+	// ghWindow is not adopted yet at this point, so warp to the center of the monitor-sized
 	// bridge window directly (the game content is centered in it anyway).
 	SDL_WarpMouseInWindow(g_pSDL3BridgeWindow, g_iSDL3BridgeMonitorW / 2, g_iSDL3BridgeMonitorH / 2);
 	DBGC(0, "[SDL] bridge cursor: invisible theme cursor (no grab), monitor=%dx%d window=%dx%d",
@@ -649,7 +640,7 @@ static BOOLEAN SDL3BridgeInit(void)
 	}
 	else
 	{
-		DBGC(0, "[SDL] bridge own ghWindow FAILED (no native HWND), keeping DD window as ghWindow");
+		DBGC(0, "[SDL] bridge own ghWindow FAILED (no native HWND), InitializeVideoManager will use its fallback window");
 	}
 
 	// Init SDL_GPU device and claim the SDL window — replaces SDL_Renderer entirely.
@@ -676,7 +667,7 @@ static BOOLEAN SDL3BridgeInit(void)
 		                       (int)g_pSDL3BridgeBackdropSrf->pitch);
 	}
 
-	// Game buffers are 16bpp; choose exact SDL pixel format from the DD masks that
+	// Game buffers are 16bpp; choose the exact SDL pixel format from the RGB masks that
 	// GetRGBDistribution() already filled in (RGB565=0xf800/0x07e0/0x001f).
 	fmt = SDL_GetPixelFormatForMasks(PIXEL_DEPTH, gusRedMask, gusGreenMask, gusBlueMask, 0);
 	if (fmt == SDL_PIXELFORMAT_UNKNOWN)
@@ -849,26 +840,29 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 
 	//
 	// SDL3 is the video backend now. Create the SDL window FIRST and make it the single,
-	// real window (owner of ghWindow). DirectDraw gets NO window of its own anymore - it is
-	// bound to this HWND below and used purely as a headless pixel backend. This removes the
-	// DD window from the desktop, which is what made the OS cursor and the mouse coordinates
-	// fight with the game window.
+	// real window (owner of ghWindow). The game has no second windowing backend left, so
+	// there is nothing to bind to this HWND: all rendering is CPU-side VideoSurface blitting
+	// that SDL3BridgePresent() hands to SDL3. Having exactly one window is also what made
+	// the OS cursor and the mouse coordinates stop fighting with the game window.
 	//
 	hWindow = NULL;
 	if (SDL3BridgeInit() && gfSDL3BridgeOwnsGhWindow)
 	{
 		hWindow = g_hSDL3BridgeNative;
-		DBGC(0, "[VID] SDL3 window is the sole window (no DD window): hwnd=%p", (void*)hWindow);
+		DBGC(0, "[VID] SDL3 window is the sole window: hwnd=%p", (void*)hWindow);
 	}
 	else
 	{
-		DBGC(0, "[VID] SDL3 window unavailable: falling back to a legacy DirectDraw window");
+		DBGC(0, "[VID] SDL3 window unavailable: falling back to a plain Win32 window");
 	}
 
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 	//
-	// Legacy fallback: only reached if the SDL3 window could not be created. The DirectX surface
-	// would overlay on top of this window. Otherwise it is not created at all.
+	// Last-resort fallback, only reached if the SDL3 window could not be created. It is a
+	// bare Win32 window owned by the game's own WindowProc - no SDL, no GPU renderer, and
+	// consequently no picture: the framebuffer still gets painted, but nothing presents it.
+	// It exists so that message handling, timers and shutdown paths stay coherent instead of
+	// running against a NULL HWND. Treat it as a diagnostic state, not a working mode.
 	//
 	// <<<<<<<<< Don't change this >>>>>>>>
 	//
@@ -920,10 +914,10 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	{
 		hWindow = CreateWindowEx(WS_EX_TOPMOST, (LPCSTR) ClassName, "Jagged Alliance 2", WS_POPUP | WS_VISIBLE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, NULL, NULL, hInstance, NULL);
 	}
-	} // if (hWindow == NULL) legacy DirectDraw window
+	} // if (hWindow == NULL) plain Win32 fallback window
 	if (hWindow == NULL)
 	{
-		DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Failed to create window frame for Direct Draw");
+		DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Failed to create window frame");
 		return FALSE;
 	}
 	DBGC(0, "[VID] window created hwnd=%p (mode=%s, %dx%d)", hWindow, 1==iScreenMode ? "windowed" : "fullscreen", SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -956,7 +950,7 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 	//
 	// Video surfaces are CPU-backed VideoSurface objects; the SDL3 bridge owns the window,
-	// display mode and present path. No DirectDraw object is created anymore.
+	// display mode and present path.
 	//
 	/////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1068,11 +1062,11 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 	DBGC(0, "[VID] InitializeVideoManager OK: primary=%p back=%p frame=%p depth=%u",
 		(void*)gpPrimarySurface, (void*)gpBackBuffer, (void*)gpFrameBuffer, PIXEL_DEPTH);
 
-	// SDL3 was started at the top of this function (it owns the only window); DirectDraw is
-	// bound to that same HWND as a headless pixel backend.
+	// SDL3 was started at the top of this function and owns the only window; presentation goes
+	// through SDL3BridgePresent() alone.
 	if (gfSDL3BridgeActive)
 	{
-		DBGC(0, "[VID] SDL3 bridge ACTIVE (sole present; DD Blt/Flip bypassed)");
+		DBGC(0, "[VID] SDL3 bridge ACTIVE (sole present path)");
 	}
 	return TRUE;
 }
@@ -1147,12 +1141,8 @@ void SuspendVideoManager(void)
 
 }
 
-void DoTester( )
-{
-	//	ShowCursor(TRUE);
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////
+//
 
 BOOLEAN RestoreVideoManager(void)
 {
@@ -2780,7 +2770,8 @@ BOOLEAN EraseMouseCursor( )
 	//
 
 	pTmpPointer = LockMouseBuffer(&uiPitch);
-	// when there is no mouse buffer the game can run into an infinite loop (some DirectX stuff)
+	// The mouse buffer does not exist until the first cursor draw, so the lock legitimately
+	// returns NULL here; the memset must stay guarded or we scribble over address zero.
 	if(pTmpPointer)
 	{
 		memset(pTmpPointer, 0, MAX_CURSOR_HEIGHT * uiPitch);

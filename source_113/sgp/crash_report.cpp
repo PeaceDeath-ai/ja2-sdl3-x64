@@ -243,8 +243,8 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 		if (rbp < (uintptr_t)tib->StackLimit || rbp + 16 > (uintptr_t)tib->StackBase || (rbp & 15)) break;
 		uintptr_t ret  = *(uintptr_t*)(rbp + 8);
 		uintptr_t next = *(uintptr_t*)rbp;
-		// Print every return address, not just our own module's: a fault inside
-		// ddraw/fmod/bink is exactly the case worth seeing, and the module table
+		// Print every return address, not just our own module's: a fault inside a
+		// third-party DLL is exactly the case worth seeing, and the module table
 		// above already tells the reader which addresses land in real code.
 		emit(wsprintfA(line, "  [%d] %016I64X\r\n", i, ret));
 		if (next <= rbp) break; // frames must climb the stack
@@ -260,8 +260,8 @@ void writeExceptionBacktrace(_EXCEPTION_POINTERS* ep) {
 		if (ebp < stkLo || ebp + 8 > stkHi || (ebp & 3)) break;
 		DWORD ret  = *(DWORD*)(ebp + 4);
 		DWORD next = *(DWORD*)ebp;
-		// Print every return address, not just our own module's: a fault inside
-		// ddraw/fmod/bink is exactly the case worth seeing, and the module table
+		// Print every return address, not just our own module's: a fault inside a
+		// third-party DLL is exactly the case worth seeing, and the module table
 		// above already tells the reader which addresses land in real code.
 		emit(wsprintfA(line, "  [%d] %08lX\r\n", i, ret));
 		if (next <= ebp) break; // frames must climb the stack

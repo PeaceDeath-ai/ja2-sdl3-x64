@@ -656,17 +656,6 @@ static BOOLEAN CheckForAndExitTacticalDebug( )
 	return( FALSE );
 }
 
-static void ExitDebugScreen( )
-{
-	if ( guiCurrentScreen == DEBUG_SCREEN )
-	{
-		gfExitDebugScreen = TRUE;
-	}
-
-	CheckForAndExitTacticalDebug( );
-}
-
-
 UINT32 DebugScreenHandle(void)
 {
 	if ( CheckForAndExitTacticalDebug() )
@@ -910,49 +899,6 @@ UINT32 DemoExitScreenInit(void)
 	return( TRUE );
 }
 
-
-static void DoneFadeOutForDemoExitScreen( void )
-{
-	gfProgramIsRunning = FALSE;
-}
-
-// unused
-//extern INT8 gbFadeSpeed;
-
-static void DisplayTopwareGermanyAddress()
-{
-	VOBJECT_DESC		vo_desc;
-	UINT32					uiTempID;
-	UINT8 *pDestBuf;
-	UINT32 uiDestPitchBYTES;
-	SGPRect ClipRect;
-
-	//bring up the Topware address screen
-	vo_desc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
-	sprintf( vo_desc.ImageFile, "German\\topware_germany.sti" );
-	if( !AddVideoObject( &vo_desc, &uiTempID ) )
-	{
-		AssertMsg( 0, "Failed to load German\\topware_germany.sti" );
-		return;
-	}
-
-	//Shade out a background piece to emphasize the German address.
-	ClipRect.iLeft = iScreenWidthOffset + 208;
-	ClipRect.iRight = iScreenWidthOffset + 431;
-	ClipRect.iTop = iScreenHeightOffset + 390;
-	ClipRect.iBottom = iScreenHeightOffset + 475;
-	pDestBuf = LockVideoSurface( FRAME_BUFFER, &uiDestPitchBYTES );
-	Blt16BPPBufferShadowRect( (UINT16*)pDestBuf, uiDestPitchBYTES, &ClipRect );
-	UnLockVideoSurface( FRAME_BUFFER );
-
-	//Draw the anti-aliased address now.
-	BltVideoObjectFromIndex( FRAME_BUFFER, uiTempID, 0, iScreenWidthOffset + 218, iScreenHeightOffset + 400, VO_BLT_SRCTRANSPARENCY, NULL );
-	BltVideoObjectFromIndex( FRAME_BUFFER, uiTempID, 0, iScreenWidthOffset + 218, iScreenHeightOffset + 400, VO_BLT_SRCTRANSPARENCY, NULL );
-	InvalidateRegion( iScreenWidthOffset + 208, iScreenHeightOffset + 390, iScreenWidthOffset + 431, iScreenHeightOffset + 475 );
-	DeleteVideoObjectFromIndex( uiTempID );
-	ExecuteBaseDirtyRectQueue();
-	EndFrameBufferRender();
-}
 
 UINT32 DemoExitScreenHandle(void)
 {

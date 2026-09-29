@@ -1519,8 +1519,9 @@ BOOLEAN SetClipList( HVSURFACE hVSurface, SGPRect *RegionData, UINT16 usNumRegio
 	// Varifications
 	CHECKF( usNumRegions > 0 );
 
-	// CPU-backed VideoSurface blits are clipped by the caller-supplied rectangles;
-	// a DirectDraw clipper object is not needed (and does not exist anymore).
+	// CPU-backed VideoSurface blits are clipped by the caller-supplied rectangles, so there is
+	// no clipper object to install. Kept for API compatibility; RegionData/usNumRegions are
+	// deliberately not touched.
 
 	return( TRUE );
 }
@@ -1939,17 +1940,6 @@ HVSURFACE GetBackBufferVideoSurface( )
 {
 	return( ghBackBuffer );
 }
-
-HVSURFACE GetFrameBufferVideoSurface( )
-{
-	return( ghFrameBuffer );
-}
-
-HVSURFACE GetMouseBufferVideoSurface( )
-{
-	return( ghMouseBuffer );
-}
-
 
 // UTILITY FUNCTIONS FOR BLITTING
 
