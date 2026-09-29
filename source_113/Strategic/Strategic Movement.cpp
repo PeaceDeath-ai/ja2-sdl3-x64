@@ -4024,6 +4024,86 @@ void SetGroupPosition( UINT8 ubNextX, UINT8 ubNextY, UINT8 ubPrevX, UINT8 ubPrev
 	}
 }
 
+#include "GameVersion.h"
+
+// ---------------------------------------------------------------------------
+// On-disk format for strategic groups and waypoints (SAVE_GAME_VERSION >= 187).
+//
+// In-memory C++ structures contain 64-bit pointers and compiler-dependent
+// padding. Writing them raw via sizeof() produced save files whose layout and
+// size differed between x86 and x64 builds, and baked live heap addresses into
+// the save file.
+//
+// These packed structures contain ONLY the persistent scalar data. Sizes are
+// guaranteed and verified by static_assert: OnDiskGroup is 38 bytes,
+// OnDiskWaypoint is 2 bytes.
+// ---------------------------------------------------------------------------
+#pragma pack(push, 1)
+struct OnDiskGroup
+{
+	BOOLEAN fDebugGroup;
+	UINT8   usGroupTeam;
+	BOOLEAN fVehicle;
+	BOOLEAN fPersistant;
+	UINT8   ubGroupID;
+	UINT16  ubGroupSize;
+	UINT8   ubSectorX;
+	UINT8   ubSectorY;
+	UINT8   ubSectorZ;
+	UINT8   ubNextX;
+	UINT8   ubNextY;
+	UINT8   ubPrevX;
+	UINT8   ubPrevY;
+	UINT8   ubOriginalSector;
+	BOOLEAN fBetweenSectors;
+	UINT8   ubMoveType;
+	UINT8   ubNextWaypointID;
+	UINT8   ubFatigueLevel;
+	UINT8   ubRestAtFatigueLevel;
+	UINT8   ubRestToFatigueLevel;
+	UINT32  uiArrivalTime;
+	UINT32  uiTraverseTime;
+	BOOLEAN fRestAtNight;
+	BOOLEAN fWaypointsCancelled;
+	UINT8   ubTransportationMask;
+	UINT32  uiFlags;
+	UINT8   ubCreatedSectorID;
+	UINT8   ubSectorIDOfLastReassignment;
+};
+
+struct OnDiskWaypoint
+{
+	UINT8 x;
+	UINT8 y;
+};
+
+struct OnDiskEnemyGroup
+{
+	UINT16 ubNumTroops;
+	UINT16 ubNumElites;
+	UINT16 ubNumAdmins;
+	UINT8  ubLeaderProfileID;
+	UINT16 ubPendingReinforcements;
+	UINT16 ubAdminsInBattle;
+	UINT8  ubIntention;
+	UINT16 ubTroopsInBattle;
+	UINT16 ubElitesInBattle;
+	UINT16 ubNumTanks;
+	UINT16 ubTanksInBattle;
+	UINT16 ubNumJeeps;
+	UINT16 ubJeepsInBattle;
+	UINT8  ubNumAdmins_Turncoat;
+	UINT8  ubNumTroops_Turncoat;
+	UINT8  ubNumElites_Turncoat;
+	UINT16 ubNumRobots;
+	UINT16 ubRobotsInBattle;
+};
+#pragma pack(pop)
+
+static_assert(sizeof(OnDiskGroup) == 38, "OnDiskGroup must be exactly 38 bytes");
+static_assert(sizeof(OnDiskWaypoint) == 2, "OnDiskWaypoint must be exactly 2 bytes");
+static_assert(sizeof(OnDiskEnemyGroup) == 31, "OnDiskEnemyGroup must be exactly 31 bytes");
+
 BOOLEAN SaveStrategicMovementGroupsToSaveGameFile( HWFILE hFile )
 {
 	GROUP *pGroup=NULL;
@@ -4052,33 +4132,38 @@ BOOLEAN SaveStrategicMovementGroupsToSaveGameFile( HWFILE hFile )
 	//Loop through the linked lists and add each node
 	while( pGroup )
 	{
-		// GROUP is serialised raw with sizeof(). On x64 the three pointer members
-		// (pWaypoints, the pPlayerList/pEnemyGroup union and next) are 8 bytes each
-		// instead of 4, so the record is 104 bytes here versus 84 in the stock x86
-		// build - and writing them verbatim would bake live heap addresses into the
-		// save file, which is an ASLR information leak for any player who shares or
-		// uploads a save.
-		// The loader rebuilds both linked lists from scratch (LoadWayPointList and
-		// the player/enemy list rebuilds overwrite whatever came off disk), so these
-		// fields are dead weight in the record. Blank them for the duration of the
-		// write. sizeof(GROUP) is unchanged, so a save from this build still loads
-		// in this build.
-		WAYPOINT *const pSavedWaypoints = pGroup->pWaypoints;
-		PLAYERGROUP *const pSavedPlayerList = pGroup->pPlayerList;
-		GROUP *const pSavedNext = pGroup->next;
+		OnDiskGroup diskGroup{};
+		diskGroup.fDebugGroup = pGroup->fDebugGroup;
+		diskGroup.usGroupTeam = pGroup->usGroupTeam;
+		diskGroup.fVehicle = pGroup->fVehicle;
+		diskGroup.fPersistant = pGroup->fPersistant;
+		diskGroup.ubGroupID = pGroup->ubGroupID;
+		diskGroup.ubGroupSize = pGroup->ubGroupSize;
+		diskGroup.ubSectorX = pGroup->ubSectorX;
+		diskGroup.ubSectorY = pGroup->ubSectorY;
+		diskGroup.ubSectorZ = pGroup->ubSectorZ;
+		diskGroup.ubNextX = pGroup->ubNextX;
+		diskGroup.ubNextY = pGroup->ubNextY;
+		diskGroup.ubPrevX = pGroup->ubPrevX;
+		diskGroup.ubPrevY = pGroup->ubPrevY;
+		diskGroup.ubOriginalSector = pGroup->ubOriginalSector;
+		diskGroup.fBetweenSectors = pGroup->fBetweenSectors;
+		diskGroup.ubMoveType = pGroup->ubMoveType;
+		diskGroup.ubNextWaypointID = pGroup->ubNextWaypointID;
+		diskGroup.ubFatigueLevel = pGroup->ubFatigueLevel;
+		diskGroup.ubRestAtFatigueLevel = pGroup->ubRestAtFatigueLevel;
+		diskGroup.ubRestToFatigueLevel = pGroup->ubRestToFatigueLevel;
+		diskGroup.uiArrivalTime = pGroup->uiArrivalTime;
+		diskGroup.uiTraverseTime = pGroup->uiTraverseTime;
+		diskGroup.fRestAtNight = pGroup->fRestAtNight;
+		diskGroup.fWaypointsCancelled = pGroup->fWaypointsCancelled;
+		diskGroup.ubTransportationMask = pGroup->ubTransportationMask;
+		diskGroup.uiFlags = pGroup->uiFlags;
+		diskGroup.ubCreatedSectorID = pGroup->ubCreatedSectorID;
+		diskGroup.ubSectorIDOfLastReassignment = pGroup->ubSectorIDOfLastReassignment;
 
-		pGroup->pWaypoints   = NULL;
-		pGroup->pPlayerList  = NULL;
-		pGroup->next         = NULL;
-
-		// Save each node in the LL
-		FileWrite( hFile, pGroup, sizeof( GROUP ), &uiNumBytesWritten );
-
-		pGroup->pWaypoints   = pSavedWaypoints;
-		pGroup->pPlayerList  = pSavedPlayerList;
-		pGroup->next         = pSavedNext;
-
-		if( uiNumBytesWritten != sizeof( GROUP ) )
+		FileWrite( hFile, &diskGroup, sizeof( OnDiskGroup ), &uiNumBytesWritten );
+		if( uiNumBytesWritten != sizeof( OnDiskGroup ) )
 		{
 			//Error Writing group node to disk
 			return( FALSE );
@@ -4153,34 +4238,12 @@ BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile( HWFILE hFile )
 		return( FALSE );
 	}
 
-	// Detect a save whose GROUP records do not match this build's layout, and
-	// refuse it BEFORE the group loop rather than bailing out half way through it.
-	//
-	// GROUP is written raw with sizeof(), and it contains three pointers, so its
-	// size follows the pointer width and alignment: 84 bytes in stock 1.13 x86,
-	// 88 in the ported x86 build, 104 here (measured). Saves from a different
-	// layout therefore do not fail the existing per-record size check cleanly -
-	// the stream desynchronises, uiNumberOfGroups is already driving the loop,
-	// and the load fails with the group list half populated and no indication of
-	// why.
-	//
-	// GROUP has no field whose value uniquely identifies the layout, so the only
-	// unambiguous test is record size: seek back and confirm the first record is
-	// exactly sizeof(GROUP) bytes. The group list is rebuilt from scratch on every
-	// load, and a save with zero groups legitimately ends right here, so any
-	// trailing bytes mean a different layout.
-	if (uiNumberOfGroups > 0 && FileSeek( hFile, 0, FILE_SEEK_FROM_CURRENT ))
+	// Detect older incompatible saves before reading data
+	if ( guiCurrentSaveGameVersion < X64_PACKED_SAVE_FORMAT )
 	{
-		UINT32 uiAfterCount = 0;
-		FileRead( hFile, &uiAfterCount, sizeof( UINT32 ), &uiNumBytesRead );
-		FileSeek( hFile, 0, FILE_SEEK_FROM_CURRENT );
-
-		if (uiNumBytesRead == sizeof( UINT32 ) && uiAfterCount != 0)
-		{
-			AssertMsg( 0, String( "Incompatible group record layout: save holds %u bytes where this build needs %u (%u bytes per GROUP). It was written by a different build - start a new game.",
-				(UINT32)uiAfterCount, (UINT32)sizeof( GROUP ), (UINT32)sizeof( GROUP ) ) );
-			return( FALSE );
-		}
+		AssertMsg( 0, String( "Save version %u is outdated (requires %u). Please start a new game.",
+			guiCurrentSaveGameVersion, X64_PACKED_SAVE_FORMAT ) );
+		return( FALSE );
 	}
 
 	pGroup = gpGroupList;
@@ -4194,13 +4257,43 @@ BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile( HWFILE hFile )
 			return( FALSE );
 		memset( pTemp, 0, sizeof( GROUP ) );
 
-		//Read in the node
-		FileRead( hFile, pTemp, sizeof( GROUP ), &uiNumBytesRead );
-		if( uiNumBytesRead != sizeof( GROUP ) )
+		//Read in the node via fixed on-disk packed structure
+		OnDiskGroup diskGroup{};
+		FileRead( hFile, &diskGroup, sizeof( OnDiskGroup ), &uiNumBytesRead );
+		if( uiNumBytesRead != sizeof( OnDiskGroup ) )
 		{
-			//Error Writing size of L.L. to disk
+			//Error reading group node from disk
 			return( FALSE );
 		}
+
+		pTemp->fDebugGroup = diskGroup.fDebugGroup;
+		pTemp->usGroupTeam = diskGroup.usGroupTeam;
+		pTemp->fVehicle = diskGroup.fVehicle;
+		pTemp->fPersistant = diskGroup.fPersistant;
+		pTemp->ubGroupID = diskGroup.ubGroupID;
+		pTemp->ubGroupSize = diskGroup.ubGroupSize;
+		pTemp->ubSectorX = diskGroup.ubSectorX;
+		pTemp->ubSectorY = diskGroup.ubSectorY;
+		pTemp->ubSectorZ = diskGroup.ubSectorZ;
+		pTemp->ubNextX = diskGroup.ubNextX;
+		pTemp->ubNextY = diskGroup.ubNextY;
+		pTemp->ubPrevX = diskGroup.ubPrevX;
+		pTemp->ubPrevY = diskGroup.ubPrevY;
+		pTemp->ubOriginalSector = diskGroup.ubOriginalSector;
+		pTemp->fBetweenSectors = diskGroup.fBetweenSectors;
+		pTemp->ubMoveType = diskGroup.ubMoveType;
+		pTemp->ubNextWaypointID = diskGroup.ubNextWaypointID;
+		pTemp->ubFatigueLevel = diskGroup.ubFatigueLevel;
+		pTemp->ubRestAtFatigueLevel = diskGroup.ubRestAtFatigueLevel;
+		pTemp->ubRestToFatigueLevel = diskGroup.ubRestToFatigueLevel;
+		pTemp->uiArrivalTime = diskGroup.uiArrivalTime;
+		pTemp->uiTraverseTime = diskGroup.uiTraverseTime;
+		pTemp->fRestAtNight = diskGroup.fRestAtNight;
+		pTemp->fWaypointsCancelled = diskGroup.fWaypointsCancelled;
+		pTemp->ubTransportationMask = diskGroup.ubTransportationMask;
+		pTemp->uiFlags = diskGroup.uiFlags;
+		pTemp->ubCreatedSectorID = diskGroup.ubCreatedSectorID;
+		pTemp->ubSectorIDOfLastReassignment = diskGroup.ubSectorIDOfLastReassignment;
 
 		// Flugente: Up to now, GROUPs were either player-controlled (fPlayer = TRUE) or enemy-controlled (fPlayer = FALSE).
 		// As a result, no other team could have any travelling groups (militia, civilians, creatures...)
@@ -4424,14 +4517,35 @@ BOOLEAN LoadPlayerGroupList( HWFILE hFile, GROUP **pGroup )
 }
 
 
-//Saves the enemy group struct to the saved game struct
+//Saves the enemy group struct to the saved game struct via packed on-disk struct
 BOOLEAN SaveEnemyGroupStruct( HWFILE hFile, GROUP *pGroup )
 {
 	UINT32 uiNumBytesWritten=0;
+	ENEMYGROUP *pEg = pGroup->pEnemyGroup;
+
+	OnDiskEnemyGroup diskEg{};
+	diskEg.ubNumTroops = pEg->ubNumTroops;
+	diskEg.ubNumElites = pEg->ubNumElites;
+	diskEg.ubNumAdmins = pEg->ubNumAdmins;
+	diskEg.ubLeaderProfileID = pEg->ubLeaderProfileID;
+	diskEg.ubPendingReinforcements = pEg->ubPendingReinforcements;
+	diskEg.ubAdminsInBattle = pEg->ubAdminsInBattle;
+	diskEg.ubIntention = pEg->ubIntention;
+	diskEg.ubTroopsInBattle = pEg->ubTroopsInBattle;
+	diskEg.ubElitesInBattle = pEg->ubElitesInBattle;
+	diskEg.ubNumTanks = pEg->ubNumTanks;
+	diskEg.ubTanksInBattle = pEg->ubTanksInBattle;
+	diskEg.ubNumJeeps = pEg->ubNumJeeps;
+	diskEg.ubJeepsInBattle = pEg->ubJeepsInBattle;
+	diskEg.ubNumAdmins_Turncoat = pEg->ubNumAdmins_Turncoat;
+	diskEg.ubNumTroops_Turncoat = pEg->ubNumTroops_Turncoat;
+	diskEg.ubNumElites_Turncoat = pEg->ubNumElites_Turncoat;
+	diskEg.ubNumRobots = pEg->ubNumRobots;
+	diskEg.ubRobotsInBattle = pEg->ubRobotsInBattle;
 
 	//Save the enemy struct info to the saved game file
-	FileWrite( hFile, pGroup->pEnemyGroup, sizeof( ENEMYGROUP ), &uiNumBytesWritten );
-	if( uiNumBytesWritten != sizeof( ENEMYGROUP ) )
+	FileWrite( hFile, &diskEg, sizeof( OnDiskEnemyGroup ), &uiNumBytesWritten );
+	if( uiNumBytesWritten != sizeof( OnDiskEnemyGroup ) )
 	{
 		//Error Writing size of L.L. to disk
 		return( FALSE );
@@ -4441,7 +4555,7 @@ BOOLEAN SaveEnemyGroupStruct( HWFILE hFile, GROUP *pGroup )
 }
 
 
-//Loads the enemy group struct from the saved game file
+//Loads the enemy group struct from the saved game file via packed on-disk struct
 BOOLEAN LoadEnemyGroupStructFromSavedGame( HWFILE hFile, GROUP *pGroup )
 {
 	UINT32	uiNumBytesRead = 0;
@@ -4453,13 +4567,33 @@ BOOLEAN LoadEnemyGroupStructFromSavedGame( HWFILE hFile, GROUP *pGroup )
 		return( FALSE );
 	memset( pEnemyGroup, 0, sizeof( ENEMYGROUP ) );
 
-	//Load the enemy struct
-	FileRead( hFile, pEnemyGroup, sizeof( ENEMYGROUP ), &uiNumBytesRead );
-	if( uiNumBytesRead != sizeof( ENEMYGROUP ) )
+	//Load the enemy struct via fixed on-disk packed structure
+	OnDiskEnemyGroup diskEg{};
+	FileRead( hFile, &diskEg, sizeof( OnDiskEnemyGroup ), &uiNumBytesRead );
+	if( uiNumBytesRead != sizeof( OnDiskEnemyGroup ) )
 	{
-		//Error Writing size of L.L. to disk
+		MemFree( pEnemyGroup );
 		return( FALSE );
 	}
+
+	pEnemyGroup->ubNumTroops = diskEg.ubNumTroops;
+	pEnemyGroup->ubNumElites = diskEg.ubNumElites;
+	pEnemyGroup->ubNumAdmins = diskEg.ubNumAdmins;
+	pEnemyGroup->ubLeaderProfileID = diskEg.ubLeaderProfileID;
+	pEnemyGroup->ubPendingReinforcements = diskEg.ubPendingReinforcements;
+	pEnemyGroup->ubAdminsInBattle = diskEg.ubAdminsInBattle;
+	pEnemyGroup->ubIntention = diskEg.ubIntention;
+	pEnemyGroup->ubTroopsInBattle = diskEg.ubTroopsInBattle;
+	pEnemyGroup->ubElitesInBattle = diskEg.ubElitesInBattle;
+	pEnemyGroup->ubNumTanks = diskEg.ubNumTanks;
+	pEnemyGroup->ubTanksInBattle = diskEg.ubTanksInBattle;
+	pEnemyGroup->ubNumJeeps = diskEg.ubNumJeeps;
+	pEnemyGroup->ubJeepsInBattle = diskEg.ubJeepsInBattle;
+	pEnemyGroup->ubNumAdmins_Turncoat = diskEg.ubNumAdmins_Turncoat;
+	pEnemyGroup->ubNumTroops_Turncoat = diskEg.ubNumTroops_Turncoat;
+	pEnemyGroup->ubNumElites_Turncoat = diskEg.ubNumElites_Turncoat;
+	pEnemyGroup->ubNumRobots = diskEg.ubNumRobots;
+	pEnemyGroup->ubRobotsInBattle = diskEg.ubRobotsInBattle;
 
 	//Assign the struct to the group list
 	pGroup->pEnemyGroup = pEnemyGroup;
@@ -4545,20 +4679,14 @@ BOOLEAN SaveWayPointList( HWFILE hFile, GROUP *pGroup )
 		pWayPoints = pGroup->pWaypoints;
 		for(cnt=0; cnt<uiNumberOfWayPoints; ++cnt)
 		{
-			// Same raw-serialisation hazard as GROUP: WAYPOINT carries a 'next'
-			// pointer that is 8 bytes on x64 (record is 16 bytes vs 8 in stock x86),
-			// and writing it verbatim leaks a live heap address into the save file.
-			// LoadWayPointList relinks the list itself, so the stored pointer is
-			// never followed. Blank it for the write; sizeof(WAYPOINT) is unchanged.
-			WAYPOINT *const pSavedNextWaypoint = pWayPoints->next;
-			pWayPoints->next = NULL;
+			OnDiskWaypoint diskWp{};
+			diskWp.x = pWayPoints->x;
+			diskWp.y = pWayPoints->y;
 
-			//Save the waypoint node
-			FileWrite( hFile, pWayPoints, sizeof( WAYPOINT ), &uiNumBytesWritten );
+			//Save the waypoint node via fixed on-disk packed structure
+			FileWrite( hFile, &diskWp, sizeof( OnDiskWaypoint ), &uiNumBytesWritten );
 
-			pWayPoints->next = pSavedNextWaypoint;
-
-			if( uiNumBytesWritten != sizeof( WAYPOINT ) )
+			if( uiNumBytesWritten != sizeof( OnDiskWaypoint ) )
 			{
 				//Error Writing L.L. to disk
 				return( FALSE );
@@ -4601,14 +4729,17 @@ BOOLEAN LoadWayPointList(HWFILE hFile, GROUP *pGroup )
 				return( FALSE );
 			memset( pTemp, 0, sizeof( WAYPOINT ) );
 
-			//Load the waypoint node
-			FileRead( hFile, pTemp, sizeof( WAYPOINT ), &uiNumBytesRead );
-			if( uiNumBytesRead != sizeof( WAYPOINT ) )
+			//Load the waypoint node via fixed on-disk packed structure
+			OnDiskWaypoint diskWp{};
+			FileRead( hFile, &diskWp, sizeof( OnDiskWaypoint ), &uiNumBytesRead );
+			if( uiNumBytesRead != sizeof( OnDiskWaypoint ) )
 			{
-				//Error Writing size of L.L. to disk
+				//Error reading waypoint from disk
 				return( FALSE );
 			}
 
+			pTemp->x = diskWp.x;
+			pTemp->y = diskWp.y;
 			pTemp->next = NULL;
 
 			//if its the first node

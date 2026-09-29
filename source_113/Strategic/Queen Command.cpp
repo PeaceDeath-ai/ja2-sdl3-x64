@@ -2618,6 +2618,32 @@ void AddMilitiaToBattle( GROUP *pGroup, UINT8 ubStrategicInsertionCode, UINT16 u
 }
 
 
+#include "SaveLoadGame.h"
+#include "GameVersion.h"
+
+// ---------------------------------------------------------------------------
+// On-disk format for underground sector info (SAVE_GAME_VERSION >= 187).
+// Replaces raw sizeof(UNDERGROUND_SECTORINFO) which serialized the 64-bit 'next'
+// heap pointer and varied between x86 (72/96 bytes) and x64 (104 bytes).
+// ---------------------------------------------------------------------------
+#pragma pack(push, 1)
+struct OnDiskUndergroundSectorInfo
+{
+	UINT32	uiFlags;
+	UINT8	ubSectorX, ubSectorY, ubSectorZ;
+	UINT16	ubNumElites, ubNumTroops, ubNumAdmins, ubNumCreatures;
+	UINT8	fVisited;
+	INT8	ubTravelRating;
+	UINT32	uiTimeCurrentSectorWasLastLoaded;
+	UINT16	ubNumBloodcats;
+	UINT8	ubCreatureHabitat;
+	UINT16	ubElitesInBattle, ubTroopsInBattle, ubAdminsInBattle, ubCreaturesInBattle;
+	UINT8	ubMusicMode, ubUnsed;
+	UINT32	uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer;
+};
+#pragma pack(pop)
+static_assert(sizeof(OnDiskUndergroundSectorInfo) == 38, "OnDiskUndergroundSectorInfo must be 38 bytes");
+
 BOOLEAN SaveUnderGroundSectorInfoToSaveGame( HWFILE hFile )
 {
 	UINT32	uiNumBytesWritten;
@@ -2644,8 +2670,30 @@ BOOLEAN SaveUnderGroundSectorInfoToSaveGame( HWFILE hFile )
 	//Go through each node and save it.
 	while( TempNode )
 	{
-		FileWrite( hFile, TempNode, sizeof( UNDERGROUND_SECTORINFO ), &uiNumBytesWritten );
-		if( uiNumBytesWritten != sizeof( UNDERGROUND_SECTORINFO ) )
+		OnDiskUndergroundSectorInfo diskUg{};
+		diskUg.uiFlags = TempNode->uiFlags;
+		diskUg.ubSectorX = TempNode->ubSectorX;
+		diskUg.ubSectorY = TempNode->ubSectorY;
+		diskUg.ubSectorZ = TempNode->ubSectorZ;
+		diskUg.ubNumElites = TempNode->ubNumElites;
+		diskUg.ubNumTroops = TempNode->ubNumTroops;
+		diskUg.ubNumAdmins = TempNode->ubNumAdmins;
+		diskUg.ubNumCreatures = TempNode->ubNumCreatures;
+		diskUg.fVisited = TempNode->fVisited;
+		diskUg.ubTravelRating = TempNode->ubTravelRating;
+		diskUg.uiTimeCurrentSectorWasLastLoaded = TempNode->uiTimeCurrentSectorWasLastLoaded;
+		diskUg.ubNumBloodcats = TempNode->ubNumBloodcats;
+		diskUg.ubCreatureHabitat = TempNode->ubCreatureHabitat;
+		diskUg.ubElitesInBattle = TempNode->ubElitesInBattle;
+		diskUg.ubTroopsInBattle = TempNode->ubTroopsInBattle;
+		diskUg.ubAdminsInBattle = TempNode->ubAdminsInBattle;
+		diskUg.ubCreaturesInBattle = TempNode->ubCreaturesInBattle;
+		diskUg.ubMusicMode = TempNode->ubMusicMode;
+		diskUg.ubUnsed = TempNode->ubUnsed;
+		diskUg.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer = TempNode->uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer;
+
+		FileWrite( hFile, &diskUg, sizeof( OnDiskUndergroundSectorInfo ), &uiNumBytesWritten );
+		if( uiNumBytesWritten != sizeof( OnDiskUndergroundSectorInfo ) )
 		{
 			return(FALSE);
 		}
@@ -2674,6 +2722,13 @@ BOOLEAN LoadUnderGroundSectorInfoFromSavedGame( HWFILE hFile )
 		return(FALSE);
 	}
 
+	if ( guiCurrentSaveGameVersion < X64_PACKED_SAVE_FORMAT )
+	{
+		AssertMsg( 0, String( "Save version %u is outdated (requires %u). Please start a new game.",
+			guiCurrentSaveGameVersion, X64_PACKED_SAVE_FORMAT ) );
+		return( FALSE );
+	}
+
 	for( cnt = 0; cnt< uiNumOfRecords; cnt ++)
 	{
 
@@ -2681,14 +2736,37 @@ BOOLEAN LoadUnderGroundSectorInfoFromSavedGame( HWFILE hFile )
 		TempNode = (UNDERGROUND_SECTORINFO *) MemAlloc( sizeof( UNDERGROUND_SECTORINFO ) );
 		if( TempNode == NULL )
 			return( FALSE );
+		memset( TempNode, 0, sizeof( UNDERGROUND_SECTORINFO ) );
 
-
-		//read in the new node
-		FileRead( hFile, TempNode, sizeof( UNDERGROUND_SECTORINFO ), &uiNumBytesRead );
-		if( uiNumBytesRead != sizeof( UNDERGROUND_SECTORINFO ) )
+		//read in the new node via fixed on-disk packed structure
+		OnDiskUndergroundSectorInfo diskUg{};
+		FileRead( hFile, &diskUg, sizeof( OnDiskUndergroundSectorInfo ), &uiNumBytesRead );
+		if( uiNumBytesRead != sizeof( OnDiskUndergroundSectorInfo ) )
 		{
+			MemFree( TempNode );
 			return(FALSE);
 		}
+
+		TempNode->uiFlags = diskUg.uiFlags;
+		TempNode->ubSectorX = diskUg.ubSectorX;
+		TempNode->ubSectorY = diskUg.ubSectorY;
+		TempNode->ubSectorZ = diskUg.ubSectorZ;
+		TempNode->ubNumElites = diskUg.ubNumElites;
+		TempNode->ubNumTroops = diskUg.ubNumTroops;
+		TempNode->ubNumAdmins = diskUg.ubNumAdmins;
+		TempNode->ubNumCreatures = diskUg.ubNumCreatures;
+		TempNode->fVisited = diskUg.fVisited;
+		TempNode->ubTravelRating = diskUg.ubTravelRating;
+		TempNode->uiTimeCurrentSectorWasLastLoaded = diskUg.uiTimeCurrentSectorWasLastLoaded;
+		TempNode->ubNumBloodcats = diskUg.ubNumBloodcats;
+		TempNode->ubCreatureHabitat = diskUg.ubCreatureHabitat;
+		TempNode->ubElitesInBattle = diskUg.ubElitesInBattle;
+		TempNode->ubTroopsInBattle = diskUg.ubTroopsInBattle;
+		TempNode->ubAdminsInBattle = diskUg.ubAdminsInBattle;
+		TempNode->ubCreaturesInBattle = diskUg.ubCreaturesInBattle;
+		TempNode->ubMusicMode = diskUg.ubMusicMode;
+		TempNode->ubUnsed = diskUg.ubUnsed;
+		TempNode->uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer = diskUg.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer;
 
 		//If its the first time in, assign the node to the list
 		if( cnt == 0 )
