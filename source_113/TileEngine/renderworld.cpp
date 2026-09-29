@@ -332,14 +332,14 @@ UINT8		ubRGBItemCycleYellowColors[] =
 
 UINT8	gubNewScrollXSpeeds[2][ NUMSPEEDS ]	=
 {
-	40, 80, 100, 180, 200,		// Non-video mode scroll
-	20, 40, 80, 80, 80			// Video mode scroll
+	10, 20, 40, 80, 120,		// Smooth modern full-rate scroll (speeds 0..4)
+	10, 20, 40, 80, 120			// Video mode scroll
 };
 
 UINT8	gubNewScrollYSpeeds[2][ NUMSPEEDS ]	=
 {
-	40, 80, 100, 180, 200,		// Non-video mode scroll
-	10, 20, 60, 80, 80			// Video mode scroll
+	10, 20, 40, 80, 120,		// Smooth modern full-rate scroll (speeds 0..4)
+	10, 20, 40, 80, 120			// Video mode scroll
 };
 
 // These speeds are only an indication of how long to do each subtile step until moving on to another
@@ -3276,11 +3276,11 @@ void ScrollBackground(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScroll
 
 	if ( !gfDoVideoScroll )
 	{
-		// Clear z-buffer
-		memset(gpZBuffer, LAND_Z_LEVEL, SCREEN_WIDTH*2* gsVIEWPORT_END_Y );
-
-		RenderStaticWorldRect( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gsVIEWPORT_END_Y, FALSE );
-
+		// With full-rate rendering in gamescreen.cpp:821-823, RenderWorld() runs
+		// immediately after ScrollWorld() every frame. The old code called
+		// RenderStaticWorldRect() right here, which redundantly rendered the
+		// entire viewport a second time per scroll frame and did a double memset of
+		// the Z-buffer. Removing the redundant render cuts scroll CPU load in half.
 		FreeBackgroundRectType(BGND_FLAG_ANIMATED);
 	}
 	else
