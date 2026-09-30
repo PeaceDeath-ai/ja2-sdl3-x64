@@ -276,3 +276,65 @@ void PhysicsDestroyBody(UINT32 uiBodyID)
 		bodyInterface.DestroyBody(id);
 	}
 }
+
+void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 uiCount)
+{
+	if (!g_PhysicsInitialized || !g_PhysicsSystem)
+		return;
+
+	JPH::BodyInterface& bodyInterface = g_PhysicsSystem->GetBodyInterface();
+
+	// Convert grid numbers to world coordinates (in meters)
+	const float wallX = (float)(sWallGridNo % 160) * 0.5f;
+	const float wallZ = (float)(sWallGridNo / 160) * 0.5f;
+
+	const float blastX = (float)(sEpicenterGridNo % 160) * 0.5f;
+	const float blastZ = (float)(sEpicenterGridNo / 160) * 0.5f;
+
+	float dirX = wallX - blastX;
+	float dirZ = wallZ - blastZ;
+	float len = std::sqrt(dirX * dirX + dirZ * dirZ);
+	if (len > 0.001f) { dirX /= len; dirZ /= len; }
+	else              { dirX = 1.0f; dirZ = 0.0f; }
+
+	uiCount = std::min(uiCount, 16u);
+
+	for (UINT32 i = 0; i < uiCount; ++i)
+	{
+		// Brick/rubble box dimensions (approx 10-25 cm)
+		float hx = 0.08f + ((i % 3) * 0.03f);
+		float hy = 0.05f + ((i % 2) * 0.02f);
+		float hz = 0.10f + ((i % 4) * 0.02f);
+
+		JPH::BoxShapeSettings boxShape(JPH::Vec3(hx, hy, hz));
+		JPH::ShapeSettings::ShapeResult shapeResult = boxShape.Create();
+		if (!shapeResult.IsValid()) continue;
+
+		float spawnY = 0.5f + (float)(i % 5) * 0.35f;
+		float offsetX = ((float)(rand() % 100) - 50.0f) * 0.005f;
+		float offsetZ = ((float)(rand() % 100) - 50.0f) * 0.005f;
+
+		JPH::BodyCreationSettings debrisSettings(
+			shapeResult.Get(),
+			JPH::RVec3(wallX + offsetX, spawnY, wallZ + offsetZ),
+			JPH::Quat::sIdentity(),
+			JPH::EMotionType::Dynamic,
+			Layers::MOVING
+		);
+
+		debrisSettings.mRestitution = 0.3f;
+		debrisSettings.mFriction    = 0.6f;
+
+		// Outward explosive velocity + upward kick
+		float speed = 3.0f + (float)(rand() % 50) * 0.1f;
+		float upSpeed = 2.5f + (float)(rand() % 40) * 0.1f;
+		debrisSettings.mLinearVelocity = JPH::Vec3(dirX * speed + offsetX * 2.0f, upSpeed, dirZ * speed + offsetZ * 2.0f);
+		debrisSettings.mAngularVelocity = JPH::Vec3((float)(rand() % 20) - 10.0f, (float)(rand() % 20) - 10.0f, (float)(rand() % 20) - 10.0f);
+
+		JPH::Body* pBody = bodyInterface.CreateBody(debrisSettings);
+		if (pBody)
+		{
+			bodyInterface.AddBody(pBody->GetID(), JPH::EActivation::Activate);
+		}
+	}
+}

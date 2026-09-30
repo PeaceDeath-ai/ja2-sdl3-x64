@@ -29,6 +29,10 @@ BOOLEAN PhysicsGetBodyTransform(UINT32 uiBodyID, FLOAT* pfX, FLOAT* pfY, FLOAT* 
 // Destroys a physical body by ID.
 void PhysicsDestroyBody(UINT32 uiBodyID);
 
+// Spawns physical flying debris/rubble from a destroyed structure at the given grid cell.
+// sEpicenterGridNo is the center of the explosion, giving the blast outward impulse.
+void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 uiCount);
+
 #ifdef __cplusplus
 }
 #endif

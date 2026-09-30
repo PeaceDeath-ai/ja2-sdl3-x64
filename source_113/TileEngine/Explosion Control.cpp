@@ -28,6 +28,7 @@
 #include "Map Information.h"
 #include "Soldier Functions.h"//dnl ch40 200909
 #include "Text.h" // added by SANDRO
+#include "PhysicsWorld.h"
 #include "Campaign.h" // yet another one added
 #include "CampaignStats.h"		// added by Flugente
 #include "Points.h"				// added by Flugente
@@ -784,6 +785,9 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 
 			if ( docontinue )
 			{
+				// Spawn dynamic physics debris flying away from explosion epicenter via Jolt Physics
+				PhysicsSpawnWallDebris(sBaseGridNo, sGridNo, 10);
+
 				// Remove the beast!
 				while ( (*ppNextCurrent) != NULL && (*ppNextCurrent)->usStructureID == pCurrent->usStructureID )
 				{
