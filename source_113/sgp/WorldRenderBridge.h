@@ -71,3 +71,15 @@ bool WorldRenderBridgeOwnsBlits();
 // Deliberately SDL-free like the push above: this header is included by TileEngine,
 // which has no SDL3 include paths.
 bool WorldRenderBridgeDepthIsActive();
+
+// SDL-free structure for passing dynamic point lights from TileEngine to the GPU pass
+struct WorldLight
+{
+    float fPosX;
+    float fPosY;
+    float fRadius;
+    float fIntensity;
+    float fColor[4]; // RGBA
+};
+
+void WorldRenderBridgeSetLights(const WorldLight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable);

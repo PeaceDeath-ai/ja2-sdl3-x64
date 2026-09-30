@@ -38,6 +38,20 @@
 Texture2D<float4> direct_tex : register(t0, space2);  // R8G8B8A8_UNORM direct page
 SamplerState      direct_smp : register(s0, space2);
 
+struct GPULightData {
+    float2 pos;
+    float  radius;
+    float  intensity;
+    float4 color;
+};
+
+cbuffer LightConstants : register(b0, space3) {
+    float4 ambient_light;
+    uint   num_lights;
+    float3 light_padding;
+    GPULightData lights[16];
+};
+
 struct PS_INPUT {
     float4 pos      : SV_Position;
     float2 uv       : TEXCOORD0;
@@ -46,5 +60,18 @@ struct PS_INPUT {
 };
 
 float4 ps_main(PS_INPUT input) : SV_Target {
-    return direct_tex.Sample(direct_smp, input.uv);
+    float4 baseColor = direct_tex.Sample(direct_smp, input.uv);
+    if (ambient_light.a > 0.5f && num_lights > 0u) {
+        float3 dynLight = float3(0.0f, 0.0f, 0.0f);
+        uint count = min(num_lights, 16u);
+        for (uint i = 0u; i < count; ++i) {
+            float dist = distance(input.pos.xy, lights[i].pos);
+            if (dist < lights[i].radius && lights[i].radius > 0.0f) {
+                float atten = 1.0f - smoothstep(0.0f, lights[i].radius, dist);
+                dynLight += lights[i].color.rgb * (atten * lights[i].intensity);
+            }
+        }
+        baseColor.rgb = saturate(baseColor.rgb * ambient_light.rgb + dynLight * baseColor.rgb);
+    }
+    return baseColor;
 }

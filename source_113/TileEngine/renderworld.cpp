@@ -24,6 +24,7 @@
 
 #include "Utilities.h"
 #include "WorldRenderBridge.h"
+#include "lighting.h"
 
 
 UINT32 guiShieldGraphic = 0;
@@ -3331,6 +3332,7 @@ UINT32 cnt = 0;
 	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
 	// frame decides against the same answer.
 	WorldRenderBridgeBeginFrame();
+	LightCollectGPULights();
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
 	gWorldOwnsBlits   = WorldRenderBridgeOwnsBlits();
 	WorldLayerLogAndReset();

@@ -207,4 +207,7 @@ extern SGPPaletteEntry	gpLightColors[3];
 #define LightSpriteGetTypeName(x)		(pLightNames[LightSprites[x].iTemplate])
 #define LightGetAmbient()						(ubAmbientLightLevel)
 
+// Collects active dynamic light sprites and syncs them to the GPU world pass
+void LightCollectGPULights(void);
+
 #endif

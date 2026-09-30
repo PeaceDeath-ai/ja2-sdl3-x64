@@ -141,6 +141,31 @@ static std::unordered_map<HVOBJECT, UINT16> s_PaletteSlotByHandle;
 // Tracks assigned palette grid rows per active 256-color shade table (mercs).
 static std::unordered_map<const UINT16*, UINT16> s_ShadeTableSlots;
 
+// ── Dynamic Point Lights (Phase 8) ──────────────────────────────────────────
+// Matches world_ps.hlsl / world_direct_ps.hlsl `cbuffer LightConstants`:
+struct LightConstants
+{
+    float fAmbient[4];       // RGB ambient tint, A = enable flag
+    uint32_t uiNumLights;    // active count up to 16
+    float fPadding[3];       // 16-byte alignment
+    GPULight lights[16];     // point light array (32 bytes each)
+};
+static_assert(sizeof(LightConstants) == 544, "LightConstants must match HLSL layout");
+static LightConstants g_lightConstants = { { 1.0f, 1.0f, 1.0f, 0.0f }, 0, { 0.0f, 0.0f, 0.0f }, {} };
+
+void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
+{
+    g_lightConstants.fAmbient[0] = ambientR;
+    g_lightConstants.fAmbient[1] = ambientG;
+    g_lightConstants.fAmbient[2] = ambientB;
+    g_lightConstants.fAmbient[3] = fEnable ? 1.0f : 0.0f;
+    g_lightConstants.uiNumLights = std::min(count, 16u);
+    if (pLights && count > 0)
+    {
+        memcpy(g_lightConstants.lights, pLights, g_lightConstants.uiNumLights * sizeof(GPULight));
+    }
+}
+
 // CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
 // here; the GPU copy happens once per frame. This is what keeps a sector load from
 // stalling on hundreds of GPU idle waits.
@@ -673,7 +698,7 @@ static bool BuildWorldPipeline()
     SDL_GPUShader* vs = MakeShader(g_dev, kWorldVS_DXIL, sizeof(kWorldVS_DXIL),
                                    SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
     SDL_GPUShader* ps = MakeShader(g_dev, kWorldPS_DXIL, sizeof(kWorldPS_DXIL),
-                                   SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1); // 2 texture+sampler pairs + 1 UBO
+                                   SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 2); // 2 texture+sampler pairs + 2 UBOs (PSConstants, LightConstants)
     if (!vs || !ps) {
         DBGC(0, "[GPU/World] shader creation failed: %s", SDL_GetError());
         if (vs) SDL_ReleaseGPUShader(g_dev, vs);
@@ -750,7 +775,7 @@ static bool BuildWorldPipeline()
         SDL_GPUShader* dvs = MakeShader(g_dev, kWorldVS_DXIL, sizeof(kWorldVS_DXIL),
                                         SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
         SDL_GPUShader* dps = MakeShader(g_dev, kWorldDirectPS_DXIL, sizeof(kWorldDirectPS_DXIL),
-                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0); // 1 pair, no UBO
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1); // 1 pair, 1 UBO (LightConstants)
         if (dvs && dps)
         {
             // Copy the indexed description for the state that must match - depth
@@ -1536,6 +1561,11 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             if (!bUseDirect)
             {
                 SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
+                SDL_PushGPUFragmentUniformData(cmd, 1, &g_lightConstants, sizeof(g_lightConstants));
+            }
+            else
+            {
+                SDL_PushGPUFragmentUniformData(cmd, 0, &g_lightConstants, sizeof(g_lightConstants));
             }
             SDL_DrawGPUPrimitives(rp, 4, batch.instanceCount, 0, batch.firstInstance);
         }
@@ -1605,4 +1635,9 @@ bool WorldRenderBridgeOwnsBlits()
 	if (!g_worldPipe)             return false;
 	if (g_worldDepthEnabled && !g_worldDepthTex) return false;
 	return true;
+}
+
+void WorldRenderBridgeSetLights(const WorldLight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
+{
+	GPURendererSetLights((const GPULight*)pLights, count, ambientR, ambientG, ambientB, fEnable);
 }

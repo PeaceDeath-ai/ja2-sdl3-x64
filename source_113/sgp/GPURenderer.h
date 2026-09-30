@@ -101,4 +101,15 @@ UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject);
 void   GPURendererWorldReleasePalette(HVOBJECT hVObject);
 UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable);
 
+struct GPULight
+{
+    float fPosX;
+    float fPosY;
+    float fRadius;
+    float fIntensity;
+    float fColor[4]; // RGBA
+};
+
+void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR = 1.0f, float ambientG = 1.0f, float ambientB = 1.0f, bool fEnable = true);
+
 void GPURendererWorldLogStats();

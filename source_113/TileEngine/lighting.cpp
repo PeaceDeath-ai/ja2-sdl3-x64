@@ -27,6 +27,7 @@
 	#include "Shade Table Util.h"
 	#include "Rotting Corpses.h"
 	#include "PATHAI.H"
+	#include "WorldRenderBridge.h"
 
 #define LVL1_L1_PER			(50)
 #define LVL1_L2_PER			(50)
@@ -3607,8 +3608,62 @@ UINT16 CreateTilePaletteTables(HVOBJECT pObj, UINT32 uiTileIndex, BOOLEAN fForce
 		// Set current shade table to neutral color
 		pObj->pShadeCurrent=pObj->pShades[4];
 		pObj->pGlow=pObj->pShades[0];
+	return(TRUE);
 
-		return(TRUE);
+}
+
+void LightCollectGPULights(void)
+{
+	WorldLight gpuLights[16];
+	uint32_t count = 0;
+
+	for (UINT32 uiCount = 0; uiCount < MAX_LIGHT_SPRITES && count < 16; ++uiCount)
+	{
+		if ((LightSprites[uiCount].uiFlags & (LIGHT_SPR_ACTIVE | LIGHT_SPR_ON)) == (LIGHT_SPR_ACTIVE | LIGHT_SPR_ON))
+		{
+			// Convert world grid coordinate of light sprite into screen space
+			INT16 sWorldCellX = LightSprites[uiCount].iX * CELL_X_SIZE;
+			INT16 sWorldCellY = LightSprites[uiCount].iY * CELL_Y_SIZE;
+
+			INT16 sDistX = sWorldCellX - gsRenderCenterX;
+			INT16 sDistY = sWorldCellY - gsRenderCenterY;
+
+			INT16 sScreenX, sScreenY;
+			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+
+			// Viewport center offset
+			sScreenX += ((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2) - gsRenderWorldOffsetX;
+			sScreenY += ((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2) - gsRenderWorldOffsetY;
+
+			float fRadius = 180.0f;
+			if (LightSprites[uiCount].uiFlags & MERC_LIGHT)
+			{
+				fRadius = 140.0f;
+			}
+
+			gpuLights[count].fPosX = (float)sScreenX;
+			gpuLights[count].fPosY = (float)sScreenY;
+			gpuLights[count].fRadius = fRadius;
+			gpuLights[count].fIntensity = 1.2f;
+
+			// Soft warm-yellow light for torches/flashlights
+			gpuLights[count].fColor[0] = 1.0f;
+			gpuLights[count].fColor[1] = 0.92f;
+			gpuLights[count].fColor[2] = 0.75f;
+			gpuLights[count].fColor[3] = 1.0f;
+
+			count++;
+		}
+	}
+
+	if (count > 0)
+	{
+		WorldRenderBridgeSetLights(gpuLights, count, 0.85f, 0.85f, 0.85f, true);
+	}
+	else
+	{
+		WorldRenderBridgeSetLights(nullptr, 0, 1.0f, 1.0f, 1.0f, false);
+	}
 }
 
 

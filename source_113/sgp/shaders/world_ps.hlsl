@@ -57,6 +57,20 @@ cbuffer PSConstants : register(b0, space3) {
     uint shade_levels; // offset 4  - rows per palette, kWorldShadeLevels (16)
 };
 
+struct GPULightData {
+    float2 pos;
+    float  radius;
+    float  intensity;
+    float4 color;
+};
+
+cbuffer LightConstants : register(b1, space3) {
+    float4 ambient_light; // RGB color, A = enable dynamic lights (1.0 = on)
+    uint   num_lights;    // active count up to 16
+    float3 light_padding;
+    GPULightData lights[16];
+};
+
 struct PS_INPUT {
     float4 pos      : SV_Position;
     float2 uv       : TEXCOORD0;
@@ -68,9 +82,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     // Recover the exact stored 16-bit value from the normalised sample.
     uint stored = (uint)round(atlas_tex.Sample(atlas_smp, input.uv).r * 65535.0);
 
-    // 0 is the transparent sentinel: kill the fragment outright. Using discard
-    // rather than alpha blending here because it is what lets the real JA2
-    // transparency holes work without inventing a colour that would blend wrong.
+    // 0 is the transparent sentinel: kill the fragment outright.
     if (stored == 0u) {
         discard;
     }
@@ -79,16 +91,12 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     uint palIdx = stored - 1u;
 
     // Index 254 is VOBF_SHADOW: semi-transparent shadow darkening the background.
-    // In JA2 software blitters this applied a 50-60% shade lookup to the destination pixel.
-    // Under hardware alpha blending (SRC_ALPHA=0.5, INV_SRC_ALPHA=0.5), black at 50% alpha
-    // darkens the underlying background by exactly half.
     if (palIdx == 254u) {
         return float4(0.0f, 0.0f, 0.0f, 0.5f);
     }
 
     // Shade row for this sprite: its palette slot times the rows-per-palette, plus the
-    // shade level the CPU blit would have used. shade_levels is a constant (16) but it
-    // is fed from the CPU struct so the two sides can never drift apart silently.
+    // shade level the CPU blit would have used.
     uint levels = max(1u, shade_levels);
     uint row = input.palette * levels + min(input.shade, levels - 1u);
 
@@ -97,7 +105,21 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         ((float)row + 0.5f) / max(1.0f, (float)shade_rows)
     );
 
-    // Nearest sampling hands back the B5G6R5 texel expanded exactly the way the
-    // framebuffer expands it, which is the whole point of storing 5-6-5 here.
-    return shade_tex.Sample(shade_smp, shadeUV);
+    float4 baseColor = shade_tex.Sample(shade_smp, shadeUV);
+
+    // Apply dynamic GPU point lights (flashlights, muzzle flashes, explosions)
+    if (ambient_light.a > 0.5f && num_lights > 0u) {
+        float3 dynLight = float3(0.0f, 0.0f, 0.0f);
+        uint count = min(num_lights, 16u);
+        for (uint i = 0u; i < count; ++i) {
+            float dist = distance(input.pos.xy, lights[i].pos);
+            if (dist < lights[i].radius && lights[i].radius > 0.0f) {
+                float atten = 1.0f - smoothstep(0.0f, lights[i].radius, dist);
+                dynLight += lights[i].color.rgb * (atten * lights[i].intensity);
+            }
+        }
+        baseColor.rgb = saturate(baseColor.rgb * ambient_light.rgb + dynLight * baseColor.rgb);
+    }
+
+    return baseColor;
 }
