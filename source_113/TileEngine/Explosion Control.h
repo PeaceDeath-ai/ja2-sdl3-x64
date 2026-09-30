@@ -184,4 +184,7 @@ BOOLEAN CheckExplosiveTypeAsDetonator(UINT16 ubType);
 void RoofDestruction( INT32 sGridNo, BOOLEAN fWithExplosion = TRUE );
 void HandleRoofDestruction( INT32 sGridNo, INT16 sDamage );
 
+// Collects active procedural explosions and shockwaves and syncs them to GPU pass
+void ExplosionCollectGPUEffects(void);
+
 #endif

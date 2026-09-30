@@ -86,3 +86,15 @@ void WorldRenderBridgeSetLights(const WorldLight* pLights, uint32_t count, float
 
 // Triggers an explosive camera screen shake (in screen pixels, e.g. 10..20px)
 void WorldRenderBridgeTriggerScreenShake(float fIntensity);
+
+struct WorldEffect
+{
+    float fPosX;
+    float fPosY;
+    float fSizeX;
+    float fSizeY;
+    float fColor[4];   // RGBA
+    float fParams[4];  // x=time, y=type (0=smoke, 1=fireball, 2=shockwave), z=intensity, w=seed
+};
+
+void WorldRenderBridgePushEffect(const WorldEffect& effect);

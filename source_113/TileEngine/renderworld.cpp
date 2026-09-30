@@ -25,6 +25,8 @@
 #include "Utilities.h"
 #include "WorldRenderBridge.h"
 #include "lighting.h"
+#include "SmokeEffects.h"
+#include "Explosion Control.h"
 
 
 UINT32 guiShieldGraphic = 0;
@@ -3332,6 +3334,8 @@ UINT32 cnt = 0;
 	// frame decides against the same answer.
 	WorldRenderBridgeBeginFrame();
 	LightCollectGPULights();
+	SmokeCollectGPUEffects();
+	ExplosionCollectGPUEffects();
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
 	gWorldOwnsBlits   = WorldRenderBridgeOwnsBlits();
 	WorldLayerLogAndReset();

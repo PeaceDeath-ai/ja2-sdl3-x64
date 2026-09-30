@@ -113,4 +113,16 @@ struct GPULight
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR = 1.0f, float ambientG = 1.0f, float ambientB = 1.0f, bool fEnable = true);
 void GPURendererTriggerScreenShake(float fIntensity = 12.0f);
 
+struct GPUEffectInstance
+{
+    float fPosX;
+    float fPosY;
+    float fSizeX;
+    float fSizeY;
+    float fColor[4];   // RGBA
+    float fParams[4];  // x=time, y=type (0=smoke, 1=fireball, 2=shockwave), z=intensity, w=unused
+};
+
+void GPURendererPushEffect(const GPUEffectInstance& effect);
+
 void GPURendererWorldLogStats();

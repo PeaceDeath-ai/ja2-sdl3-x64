@@ -24,6 +24,7 @@
 	// sevenfm
 	#include "environment.h"
 	#include "Render Fun.h"
+	#include "WorldRenderBridge.h"
 
 #include "SaveLoadGame.h"
 #include "Debug Control.h"
@@ -1224,4 +1225,55 @@ BOOLEAN FindVisibleSmokeEffect(INT8 bType)
 	}
 
 	return FALSE;
+}
+
+void SmokeCollectGPUEffects(void)
+{
+	static float s_fSmokeTime = 0.0f;
+	s_fSmokeTime += 0.016f;
+
+	for (UINT32 i = 0; i < NUM_SMOKE_EFFECT_SLOTS; ++i)
+	{
+		if (gSmokeEffectData[i].fAllocated && !TileIsOutOfBounds(gSmokeEffectData[i].sGridNo))
+		{
+			INT16 sWorldCellX = (gSmokeEffectData[i].sGridNo % WORLD_COLS) * CELL_X_SIZE;
+			INT16 sWorldCellY = (gSmokeEffectData[i].sGridNo / WORLD_COLS) * CELL_Y_SIZE;
+
+			INT16 sDistX = sWorldCellX - gsRenderCenterX;
+			INT16 sDistY = sWorldCellY - gsRenderCenterY;
+
+			INT16 sScreenX, sScreenY;
+			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+
+			sScreenX += ((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2) - gsRenderWorldOffsetX;
+			sScreenY += ((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2) - gsRenderWorldOffsetY;
+
+			float fRadius = (float)__max(60, (INT32)gSmokeEffectData[i].ubRadius * 40);
+
+			WorldEffect eff = {};
+			eff.fPosX = (float)sScreenX;
+			eff.fPosY = (float)sScreenY;
+			eff.fSizeX = fRadius;
+			eff.fSizeY = fRadius * 0.75f;
+
+			if (gSmokeEffectData[i].bType == TEARGAS_SMOKE_EFFECT)
+			{
+				eff.fColor[0] = 0.60f; eff.fColor[1] = 0.72f; eff.fColor[2] = 0.30f; eff.fColor[3] = 0.65f;
+			}
+			else if (gSmokeEffectData[i].bType == MUSTARDGAS_SMOKE_EFFECT)
+			{
+				eff.fColor[0] = 0.75f; eff.fColor[1] = 0.65f; eff.fColor[2] = 0.15f; eff.fColor[3] = 0.70f;
+			}
+			else
+			{
+				eff.fColor[0] = 0.65f; eff.fColor[1] = 0.65f; eff.fColor[2] = 0.68f; eff.fColor[3] = 0.60f;
+			}
+
+			eff.fParams[0] = s_fSmokeTime + (float)i * 1.7f;
+			eff.fParams[1] = 0.0f; // type 0 = volumetric FBM smoke
+			eff.fParams[2] = 1.0f; // density
+
+			WorldRenderBridgePushEffect(eff);
+		}
+	}
 }

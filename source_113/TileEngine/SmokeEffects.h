@@ -77,4 +77,7 @@ BOOLEAN CheckSmokeEffect(INT32 sGridNo, INT8 bLevel, INT8 bType);
 // find smoke effect on visible screen
 BOOLEAN FindVisibleSmokeEffect(INT8 bType);
 
+// Collects active volumetric smoke effects and syncs them to the GPU pass
+void SmokeCollectGPUEffects(void);
+
 #endif

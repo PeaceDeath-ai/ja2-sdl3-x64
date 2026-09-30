@@ -129,10 +129,27 @@ static std::vector<WorldInstance>  g_worldInstances;
 static std::vector<WorldDrawBatch> g_worldBatches;
 static SDL_GPUGraphicsPipeline*    g_worldPipeDirect    = nullptr;
 static bool                        g_worldDirectEnabled = false;  // JA2_GPU_WORLD_DIRECT, default off
-// When true, a sprite the GPU accepted is NOT blitted on the CPU, so the GPU
-// output becomes the only copy of it. This is the step from "probe composited
-// over the CPU frame" to an authoritative GPU world. Default off.
-static bool                      g_worldOwnsBlits      = false;
+static bool                        g_worldOwnsBlits      = false;
+
+// ── GPU Procedural Effects (Smoke, Fireball, Shockwave) ─────────────────────
+static std::vector<GPUEffectInstance> g_gpuEffects;
+static SDL_GPUGraphicsPipeline*       g_effectPipe     = nullptr;
+static SDL_GPUBuffer*                 g_effectInstBuf  = nullptr;
+static SDL_GPUTransferBuffer*         g_effectInstXfer = nullptr;
+static const Uint32                   kMaxEffects      = 512;
+
+void GPURendererPushEffect(const GPUEffectInstance& effect)
+{
+    if (g_gpuEffects.size() < kMaxEffects)
+    {
+        g_gpuEffects.push_back(effect);
+    }
+}
+
+void WorldRenderBridgePushEffect(const WorldEffect& effect)
+{
+    GPURendererPushEffect(*(const GPUEffectInstance*)&effect);
+}
 
 // Tracks assigned palette grid rows per VObject handle. Cleaned by
 // GPURendererWorldReleasePalette when a VObject is destroyed.
@@ -819,6 +836,46 @@ static bool BuildWorldPipeline()
         if (dps) SDL_ReleaseGPUShader(g_dev, dps);
     }
 
+    // ── Procedural Effects (Smoke, Fireball, Shockwave) Pipeline ───────────
+    {
+        SDL_GPUShader* evs = MakeShader(g_dev, kEffectVS_DXIL, sizeof(kEffectVS_DXIL),
+                                        SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
+        SDL_GPUShader* eps = MakeShader(g_dev, kEffectPS_DXIL, sizeof(kEffectPS_DXIL),
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 0);
+        if (evs && eps)
+        {
+            static const SDL_GPUVertexAttribute kEffectAttrs[] = {
+                { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2,  0  },  // inPos
+                { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2,  8  },  // inSize
+                { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 16  },  // inColor
+                { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 32  },  // inParams
+            };
+            SDL_GPUVertexBufferDescription evbd = {};
+            evbd.slot = 0;
+            evbd.pitch = (Uint32)sizeof(GPUEffectInstance);
+            evbd.input_rate = SDL_GPU_VERTEXINPUTRATE_INSTANCE;
+            evbd.instance_step_rate = 0;
+
+            SDL_GPUVertexInputState evis = {};
+            evis.vertex_buffer_descriptions = &evbd;
+            evis.num_vertex_buffers         = 1;
+            evis.vertex_attributes          = kEffectAttrs;
+            evis.num_vertex_attributes      = 4;
+
+            SDL_GPUGraphicsPipelineCreateInfo epci = pci;
+            epci.vertex_shader   = evs;
+            epci.fragment_shader = eps;
+            epci.vertex_input_state = evis;
+
+            g_effectPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &epci);
+            SDL_ReleaseGPUShader(g_dev, evs);
+            SDL_ReleaseGPUShader(g_dev, eps);
+            if (!g_effectPipe) {
+                DBGC(0, "[GPU/World] effect CreatePipeline failed: %s", SDL_GetError());
+            }
+        }
+    }
+
     return true;
 }
 
@@ -833,11 +890,15 @@ static void ShutdownWorld()
         if (g_worldDepthTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex);         g_worldDepthTex   = nullptr; g_worldDepthW = 0; g_worldDepthH = 0; }
         if (g_worldPipeDirect) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipeDirect); g_worldPipeDirect = nullptr; }
         if (g_worldPipe)       { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipe);    g_worldPipe       = nullptr; }
+        if (g_effectPipe)      { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_effectPipe);     g_effectPipe      = nullptr; }
+        if (g_effectInstBuf)   { SDL_ReleaseGPUBuffer(g_dev, g_effectInstBuf);           g_effectInstBuf   = nullptr; }
+        if (g_effectInstXfer)  { SDL_ReleaseGPUTransferBuffer(g_dev, g_effectInstXfer);  g_effectInstXfer  = nullptr; }
     }
     g_worldReady       = false;
     g_worldPaletteRows = 0;
     g_worldBatches.clear();
     g_worldInstances.clear();
+    g_gpuEffects.clear();
     s_PaletteSlotByHandle.clear();
     s_ShadeTableSlots.clear();
 }
@@ -877,6 +938,17 @@ static bool InitWorld()
         DBGC(0, "[GPU/World] instance staging buffer failed: %s", SDL_GetError());
         return false;
     }
+
+    // Effect instances buffers (procedural smoke, fireball, shockwave)
+    SDL_GPUBufferCreateInfo ebci = {};
+    ebci.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
+    ebci.size  = (Uint32)(kMaxEffects * sizeof(GPUEffectInstance));
+    g_effectInstBuf = SDL_CreateGPUBuffer(g_dev, &ebci);
+
+    SDL_GPUTransferBufferCreateInfo eici = {};
+    eici.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    eici.size  = (Uint32)(kMaxEffects * sizeof(GPUEffectInstance));
+    g_effectInstXfer = SDL_CreateGPUTransferBuffer(g_dev, &eici);
 
     SDL_GPUTextureCreateInfo tci2 = {};
     tci2.type                 = SDL_GPU_TEXTURETYPE_2D;
@@ -1357,14 +1429,17 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     // globals immediately, so every early return below (minimised, swapchain
     // unavailable, upload failure) still leaves the queue empty for the next frame
     // instead of growing it forever.
-    std::vector<WorldInstance>  constWorld   = std::move(g_worldInstances);
-    std::vector<WorldDrawBatch> constBatches = std::move(g_worldBatches);
+    std::vector<WorldInstance>     constWorld   = std::move(g_worldInstances);
+    std::vector<WorldDrawBatch>    constBatches = std::move(g_worldBatches);
+    std::vector<GPUEffectInstance> constEffects = std::move(g_gpuEffects);
     g_worldInstances.clear();
     g_worldBatches.clear();
+    g_gpuEffects.clear();
     // std::move leaves the source with no capacity, so without this the instance
     // vector would reallocate a dozen times EVERY frame as pushes arrive.
     g_worldInstances.reserve(kWorldMaxInstances);
     g_worldBatches.reserve(64);
+    g_gpuEffects.reserve(64);
 
     // One GPU wait per frame for every staging buffer the atlas and the palette
     // grid parked since the last frame, instead of one wait per VObject.
@@ -1441,6 +1516,25 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
                 }
             } else {
                 DBGC(0, "[GPU/World] %u instances exceeds staging capacity %u", uiBytes, g_worldInstXferSz);
+            }
+        }
+
+        if (g_effectInstXfer && g_effectInstBuf && !constEffects.empty())
+        {
+            const Uint32 effBytes = (Uint32)(constEffects.size() * sizeof(GPUEffectInstance));
+            void* me = SDL_MapGPUTransferBuffer(g_dev, g_effectInstXfer, /*cycle=*/true);
+            if (me) {
+                memcpy(me, constEffects.data(), effBytes);
+                SDL_UnmapGPUTransferBuffer(g_dev, g_effectInstXfer);
+
+                SDL_GPUTransferBufferLocation loc = {};
+                loc.transfer_buffer = g_effectInstXfer;
+                loc.offset = 0;
+                SDL_GPUBufferRegion reg = {};
+                reg.buffer = g_effectInstBuf;
+                reg.offset = 0;
+                reg.size   = effBytes;
+                SDL_UploadToGPUBuffer(cp, &loc, &reg, /*cycle=*/false);
             }
         }
 
@@ -1531,6 +1625,27 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
     }
 
+    // Compute vertex projection constants and screen shake once for world/effect passes
+    float shakeNdcX = 0.0f;
+    float shakeNdcY = 0.0f;
+    if (g_fScreenShakeIntensity > 0.05f)
+    {
+        float pxX = ((float)(rand() % 200) - 100.0f) * 0.01f * g_fScreenShakeIntensity;
+        float pxY = ((float)(rand() % 200) - 100.0f) * 0.01f * g_fScreenShakeIntensity;
+        shakeNdcX = (2.0f * pxX) / fw;
+        shakeNdcY = (2.0f * pxY) / fh;
+        g_fScreenShakeIntensity *= 0.86f; // exponential decay
+    }
+
+    WorldVSConstants vsc = {};
+    vsc.fNdcX0 = ndc[0] + shakeNdcX;
+    vsc.fNdcY0 = ndc[1] + shakeNdcY;
+    vsc.fNdcX1 = ndc[2] + shakeNdcX;
+    vsc.fNdcY1 = ndc[3] + shakeNdcY;
+    vsc.fCanvasW    = (float)iW;
+    vsc.fCanvasH    = (float)iH;
+    vsc.uiShadeRows = g_worldPaletteCap;
+
     // (c) World sprites: same pass, composited over the canvas. Off by default, and
     //     gated on readiness, so a failure anywhere above leaves Phase 1 untouched.
     //     Solo mode forces the pass on even when it is otherwise disabled, because the
@@ -1541,30 +1656,6 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         bb.buffer = g_worldInstBuf;
         bb.offset = 0;
         SDL_BindGPUVertexBuffers(rp, 0, &bb, 1);
-
-        // ndc[] is already {left, top, right, bottom} with a Y flip, so ndc[1] > ndc[3]:
-        // exactly the flipped contract world_vs.hlsl demands. Get this wrong and the
-        // world renders mirrored, which reads as "a bug" rather than "a flipped bug".
-        // Screen shake: adds decaying random pixel offset to camera projection on explosions
-        float shakeNdcX = 0.0f;
-        float shakeNdcY = 0.0f;
-        if (g_fScreenShakeIntensity > 0.05f)
-        {
-            float pxX = ((float)(rand() % 200) - 100.0f) * 0.01f * g_fScreenShakeIntensity;
-            float pxY = ((float)(rand() % 200) - 100.0f) * 0.01f * g_fScreenShakeIntensity;
-            shakeNdcX = (2.0f * pxX) / fw;
-            shakeNdcY = (2.0f * pxY) / fh;
-            g_fScreenShakeIntensity *= 0.86f; // exponential decay
-        }
-
-        WorldVSConstants vsc = {};
-        vsc.fNdcX0 = ndc[0] + shakeNdcX;
-        vsc.fNdcY0 = ndc[1] + shakeNdcY;
-        vsc.fNdcX1 = ndc[2] + shakeNdcX;
-        vsc.fNdcY1 = ndc[3] + shakeNdcY;
-        vsc.fCanvasW      = (float)iW;
-        vsc.fCanvasH      = (float)iH;
-        vsc.uiShadeRows = g_worldPaletteCap;
         SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
 
         WorldPSConstants psc = {};
@@ -1600,6 +1691,18 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             }
             SDL_DrawGPUPrimitives(rp, 4, batch.instanceCount, 0, batch.firstInstance);
         }
+    }
+
+    // (d) Procedural GPU Volumetric Effects (FBM Smoke, Fireball, Shockwave)
+    if (g_effectPipe && g_effectInstBuf && !constEffects.empty())
+    {
+        SDL_GPUBufferBinding ebb = {};
+        ebb.buffer = g_effectInstBuf;
+        ebb.offset = 0;
+        SDL_BindGPUVertexBuffers(rp, 0, &ebb, 1);
+        SDL_BindGPUGraphicsPipeline(rp, g_effectPipe);
+        SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
+        SDL_DrawGPUPrimitives(rp, 4, (Uint32)constEffects.size(), 0, 0);
     }
 
     SDL_EndGPURenderPass(rp);

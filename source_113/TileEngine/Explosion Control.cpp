@@ -6505,3 +6505,49 @@ void HandleRoofDestruction( INT32 sGridNo, INT16 sDamage )
 	InvalidateWorldRedundency( );
 	SetRenderFlags( RENDER_FLAG_FULL );
 }
+
+void ExplosionCollectGPUEffects(void)
+{
+	for (UINT32 i = 0; i < NUM_EXPLOSION_SLOTS; ++i)
+	{
+		if (gExplosionData[i].fAllocated)
+		{
+			INT16 sDistX = gExplosionData[i].Params.sX - gsRenderCenterX;
+			INT16 sDistY = gExplosionData[i].Params.sY - gsRenderCenterY;
+
+			INT16 sScreenX, sScreenY;
+			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+
+			sScreenX += ((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2) - gsRenderWorldOffsetX;
+			sScreenY += ((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2) - gsRenderWorldOffsetY;
+
+			float progress = (float)gExplosionData[i].sCurrentFrame / 15.0f;
+
+			// Procedural Fireball expanding and turning to smoke (type 1)
+			WorldEffect effFire = {};
+			effFire.fPosX = (float)sScreenX;
+			effFire.fPosY = (float)sScreenY;
+			effFire.fSizeX = 130.0f * (0.4f + progress * 0.9f);
+			effFire.fSizeY = effFire.fSizeX * 0.8f;
+			effFire.fColor[0] = 1.0f; effFire.fColor[1] = 0.85f; effFire.fColor[2] = 0.4f; effFire.fColor[3] = 1.0f;
+			effFire.fParams[0] = progress;
+			effFire.fParams[1] = 1.0f; // type 1 = fireball
+			effFire.fParams[2] = 1.5f;
+
+			WorldRenderBridgePushEffect(effFire);
+
+			// Procedural Shockwave ring (type 2)
+			WorldEffect effWave = {};
+			effWave.fPosX = (float)sScreenX;
+			effWave.fPosY = (float)sScreenY;
+			effWave.fSizeX = 200.0f * progress;
+			effWave.fSizeY = effWave.fSizeX * 0.6f;
+			effWave.fColor[0] = 1.0f; effWave.fColor[1] = 0.95f; effWave.fColor[2] = 0.8f; effWave.fColor[3] = 0.7f;
+			effWave.fParams[0] = progress;
+			effWave.fParams[1] = 2.0f; // type 2 = shockwave
+			effWave.fParams[2] = 1.0f;
+
+			WorldRenderBridgePushEffect(effWave);
+		}
+	}
+}
