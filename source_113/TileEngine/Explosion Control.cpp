@@ -29,6 +29,7 @@
 #include "Soldier Functions.h"//dnl ch40 200909
 #include "Text.h" // added by SANDRO
 #include "PhysicsWorld.h"
+#include "WorldRenderBridge.h"
 #include "Campaign.h" // yet another one added
 #include "CampaignStats.h"		// added by Flugente
 #include "Points.h"				// added by Flugente
@@ -416,6 +417,8 @@ void GenerateExplosion( EXPLOSION_PARAMS *pExpParams )
 	usItem	= pExpParams->usItem;
 	bLevel	= pExpParams->bLevel;
 
+	// Trigger camera screen shake for explosive punch
+	WorldRenderBridgeTriggerScreenShake(14.0f);
 
 	{
 		// GET AND SETUP EXPLOSION INFO IN TABLE....

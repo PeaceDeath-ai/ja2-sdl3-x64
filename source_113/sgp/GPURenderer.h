@@ -111,5 +111,6 @@ struct GPULight
 };
 
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR = 1.0f, float ambientG = 1.0f, float ambientB = 1.0f, bool fEnable = true);
+void GPURendererTriggerScreenShake(float fIntensity = 12.0f);
 
 void GPURendererWorldLogStats();

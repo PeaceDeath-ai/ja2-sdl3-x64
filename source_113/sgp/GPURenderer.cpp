@@ -153,6 +153,17 @@ struct LightConstants
 static_assert(sizeof(LightConstants) == 544, "LightConstants must match HLSL layout");
 static LightConstants g_lightConstants = { { 1.0f, 1.0f, 1.0f, 0.0f }, 0, { 0.0f, 0.0f, 0.0f }, {} };
 static bool g_worldAcesEnabled = true; // ACES filmic tonemapping active by default
+static float g_fScreenShakeIntensity = 0.0f; // Screen shake intensity in pixels
+
+void GPURendererTriggerScreenShake(float fIntensity)
+{
+    g_fScreenShakeIntensity = std::max(g_fScreenShakeIntensity, fIntensity);
+}
+
+void WorldRenderBridgeTriggerScreenShake(float fIntensity)
+{
+    GPURendererTriggerScreenShake(fIntensity);
+}
 
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
 {
@@ -1534,11 +1545,23 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         // ndc[] is already {left, top, right, bottom} with a Y flip, so ndc[1] > ndc[3]:
         // exactly the flipped contract world_vs.hlsl demands. Get this wrong and the
         // world renders mirrored, which reads as "a bug" rather than "a flipped bug".
+        // Screen shake: adds decaying random pixel offset to camera projection on explosions
+        float shakeNdcX = 0.0f;
+        float shakeNdcY = 0.0f;
+        if (g_fScreenShakeIntensity > 0.05f)
+        {
+            float pxX = ((float)(rand() % 200) - 100.0f) * 0.01f * g_fScreenShakeIntensity;
+            float pxY = ((float)(rand() % 200) - 100.0f) * 0.01f * g_fScreenShakeIntensity;
+            shakeNdcX = (2.0f * pxX) / fw;
+            shakeNdcY = (2.0f * pxY) / fh;
+            g_fScreenShakeIntensity *= 0.86f; // exponential decay
+        }
+
         WorldVSConstants vsc = {};
-        vsc.fNdcX0 = ndc[0];
-        vsc.fNdcY0 = ndc[1];
-        vsc.fNdcX1 = ndc[2];
-        vsc.fNdcY1 = ndc[3];
+        vsc.fNdcX0 = ndc[0] + shakeNdcX;
+        vsc.fNdcY0 = ndc[1] + shakeNdcY;
+        vsc.fNdcX1 = ndc[2] + shakeNdcX;
+        vsc.fNdcY1 = ndc[3] + shakeNdcY;
         vsc.fCanvasW      = (float)iW;
         vsc.fCanvasH      = (float)iH;
         vsc.uiShadeRows = g_worldPaletteCap;

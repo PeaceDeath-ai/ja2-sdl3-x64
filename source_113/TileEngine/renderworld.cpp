@@ -4367,7 +4367,9 @@ void ScrollWorld( )
 			}
 
 
-			if ( gusMouseYPos >= gsVIEWPORT_WINDOW_END_Y - sEdgeMargin )
+			// Bottom edge scroll: only trigger at the actual screen bottom edge,
+			// never over the tactical merc/inventory panel sitting at gsVIEWPORT_WINDOW_END_Y.
+			if ( gusMouseYPos >= SCREEN_HEIGHT - sEdgeMargin )
 			{
 				fDoScroll = TRUE;
 				ScrollFlags |= SCROLL_DOWN;

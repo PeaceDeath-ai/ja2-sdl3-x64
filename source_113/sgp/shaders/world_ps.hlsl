@@ -128,12 +128,14 @@ float4 ps_main(PS_INPUT input) : SV_Target {
                 dynLight += lights[i].color.rgb * (atten * lights[i].intensity);
             }
         }
-        baseColor.rgb = saturate(baseColor.rgb * ambient_light.rgb + dynLight * baseColor.rgb);
+        baseColor.rgb = saturate(baseColor.rgb + dynLight * baseColor.rgb);
     }
 
-    // ACES cinematic filmic tone mapping if enabled (ambient_light.a >= 1.5f)
+    // Gamma-corrected ACES filmic tonemapping: transform to linear space, apply ACES curve, then decode back to sRGB
     if (ambient_light.a >= 1.5f) {
-        baseColor.rgb = ACESFilm(baseColor.rgb);
+        float3 lin = pow(max(float3(0.0f, 0.0f, 0.0f), baseColor.rgb), 2.2f);
+        float3 mapped = ACESFilm(lin * 1.1f);
+        baseColor.rgb = saturate(pow(mapped, 1.0f / 2.2f));
     }
 
     return baseColor;

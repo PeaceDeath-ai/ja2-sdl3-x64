@@ -3646,10 +3646,10 @@ void LightCollectGPULights(void)
 			gpuLights[count].fRadius = fRadius;
 			gpuLights[count].fIntensity = 1.2f;
 
-			// Soft warm-yellow light for torches/flashlights
+			// Natural clean illumination for torches/flashlights
 			gpuLights[count].fColor[0] = 1.0f;
-			gpuLights[count].fColor[1] = 0.92f;
-			gpuLights[count].fColor[2] = 0.75f;
+			gpuLights[count].fColor[1] = 0.98f;
+			gpuLights[count].fColor[2] = 0.92f;
 			gpuLights[count].fColor[3] = 1.0f;
 
 			count++;
@@ -3658,7 +3658,7 @@ void LightCollectGPULights(void)
 
 	if (count > 0)
 	{
-		WorldRenderBridgeSetLights(gpuLights, count, 0.85f, 0.85f, 0.85f, true);
+		WorldRenderBridgeSetLights(gpuLights, count, 1.0f, 1.0f, 1.0f, true);
 	}
 	else
 	{
