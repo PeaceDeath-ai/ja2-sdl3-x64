@@ -468,8 +468,9 @@ bool GPURendererInit(SDL_Window* pWindow)
         const char* pEnvDirect = getenv("JA2_GPU_WORLD_DIRECT");
         const char* pEnvOwns  = getenv("JA2_GPU_WORLD_OWNS_BLITS");
 
+        const bool bWorldOptOut = (pEnv && (pEnv[0] == '0' || _stricmp(pEnv, "off") == 0));
         g_worldSolo       = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
-        g_worldEnabled    = ((pEnv     && pEnv[0]      && _stricmp(pEnv,      "0") != 0) || g_worldSolo);
+        g_worldEnabled    = (!bWorldOptOut || g_worldSolo);
 
         // When GPU world is enabled, turn on hardware depth, direct pool (16bpp),
         // and authoritative blit ownership by default unless explicitly disabled with "=0".
