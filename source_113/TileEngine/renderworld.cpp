@@ -2532,17 +2532,16 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
 									 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST);
 
-								// A Z-blitting layer is only safe when the GPU has a depth test
-								// to sort it with. A plain blit is safe either way: the painter
-								// order already reproduces it.
-								const BOOLEAN fZOrderSatisfied = fZBlitter ? gWorldDepthIsLive : TRUE;
+								// Z-blitting layers require hardware depth (gWorldDepthIsLive) to sort correctly.
+								// Plain non-Z layers (like static land) require fPlainBlit.
+								const BOOLEAN fCanPushToGpu = fZBlitter ? gWorldDepthIsLive : fPlainBlit;
 
 								// TRUE when the GPU took this sprite AND is allowed to be its only
 								// copy, in which case the CPU blitters below must be skipped.
 								BOOLEAN fGpuOwnsThisBlit = FALSE;
 
 								if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
-									fPlainBlit && fLayerAllowed && fZOrderSatisfied)
+									fCanPushToGpu && fLayerAllowed)
 								{
 									WorldLayerCountPush(uiRowFlags);
 
