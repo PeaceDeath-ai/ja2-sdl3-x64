@@ -2569,7 +2569,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 									if (fMultiTransShadowZBlitter)
 									{
-										if (fZBlitter)
+										if (fZBlitter && !fGpuOwnsThisBlit)
 										{
 											if (fObscuredBlitter)
 											{
@@ -2597,7 +2597,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									}
 									else if (fMultiZBlitter)
 									{
-										if (fZBlitter)
+										if (fZBlitter && !fGpuOwnsThisBlit)
 										{
 											if (fObscuredBlitter)
 											{
@@ -2658,13 +2658,17 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											else if (fMerc)
 											{
 												// Phase 4: Push merc sprite to GPU world pass with active shade table.
-												WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
+												BOOLEAN fGpuOwnsMerc = FALSE;
+												if (WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
+												{
+													fGpuOwnsMerc = gWorldOwnsBlits;
+												}
 												if (hVObjectAlpha != NULL)
 												{
 													WorldRenderBridgePushMerc(hVObjectAlpha, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
 												}
 
-												if (fZBlitter)
+												if (fZBlitter && !fGpuOwnsMerc)
 												{
 													if (fZWrite)
 													{
