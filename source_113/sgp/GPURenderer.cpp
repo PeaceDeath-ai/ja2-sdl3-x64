@@ -152,13 +152,19 @@ struct LightConstants
 };
 static_assert(sizeof(LightConstants) == 544, "LightConstants must match HLSL layout");
 static LightConstants g_lightConstants = { { 1.0f, 1.0f, 1.0f, 0.0f }, 0, { 0.0f, 0.0f, 0.0f }, {} };
+static bool g_worldAcesEnabled = true; // ACES filmic tonemapping active by default
 
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
 {
     g_lightConstants.fAmbient[0] = ambientR;
     g_lightConstants.fAmbient[1] = ambientG;
     g_lightConstants.fAmbient[2] = ambientB;
-    g_lightConstants.fAmbient[3] = fEnable ? 1.0f : 0.0f;
+    // Mode encoding in alpha: 0.0 = lights off, 1.0 = lights only, 2.0 = lights + ACES film tonemapping
+    float modeA = 0.0f;
+    if (fEnable && g_worldAcesEnabled)      modeA = 2.0f;
+    else if (fEnable)                      modeA = 1.0f;
+    else if (g_worldAcesEnabled)            modeA = 2.0f;
+    g_lightConstants.fAmbient[3] = modeA;
     g_lightConstants.uiNumLights = std::min(count, 16u);
     if (pLights && count > 0)
     {
@@ -491,11 +497,13 @@ bool GPURendererInit(SDL_Window* pWindow)
         const char* pEnvSolo  = getenv("JA2_GPU_WORLD_SOLO");
         const char* pEnvDepth = getenv("JA2_GPU_WORLD_DEPTH");
         const char* pEnvDirect = getenv("JA2_GPU_WORLD_DIRECT");
-        const char* pEnvOwns  = getenv("JA2_GPU_WORLD_OWNS_BLITS");
+        const char* pEnvOwns   = getenv("JA2_GPU_WORLD_OWNS_BLITS");
+        const char* pEnvAces   = getenv("JA2_GPU_ACES");
 
         const bool bWorldOptOut = (pEnv && (pEnv[0] == '0' || _stricmp(pEnv, "off") == 0));
-        g_worldSolo       = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
-        g_worldEnabled    = (!bWorldOptOut || g_worldSolo);
+        g_worldSolo        = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
+        g_worldEnabled     = (!bWorldOptOut || g_worldSolo);
+        g_worldAcesEnabled = (!pEnvAces || (pEnvAces[0] && _stricmp(pEnvAces, "0") != 0));
 
         // When GPU world is enabled, turn on hardware depth, direct pool (16bpp),
         // and authoritative blit ownership by default unless explicitly disabled with "=0".

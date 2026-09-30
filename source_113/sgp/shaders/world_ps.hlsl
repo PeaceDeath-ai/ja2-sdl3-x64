@@ -78,6 +78,16 @@ struct PS_INPUT {
     nointerpolation uint palette : TEXCOORD2;
 };
 
+// ACES filmic tonemapping curve for cinematic HDR look
+float3 ACESFilm(float3 x) {
+    float a = 2.51f;
+    float b = 0.03f;
+    float c = 2.43f;
+    float d = 0.59f;
+    float e = 0.14f;
+    return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
+}
+
 float4 ps_main(PS_INPUT input) : SV_Target {
     // Recover the exact stored 16-bit value from the normalised sample.
     uint stored = (uint)round(atlas_tex.Sample(atlas_smp, input.uv).r * 65535.0);
@@ -119,6 +129,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
             }
         }
         baseColor.rgb = saturate(baseColor.rgb * ambient_light.rgb + dynLight * baseColor.rgb);
+    }
+
+    // ACES cinematic filmic tone mapping if enabled (ambient_light.a >= 1.5f)
+    if (ambient_light.a >= 1.5f) {
+        baseColor.rgb = ACESFilm(baseColor.rgb);
     }
 
     return baseColor;

@@ -59,6 +59,16 @@ struct PS_INPUT {
     nointerpolation uint palette : TEXCOORD2;  // ignored, no palette for direct sprites
 };
 
+// ACES filmic tonemapping curve for cinematic HDR look
+float3 ACESFilm(float3 x) {
+    float a = 2.51f;
+    float b = 0.03f;
+    float c = 2.43f;
+    float d = 0.59f;
+    float e = 0.14f;
+    return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
+}
+
 float4 ps_main(PS_INPUT input) : SV_Target {
     float4 baseColor = direct_tex.Sample(direct_smp, input.uv);
     if (ambient_light.a > 0.5f && num_lights > 0u) {
@@ -72,6 +82,9 @@ float4 ps_main(PS_INPUT input) : SV_Target {
             }
         }
         baseColor.rgb = saturate(baseColor.rgb * ambient_light.rgb + dynLight * baseColor.rgb);
+    }
+    if (ambient_light.a >= 1.5f) {
+        baseColor.rgb = ACESFilm(baseColor.rgb);
     }
     return baseColor;
 }
