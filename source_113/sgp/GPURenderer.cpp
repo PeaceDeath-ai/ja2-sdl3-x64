@@ -405,13 +405,35 @@ bool GPURendererInit(SDL_Window* pWindow)
     g_wnd = pWindow;
     DBGC(0,"[GPU] Swapchain fmt=%d", (int)SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd));
 
-    // Pin the swapchain to SDR + VSYNC explicitly. SDL_GPU claims this is the default,
-    // but stating it here keeps tearing-free pacing stable across SDL builds.
+    // Configure present mode: prefer MAILBOX for high-refresh tearing-free low-latency pacing,
+    // fallback to VSYNC.
+    SDL_GPUPresentMode targetPresentMode = SDL_GPU_PRESENTMODE_VSYNC;
+    const char* pEnvPresent = getenv("JA2_GPU_PRESENT_MODE");
+    if (pEnvPresent && _stricmp(pEnvPresent, "IMMEDIATE") == 0)
+    {
+        targetPresentMode = SDL_GPU_PRESENTMODE_IMMEDIATE;
+    }
+    else if (pEnvPresent && _stricmp(pEnvPresent, "VSYNC") == 0)
+    {
+        targetPresentMode = SDL_GPU_PRESENTMODE_VSYNC;
+    }
+    else if (SDL_WindowSupportsGPUPresentMode(g_dev, g_wnd, SDL_GPU_PRESENTMODE_MAILBOX))
+    {
+        targetPresentMode = SDL_GPU_PRESENTMODE_MAILBOX;
+    }
+
     if (!SDL_SetGPUSwapchainParameters(g_dev, g_wnd,
                                        SDL_GPU_SWAPCHAINCOMPOSITION_SDR,
-                                       SDL_GPU_PRESENTMODE_VSYNC)) {
+                                       targetPresentMode)) {
         DBGC(0,"[GPU] SetSwapchainParameters failed: %s", SDL_GetError());
+    } else {
+        DBGC(0,"[GPU] Swapchain present mode: %s",
+             targetPresentMode == SDL_GPU_PRESENTMODE_MAILBOX ? "MAILBOX (ultra-smooth low-latency)" :
+             (targetPresentMode == SDL_GPU_PRESENTMODE_IMMEDIATE ? "IMMEDIATE (uncapped)" : "VSYNC (60Hz lock)"));
     }
+
+    // Limit frames in flight to 2 to minimize input latency
+    SDL_SetGPUAllowedFramesInFlight(g_dev, 2);
 
     SDL_GPUSamplerCreateInfo sci = {};
     sci.min_filter     = SDL_GPU_FILTER_NEAREST;
@@ -443,13 +465,26 @@ bool GPURendererInit(SDL_Window* pWindow)
         const char* pEnv      = getenv("JA2_GPU_WORLD");
         const char* pEnvSolo  = getenv("JA2_GPU_WORLD_SOLO");
         const char* pEnvDepth = getenv("JA2_GPU_WORLD_DEPTH");
-        g_worldSolo       = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
-        g_worldEnabled    = (pEnv      && pEnv[0]      && _stricmp(pEnv,      "0") != 0) && !g_worldSolo;
-        g_worldDepthEnabled = (pEnvDepth && pEnvDepth[0] && _stricmp(pEnvDepth, "0") != 0);
         const char* pEnvDirect = getenv("JA2_GPU_WORLD_DIRECT");
-        g_worldDirectEnabled = (pEnvDirect && pEnvDirect[0] && _stricmp(pEnvDirect, "0") != 0);
-        const char* pEnvOwns = getenv("JA2_GPU_WORLD_OWNS_BLITS");
-        g_worldOwnsBlits = (pEnvOwns && pEnvOwns[0] && _stricmp(pEnvOwns, "0") != 0);
+        const char* pEnvOwns  = getenv("JA2_GPU_WORLD_OWNS_BLITS");
+
+        g_worldSolo       = (pEnvSolo  && pEnvSolo[0]  && _stricmp(pEnvSolo,  "0") != 0);
+        g_worldEnabled    = ((pEnv     && pEnv[0]      && _stricmp(pEnv,      "0") != 0) || g_worldSolo);
+
+        // When GPU world is enabled, turn on hardware depth, direct pool (16bpp),
+        // and authoritative blit ownership by default unless explicitly disabled with "=0".
+        if (g_worldEnabled)
+        {
+            g_worldDepthEnabled  = (!pEnvDepth  || (pEnvDepth[0]  && _stricmp(pEnvDepth,  "0") != 0));
+            g_worldDirectEnabled = (!pEnvDirect || (pEnvDirect[0] && _stricmp(pEnvDirect, "0") != 0));
+            g_worldOwnsBlits     = (!pEnvOwns   || (pEnvOwns[0]   && _stricmp(pEnvOwns,   "0") != 0));
+        }
+        else
+        {
+            g_worldDepthEnabled  = (pEnvDepth  && pEnvDepth[0]  && _stricmp(pEnvDepth,  "0") != 0);
+            g_worldDirectEnabled = (pEnvDirect && pEnvDirect[0] && _stricmp(pEnvDirect, "0") != 0);
+            g_worldOwnsBlits     = (pEnvOwns   && pEnvOwns[0]   && _stricmp(pEnvOwns,   "0") != 0);
+        }
     }
 
     // World sprite pass. Failure here must NEVER abort init: Phase 1 is proven and
