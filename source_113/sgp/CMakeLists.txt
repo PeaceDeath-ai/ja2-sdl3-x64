@@ -35,4 +35,5 @@ set(sgpSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VideoSurface.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/vsurface.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/WinFont.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/PhysicsWorld.cpp"
 PARENT_SCOPE)

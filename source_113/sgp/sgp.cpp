@@ -27,6 +27,7 @@
 #include "Text.h"
 #include "ExportStrings.h"
 #include "ImportStrings.h"
+#include "PhysicsWorld.h"
 #include <excpt.h>
 #include "INIReader.h"
 #include "connect.h"
@@ -441,6 +442,10 @@ BOOLEAN InitializeStandardGamingPlatform(HINSTANCE hInstance, int sCommandShow)
 		return FALSE;
 	}
 	DBGC(0, "[SGP] Video Object + Surface Managers OK");
+
+	// Initialize Jolt Physics C++20 engine
+	InitPhysicsWorld();
+
 	DBGC(0, "[INIT-SGP] step 1: VFS init...");
 
 	// The working directory was already anchored to the executable's directory at the
@@ -598,6 +603,8 @@ void ShutdownStandardGamingPlatform(void)
 #ifdef SGP_VIDEO_DEBUGGING
 	PerformVideoInfoDumpIntoFile( "SGPVideoShutdownDump.txt", FALSE );
 #endif
+
+	ShutdownPhysicsWorld();
 
 	ShutdownVideoSurfaceManager();
 	ShutdownVideoObjectManager();

@@ -90,6 +90,7 @@ include_directories(
   "${CMAKE_SOURCE_DIR}/Multiplayer"
   "${CMAKE_SOURCE_DIR}/Editor"
   "${CMAKE_SOURCE_DIR}/i18n/include"
+  "${CMAKE_SOURCE_DIR}/ext/jolt"
 )
 
 # external libraries
@@ -111,6 +112,8 @@ add_subdirectory("ext/expat")
 
 add_subdirectory("ext/VFS")
 target_link_libraries(bfVFS PRIVATE 7z)
+
+add_subdirectory("ext/jolt")
 
 # turn on asan for everything defined below; 3rd party libs above keep defaults
 ja2_asan_instrument_first_party()
@@ -174,6 +177,7 @@ Lua
 Multiplayer
 smacker
 wine
+Jolt
 )
 
 # static libraries whose translation units rely on Application preprocessor definitions.

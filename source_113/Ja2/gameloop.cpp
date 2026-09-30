@@ -26,6 +26,7 @@
 
 #include "SaveLoadScreen.h"
 #include "sysutil.h"
+#include "PhysicsWorld.h"
 
 //**ddd direct link libraries
 #pragma comment (lib, "user32.lib")
@@ -436,6 +437,9 @@ void GameLoop(void)
 		// fixed-size legacy dialogs get the centered 16:9 "square" over a fullscreen backdrop.
 		SDL3BridgeSetContentFullscreen(IsScreenFullscreenContent(guiCurrentScreen));
 	}
+
+	// Tick real-time Jolt physics simulation
+	StepPhysicsWorld(1.0f / 60.0f);
 
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: screen changed");
 	AssertNotNIL (GameScreens[guiCurrentScreen].HandleScreen);
