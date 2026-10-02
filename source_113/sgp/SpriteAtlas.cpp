@@ -136,12 +136,16 @@ UINT32 AtlasDeferredPending()
 
 SpriteAtlasManager& SpriteAtlasManager::Instance()
 {
-	static SpriteAtlasManager s_Instance;
-	return s_Instance;
+	// Static destruction order fiasco immunity: use leaky singleton pointer
+	// so CRT atexit() will never destroy the manager and its STL maps while
+	// SGPExit() / ShutdownStandardGamingPlatform() are still actively running.
+	static SpriteAtlasManager* s_pInstance = new SpriteAtlasManager();
+	return *s_pInstance;
 }
 
 bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 {
+	m_bIsShutdown = false;
 	if (!pDevice)
 	{
 		DBGC(0, "[Atlas] Init failed: invalid GPU device");
@@ -214,6 +218,7 @@ void SpriteAtlasManager::LogStats(const char* pTag) const
 
 void SpriteAtlasManager::Shutdown()
 {
+	m_bIsShutdown = true;
 	if (m_pDevice)
 	{
 		for (auto& page : m_IndexedPages)
@@ -861,7 +866,7 @@ bool SpriteAtlasManager::GetSpriteDescByHandle(HVOBJECT hVObject, UINT16 usSubIn
 
 void SpriteAtlasManager::UnregisterVObject(HVOBJECT hVObject)
 {
-	if (!hVObject)
+	if (m_bIsShutdown || !hVObject)
 		return;
 
 	auto itID = m_HandleToID.find(hVObject);
@@ -875,6 +880,7 @@ void SpriteAtlasManager::UnregisterVObject(HVOBJECT hVObject)
 			SpriteKey key = { uiVObjectID, i };
 			m_SpriteRegistry.erase(key);
 		}
+
 		if (hVObject->ubBitDepth == 16 && hVObject->p16BPPObject != nullptr)
 		{
 			for (UINT16 i = 0; i < hVObject->usNumberOf16BPPObjects; ++i)

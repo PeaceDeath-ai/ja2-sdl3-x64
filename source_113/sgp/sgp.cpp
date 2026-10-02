@@ -294,7 +294,12 @@ INT32 FAR PASCAL WindowProcedure(HWND hWindow, UINT16 Message, WPARAM wParam, LP
 		break;
 
 	case WM_DESTROY: 
-		ShutdownStandardGamingPlatform();
+		// NOTE: When the SDL3 bridge is active, WM_DESTROY is forwarded to the original
+		// SDL3 WndProc BEFORE reaching this handler (SDL3BridgeSubclassProc line 369).
+		// ShutdownStandardGamingPlatform() is called later via SGPExit()/atexit chain.
+		// Calling it here would fire it twice and crash inside MapScreenShutdown
+		// (SpriteAtlasManager already shut down by the first call).
+		// ShutdownStandardGamingPlatform();
 //		ShowCursor(TRUE);
 		PostQuitMessage(0);
 		break;
@@ -575,10 +580,15 @@ void CreateStandardGamingPlatform(HWND hWindow)
 
 void ShutdownStandardGamingPlatform(void)
 {
+	static BOOLEAN fShutdownDone = FALSE;
+	if (fShutdownDone)
+	{
+		DBGC(0, "[SHUTDOWN] ShutdownStandardGamingPlatform already completed — skipping");
+		return;
+	}
+	fShutdownDone = TRUE;
 
-	//
-	// Shut down the different components of the SGP
-	//
+	DBGC(0, "[SHUTDOWN] Starting clean engine shutdown...");
 
 	ClearTimerNotifyCallbacks();
 
@@ -632,6 +642,7 @@ void ShutdownStandardGamingPlatform(void)
 	vfs::Log::flushDeleteAll();
 	vfs::CVirtualFileSystem::shutdownVFS();
 	vfs::ObjectAllocator::clear();
+	DBGC(0, "[SHUTDOWN] Engine shutdown completed successfully.");
 }
 
 #include "MPJoinScreen.h"

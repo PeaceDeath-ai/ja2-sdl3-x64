@@ -341,6 +341,10 @@ BOOLEAN ShutdownVideoSurfaceManager( )
 	// Delete primary viedeo surfaces
 	DeletePrimaryVideoSurfaces( );
 
+	// Notify VideoManager that primary VideoSurface structs are freed,
+	// preventing dangling pointers and double-free during ShutdownVideoManager.
+	VideoManager_ClearPrimarySurfaces();
+
 	while( gpVSurfaceHead )
 	{
 		curr = gpVSurfaceHead;
@@ -752,7 +756,6 @@ void DeletePrimaryVideoSurfaces( )
 		DeleteVideoSurface( ghMouseBuffer );
 		ghMouseBuffer = NULL;
 	}
-
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////

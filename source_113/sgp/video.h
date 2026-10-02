@@ -73,6 +73,7 @@ extern VideoSurface *GetPrimarySurfaceObject(void);
 extern VideoSurface *GetBackBufferObject(void);
 extern VideoSurface *GetFrameBufferObject(void);
 extern VideoSurface *GetMouseBufferObject(void);
+extern void VideoManager_ClearPrimarySurfaces(void);
 extern PTR					LockPrimarySurface(UINT32 *uiPitch);
 extern void				 UnlockPrimarySurface(void);
 extern PTR					LockBackBuffer(UINT32 *uiPitch);

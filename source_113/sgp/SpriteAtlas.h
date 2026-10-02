@@ -115,7 +115,9 @@ public:
 
 private:
 	SpriteAtlasManager() = default;
-	~SpriteAtlasManager() { Shutdown(); }
+	~SpriteAtlasManager() = default;
+
+	bool                      m_bIsShutdown = false;
 
 	struct PendingUpload
 	{

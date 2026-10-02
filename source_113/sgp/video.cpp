@@ -800,18 +800,22 @@ static void SDL3BridgeShutdown(void)
 {
 	if (!gfSDL3BridgeActive)
 		return;
-	if (g_pSDL3BridgeBackdropBlt != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
-	if (g_pSDL3BridgeBackdropSrf != NULL) { SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
-	if (g_pSDL3StagingBuffer != NULL) { free(g_pSDL3StagingBuffer); g_pSDL3StagingBuffer = NULL; }
+	DBGC(0, "[SDL] SDL3BridgeShutdown start");
+	if (g_pSDL3BridgeBackdropBlt != NULL) { DBGC(0, "[SDL] Destroy backdrop blt"); SDL_DestroySurface(g_pSDL3BridgeBackdropBlt); g_pSDL3BridgeBackdropBlt = NULL; }
+	if (g_pSDL3BridgeBackdropSrf != NULL) { DBGC(0, "[SDL] Destroy backdrop srf"); SDL_DestroySurface(g_pSDL3BridgeBackdropSrf); g_pSDL3BridgeBackdropSrf = NULL; }
+	if (g_pSDL3StagingBuffer != NULL) { DBGC(0, "[SDL] free staging buf"); free(g_pSDL3StagingBuffer); g_pSDL3StagingBuffer = NULL; }
+	DBGC(0, "[SDL] PostProcessFX_Shutdown");
 	PostProcessFX_Shutdown();
+	DBGC(0, "[SDL] GPURendererShutdown");
 	GPURendererShutdown();
-	if (g_pSDL3BridgeWindow  != NULL)  { SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
+	if (g_pSDL3BridgeWindow  != NULL)  { DBGC(0, "[SDL] SDL_DestroyWindow"); SDL_DestroyWindow(g_pSDL3BridgeWindow);   g_pSDL3BridgeWindow   = NULL; }
 	// Drop the transparent class cursor before destroying the cursor handle it references.
-	if (g_hSDL3BridgeNative != NULL) { SetClassLongPtrW(g_hSDL3BridgeNative, GCLP_HCURSOR, 0L); g_hSDL3BridgeNative = NULL; }
-	if (g_hSDL3BridgeInvisibleCursor != NULL) { DestroyCursor(g_hSDL3BridgeInvisibleCursor); g_hSDL3BridgeInvisibleCursor = NULL; }
+	if (g_hSDL3BridgeNative != NULL) { DBGC(0, "[SDL] SetClassLongPtrW GCLP_HCURSOR 0"); SetClassLongPtrW(g_hSDL3BridgeNative, GCLP_HCURSOR, 0L); g_hSDL3BridgeNative = NULL; }
+	if (g_hSDL3BridgeInvisibleCursor != NULL) { DBGC(0, "[SDL] DestroyCursor"); DestroyCursor(g_hSDL3BridgeInvisibleCursor); g_hSDL3BridgeInvisibleCursor = NULL; }
+	DBGC(0, "[SDL] SDL_Quit");
 	SDL_Quit();
 	gfSDL3BridgeActive = FALSE;
-	DBGC(0, "[SDL] bridge shutdown");
+	DBGC(0, "[SDL] bridge shutdown done");
 }
 
 
@@ -1072,11 +1076,25 @@ BOOLEAN InitializeVideoManager(HINSTANCE hInstance, UINT16 usCommandShow, void *
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
+void VideoManager_ClearPrimarySurfaces(void)
+{
+	gpPrimarySurface = NULL;
+	gpBackBuffer = NULL;
+	gpFrameBuffer = NULL;
+	// Mouse buffer might also alias one of the cursor surfaces depending on iUseWinFonts
+	if ( iUseWinFonts ) {
+		gpMouseCursorOriginal = NULL;
+	} else {
+		gpMouseCursor = NULL;
+	}
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
 void ShutdownVideoManager(void)
 {
 	//UINT32	uiRefreshThreadState;
 
-	DBGC(0, "[VID] ShutdownVideoManager");
+	DBGC(0, "[VID] ShutdownVideoManager start");
 	DebugMsg(TOPIC_VIDEO, DBG_LEVEL_0, "Shutting down the video manager");
 
 	//
@@ -1094,10 +1112,19 @@ void ShutdownVideoManager(void)
 		VideoSurface_Destroy( gpMouseCursor );
 		gpMouseCursor = NULL;
 	}
-	if(gMouseCursorBackground[0].pSurface)
+	// gMouseCursorBackground[1].pSurface may alias [0].pSurface due to per-frame memcpy
+	// in mouse handling. Clear the alias first to prevent double-free.
+	if(gMouseCursorBackground[1].pSurface == gMouseCursorBackground[0].pSurface)
 	{
-		VideoSurface_Destroy( gMouseCursorBackground[0].pSurface );
-		gMouseCursorBackground[0].pSurface = NULL;
+		gMouseCursorBackground[1].pSurface = NULL;
+	}
+	for(UINT32 uiIdx=0; uiIdx < 2; uiIdx++)
+	{
+		if(gMouseCursorBackground[uiIdx].pSurface)
+		{
+			VideoSurface_Destroy( gMouseCursorBackground[uiIdx].pSurface );
+			gMouseCursorBackground[uiIdx].pSurface = NULL;
+		}
 	}
 	if(gpBackBuffer)
 	{
@@ -1109,9 +1136,11 @@ void ShutdownVideoManager(void)
 		VideoSurface_Destroy( gpPrimarySurface );
 		gpPrimarySurface = NULL;
 	}
-
-	// destroy the window
-	// DestroyWindow( ghWindow );
+	if(gpFrameBuffer)
+	{
+		VideoSurface_Destroy( gpFrameBuffer );
+		gpFrameBuffer = NULL;
+	}
 
 	guiVideoManagerState = VIDEO_OFF;
 
@@ -1128,6 +1157,7 @@ void ShutdownVideoManager(void)
 
 	// SDL3-migration bridge teardown
 	SDL3BridgeShutdown();
+	DBGC(0, "[VID] ShutdownVideoManager done");
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
