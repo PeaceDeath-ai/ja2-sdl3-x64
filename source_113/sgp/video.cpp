@@ -323,6 +323,94 @@ void SDL3BridgeGameToClient(POINT *pt)
 	pt->y = iOffY + ((INT32)pt->y * iViewH) / SCREEN_HEIGHT;
 }
 
+static SDL_Cursor *g_pSDL3CurrentHardwareCursor = NULL;
+
+static void SDL3BridgeUpdateHardwareCursor(void)
+{
+	if (!gfSDL3BridgeActive)
+		return;
+
+	// If cursors are disabled or dimensions are empty, hide the cursor
+	if (guiMouseBufferState == BUFFER_DISABLED || gusMouseCursorWidth == 0 || gusMouseCursorHeight == 0 || gpMouseCursorOriginal == NULL)
+	{
+		SDL_HideCursor();
+		return;
+	}
+
+	INT32 iOffX, iOffY, iViewW, iViewH;
+	SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
+	float fScale = (SCREEN_HEIGHT > 0 && iViewH > 0) ? ((float)iViewH / (float)SCREEN_HEIGHT) : 1.0f;
+	if (fScale < 1.0f) fScale = 1.0f;
+
+	const int srcW = gusMouseCursorWidth;
+	const int srcH = gusMouseCursorHeight;
+	const int dstW = (int)(srcW * fScale + 0.5f);
+	const int dstH = (int)(srcH * fScale + 0.5f);
+
+	if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0)
+		return;
+
+	SDL_Surface *pSrcSurface = SDL_CreateSurface(srcW, srcH, SDL_PIXELFORMAT_RGBA32);
+	if (!pSrcSurface)
+		return;
+
+	const UINT16 *pSrcPixels = (const UINT16*)gpMouseCursorOriginal->pbPixels;
+	const int srcPitchWords = gpMouseCursorOriginal->iPitch / 2;
+	UINT32 *pDstPixels = (UINT32*)pSrcSurface->pixels;
+	const int dstPitchWords = pSrcSurface->pitch / 4;
+
+	for (int y = 0; y < srcH; ++y)
+	{
+		const UINT16 *pSrcRow = pSrcPixels + y * srcPitchWords;
+		UINT32 *pDstRow = pDstPixels + y * dstPitchWords;
+		for (int x = 0; x < srcW; ++x)
+		{
+			UINT16 color565 = pSrcRow[x];
+			if (color565 == 0)
+			{
+				pDstRow[x] = 0x00000000; // Transparent
+			}
+			else
+			{
+				// Unpack RGB565 to RGBA32
+				UINT8 r = (UINT8)(((color565 >> 11) & 0x1F) * 255 / 31);
+				UINT8 g = (UINT8)(((color565 >> 5)  & 0x3F) * 255 / 63);
+				UINT8 b = (UINT8)(((color565)       & 0x1F) * 255 / 31);
+				pDstRow[x] = (0xFF << 24) | (b << 16) | (g << 8) | r;
+			}
+		}
+	}
+
+	SDL_Surface *pScaledSurface = SDL_CreateSurface(dstW, dstH, SDL_PIXELFORMAT_RGBA32);
+	if (!pScaledSurface)
+	{
+		SDL_DestroySurface(pSrcSurface);
+		return;
+	}
+
+	SDL_BlitSurfaceScaled(pSrcSurface, NULL, pScaledSurface, NULL, SDL_SCALEMODE_NEAREST);
+	SDL_DestroySurface(pSrcSurface);
+
+	int hotX = (int)(gsMouseCursorXOffset * fScale + 0.5f);
+	int hotY = (int)(gsMouseCursorYOffset * fScale + 0.5f);
+	if (hotX < 0) hotX = 0; else if (hotX >= dstW) hotX = dstW - 1;
+	if (hotY < 0) hotY = 0; else if (hotY >= dstH) hotY = dstH - 1;
+
+	SDL_Cursor *pNewCursor = SDL_CreateColorCursor(pScaledSurface, hotX, hotY);
+	SDL_DestroySurface(pScaledSurface);
+
+	if (pNewCursor)
+	{
+		SDL_SetCursor(pNewCursor);
+		SDL_ShowCursor();
+		if (g_pSDL3CurrentHardwareCursor)
+		{
+			SDL_DestroyCursor(g_pSDL3CurrentHardwareCursor);
+		}
+		g_pSDL3CurrentHardwareCursor = pNewCursor;
+	}
+}
+
 // The game draws its own software cursor into the backbuffer, so the OS pointer is kept
 // fully functional (position tracking, hover, clicks) but rendered invisible over the game
 // window - like a Windows theme replacing the cursor shape. SDL_HideCursor() cannot be
@@ -355,6 +443,15 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
     // overridden by this subclass and are left alone only because they are unreachable.
     if (Message == WM_SETCURSOR)
     {
+        if (g_pSDL3CurrentHardwareCursor != NULL)
+        {
+            // Hardware color cursor is active: let SDL3's window procedure handle
+            // setting the OS cursor shape directly.
+            if (g_pfSDL3OrigWndProc != NULL)
+                return CallWindowProc(g_pfSDL3OrigWndProc, hWindow, Message, wParam, lParam);
+            return DefWindowProc(hWindow, Message, wParam, lParam);
+        }
+
         if (g_hSDL3BridgeInvisibleCursor != NULL)
         {
             SetCursor(g_hSDL3BridgeInvisibleCursor);
@@ -812,6 +909,11 @@ static void SDL3BridgeShutdown(void)
 	// Drop the transparent class cursor before destroying the cursor handle it references.
 	if (g_hSDL3BridgeNative != NULL) { DBGC(0, "[SDL] SetClassLongPtrW GCLP_HCURSOR 0"); SetClassLongPtrW(g_hSDL3BridgeNative, GCLP_HCURSOR, 0L); g_hSDL3BridgeNative = NULL; }
 	if (g_hSDL3BridgeInvisibleCursor != NULL) { DBGC(0, "[SDL] DestroyCursor"); DestroyCursor(g_hSDL3BridgeInvisibleCursor); g_hSDL3BridgeInvisibleCursor = NULL; }
+	if (g_pSDL3CurrentHardwareCursor != NULL) {
+		DBGC(0, "[SDL] Destroy hardware cursor");
+		SDL_DestroyCursor(g_pSDL3CurrentHardwareCursor);
+		g_pSDL3CurrentHardwareCursor = NULL;
+	}
 	DBGC(0, "[SDL] SDL_Quit");
 	SDL_Quit();
 	gfSDL3BridgeActive = FALSE;
@@ -2267,7 +2369,7 @@ void RefreshScreen(void *DummyVariable)
 	//
 	///////////////////////////////////////////////////////////////////////////////////////////////
 
-	if ( fShowMouse == TRUE )
+	if ( fShowMouse == TRUE && (!gfSDL3BridgeActive || g_pSDL3CurrentHardwareCursor == NULL) )
 	{
 		// Composites the cursor onto pCursorSurface, which is selected above: FRAME_BUFFER
 		// under the SDL3 bridge, BACK_BUFFER on the legacy DD path. The background save above
@@ -2836,6 +2938,10 @@ BOOLEAN BltToMouseCursor(UINT32 uiVideoObjectHandle, UINT16 usVideoObjectSubInde
 void DirtyCursor( )
 {
 	guiMouseBufferState = BUFFER_DIRTY;
+	if (gfSDL3BridgeActive)
+	{
+		SDL3BridgeUpdateHardwareCursor();
+	}
 }
 
 void EnableCursor( BOOLEAN fEnable )
@@ -2843,10 +2949,18 @@ void EnableCursor( BOOLEAN fEnable )
 	if ( fEnable )
 	{
 		guiMouseBufferState = BUFFER_DISABLED;
+		if (gfSDL3BridgeActive)
+		{
+			SDL_HideCursor();
+		}
 	}
 	else
 	{
 		guiMouseBufferState = BUFFER_READY;
+		if (gfSDL3BridgeActive)
+		{
+			SDL3BridgeUpdateHardwareCursor();
+		}
 	}
 }
 
@@ -2855,6 +2969,10 @@ void EnableCursor( BOOLEAN fEnable )
 BOOLEAN HideMouseCursor(void)
 {
 	guiMouseBufferState = BUFFER_DISABLED;
+	if (gfSDL3BridgeActive)
+	{
+		SDL_HideCursor();
+	}
 
 	return TRUE;
 }
