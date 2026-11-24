@@ -2,6 +2,9 @@
 #define __MAP3DGRID_H
 
 #include "Types.h"
+#include "World Items.h"
+#include "Soldier Create.h"
+#include "himage.h"
 #include <vector>
 
 // 3D tile placement scheme built from the original JA2 map (gpWorldLevelData).
@@ -76,6 +79,8 @@ struct Map3DAmbient
 	UINT8  gfBasement;
 	UINT8  gfCaves;
 	UINT8  ubAmbientLightLevel;
+	UINT8  ubNumLightColors;
+	SGPPaletteEntry lightColors[3];
 };
 
 struct Map3DCellBase
@@ -117,26 +122,38 @@ struct Map3DExitGrid
 struct Map3DSchedule
 {
 	UINT8  ubScheduleID;
-	UINT8  ubScheduleAction;
-	UINT32 uiStartTime;
-	UINT32 uiEndTime;
-	// up to 4 action data slots (gridnos/params) as in SCHEDULENODE
-	INT32  usData1[4];
-	INT32  usData2[4];
-	UINT8  ubFlags;
+	UINT8  ubSoldierID;
+	UINT16 usFlags;
+	UINT16 usTime[4];
+	UINT32 usData1[4];
+	UINT32 usData2[4];
+	UINT8  ubAction[4];
 };
 
 struct Map3DLightSprite
 {
-	INT32  iX;
-	INT32  iY;
-	INT32  iZ;
-	INT32  iTemplate;      // template id/index if available
-	UINT8  ubAreaSize;
-	UINT8  ubRed;
-	UINT8  ubGreen;
-	UINT8  ubBlue;
-	UINT8  ubFiller;
+	INT16  iX;
+	INT16  iY;
+	INT16  iOldX;
+	INT16  iOldY;
+	INT16  iAnimSpeed;
+	INT32  iTemplate;
+	UINT32 uiFlags;
+	UINT32 uiLightType;
+	char   szName[32];     // light template name (e.g. "L-R03.LHT"), null-terminated
+};
+
+struct Map3DWorldItem
+{
+	WORLDITEM item;        // full world item (fExists, gridno, level, flags, object, etc.)
+};
+
+struct Map3DSoldierInit
+{
+	BOOLEAN fHasBasic;
+	BOOLEAN fHasDetailed;
+	BASIC_SOLDIERCREATE_STRUCT basic;
+	SOLDIERCREATE_STRUCT detailed;
 };
 
 struct Map3DEdgepoints
@@ -169,9 +186,11 @@ struct Map3DGridScheme
 	std::vector<Map3DExitGrid> exitGrids;
 	std::vector<Map3DSchedule> schedules;
 	std::vector<Map3DLightSprite> mapLights;     // persisted map lights
+	std::vector<Map3DWorldItem> worldItems;
+	std::vector<Map3DSoldierInit> soldierInits;
 	Map3DEdgepoints edgepoints;
 
-	// Counters/metadata for sections captured as counts (full serialization TBD)
+	// Counters/metadata kept for quick inspection / compatibility
 	UINT32 worldItemCount;
 	UINT32 soldierInitCount;
 	UINT32 edgepointArrayCount;

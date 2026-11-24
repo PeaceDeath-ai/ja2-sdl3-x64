@@ -1076,14 +1076,40 @@ BOOLEAN SOLDIERCREATE_STRUCT::Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMa
 	return(FALSE);
 }
 
+// x64-migration helper: read a serialized placement POD written by a 32-bit editor.
+// On disk the SOLDIERTYPE* pointer field is 4 bytes; in our x64 struct it is 8.
+// Reads exactly the disk bytes and places the tail after the widened pointer.
+static void LoadSoldierCreatePodX86Layout(void* pDest, INT8** hBuffer, UINT32 uiPtrOffset, UINT32 uiX64PodSize)
+{
+	const UINT32 uiPointerSizeDisk = sizeof(UINT32);	// 32-bit pointer as written on disk
+	const UINT32 uiPointerSizeHere = sizeof(void*);		// 8 on x64
+	const UINT32 uiTailSize = uiX64PodSize - uiPtrOffset - uiPointerSizeHere;
+
+	memcpy(pDest, *hBuffer, uiPtrOffset);
+	*hBuffer += uiPtrOffset;
+	*hBuffer += uiPointerSizeDisk;	// skip the disk's 4-byte pointer (garbage for maps, never used)
+	memset((UINT8*)pDest + uiPtrOffset, 0, uiPointerSizeHere);
+	memcpy((UINT8*)pDest + uiPtrOffset + uiPointerSizeHere, *hBuffer, uiTailSize);
+	*hBuffer += uiTailSize;
+}
+
 BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion)
 {
+	// x64-migration fix: the serialized (disk) placement layout is the 32-bit one.
+	// pExistingSoldier occupies 4 bytes on disk but 8 bytes in our x64 structs, so
+	// LOADDATA(..., SIZEOF_*_POD) over-consumes 4 bytes per detailed placement and
+	// desynchronizes the whole placement stream (observed with A9.DAT: all 36
+	// placements parsed as garbage, zero NPCs/enemies spawned). Read the exact
+	// disk size: everything up to the pointer, skip the 4-byte disk pointer, then
+	// the tail placed after our 8-byte pointer.
 	if(dMajorMapVersion >= 6.0 && ubMinorMapVersion > 26)
 	{
+		// 7.0+ map placements: BASIC uses current (INT32-grid) layout (>=7.0 in Soldier Init List);
+		// detailed layout for 7.0 also appears to use INT32 grid fields (matches raw data), so use current POD.
 		if(dMajorMapVersion < 7.0)
 		{
 			_OLD_SOLDIERCREATE_STRUCT OldSoldierCreateStruct;
-			LOADDATA(&OldSoldierCreateStruct, *hBuffer, _OLD_SIZEOF_SOLDIERCREATE_STRUCT_POD);
+			LoadSoldierCreatePodX86Layout(&OldSoldierCreateStruct, hBuffer, offsetof(_OLD_SOLDIERCREATE_STRUCT, pExistingSoldier), _OLD_SIZEOF_SOLDIERCREATE_STRUCT_POD);
 			*this = OldSoldierCreateStruct;
 		}
 		else
@@ -1094,7 +1120,7 @@ BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8
 	{
 		//ADB checksum was not saved under these circumstances!
 		OLD_SOLDIERCREATE_STRUCT_101 OldSavedSoldierInfo101;
-		LOADDATA(&OldSavedSoldierInfo101, *hBuffer, SIZEOF_OLD_SOLDIERCREATE_STRUCT_101_POD);
+		LoadSoldierCreatePodX86Layout(&OldSavedSoldierInfo101, hBuffer, offsetof(OLD_SOLDIERCREATE_STRUCT_101, pExistingSoldier), SIZEOF_OLD_SOLDIERCREATE_STRUCT_101_POD);
 		OldSavedSoldierInfo101.CopyOldInventoryToNew();
 		*this = OldSavedSoldierInfo101;
 	}
@@ -3283,6 +3309,12 @@ BOOLEAN OBJECTTYPE::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 ubMinorM
 		int size;
 		LOADDATA(this, *hBuffer, SIZEOF_OBJECTTYPE_POD );
 		LOADDATA(&size, *hBuffer, sizeof(int) );
+		// Same hard limit as the HWFILE overload. Without it a desynchronized
+		// map/inventory stream turns a garbage size into a multi-gigabyte resize.
+		if (size < 0 || size >= 512)
+		{
+			return(FALSE);
+		}
 		objectStack.resize(size);
 		int x = 0;
 		for (StackedObjects::iterator iter = objectStack.begin(); iter != objectStack.end(); ++iter, ++x) {

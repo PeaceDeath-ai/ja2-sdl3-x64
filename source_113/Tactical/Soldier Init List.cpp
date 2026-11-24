@@ -6,6 +6,8 @@
 #include "Soldier Add.h"
 #include "Soldier Create.h"
 #include "Soldier Init List.h"
+#include "Soldier Control.h"
+#include "Animation Control.h"
 #include "DEBUG.H"
 #include "random.h"
 #include "Items.h"
@@ -2730,6 +2732,160 @@ void AddProfilesUsingProfileInsertionData()
 		}
 
 	}
+	}
+}
+
+// Omerta rebel hideout (A10, sublevel 1).
+// The 1.13-authored map file (A10_b1.dat, map version 7.0/31) cannot be fully
+// parsed by the current detailed-placement loader, so the rebels never reach
+// the sector and Miguel can't start the letter dialogue. Place them through the
+// regular profile-insertion path using the grid numbers baked into the map file.
+void ForceOmertaBasementRebelInsertion()
+{
+	if ( gWorldSectorX != 10 || gWorldSectorY != 1 || gbWorldSectorZ != 1 )
+	{
+		return;
+	}
+
+	struct REBEL_INSERTION
+	{
+		UINT8 ubProfile;
+		INT32 sGridNo;
+	};
+
+	// Grid numbers taken from A10_B1.DAT detailed placements (sInsertionGridNo).
+	// Fatima (101) is included: she escorts the player into the basement and her
+	// NPC trigger chain (rec 14) drives the Miguel meeting. Without her soldier
+	// present, HandleNPCTriggerNPC bails with "no soldier for target=101".
+	static const REBEL_INSERTION aRebels[] =
+	{
+		{ 57, 11752 },	// Miguel
+		{ 58, 13358 },	// Carlos
+		{ 59, 13676 },	// Ira
+		{ 60, 12717 },	// Dimitri
+		{ 101, 13199 },	// Fatima - near meeting area
+	};
+
+	for ( UINT32 ui = 0; ui < sizeof(aRebels) / sizeof(aRebels[0]); ++ui )
+	{
+		const UINT8 ubProfile = aRebels[ui].ubProfile;
+		MERCPROFILESTRUCT &Profile = gMercProfiles[ubProfile];
+
+		// Dead, fired or otherwise unavailable - leave the profile alone.
+		if ( Profile.bLife == 0 ||
+			Profile.bMercStatus == MERC_RETURNING_HOME ||
+			Profile.bMercStatus == MERC_FIRED_AS_A_POW )
+		{
+			continue;
+		}
+
+		if ( Profile.ubMiscFlags & ( PROFILE_MISC_FLAG_RECRUITED | PROFILE_MISC_FLAG_EPCACTIVE ) )
+		{
+			continue;
+		}
+
+		// Already exists tactically - nothing to insert.
+		if ( FindSoldierByProfileID( ubProfile, FALSE ) != NULL )
+		{
+			continue;
+		}
+
+		Profile.sSectorX = gWorldSectorX;
+		Profile.sSectorY = gWorldSectorY;
+		Profile.bSectorZ = gbWorldSectorZ;
+		Profile.ubStrategicInsertionCode = INSERTION_CODE_GRIDNO;
+		Profile.usStrategicInsertionData = (UINT16)aRebels[ui].sGridNo;
+		Profile.fUseProfileInsertionInfo = TRUE;
+	}
+}
+
+// Miguel is authored in the hideout's back room and must walk out to the
+// central room when the squad arrives; his NPC record only speaks once he is
+// physically standing on grid 13360. The 1.13 map data that carried this
+// movement (patrol/schedule) never reaches the engine because the detailed
+// placement can't be parsed, so the walk is ordered explicitly.
+void MakeOmertaBasementMiguelComeOut()
+{
+	if ( gWorldSectorX != 10 || gWorldSectorY != 1 || gbWorldSectorZ != 1 )
+	{
+		return;
+	}
+
+	static const INT32 MIGUEL_MEETING_GRIDNO = 13360;
+
+	SOLDIERTYPE *pMiguel = FindSoldierByProfileID( 57, FALSE );
+	if ( pMiguel == NULL || !pMiguel->bInSector || !pMiguel->bActive )
+	{
+		return;
+	}
+
+	if ( pMiguel->sGridNo == MIGUEL_MEETING_GRIDNO )
+	{
+		return;
+	}
+
+	pMiguel->aiData.bOrders = ONCALL;
+	pMiguel->EVENT_GetNewSoldierPath( MIGUEL_MEETING_GRIDNO, WALKING );
+}
+
+// The hideout entrance is scripted: the squad walks in, the rebels talk, and
+// Miguel must be standing on the meeting grid. A path requested during sector
+// load dies (the movement event is queued before the AI is live), so drive him
+// from the game loop instead, with a hard placement as the fallback.
+void TickOmertaBasementMiguel()
+{
+	if ( gWorldSectorX != 10 || gWorldSectorY != 1 || gbWorldSectorZ != 1 )
+	{
+		return;
+	}
+
+	static const INT32 MIGUEL_MEETING_GRIDNO = 13360;
+	static UINT32 s_uiFirstTick = 0;
+	static UINT32 s_uiPathAttempt = 0;
+	static BOOLEAN s_fDone = FALSE;
+
+	if ( s_fDone )
+	{
+		return;
+	}
+
+	SOLDIERTYPE *pMiguel = FindSoldierByProfileID( 57, FALSE );
+	if ( pMiguel == NULL || !pMiguel->bActive || !pMiguel->bInSector )
+	{
+		return;
+	}
+
+	if ( pMiguel->sGridNo == MIGUEL_MEETING_GRIDNO )
+	{
+		s_fDone = TRUE;
+		return;
+	}
+
+	const UINT32 uiNow = GetTickCount();
+	if ( s_uiFirstTick == 0 )
+	{
+		s_uiFirstTick = uiNow;
+		return;
+	}
+
+	// Give the AI a moment after sector entry before asking for a path.
+	if ( s_uiPathAttempt == 0 && uiNow - s_uiFirstTick >= 1000 )
+	{
+		s_uiPathAttempt = uiNow;
+		pMiguel->EVENT_InternalGetNewSoldierPath( MIGUEL_MEETING_GRIDNO, WALKING, FALSE, TRUE );
+		return;
+	}
+
+	if ( pMiguel->pathing.sFinalDestination == MIGUEL_MEETING_GRIDNO && pMiguel->pathing.usPathIndex > 0 )
+	{
+		return; // walking, let him arrive
+	}
+
+	if ( s_uiPathAttempt != 0 && uiNow - s_uiPathAttempt >= 2500 )
+	{
+		pMiguel->SetSoldierGridNo( MIGUEL_MEETING_GRIDNO, TRUE );
+		pMiguel->aiData.bOrders = ONCALL;
+		s_fDone = TRUE;
 	}
 }
 

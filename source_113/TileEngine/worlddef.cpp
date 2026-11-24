@@ -2905,6 +2905,24 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		sprintf(aFilename, "MAPS\\%s", gzForceLoadFile);
 	else
 		sprintf(aFilename, "MAPS\\%s", puiFilename);
+
+	// 3D sector package path (.3dgrid + .bin). If package exists, it is authoritative.
+	// No DAT fallback when package exists but fails to load - fail loudly.
+	{
+		extern BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMapVersion, UINT8* pMinorMapVersion);
+		char gridPath[512];
+		sprintf(gridPath, "MAPS\\%s.3dgrid", puiFilename);
+		if (FileExists(gridPath))
+		{
+			if (TryLoadWorldFrom3DSectorPackage(puiFilename, pMajorMapVersion, pMinorMapVersion))
+			{
+				return TRUE;
+			}
+			SET_ERROR("3D sector package load failed for %S (no DAT fallback)", puiFilename);
+			return FALSE;
+		}
+	}
+
 	// Open file
 #ifdef JA2EDITOR
 	if(guiCurrentScreen == LOADSAVE_SCREEN)
@@ -3651,7 +3669,12 @@ BOOLEAN LoadWorldInfoForAutoResolve(const STR8 puiFilename, INT32& iRowSize, INT
 
 		// read in the light colors!
 		LOADDATA(&ubNumColors, pBuffer, 1);
-		LOADDATA(LColors, pBuffer, sizeof(SGPPaletteEntry) * ubNumColors);
+		{
+			UINT8 ubColorsToLoad = (ubNumColors > 3) ? 3 : ubNumColors;
+			LOADDATA(LColors, pBuffer, sizeof(SGPPaletteEntry) * ubColorsToLoad);
+			if (ubNumColors > ubColorsToLoad)
+				SKIPDATA(pBuffer, pBuffer, sizeof(SGPPaletteEntry) * (ubNumColors - ubColorsToLoad));
+		}
 
 		LOADDATA(&usNumLights, pBuffer, 2);
 
@@ -4573,7 +4596,12 @@ void LoadMapLights( INT8 **hBuffer )
 
 	// read in the light colors!
 	LOADDATA( &ubNumColors, *hBuffer, 1 );
-	LOADDATA( LColors, *hBuffer, sizeof(SGPPaletteEntry)*ubNumColors );
+	{
+		UINT8 ubColorsToLoad = (ubNumColors > 3) ? 3 : ubNumColors;
+		LOADDATA( LColors, *hBuffer, sizeof(SGPPaletteEntry)*ubColorsToLoad );
+		if (ubNumColors > ubColorsToLoad)
+			SKIPDATA( *hBuffer, *hBuffer, sizeof(SGPPaletteEntry)*(ubNumColors - ubColorsToLoad) );
+	}
 
 	LOADDATA( &usNumLights, *hBuffer, 2 );
 
@@ -4713,7 +4741,9 @@ BOOLEAN SetWorldSize(INT32 nWorldRows, INT32 nWorldCols)
 	WORLD_COLS = nWorldCols;
 
 	ResetScrollOverheadMap();//dnl ch45 031009
-	CenterScreenAtMapIndex(MAPROWCOLTOPOS(WORLD_ROWS/2, WORLD_COLS/2));//dnl ch54 111009
+	// Camera centering is handled by gfGameScreenLocateToSoldier / TacticalScreenLocateToSoldier
+	// on sector entry (locates to first controllable merc / insertion point). Forcing geometric
+	// map center here made helicopter arrivals land off-screen (A9 start).
 
 	// Every allocation below was previously unchecked and immediately memset.
 	// A failure here used to be a NULL dereference; now it is a clean error.

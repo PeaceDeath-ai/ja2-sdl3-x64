@@ -58,6 +58,9 @@ void EvaluateDeathEffectsToSoldierInitList( SOLDIERTYPE *pSoldier );
 void RemoveDetailedPlacementInfo( UINT16 ubNodeID );
 
 void AddProfilesUsingProfileInsertionData();
+void ForceOmertaBasementRebelInsertion();
+void MakeOmertaBasementMiguelComeOut();
+void TickOmertaBasementMiguel();
 void AddProfilesNotUsingProfileInsertionData();
 
 // Flugente: decide wether to spawn enemy assassins in this sector (not kingpin's hitmen, they are handled elsewhere)

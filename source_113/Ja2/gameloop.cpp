@@ -27,6 +27,8 @@
 #include "SaveLoadScreen.h"
 #include "sysutil.h"
 #include "PhysicsWorld.h"
+#include "strategicmap.h"
+#include "Soldier Init List.h"
 
 //**ddd direct link libraries
 #pragma comment (lib, "user32.lib")
@@ -444,6 +446,14 @@ void GameLoop(void)
 	//DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"GameLoop: screen changed");
 	AssertNotNIL (GameScreens[guiCurrentScreen].HandleScreen);
 	uiOldScreen = (*(GameScreens[guiCurrentScreen].HandleScreen))();
+
+#ifdef _DEBUG
+	// The hideout rebel's NPC record only fires once he physically stands on the meeting grid.
+	if (gWorldSectorX == 10 && gWorldSectorY == 1 && gbWorldSectorZ == 1)
+	{
+		TickOmertaBasementMiguel();
+	}
+#endif
 
 	// if the screen has changed
 	if( uiOldScreen != guiCurrentScreen )

@@ -36,4 +36,5 @@ set(TileEngineSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/worlddef.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/worldman.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/XML_ExplosionData.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/Map3DGrid.cpp"
 PARENT_SCOPE)

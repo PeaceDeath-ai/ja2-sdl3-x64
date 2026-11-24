@@ -1,6 +1,8 @@
 #include "Map3DGrid.h"
 
 #include "worlddef.h"
+#include "Debug.h"
+#include "DebugConsole.h"
 #include "worldman.h"
 #include "tiledef.h"
 #include "Isometric Utils.h"
@@ -13,7 +15,13 @@
 #include "lighting.h"
 #include "World Items.h"
 #include "Soldier Init List.h"
+#include "Soldier Control.h"
+#include "Overhead.h"
 #include "Map Edgepoints.h"
+#include "Handle Items.h"
+#include "Lighting.h"
+#include "opplist.h"
+#include "input.h"
 #include "himage.h"
 
 #include <algorithm>
@@ -43,8 +51,11 @@ extern UINT16 gusNumExitGrids;
 extern SCHEDULENODE *gpScheduleList;
 
 extern LIGHT_SPRITE LightSprites[];
+extern STR pLightNames[];
 
 extern UINT32 guiNumWorldItems;
+extern UINT32 guiNumMercSlots;
+extern SOLDIERTYPE *MercSlots[];
 
 namespace
 {
@@ -182,6 +193,8 @@ BOOLEAN BuildMap3DGrid(Map3DGridScheme& outScheme, const Map3DGridBuildOptions* 
 	outScheme.ambient.gfBasement = (UINT8)(gfBasement ? 1 : 0);
 	outScheme.ambient.gfCaves = (UINT8)(gfCaves ? 1 : 0);
 	outScheme.ambient.ubAmbientLightLevel = ubAmbientLightLevel;
+	outScheme.ambient.ubNumLightColors = LightGetColors(outScheme.ambient.lightColors);
+	if (outScheme.ambient.ubNumLightColors == 0) { outScheme.ambient.ubNumLightColors = 1; std::memset(outScheme.ambient.lightColors, 0, sizeof(outScheme.ambient.lightColors)); }
 
 	// Per-cell base state (heights, flags, rooms)
 	outScheme.cells.resize(outScheme.totalCells);
@@ -248,35 +261,87 @@ BOOLEAN BuildMap3DGrid(Map3DGridScheme& outScheme, const Map3DGridBuildOptions* 
 		}
 	}
 
-	// NPC schedules
+	// NPC schedules (full SCHEDULENODE data)
 	{
 		SCHEDULENODE* pSch = gpScheduleList;
 		while (pSch != NULL)
 		{
-			Map3DSchedule ms;
+			Map3DSchedule ms; std::memset(&ms, 0, sizeof(ms));
 			ms.ubScheduleID = pSch->ubScheduleID;
-			ms.ubFlags = (UINT8)(pSch->usFlags & 0xFF);
-			ms.ubScheduleAction = pSch->ubAction[0];
-			ms.uiStartTime = (UINT32)pSch->usTime[0];
-			ms.uiEndTime = (UINT32)pSch->usTime[1];
+			ms.ubSoldierID = (UINT8)pSch->ubSoldierID;
+			ms.usFlags = pSch->usFlags;
 			for (int si = 0; si < 4; ++si)
 			{
-				ms.usData1[si] = (INT32)pSch->usData1[si];
-				ms.usData2[si] = (INT32)pSch->usData2[si];
+				ms.usTime[si] = pSch->usTime[si];
+				ms.usData1[si] = pSch->usData1[si];
+				ms.usData2[si] = pSch->usData2[si];
+				ms.ubAction[si] = pSch->ubAction[si];
 			}
 			outScheme.schedules.push_back(ms);
 			pSch = pSch->next;
 		}
 	}
 
-	// Counts for complex sections (full serialization to be extended)
-	outScheme.worldItemCount = guiNumWorldItems;
-	// soldier init list count
+	// World items (full capture)
+	outScheme.worldItems.clear();
+	outScheme.worldItems.reserve(guiNumWorldItems);
+	for (UINT32 wi = 0; wi < guiNumWorldItems; ++wi)
 	{
-		UINT32 scnt = 0;
+		if (!gWorldItems[wi].fExists) continue;
+		Map3DWorldItem mwi;
+		mwi.item = gWorldItems[wi];
+		outScheme.worldItems.push_back(mwi);
+	}
+	outScheme.worldItemCount = (UINT32)outScheme.worldItems.size();
+
+	// Soldier init list (full capture)
+	outScheme.soldierInits.clear();
+	{
 		SOLDIERINITNODE* pn = gSoldierInitHead;
-		while (pn != NULL) { scnt++; pn = pn->next; }
-		outScheme.soldierInitCount = scnt;
+		while (pn != NULL)
+		{
+			// SOLDIERCREATE_STRUCT owns an Inventory with std::vector members.
+			// Never memset the whole struct: zero only the POD part and let the
+			// constructor build the nontrivial part.
+			Map3DSoldierInit msi;
+			std::memset(&msi.basic, 0, sizeof(msi.basic));
+			msi.fHasBasic = FALSE;
+			msi.fHasDetailed = FALSE;
+			msi.fHasBasic = (pn->pBasicPlacement != NULL);
+			msi.fHasDetailed = (pn->pDetailedPlacement != NULL && pn->pBasicPlacement && pn->pBasicPlacement->fDetailedPlacement);
+			if (msi.fHasBasic) msi.basic = *pn->pBasicPlacement;
+			if (msi.fHasDetailed) msi.detailed = *pn->pDetailedPlacement;
+			outScheme.soldierInits.push_back(msi);
+			pn = pn->next;
+		}
+	}
+	outScheme.soldierInitCount = (UINT32)outScheme.soldierInits.size();
+
+	// Map lights (non-merc active lights)
+	outScheme.mapLights.clear();
+	for (UINT32 li = 0; li < MAX_LIGHT_SPRITES; ++li)
+	{
+		if (!(LightSprites[li].uiFlags & LIGHT_SPR_ACTIVE)) continue;
+		// skip soldier-owned lights
+		BOOLEAN fSoldierLight = FALSE;
+		for (UINT32 si = 0; si < guiNumMercSlots && !fSoldierLight; ++si)
+		{
+			if (MercSlots[si] && MercSlots[si]->iLight == (INT32)li) fSoldierLight = TRUE;
+		}
+		if (fSoldierLight) continue;
+		Map3DLightSprite ml; std::memset(&ml, 0, sizeof(ml));
+		ml.iX = (INT16)LightSprites[li].iX;
+		ml.iY = (INT16)LightSprites[li].iY;
+		ml.iOldX = (INT16)LightSprites[li].iOldX;
+		ml.iOldY = (INT16)LightSprites[li].iOldY;
+		ml.iAnimSpeed = (INT16)LightSprites[li].iAnimSpeed;
+		ml.iTemplate = (INT32)LightSprites[li].iTemplate;
+		ml.uiFlags = LightSprites[li].uiFlags;
+		ml.uiLightType = LightSprites[li].uiLightType;
+		// template name
+		if (LightSprites[li].iTemplate >= 0 && LightSprites[li].iTemplate < MAX_LIGHT_TEMPLATES && pLightNames[LightSprites[li].iTemplate])
+			std::strncpy(ml.szName, pLightNames[LightSprites[li].iTemplate], sizeof(ml.szName)-1);
+		outScheme.mapLights.push_back(ml);
 	}
 	// Edgepoints (all 8 arrays)
 	{
@@ -386,7 +451,16 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 	}
 
 	char line[1024];
-	UINT32 written = 0;
+
+	// Every line of the text package is written through this lambda so a failed
+	// FileWrite (disk full, IO error) aborts the export instead of leaving a
+	// truncated package that would later load as a half-empty sector.
+	auto writeLine = [&](const char* pText) -> BOOLEAN
+	{
+		const UINT32 uiLen = (UINT32)std::strlen(pText);
+		UINT32 uiWritten = 0;
+		return (FileWrite(hFile, pText, uiLen, &uiWritten) && uiWritten == uiLen) ? TRUE : FALSE;
+	};
 
 	// v3 header: cols rows placements structures cells doorDefs doorStatuses exitGrids schedules lights worldItems soldierInits edgepointCount tilesetID
 	std::snprintf(line, sizeof(line),
@@ -397,7 +471,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 		(int)scheme.exitGrids.size(), (int)scheme.schedules.size(), (int)scheme.mapLights.size(),
 		(unsigned)scheme.worldItemCount, (unsigned)scheme.soldierInitCount, (unsigned)scheme.edgepointArrayCount,
 		(int)scheme.tilesetID);
-	FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+		if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 
 	std::snprintf(line, sizeof(line),
 		"# layer_counts land=%u object=%u struct=%u shadow=%u roof=%u onroof=%u\n",
@@ -407,7 +481,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 		scheme.layerCounts[MAP3D_LAYER_SHADOW],
 		scheme.layerCounts[MAP3D_LAYER_ROOF],
 		scheme.layerCounts[MAP3D_LAYER_ONROOF]);
-	FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+		if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 
 	// Map info & ambient
 	std::snprintf(line, sizeof(line),
@@ -417,18 +491,25 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 		(int)scheme.mapInfo.sCenterGridNo, (int)scheme.mapInfo.sIsolatedGridNo,
 		(unsigned)scheme.mapInfo.ubNumIndividuals, (unsigned)scheme.mapInfo.ubMapVersion,
 		(unsigned)scheme.mapInfo.ubRestrictedScrollID, (unsigned)scheme.mapInfo.ubEditorSmoothingType);
-	FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+		if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 
 	std::snprintf(line, sizeof(line),
-		"AMBIENT %u %u %u\n",
+		"AMBIENT %u %u %u %u %u %u %u %u %u %u %u %u %u\n",
 		(unsigned)scheme.ambient.gfBasement, (unsigned)scheme.ambient.gfCaves,
-		(unsigned)scheme.ambient.ubAmbientLightLevel);
-	FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+		(unsigned)scheme.ambient.ubAmbientLightLevel, (unsigned)scheme.ambient.ubNumLightColors,
+		(unsigned)scheme.ambient.lightColors[0].peRed, (unsigned)scheme.ambient.lightColors[0].peGreen, (unsigned)scheme.ambient.lightColors[0].peBlue, (unsigned)scheme.ambient.lightColors[0].peFlags,
+		(unsigned)scheme.ambient.lightColors[1].peRed, (unsigned)scheme.ambient.lightColors[1].peGreen, (unsigned)scheme.ambient.lightColors[1].peBlue, (unsigned)scheme.ambient.lightColors[1].peFlags,
+		(unsigned)scheme.ambient.lightColors[2].peRed);
+		if (!writeLine(line)) { FileClose(hFile); return FALSE; }
+	std::snprintf(line, sizeof(line), "AMBC2 %u %u %u %u %u %u %u %u\n",
+		(unsigned)scheme.ambient.lightColors[2].peGreen, (unsigned)scheme.ambient.lightColors[2].peBlue, (unsigned)scheme.ambient.lightColors[2].peFlags,
+		0u,0u,0u,0u,0u);
+		if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 
 	// Sections legend
 	std::snprintf(line, sizeof(line),
 		"# sections: C=cellBase P=placement S=structure DD=doorDef DS=doorStatus E=exitGrid SCH=schedule L=mapLight\n");
-	FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+		if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 
 	for (size_t i = 0; i < scheme.cells.size(); ++i)
 	{
@@ -437,7 +518,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 			"C %d %u %u %u %d %u\n",
 			(int)i, (unsigned)c.uiFlags, (unsigned)c.ubExtFlags0, (unsigned)c.ubExtFlags1,
 			(int)c.sHeight, (unsigned)c.usRoom);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.placements.size(); ++i)
@@ -451,7 +532,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 			(int)p.sRelativeX, (int)p.sRelativeY, (int)p.sRelativeZ,
 			(int)p.sCellHeight, (int)p.worldZ,
 			(unsigned)p.uiFlags);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.structures.size(); ++i)
@@ -463,7 +544,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 			(unsigned)s.fFlags, (unsigned)s.usStructureID,
 			(int)s.sCubeOffset, (unsigned)s.ubWallOrientation, (unsigned)s.ubStructureHeight,
 			(unsigned)s.dbFlags, (unsigned)s.ubArmour, (unsigned)s.ubHitPoints);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.doorDefs.size(); ++i)
@@ -473,7 +554,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 			"DD %d %u %u %u %u %d %d %d\n",
 			(int)d.sGridNo, (unsigned)d.fLocked, (unsigned)d.ubTrapLevel, (unsigned)d.ubTrapID,
 			(unsigned)d.ubLockID, (int)d.bPerceivedLocked, (int)d.bPerceivedTrapped, (int)d.bLockDamage);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.doorStatuses.size(); ++i)
@@ -482,7 +563,7 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 		std::snprintf(line, sizeof(line),
 			"DS %d %u\n",
 			(int)ds.sGridNo, (unsigned)ds.ubFlags);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.exitGrids.size(); ++i)
@@ -492,36 +573,44 @@ BOOLEAN ExportMap3DGrid(const Map3DGridScheme& scheme, const STR pPath)
 			"E %d %d %u %u %u\n",
 			(int)eg.iMapIndex, (int)eg.usGridNo,
 			(unsigned)eg.ubGotoSectorX, (unsigned)eg.ubGotoSectorY, (unsigned)eg.ubGotoSectorZ);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.schedules.size(); ++i)
 	{
 		const Map3DSchedule& sc = scheme.schedules[i];
 		std::snprintf(line, sizeof(line),
-			"SCH %u %u %u %u %d %d %d %d %d %d %d %d %u\n",
-			(unsigned)sc.ubScheduleID, (unsigned)sc.ubScheduleAction,
-			(unsigned)sc.uiStartTime, (unsigned)sc.uiEndTime,
-			sc.usData1[0], sc.usData1[1], sc.usData1[2], sc.usData1[3],
-			sc.usData2[0], sc.usData2[1], sc.usData2[2], sc.usData2[3],
-			(unsigned)sc.ubFlags);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			"SCH %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\n",
+			(unsigned)sc.ubScheduleID, (unsigned)sc.ubSoldierID, (unsigned)sc.usFlags,
+			(unsigned)sc.usTime[0], (unsigned)sc.usTime[1], (unsigned)sc.usTime[2], (unsigned)sc.usTime[3],
+			(unsigned)sc.usData1[0], (unsigned)sc.usData1[1], (unsigned)sc.usData1[2], (unsigned)sc.usData1[3],
+			(unsigned)sc.usData2[0], (unsigned)sc.usData2[1], (unsigned)sc.usData2[2], (unsigned)sc.usData2[3],
+			(unsigned)sc.ubAction[0], (unsigned)sc.ubAction[1], (unsigned)sc.ubAction[2], (unsigned)sc.ubAction[3]);
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	for (size_t i = 0; i < scheme.mapLights.size(); ++i)
 	{
 		const Map3DLightSprite& ls = scheme.mapLights[i];
+		char safeName[32]; std::memset(safeName, 0, sizeof(safeName));
+		std::strncpy(safeName, ls.szName, sizeof(safeName)-1);
+		for (int c=0; safeName[c]; ++c) { if (safeName[c]==' '||safeName[c]=='\n'||safeName[c]=='\r'||safeName[c]=='\t') safeName[c]='_'; }
 		std::snprintf(line, sizeof(line),
-			"L %d %d %d %d %u %u %u %u\n",
-			(int)ls.iX, (int)ls.iY, (int)ls.iZ, (int)ls.iTemplate,
-			(unsigned)ls.ubAreaSize, (unsigned)ls.ubRed, (unsigned)ls.ubGreen, (unsigned)ls.ubBlue);
-		FileWrite(hFile, line, (UINT32)std::strlen(line), &written);
+			"L %d %d %d %d %d %d %u %u %s\n",
+			(int)ls.iX, (int)ls.iY, (int)ls.iOldX, (int)ls.iOldY, (int)ls.iAnimSpeed, (int)ls.iTemplate,
+			(unsigned)ls.uiFlags, (unsigned)ls.uiLightType, safeName[0]?safeName:"NONE");
+			if (!writeLine(line)) { FileClose(hFile); return FALSE; }
 	}
 
 	FileClose(hFile);
 
-	// Also write binary companion with complex sections
-	ExportMap3DGridBinaryCompanion(scheme, pPath);
+	// The companion carries edgepoints, world items, soldier placements, lights and
+	// schedules. A package whose .bin is missing or unwritable is incomplete, so the
+	// export as a whole must fail rather than ship a sector that silently lost them.
+	if (!ExportMap3DGridBinaryCompanion(scheme, pPath))
+	{
+		return FALSE;
+	}
 
 	return TRUE;
 }
@@ -535,6 +624,11 @@ BOOLEAN BuildAndExportMap3DGrid(const STR pPath, const Map3DGridBuildOptions* pO
 	}
 	return ExportMap3DGrid(scheme, pPath);
 }
+
+// SOLDIERTYPE::sGridNo is INT16, so no sector can hold more cells than that.
+// SetWorldSize enforces the same cap; validating it here keeps a corrupt package
+// from driving reserve()/resize() before the world arrays exist.
+static const INT64 kM3GMaxGridCells = 32767;
 
 BOOLEAN LoadMap3DGrid(Map3DGridScheme& outScheme, const STR pPath)
 {
@@ -621,6 +715,33 @@ BOOLEAN LoadMap3DGrid(Map3DGridScheme& outScheme, const STR pPath)
 				&wic, &sic, &epc, &tilesetID);
 			if (n3 >= 4)
 			{
+				// Header numbers drive every reserve() below, so they are validated
+				// against what a real sector can physically be before being trusted.
+				if (ver < 1 || ver > 3)
+				{
+					return FALSE;
+				}
+				if (cols < 1 || rows < 1 || cols > WORLD_COLS_MAX || rows > WORLD_ROWS_MAX)
+				{
+					return FALSE;
+				}
+				if ((INT64)cols * (INT64)rows > kM3GMaxGridCells)
+				{
+					return FALSE;
+				}
+
+				const size_t maxCells = (size_t)cols * (size_t)rows;
+				const size_t maxPlacements = maxCells * 96; // 6 layers, 15 tiles each
+
+				if (pcount < 0 || (size_t)pcount > maxPlacements) return FALSE;
+				if (n3 >= 5 && (scount < 0 || (size_t)scount > maxPlacements)) return FALSE;
+				if (n3 >= 6 && (ccount < 0 || (size_t)ccount > maxCells)) return FALSE;
+				if (n3 >= 7 && (ddcount < 0 || (size_t)ddcount > maxCells)) return FALSE;
+				if (n3 >= 8 && (dscount < 0 || (size_t)dscount > maxCells)) return FALSE;
+				if (n3 >= 9 && (ecount < 0 || (size_t)ecount > maxCells)) return FALSE;
+				if (n3 >= 10 && (schcount < 0 || (size_t)schcount > 65535)) return FALSE;
+				if (n3 >= 11 && (lcount < 0 || (size_t)lcount > 65535)) return FALSE;
+
 				version = ver;
 				outScheme.cols = cols;
 				outScheme.rows = rows;
@@ -657,14 +778,37 @@ BOOLEAN LoadMap3DGrid(Map3DGridScheme& outScheme, const STR pPath)
 			}
 			continue;
 		}
+		if (line.rfind("AMBC2", 0) == 0)
+		{
+			unsigned g2=0,b2=0,f2=0;
+			if (std::sscanf(line.c_str(), "AMBC2 %u %u %u", &g2, &b2, &f2) >= 3)
+			{
+				outScheme.ambient.lightColors[2].peGreen = (UINT8)g2;
+				outScheme.ambient.lightColors[2].peBlue = (UINT8)b2;
+				outScheme.ambient.lightColors[2].peFlags = (UINT8)f2;
+			}
+			continue;
+		}
 		if (line.rfind("AMBIENT", 0) == 0)
 		{
-			unsigned b = 0, cv = 0, al = 0;
-			if (std::sscanf(line.c_str(), "AMBIENT %u %u %u", &b, &cv, &al) == 3)
+			unsigned b=0,cv=0,al=0,nc=1;
+			unsigned r0=0,g0=0,b0=0,f0=0,r1=0,g1=0,b1=0,f1=0,r2=0;
+			int n = std::sscanf(line.c_str(), "AMBIENT %u %u %u %u %u %u %u %u %u %u %u %u %u",
+				&b,&cv,&al,&nc,&r0,&g0,&b0,&f0,&r1,&g1,&b1,&f1,&r2);
+			outScheme.ambient.gfBasement = (UINT8)b;
+			outScheme.ambient.gfCaves = (UINT8)cv;
+			outScheme.ambient.ubAmbientLightLevel = (UINT8)al;
+			if (n >= 13)
 			{
-				outScheme.ambient.gfBasement = (UINT8)b;
-				outScheme.ambient.gfCaves = (UINT8)cv;
-				outScheme.ambient.ubAmbientLightLevel = (UINT8)al;
+				outScheme.ambient.ubNumLightColors = (UINT8)nc;
+				outScheme.ambient.lightColors[0].peRed=(UINT8)r0; outScheme.ambient.lightColors[0].peGreen=(UINT8)g0; outScheme.ambient.lightColors[0].peBlue=(UINT8)b0; outScheme.ambient.lightColors[0].peFlags=(UINT8)f0;
+				outScheme.ambient.lightColors[1].peRed=(UINT8)r1; outScheme.ambient.lightColors[1].peGreen=(UINT8)g1; outScheme.ambient.lightColors[1].peBlue=(UINT8)b1; outScheme.ambient.lightColors[1].peFlags=(UINT8)f1;
+				outScheme.ambient.lightColors[2].peRed=(UINT8)r2;
+			}
+			else
+			{
+				outScheme.ambient.ubNumLightColors = 1;
+				std::memset(outScheme.ambient.lightColors, 0, sizeof(outScheme.ambient.lightColors));
 			}
 			continue;
 		}
@@ -673,16 +817,37 @@ BOOLEAN LoadMap3DGrid(Map3DGridScheme& outScheme, const STR pPath)
 		if (line.rfind("SCH ", 0) == 0)
 		{
 			Map3DSchedule sc; std::memset(&sc, 0, sizeof(sc));
-			unsigned sid=0,act=0,st=0,et=0,fl=0;
-			int d10=0,d11=0,d12=0,d13=0,d20=0,d21=0,d22=0,d23=0;
-			if (std::sscanf(line.c_str(), "SCH %u %u %u %u %d %d %d %d %d %d %d %d %u",
-				&sid,&act,&st,&et,&d10,&d11,&d12,&d13,&d20,&d21,&d22,&d23,&fl) >= 5)
+			unsigned sid=0, sold=0, fl=0;
+			unsigned t0=0,t1=0,t2=0,t3=0, a0=0,a1=0,a2=0,a3=0;
+			unsigned d10=0,d11=0,d12=0,d13=0,d20=0,d21=0,d22=0,d23=0;
+			int n = std::sscanf(line.c_str(),
+				"SCH %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u",
+				&sid,&sold,&fl,&t0,&t1,&t2,&t3,
+				&d10,&d11,&d12,&d13,&d20,&d21,&d22,&d23,
+				&a0,&a1,&a2,&a3);
+			if (n >= 19)
 			{
-				sc.ubScheduleID=(UINT8)sid; sc.ubScheduleAction=(UINT8)act; sc.uiStartTime=st; sc.uiEndTime=et;
+				sc.ubScheduleID=(UINT8)sid; sc.ubSoldierID=(UINT8)sold; sc.usFlags=(UINT16)fl;
+				sc.usTime[0]=(UINT16)t0; sc.usTime[1]=(UINT16)t1; sc.usTime[2]=(UINT16)t2; sc.usTime[3]=(UINT16)t3;
 				sc.usData1[0]=d10; sc.usData1[1]=d11; sc.usData1[2]=d12; sc.usData1[3]=d13;
 				sc.usData2[0]=d20; sc.usData2[1]=d21; sc.usData2[2]=d22; sc.usData2[3]=d23;
-				sc.ubFlags=(UINT8)fl;
+				sc.ubAction[0]=(UINT8)a0; sc.ubAction[1]=(UINT8)a1; sc.ubAction[2]=(UINT8)a2; sc.ubAction[3]=(UINT8)a3;
 				outScheme.schedules.push_back(sc);
+			}
+			else
+			{
+				// legacy compact SCH (v3 old): id,action,start,end,d1[0..3],d2[0..3],flags
+				unsigned act=0,st=0,et=0; int ld10=0,ld11=0,ld12=0,ld13=0,ld20=0,ld21=0,ld22=0,ld23=0;
+				if (std::sscanf(line.c_str(), "SCH %u %u %u %u %d %d %d %d %d %d %d %d %u",
+					&sid,&act,&st,&et,&ld10,&ld11,&ld12,&ld13,&ld20,&ld21,&ld22,&ld23,&fl) >= 5)
+				{
+					sc.ubScheduleID=(UINT8)sid; sc.usFlags=(UINT16)fl;
+					sc.usTime[0]=(UINT16)st; sc.usTime[1]=(UINT16)et;
+					sc.ubAction[0]=(UINT8)act;
+					sc.usData1[0]=(UINT32)ld10; sc.usData1[1]=(UINT32)ld11; sc.usData1[2]=(UINT32)ld12; sc.usData1[3]=(UINT32)ld13;
+					sc.usData2[0]=(UINT32)ld20; sc.usData2[1]=(UINT32)ld21; sc.usData2[2]=(UINT32)ld22; sc.usData2[3]=(UINT32)ld23;
+					outScheme.schedules.push_back(sc);
+				}
 			}
 			continue;
 		}
@@ -730,11 +895,26 @@ BOOLEAN LoadMap3DGrid(Map3DGridScheme& outScheme, const STR pPath)
 		}
 		if (line[0] == 'L' && line.size() > 1 && line[1] == ' ')
 		{
-			Map3DLightSprite ls; int x=0,y=0,z=0,tpl=0; unsigned a=0,r=0,g=0,b=0;
-			if (std::sscanf(line.c_str(), "L %d %d %d %d %u %u %u %u", &x,&y,&z,&tpl,&a,&r,&g,&b) >= 4)
+			Map3DLightSprite ls; std::memset(&ls, 0, sizeof(ls));
+			int x=0,y=0,ox=0,oy=0,anim=0,tpl=0; unsigned uif=0,uit=0;
+			char nm[64]; std::memset(nm, 0, sizeof(nm));
+			int n = std::sscanf(line.c_str(), "L %d %d %d %d %d %d %u %u %63s", &x,&y,&ox,&oy,&anim,&tpl,&uif,&uit,nm);
+			if (n >= 8)
 			{
-				ls.iX=x; ls.iY=y; ls.iZ=z; ls.iTemplate=tpl; ls.ubAreaSize=(UINT8)a; ls.ubRed=(UINT8)r; ls.ubGreen=(UINT8)g; ls.ubBlue=(UINT8)b; ls.ubFiller=0;
+				ls.iX=(INT16)x; ls.iY=(INT16)y; ls.iOldX=(INT16)ox; ls.iOldY=(INT16)oy; ls.iAnimSpeed=(INT16)anim;
+				ls.iTemplate=tpl; ls.uiFlags=uif; ls.uiLightType=uit;
+				if (n >= 9 && std::strcmp(nm, "NONE") != 0) std::strncpy(ls.szName, nm, sizeof(ls.szName)-1);
 				outScheme.mapLights.push_back(ls);
+			}
+			else
+			{
+				// legacy: L x y z template area r g b
+				int lz=0; unsigned a=0,r=0,g=0,b=0;
+				if (std::sscanf(line.c_str(), "L %d %d %d %d %u %u %u %u", &x,&y,&lz,&tpl,&a,&r,&g,&b) >= 4)
+				{
+					ls.iX=(INT16)x; ls.iY=(INT16)y; ls.iTemplate=tpl; ls.uiFlags=0; ls.uiLightType=0;
+					outScheme.mapLights.push_back(ls);
+				}
 			}
 			continue;
 		}
@@ -806,7 +986,18 @@ BOOLEAN LoadMap3DGrid(Map3DGridScheme& outScheme, const STR pPath)
 	}
 	if (headerOk)
 	{
-		LoadMap3DGridBinaryCompanion(pPath, outScheme);
+		// A present-but-corrupt companion is a hard failure: silently continuing would
+		// load a sector missing its items, placements, lights and schedules.
+		if (!LoadMap3DGridBinaryCompanion(pPath, outScheme))
+		{
+			return FALSE;
+		}
+		// Cell records must cover the whole sector exactly, otherwise the loader would
+		// mix recorded heights/flags with defaults and ship a subtly wrong map.
+		if (!outScheme.cells.empty() && (INT32)outScheme.cells.size() != outScheme.totalCells)
+		{
+			return FALSE;
+		}
 	}
 	return headerOk;
 }
@@ -846,6 +1037,8 @@ void ClearCurrentMap3DGridScheme()
 	gCurrentMap3DGrid.exitGrids.clear();
 	gCurrentMap3DGrid.schedules.clear();
 	gCurrentMap3DGrid.mapLights.clear();
+	gCurrentMap3DGrid.worldItems.clear();
+	gCurrentMap3DGrid.soldierInits.clear();
 	gCurrentMap3DGrid.edgepoints = Map3DEdgepoints();
 	gCurrentMap3DGrid.cells.shrink_to_fit();
 	gCurrentMap3DGrid.placements.shrink_to_fit();
@@ -855,6 +1048,8 @@ void ClearCurrentMap3DGridScheme()
 	gCurrentMap3DGrid.exitGrids.shrink_to_fit();
 	gCurrentMap3DGrid.schedules.shrink_to_fit();
 	gCurrentMap3DGrid.mapLights.shrink_to_fit();
+	gCurrentMap3DGrid.worldItems.shrink_to_fit();
+	gCurrentMap3DGrid.soldierInits.shrink_to_fit();
 	gCurrentMap3DGrid.edgepoints.n1.shrink_to_fit(); gCurrentMap3DGrid.edgepoints.e1.shrink_to_fit();
 	gCurrentMap3DGrid.edgepoints.s1.shrink_to_fit(); gCurrentMap3DGrid.edgepoints.w1.shrink_to_fit();
 	gCurrentMap3DGrid.edgepoints.n2.shrink_to_fit(); gCurrentMap3DGrid.edgepoints.e2.shrink_to_fit();
@@ -934,9 +1129,22 @@ BOOLEAN RefreshAndSaveCurrentMap3DGrid()
 // File: <basePath>.bin, chunked: magic(4) + version(u32) + chunks...
 // Chunk: tag(4) + size(u32) + payload
 
-static void M3G_WriteU32(HWFILE f, UINT32 v) { UINT32 w=0; FileWrite(f,&v,sizeof(v),&w); }
-static void M3G_WriteU16(HWFILE f, UINT16 v) { UINT32 w=0; FileWrite(f,&v,sizeof(v),&w); }
-static void M3G_WriteI32(HWFILE f, INT32 v)  { UINT32 w=0; FileWrite(f,&v,sizeof(v),&w); }
+// Sticky write error for the binary companion writer. Sector conversion and export
+// run on a single thread, so one file-scope flag lets every low-level write report
+// failure without threading an error state through two dozen call sites.
+static BOOLEAN g_M3GWriteFailed = FALSE;
+
+static void M3G_WriteRaw(HWFILE f, const void* pData, UINT32 uiLen)
+{
+	UINT32 w = 0;
+	if (!FileWrite(f, pData, uiLen, &w) || w != uiLen)
+	{
+		g_M3GWriteFailed = TRUE;
+	}
+}
+static void M3G_WriteU32(HWFILE f, UINT32 v) { M3G_WriteRaw(f, &v, sizeof(v)); }
+static void M3G_WriteU16(HWFILE f, UINT16 v) { M3G_WriteRaw(f, &v, sizeof(v)); }
+static void M3G_WriteI32(HWFILE f, INT32 v)  { M3G_WriteRaw(f, &v, sizeof(v)); }
 static BOOLEAN M3G_ReadU32(HWFILE f, UINT32& v){ UINT32 r=0; return FileRead(f,&v,sizeof(v),&r) && r==sizeof(v); }
 static BOOLEAN M3G_ReadU16(HWFILE f, UINT16& v){ UINT32 r=0; return FileRead(f,&v,sizeof(v),&r) && r==sizeof(v); }
 static BOOLEAN M3G_ReadI32(HWFILE f, INT32& v) { UINT32 r=0; return FileRead(f,&v,sizeof(v),&r) && r==sizeof(v); }
@@ -948,13 +1156,29 @@ static void M3G_WriteEdgeArray(HWFILE f, const std::vector<INT32>& a, UINT16 mid
 	for (size_t i=0;i<a.size();++i) M3G_WriteI32(f, a[i]);
 }
 
-static void M3G_ReadEdgeArray(HWFILE f, std::vector<INT32>& a, UINT16& mid)
+// Reads one edge array and refuses to run past the end of its chunk. The count comes
+// from the file, so without this a truncated .bin would make the reader walk into the
+// next chunk (or past the file) and load a sector built from garbage.
+static BOOLEAN M3G_ReadEdgeArray(HWFILE f, std::vector<INT32>& a, UINT16& mid, UINT32 uiChunkEnd)
 {
-	UINT16 sz=0; a.clear(); mid=0;
-	if (!M3G_ReadU16(f,sz)) return;
-	M3G_ReadU16(f,mid);
+	UINT16 sz = 0;
+	a.clear();
+	mid = 0;
+	if (!M3G_ReadU16(f, sz)) return FALSE;
+	if (!M3G_ReadU16(f, mid)) return FALSE;
+
+	const INT32 iPos = FileGetPos(f);
+	if (iPos < 0) return FALSE;
+	if ((UINT32)iPos + (UINT32)sz * (UINT32)sizeof(INT32) > uiChunkEnd) return FALSE;
+
 	a.resize(sz);
-	for (UINT16 i=0;i<sz;++i){ INT32 v=0; M3G_ReadI32(f,v); a[i]=v; }
+	for (UINT16 i = 0; i < sz; ++i)
+	{
+		INT32 v = 0;
+		if (!M3G_ReadI32(f, v)) { a.clear(); return FALSE; }
+		a[i] = v;
+	}
+	return TRUE;
 }
 
 BOOLEAN ExportMap3DGridBinaryCompanion(const Map3DGridScheme& scheme, const STR pBasePath)
@@ -966,15 +1190,17 @@ BOOLEAN ExportMap3DGridBinaryCompanion(const Map3DGridScheme& scheme, const STR 
 	HWFILE hFile = FileOpen(path, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE);
 	if (!hFile) return FALSE;
 
-	// Header
-	{ UINT32 w=0; FileWrite(hFile, "J3G3", 4, &w); }
-	M3G_WriteU32(hFile, 1); // bin version
+	g_M3GWriteFailed = FALSE;
 
-	// --- Edgepoints chunk (from captured scheme) ---
+	// Header
+	M3G_WriteRaw(hFile, "J3G3", 4);
+	M3G_WriteU32(hFile, 2); // bin version (v2 = self-contained scheme data)
+
+	// --- Edgepoints chunk ---
 	{
 		UINT32 chunkStart = FileGetPos(hFile);
-		{ UINT32 w=0; FileWrite(hFile, "EDGE", 4, &w); }
-		M3G_WriteU32(hFile, 0); // size placeholder
+		M3G_WriteRaw(hFile, "EDGE", 4);
+		M3G_WriteU32(hFile, 0);
 		UINT32 payloadStart = FileGetPos(hFile);
 
 		M3G_WriteEdgeArray(hFile, scheme.edgepoints.n1, scheme.edgepoints.midN1);
@@ -993,21 +1219,21 @@ BOOLEAN ExportMap3DGridBinaryCompanion(const Map3DGridScheme& scheme, const STR 
 		FileSeek(hFile, endPos, FILE_SEEK_FROM_START);
 	}
 
-	// --- World items chunk ---
+	// --- World items chunk (from scheme) ---
 	{
 		UINT32 chunkStart = FileGetPos(hFile);
-		FileWrite(hFile, "WITM", 4, NULL);
+		M3G_WriteRaw(hFile, "WITM", 4);
 		M3G_WriteU32(hFile, 0);
 		UINT32 payloadStart = FileGetPos(hFile);
 
-		UINT32 count = guiNumWorldItems;
+		UINT32 count = (UINT32)scheme.worldItems.size();
 		M3G_WriteU32(hFile, count);
 		for (UINT32 i = 0; i < count; ++i)
 		{
-			// write fExists + item
-			UINT8 exists = gWorldItems[i].fExists ? 1 : 0;
-			UINT32 w=0; FileWrite(hFile, &exists, 1, &w);
-			gWorldItems[i].Save(hFile, TRUE);
+			const WORLDITEM& wi = scheme.worldItems[i].item;
+			UINT8 exists = wi.fExists ? 1 : 0;
+			M3G_WriteRaw(hFile, &exists, 1);
+			((WORLDITEM&)wi).Save(hFile, TRUE);
 		}
 
 		UINT32 endPos = FileGetPos(hFile);
@@ -1017,35 +1243,115 @@ BOOLEAN ExportMap3DGridBinaryCompanion(const Map3DGridScheme& scheme, const STR 
 		FileSeek(hFile, endPos, FILE_SEEK_FROM_START);
 	}
 
-	// --- Soldier init list chunk ---
+	// --- Soldier init list chunk (from scheme) ---
+	// BASIC/DETAILED have buffer-only Load for map format, so store as length-prefixed blobs.
 	{
 		UINT32 chunkStart = FileGetPos(hFile);
-		FileWrite(hFile, "SINI", 4, NULL);
+		M3G_WriteRaw(hFile, "SINI", 4);
 		M3G_WriteU32(hFile, 0);
 		UINT32 payloadStart = FileGetPos(hFile);
 
-		// count nodes
-		UINT32 scnt = 0;
-		SOLDIERINITNODE* pn = gSoldierInitHead;
-		while (pn != NULL) { scnt++; pn = pn->next; }
-		M3G_WriteU32(hFile, scnt);
+		char tmpPath[640];
+		std::snprintf(tmpPath, sizeof(tmpPath), "%s.sinitmp", pBasePath);
 
-		pn = gSoldierInitHead;
-		while (pn != NULL)
+		M3G_WriteU32(hFile, (UINT32)scheme.soldierInits.size());
+		for (size_t i = 0; i < scheme.soldierInits.size(); ++i)
 		{
-			UINT8 hasBasic = (pn->pBasicPlacement != NULL) ? 1 : 0;
-			UINT8 hasDetailed = (pn->pDetailedPlacement != NULL && pn->pBasicPlacement && pn->pBasicPlacement->fDetailedPlacement) ? 1 : 0;
-			UINT32 w=0; FileWrite(hFile, &hasBasic, 1, &w);
-			FileWrite(hFile, &hasDetailed, 1, &w);
+			const Map3DSoldierInit& msi = scheme.soldierInits[i];
+			UINT8 hasBasic = msi.fHasBasic ? 1 : 0;
+			UINT8 hasDetailed = msi.fHasDetailed ? 1 : 0;
+			M3G_WriteRaw(hFile, &hasBasic, 1);
+			M3G_WriteRaw(hFile, &hasDetailed, 1);
+
+			auto writeBlob = [&](auto saveFn) {
+				HWFILE ht = FileOpen(tmpPath, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE);
+				UINT32 blobSize = 0;
+				if (ht)
+				{
+					saveFn(ht);
+					blobSize = FileGetPos(ht);
+					FileClose(ht);
+				}
+				else
+				{
+					// Dropping the blob would silently lose a placement; fail the export.
+					g_M3GWriteFailed = TRUE;
+				}
+				M3G_WriteU32(hFile, blobSize);
+				if (blobSize > 0)
+				{
+					HWFILE hr = FileOpen(tmpPath, FILE_ACCESS_READ, FALSE);
+					if (hr)
+					{
+						std::vector<UINT8> blob(blobSize);
+						UINT32 rr=0; FileRead(hr, blob.data(), blobSize, &rr);
+						FileClose(hr);
+						if (rr > 0) { M3G_WriteRaw(hFile, blob.data(), rr); }
+						if (rr < blobSize) { std::vector<UINT8> zero(blobSize-rr,0); M3G_WriteRaw(hFile, zero.data(), (UINT32)zero.size()); }
+					}
+					else
+					{
+						g_M3GWriteFailed = TRUE;
+						std::vector<UINT8> zero(blobSize,0); M3G_WriteRaw(hFile, zero.data(), blobSize);
+					}
+				}
+			};
+
 			if (hasBasic)
 			{
-				pn->pBasicPlacement->Save(hFile, MAJOR_MAP_VERSION, MINOR_MAP_VERSION);
+				writeBlob([&](HWFILE ht){ ((BASIC_SOLDIERCREATE_STRUCT&)msi.basic).Save(ht, MAJOR_MAP_VERSION, MINOR_MAP_VERSION); });
+			}
+			else
+			{
+				M3G_WriteU32(hFile, 0);
 			}
 			if (hasDetailed)
 			{
-				pn->pDetailedPlacement->Save(hFile, TRUE, MAJOR_MAP_VERSION, MINOR_MAP_VERSION);
+				writeBlob([&](HWFILE ht){ ((SOLDIERCREATE_STRUCT&)msi.detailed).Save(ht, TRUE, MAJOR_MAP_VERSION, MINOR_MAP_VERSION); });
 			}
-			pn = pn->next;
+			else
+			{
+				M3G_WriteU32(hFile, 0);
+			}
+		}
+		FileDelete(tmpPath);
+
+		UINT32 endPos = FileGetPos(hFile);
+		UINT32 payloadSize = endPos - payloadStart;
+		FileSeek(hFile, chunkStart + 4, FILE_SEEK_FROM_START);
+		M3G_WriteU32(hFile, payloadSize);
+		FileSeek(hFile, endPos, FILE_SEEK_FROM_START);
+	}
+
+	// --- Map lights chunk (from scheme) ---
+	{
+		UINT32 chunkStart = FileGetPos(hFile);
+		M3G_WriteRaw(hFile, "LGHT", 4);
+		M3G_WriteU32(hFile, 0);
+		UINT32 payloadStart = FileGetPos(hFile);
+
+		// write ambient light colors from scheme
+		UINT8 ubNumColors = scheme.ambient.ubNumLightColors ? scheme.ambient.ubNumLightColors : 1;
+		if (ubNumColors > 3) ubNumColors = 3;
+		M3G_WriteRaw(hFile, &ubNumColors, 1);
+		M3G_WriteRaw(hFile, (const void*)scheme.ambient.lightColors, (UINT32)sizeof(SGPPaletteEntry) * ubNumColors);
+
+		M3G_WriteU32(hFile, (UINT32)scheme.mapLights.size());
+		for (size_t i = 0; i < scheme.mapLights.size(); ++i)
+		{
+			const Map3DLightSprite& ml = scheme.mapLights[i];
+			// LIGHT_SPRITE on-disk layout as in worlddef SaveMapLights
+			LIGHT_SPRITE ls; std::memset(&ls, 0, sizeof(ls));
+			ls.iTemplate = (INT8)ml.iTemplate;
+			ls.iX = ml.iX; ls.iY = ml.iY; ls.iOldX = ml.iOldX; ls.iOldY = ml.iOldY;
+			ls.iAnimSpeed = ml.iAnimSpeed;
+			ls.uiFlags = ml.uiFlags;
+			ls.uiLightType = ml.uiLightType;
+			M3G_WriteRaw(hFile, &ls, sizeof(LIGHT_SPRITE));
+			UINT8 nameLen = (UINT8)std::strlen(ml.szName);
+			if (nameLen > 31) nameLen = 31;
+			M3G_WriteRaw(hFile, &nameLen, 1);
+			if (nameLen > 0) M3G_WriteRaw(hFile, (const void*)ml.szName, nameLen);
 		}
 
 		UINT32 endPos = FileGetPos(hFile);
@@ -1055,9 +1361,39 @@ BOOLEAN ExportMap3DGridBinaryCompanion(const Map3DGridScheme& scheme, const STR 
 		FileSeek(hFile, endPos, FILE_SEEK_FROM_START);
 	}
 
-	FileWrite(hFile, "JEND", 4, NULL);
+	// --- Schedules chunk ---
+	{
+		UINT32 chunkStart = FileGetPos(hFile);
+		M3G_WriteRaw(hFile, "SCHD", 4);
+		M3G_WriteU32(hFile, 0);
+		UINT32 payloadStart = FileGetPos(hFile);
+
+		M3G_WriteU32(hFile, (UINT32)scheme.schedules.size());
+		for (size_t i = 0; i < scheme.schedules.size(); ++i)
+		{
+			const Map3DSchedule& sc = scheme.schedules[i];
+			M3G_WriteRaw(hFile, &sc.ubScheduleID, 1);
+			M3G_WriteRaw(hFile, &sc.ubSoldierID, 1);
+			M3G_WriteRaw(hFile, &sc.usFlags, sizeof(UINT16));
+			M3G_WriteRaw(hFile, sc.usTime, (UINT32)sizeof(sc.usTime));
+			M3G_WriteRaw(hFile, sc.usData1, (UINT32)sizeof(sc.usData1));
+			M3G_WriteRaw(hFile, sc.usData2, (UINT32)sizeof(sc.usData2));
+			M3G_WriteRaw(hFile, sc.ubAction, (UINT32)sizeof(sc.ubAction));
+		}
+
+		UINT32 endPos = FileGetPos(hFile);
+		UINT32 payloadSize = endPos - payloadStart;
+		FileSeek(hFile, chunkStart + 4, FILE_SEEK_FROM_START);
+		M3G_WriteU32(hFile, payloadSize);
+		FileSeek(hFile, endPos, FILE_SEEK_FROM_START);
+	}
+
+	M3G_WriteRaw(hFile, "JEND", 4);
+
+	const BOOLEAN fOk = (g_M3GWriteFailed == FALSE) ? TRUE : FALSE;
 	FileClose(hFile);
-	return TRUE;
+	g_M3GWriteFailed = FALSE;
+	return fOk;
 }
 
 BOOLEAN LoadMap3DGridBinaryCompanion(const STR pBasePath, Map3DGridScheme& scheme)
@@ -1067,38 +1403,225 @@ BOOLEAN LoadMap3DGridBinaryCompanion(const STR pBasePath, Map3DGridScheme& schem
 	std::snprintf(path, sizeof(path), "%s.bin", pBasePath);
 
 	HWFILE hFile = FileOpen(path, FILE_ACCESS_READ, FALSE);
-	if (!hFile) return FALSE;
+	if (!hFile)
+	{
+		// No companion file at all: this is a text-only (v1-era) package, which is a
+		// legitimate state. The caller decides whether missing sections are fatal.
+		return TRUE;
+	}
+
+	const UINT32 uiFileSize = FileGetSize(hFile);
 
 	char magic[5] = {0};
 	UINT32 r=0; FileRead(hFile, magic, 4, &r);
 	if (r != 4 || std::strncmp(magic, "J3G3", 4) != 0) { FileClose(hFile); return FALSE; }
 	UINT32 binVer=0; M3G_ReadU32(hFile, binVer);
+	if (binVer < 1 || binVer > 2) { FileClose(hFile); return FALSE; }
+
+	BOOLEAN fSawEnd = FALSE;
 
 	while (true)
 	{
 		char tag[5] = {0};
-		if (!FileRead(hFile, tag, 4, &r) || r != 4) break;
-		if (std::strncmp(tag, "JEND", 4) == 0) break;
-		UINT32 csz=0; M3G_ReadU32(hFile, csz);
-		UINT32 cstart = FileGetPos(hFile);
+		if (!FileRead(hFile, tag, 4, &r)) break;
+		if (r != 4) { FileClose(hFile); return FALSE; }
+		if (std::strncmp(tag, "JEND", 4) == 0) { fSawEnd = TRUE; break; }
+		UINT32 csz=0; if (!M3G_ReadU32(hFile, csz)) { FileClose(hFile); return FALSE; }
+		const INT32 iCStart = FileGetPos(hFile);
+		if (iCStart < 0 || (UINT32)iCStart > uiFileSize) { FileClose(hFile); return FALSE; }
+		// csz comes from the file: the payload must fit inside the real file, otherwise
+		// the final seek would land past EOF and the next tag read would be garbage.
+		const UINT32 uiChunkEnd = (UINT32)iCStart + csz;
+		if (uiChunkEnd < (UINT32)iCStart || uiChunkEnd > uiFileSize) { FileClose(hFile); return FALSE; }
 
 		if (std::strncmp(tag, "EDGE", 4) == 0)
 		{
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.n1, scheme.edgepoints.midN1);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.e1, scheme.edgepoints.midE1);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.s1, scheme.edgepoints.midS1);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.w1, scheme.edgepoints.midW1);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.n2, scheme.edgepoints.midN2);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.e2, scheme.edgepoints.midE2);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.s2, scheme.edgepoints.midS2);
-			M3G_ReadEdgeArray(hFile, scheme.edgepoints.w2, scheme.edgepoints.midW2);
+			BOOLEAN fEdgeOk = TRUE;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.n1, scheme.edgepoints.midN1, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.e1, scheme.edgepoints.midE1, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.s1, scheme.edgepoints.midS1, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.w1, scheme.edgepoints.midW1, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.n2, scheme.edgepoints.midN2, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.e2, scheme.edgepoints.midE2, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.s2, scheme.edgepoints.midS2, uiChunkEnd) && fEdgeOk;
+			fEdgeOk = M3G_ReadEdgeArray(hFile, scheme.edgepoints.w2, scheme.edgepoints.midW2, uiChunkEnd) && fEdgeOk;
+			if (!fEdgeOk) { FileClose(hFile); return FALSE; }
 		}
-		// WITM/SINI loading into live world is handled by loader path (not into scheme vectors yet)
-		FileSeek(hFile, cstart + csz, FILE_SEEK_FROM_START);
+		else if (std::strncmp(tag, "WITM", 4) == 0)
+		{
+			UINT32 count = 0;
+			if (!M3G_ReadU32(hFile, count)) { FileClose(hFile); return FALSE; }
+			// Every record holds at least one byte, so more records than bytes is corrupt.
+			if (count > csz) { FileClose(hFile); return FALSE; }
+			scheme.worldItems.clear();
+			scheme.worldItems.reserve(count);
+			for (UINT32 i = 0; i < count; ++i)
+			{
+				UINT8 exists = 0;
+				if (!FileRead(hFile, &exists, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+				Map3DWorldItem mwi;
+				mwi.item.initialize();
+				// v1 wrote Save(hFile, TRUE) - same on-disk format as SaveWorldItemsToMap,
+				// so both versions parse identically on read.
+				if (!mwi.item.Load(hFile, MAJOR_MAP_VERSION, MINOR_MAP_VERSION)) { FileClose(hFile); return FALSE; }
+				mwi.item.fExists = exists ? TRUE : FALSE;
+				if (mwi.item.fExists) scheme.worldItems.push_back(mwi);
+				const INT32 iPos = FileGetPos(hFile);
+				if (iPos < 0 || (UINT32)iPos > uiChunkEnd) { FileClose(hFile); return FALSE; }
+			}
+			scheme.worldItemCount = (UINT32)scheme.worldItems.size();
+		}
+		else if (std::strncmp(tag, "SINI", 4) == 0)
+		{
+			UINT32 count = 0;
+			if (!M3G_ReadU32(hFile, count)) { FileClose(hFile); return FALSE; }
+			// Each record is at least hasBasic+hasDetailed plus two size fields in v2.
+			if (count > csz / 2) { FileClose(hFile); return FALSE; }
+			scheme.soldierInits.clear();
+			scheme.soldierInits.reserve(count);
+			for (UINT32 i = 0; i < count; ++i)
+			{
+				UINT8 hasBasic=0, hasDetailed=0;
+				if (!FileRead(hFile, &hasBasic, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, &hasDetailed, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+				Map3DSoldierInit msi;
+				std::memset(&msi.basic, 0, sizeof(msi.basic));
+				msi.fHasDetailed = FALSE;
+				msi.fHasBasic = hasBasic ? TRUE : FALSE;
+				msi.fHasDetailed = hasDetailed ? TRUE : FALSE;
+
+				UINT32 basicSize=0, detailedSize=0;
+				if (binVer >= 2)
+				{
+					if (!M3G_ReadU32(hFile, basicSize)) { FileClose(hFile); return FALSE; }
+				}
+				if (msi.fHasBasic)
+				{
+					if (binVer >= 2)
+					{
+						const INT32 iPos = FileGetPos(hFile);
+						if (iPos < 0 || (UINT64)iPos + basicSize > (UINT64)uiChunkEnd) { FileClose(hFile); return FALSE; }
+						std::vector<INT8> buf(basicSize);
+						if (basicSize > 0 && (!FileRead(hFile, buf.data(), basicSize, &r) || r != basicSize)) { FileClose(hFile); return FALSE; }
+						INT8* ptr = buf.empty() ? NULL : buf.data();
+						if (!msi.basic.Load(&ptr, MAJOR_MAP_VERSION)) { FileClose(hFile); return FALSE; }
+						if (!buf.empty() && (size_t)(ptr - buf.data()) != (size_t)basicSize) { FileClose(hFile); return FALSE; }
+					}
+					else
+					{
+						// v1 never stored blob sizes; the record cannot be parsed reliably.
+						FileClose(hFile);
+						return FALSE;
+					}
+				}
+				if (binVer >= 2)
+				{
+					if (!M3G_ReadU32(hFile, detailedSize)) { FileClose(hFile); return FALSE; }
+				}
+				if (msi.fHasDetailed)
+				{
+					if (binVer >= 2)
+					{
+						const INT32 iPos = FileGetPos(hFile);
+						if (iPos < 0 || (UINT64)iPos + detailedSize > (UINT64)uiChunkEnd) { FileClose(hFile); return FALSE; }
+						std::vector<INT8> buf(detailedSize);
+						if (detailedSize > 0 && (!FileRead(hFile, buf.data(), detailedSize, &r) || r != detailedSize)) { FileClose(hFile); return FALSE; }
+						INT8* ptr = buf.empty() ? NULL : buf.data();
+						if (!msi.detailed.Load(&ptr, MAJOR_MAP_VERSION, MINOR_MAP_VERSION)) { FileClose(hFile); return FALSE; }
+						if (!buf.empty() && (size_t)(ptr - buf.data()) != (size_t)detailedSize) { FileClose(hFile); return FALSE; }
+					}
+					else
+					{
+						FileClose(hFile);
+						return FALSE;
+					}
+				}
+				scheme.soldierInits.push_back(msi);
+			}
+			scheme.soldierInitCount = (UINT32)scheme.soldierInits.size();
+		}
+		else if (std::strncmp(tag, "LGHT", 4) == 0)
+		{
+			UINT8 ubNumColors = 0;
+			if (!FileRead(hFile, &ubNumColors, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+			UINT8 toRead = (ubNumColors > 3) ? 3 : ubNumColors;
+			SGPPaletteEntry cols[3]; std::memset(cols, 0, sizeof(cols));
+			if (toRead > 0 && (!FileRead(hFile, cols, sizeof(SGPPaletteEntry) * toRead, &r) || r != sizeof(SGPPaletteEntry) * toRead)) { FileClose(hFile); return FALSE; }
+			if (ubNumColors > toRead)
+			{
+				UINT32 skipBytes = (UINT32)sizeof(SGPPaletteEntry) * (ubNumColors - toRead);
+				const INT32 iPos = FileGetPos(hFile);
+				if (iPos < 0 || (UINT32)iPos + skipBytes > uiChunkEnd) { FileClose(hFile); return FALSE; }
+				FileSeek(hFile, (UINT32)iPos + skipBytes, FILE_SEEK_FROM_START);
+			}
+			scheme.ambient.ubNumLightColors = ubNumColors ? ubNumColors : 1;
+			if (toRead > 0) std::memcpy(scheme.ambient.lightColors, cols, sizeof(SGPPaletteEntry) * toRead);
+			UINT32 count = 0;
+			if (!M3G_ReadU32(hFile, count)) { FileClose(hFile); return FALSE; }
+			// Smallest possible record: LIGHT_SPRITE plus its length byte.
+			if (count > csz / sizeof(LIGHT_SPRITE)) { FileClose(hFile); return FALSE; }
+			scheme.mapLights.clear();
+			scheme.mapLights.reserve(count);
+			for (UINT32 i = 0; i < count; ++i)
+			{
+				LIGHT_SPRITE ls; std::memset(&ls, 0, sizeof(ls));
+				if (!FileRead(hFile, &ls, sizeof(LIGHT_SPRITE), &r) || r != sizeof(LIGHT_SPRITE)) { FileClose(hFile); return FALSE; }
+				UINT8 nameLen = 0;
+				if (!FileRead(hFile, &nameLen, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+				char nm[32]; std::memset(nm, 0, sizeof(nm));
+				if (nameLen > 0)
+				{
+					UINT8 toReadName = (nameLen > 31) ? 31 : nameLen;
+					if (!FileRead(hFile, nm, toReadName, &r) || r != toReadName) { FileClose(hFile); return FALSE; }
+					if (nameLen > toReadName)
+					{
+						const INT32 iPos = FileGetPos(hFile);
+						if (iPos < 0 || (UINT32)iPos + (nameLen - toReadName) > uiChunkEnd) { FileClose(hFile); return FALSE; }
+						FileSeek(hFile, (UINT32)iPos + (nameLen - toReadName), FILE_SEEK_FROM_START);
+					}
+				}
+				Map3DLightSprite ml; std::memset(&ml, 0, sizeof(ml));
+				ml.iX = ls.iX; ml.iY = ls.iY; ml.iOldX = ls.iOldX; ml.iOldY = ls.iOldY;
+				ml.iAnimSpeed = ls.iAnimSpeed; ml.iTemplate = ls.iTemplate;
+				ml.uiFlags = ls.uiFlags; ml.uiLightType = ls.uiLightType;
+				std::strncpy(ml.szName, nm, sizeof(ml.szName)-1);
+				scheme.mapLights.push_back(ml);
+			}
+		}
+		else if (std::strncmp(tag, "SCHD", 4) == 0)
+		{
+			const UINT32 uiRecordSize = 1 + 1 + (UINT32)sizeof(UINT16)
+				+ (UINT32)sizeof(((Map3DSchedule*)0)->usTime)
+				+ (UINT32)sizeof(((Map3DSchedule*)0)->usData1)
+				+ (UINT32)sizeof(((Map3DSchedule*)0)->usData2)
+				+ (UINT32)sizeof(((Map3DSchedule*)0)->ubAction);
+			UINT32 count = 0;
+			if (!M3G_ReadU32(hFile, count)) { FileClose(hFile); return FALSE; }
+			if (count > csz / uiRecordSize) { FileClose(hFile); return FALSE; }
+			scheme.schedules.clear();
+			scheme.schedules.reserve(count);
+			for (UINT32 i = 0; i < count; ++i)
+			{
+				Map3DSchedule sc; std::memset(&sc, 0, sizeof(sc));
+				if (!FileRead(hFile, &sc.ubScheduleID, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, &sc.ubSoldierID, 1, &r) || r != 1) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, &sc.usFlags, sizeof(UINT16), &r) || r != sizeof(UINT16)) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, sc.usTime, sizeof(sc.usTime), &r) || r != sizeof(sc.usTime)) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, sc.usData1, sizeof(sc.usData1), &r) || r != sizeof(sc.usData1)) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, sc.usData2, sizeof(sc.usData2), &r) || r != sizeof(sc.usData2)) { FileClose(hFile); return FALSE; }
+				if (!FileRead(hFile, sc.ubAction, sizeof(sc.ubAction), &r) || r != sizeof(sc.ubAction)) { FileClose(hFile); return FALSE; }
+				scheme.schedules.push_back(sc);
+			}
+		}
+		// Seek to the declared end of the chunk regardless of how much was consumed.
+		if (!FileSeek(hFile, uiChunkEnd, FILE_SEEK_FROM_START)) { FileClose(hFile); return FALSE; }
 	}
 
 	FileClose(hFile);
-	return TRUE;
+
+	// A companion that stops before its JEND terminator is truncated. Reporting that
+	// as success would leave world items / placements silently half-loaded.
+	return fSawEnd ? TRUE : FALSE;
 }
 
 // --- Sector package loader (reconstruct live world from converted 3D sector) ---
@@ -1164,7 +1687,14 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 	gfCaves = scheme.ambient.gfCaves ? TRUE : FALSE;
 	ubAmbientLightLevel = scheme.ambient.ubAmbientLightLevel;
 
-	if (!scheme.cells.empty() && (INT32)scheme.cells.size() == scheme.totalCells)
+	// Cell base state is not optional. Without a full set the loader would apply
+	// placements on top of default heights/flags/rooms and produce a map that looks
+	// loaded but is geometrically wrong.
+	if (scheme.cells.empty() || (INT32)scheme.cells.size() != scheme.totalCells)
+	{
+		return FALSE;
+	}
+
 	{
 		for (INT32 i = 0; i < scheme.totalCells; ++i)
 		{
@@ -1223,6 +1753,28 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 		AddDoorInfoToTable(&d);
 	}
 
+	// Door runtime statuses (open/closed/perceived/busy) - restore after door defs
+	TrashDoorStatusArray();
+	for (size_t si = 0; si < scheme.doorStatuses.size(); ++si)
+	{
+		const Map3DDoorStatus& ds = scheme.doorStatuses[si];
+		if (ds.sGridNo < 0 || ds.sGridNo >= scheme.totalCells) continue;
+		// DOOR_STATUS.ubFlags: DOOR_OPEN/PERCEIVED_OPEN/PERCEIVED_NOTSET/BUSY etc.
+		BOOLEAN fOpen = (ds.ubFlags & DOOR_OPEN) ? TRUE : FALSE;
+		BOOLEAN fPerceived = DONTSETDOORSTATUS;
+		if (!(ds.ubFlags & DOOR_PERCEIVED_NOTSET))
+		{
+			fPerceived = (ds.ubFlags & DOOR_PERCEIVED_OPEN) ? TRUE : FALSE;
+		}
+		ModifyDoorStatus((INT32)ds.sGridNo, fOpen, fPerceived);
+		DOOR_STATUS* pDS = GetDoorStatus((INT32)ds.sGridNo);
+		if (pDS)
+		{
+			pDS->ubFlags = ds.ubFlags;
+		}
+	}
+	UpdateDoorGraphicsFromStatus(TRUE, FALSE);
+
 	// Exit grids
 	TrashExitGridTable();
 	for (size_t ei = 0; ei < scheme.exitGrids.size(); ++ei)
@@ -1237,21 +1789,148 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 		AddExitGridToWorld(eg.iMapIndex, &eg);
 	}
 
+
+	// World items
+	TrashWorldItems();
+	for (size_t wi = 0; wi < scheme.worldItems.size(); ++wi)
+	{
+		WORLDITEM wiCopy = scheme.worldItems[wi].item;
+		if (!wiCopy.fExists) continue;
+		AddItemToPool(wiCopy.sGridNo, &wiCopy.object, wiCopy.bVisible, wiCopy.ubLevel, wiCopy.usFlags, wiCopy.bRenderZHeightAboveLevel, wiCopy.soldierID);
+	}
+
+	// Soldier init placements. AddBasicPlacementToSoldierInitList() increments
+	// gMapInformation.ubNumIndividuals for every node; seeding it with the final
+	// count here would double the counter and make later count-driven loops walk
+	// past the end of the list.
+	{
+		extern void InitSoldierInitList(void);
+		InitSoldierInitList();
+		KillSoldierInitList();
+	}
+	gMapInformation.ubNumIndividuals = 0;
+	for (size_t si = 0; si < scheme.soldierInits.size(); ++si)
+	{
+		const Map3DSoldierInit& msi = scheme.soldierInits[si];
+		if (!msi.fHasBasic) continue;
+		// AddBasicPlacementToSoldierInitList copies the basic POD into its own node.
+		// Passing a local copy avoids leaking a separately allocated temporary.
+		BASIC_SOLDIERCREATE_STRUCT basic = msi.basic;
+		SOLDIERINITNODE* pNode = AddBasicPlacementToSoldierInitList(&basic);
+		if (pNode)
+		{
+			pNode->ubNodeID = (UINT8)si;
+		}
+		if (pNode && msi.fHasDetailed && msi.basic.fDetailedPlacement)
+		{
+			// SOLDIERCREATE_STRUCT owns std::vector members (Inventory). Raw MemAlloc
+			// leaves those vectors unconstructed and assignment crashes at random.
+			// The official map loader uses new/copy-ctor; KillSoldierInitList uses delete.
+			pNode->pDetailedPlacement = new SOLDIERCREATE_STRUCT(msi.detailed);
+		}
+	}
+
+	// Edgepoints - restore into live globals
+	{
+		extern INT32* gps1stNorthEdgepointArray; extern INT32* gps1stEastEdgepointArray;
+		extern INT32* gps1stSouthEdgepointArray; extern INT32* gps1stWestEdgepointArray;
+		extern INT32* gps2ndNorthEdgepointArray; extern INT32* gps2ndEastEdgepointArray;
+		extern INT32* gps2ndSouthEdgepointArray; extern INT32* gps2ndWestEdgepointArray;
+		extern UINT16 gus1stNorthEdgepointArraySize; extern UINT16 gus1stEastEdgepointArraySize;
+		extern UINT16 gus1stSouthEdgepointArraySize; extern UINT16 gus1stWestEdgepointArraySize;
+		extern UINT16 gus2ndNorthEdgepointArraySize; extern UINT16 gus2ndEastEdgepointArraySize;
+		extern UINT16 gus2ndSouthEdgepointArraySize; extern UINT16 gus2ndWestEdgepointArraySize;
+		extern UINT16 gus1stNorthEdgepointMiddleIndex; extern UINT16 gus1stEastEdgepointMiddleIndex;
+		extern UINT16 gus1stSouthEdgepointMiddleIndex; extern UINT16 gus1stWestEdgepointMiddleIndex;
+		extern UINT16 gus2ndNorthEdgepointMiddleIndex; extern UINT16 gus2ndEastEdgepointMiddleIndex;
+		extern UINT16 gus2ndSouthEdgepointMiddleIndex; extern UINT16 gus2ndWestEdgepointMiddleIndex;
+		TrashMapEdgepoints();
+		auto restoreEdge = [](std::vector<INT32>& src, INT32*& dst, UINT16& sz, UINT16& mid, UINT16 midVal) {
+			if (src.empty()) { dst = NULL; sz = 0; mid = 0; return; }
+			dst = (INT32*)MemAlloc((UINT32)src.size() * sizeof(INT32));
+			if (dst) { memcpy(dst, src.data(), src.size() * sizeof(INT32)); sz = (UINT16)src.size(); mid = midVal; }
+		};
+		restoreEdge(scheme.edgepoints.n1, gps1stNorthEdgepointArray, gus1stNorthEdgepointArraySize, gus1stNorthEdgepointMiddleIndex, scheme.edgepoints.midN1);
+		restoreEdge(scheme.edgepoints.e1, gps1stEastEdgepointArray, gus1stEastEdgepointArraySize, gus1stEastEdgepointMiddleIndex, scheme.edgepoints.midE1);
+		restoreEdge(scheme.edgepoints.s1, gps1stSouthEdgepointArray, gus1stSouthEdgepointArraySize, gus1stSouthEdgepointMiddleIndex, scheme.edgepoints.midS1);
+		restoreEdge(scheme.edgepoints.w1, gps1stWestEdgepointArray, gus1stWestEdgepointArraySize, gus1stWestEdgepointMiddleIndex, scheme.edgepoints.midW1);
+		restoreEdge(scheme.edgepoints.n2, gps2ndNorthEdgepointArray, gus2ndNorthEdgepointArraySize, gus2ndNorthEdgepointMiddleIndex, scheme.edgepoints.midN2);
+		restoreEdge(scheme.edgepoints.e2, gps2ndEastEdgepointArray, gus2ndEastEdgepointArraySize, gus2ndEastEdgepointMiddleIndex, scheme.edgepoints.midE2);
+		restoreEdge(scheme.edgepoints.s2, gps2ndSouthEdgepointArray, gus2ndSouthEdgepointArraySize, gus2ndSouthEdgepointMiddleIndex, scheme.edgepoints.midS2);
+		restoreEdge(scheme.edgepoints.w2, gps2ndWestEdgepointArray, gus2ndWestEdgepointArraySize, gus2ndWestEdgepointMiddleIndex, scheme.edgepoints.midW2);
+	}
+
+	// Schedules
 	DestroyAllSchedules();
+	{
+		extern SCHEDULENODE* gpScheduleList;
+		extern UINT8 gubScheduleID;
+		SCHEDULENODE* pTail = NULL;
+		gubScheduleID = 1;
+		for (size_t sci = 0; sci < scheme.schedules.size(); ++sci)
+		{
+			const Map3DSchedule& ms = scheme.schedules[sci];
+			SCHEDULENODE* pNode = (SCHEDULENODE*)MemAlloc(sizeof(SCHEDULENODE));
+			if (!pNode) continue;
+			memset(pNode, 0, sizeof(SCHEDULENODE));
+			pNode->ubScheduleID = gubScheduleID++;
+			pNode->ubSoldierID = (UINT16)ms.ubSoldierID;
+			pNode->usFlags = ms.usFlags;
+			for (int k=0;k<4;++k){ pNode->usTime[k]=ms.usTime[k]; pNode->usData1[k]=ms.usData1[k]; pNode->usData2[k]=ms.usData2[k]; pNode->ubAction[k]=ms.ubAction[k]; }
+			pNode->next = NULL;
+			if (!gpScheduleList) { gpScheduleList = pNode; pTail = pNode; }
+			else { pTail->next = pNode; pTail = pNode; }
+		}
+	}
+
+	// Map lights
+	{
+		UINT8 ubNumColors = scheme.ambient.ubNumLightColors ? scheme.ambient.ubNumLightColors : 1;
+		if (ubNumColors > 3) ubNumColors = 3;
+		LightSetColors((SGPPaletteEntry*)scheme.ambient.lightColors, ubNumColors);
+		for (size_t li = 0; li < scheme.mapLights.size(); ++li)
+		{
+			const Map3DLightSprite& ml = scheme.mapLights[li];
+			if (ml.szName[0] == '\0') continue;
+			INT32 iLSprite = LightSpriteCreate((STR)ml.szName, ml.uiLightType);
+			if (iLSprite != -1)
+			{
+				LightSpritePower(iLSprite, TRUE);
+				LightSpritePosition(iLSprite, ml.iX, ml.iY);
+				LightSprites[iLSprite].uiFlags |= (ml.uiFlags & (LIGHT_PRIMETIME | LIGHT_NIGHTTIME));
+			}
+		}
+	}
 
 	LightSetBaseLevel(ubAmbientLightLevel);
 	InitLoadedWorld();
-	LoadRadarScreenBitmap(pMapFilename);
-	GenerateBuildings();
 
+	// Post-load parity with LoadWorld
+	{
+		// Edgepoints: if missing, generate; if present, compile movement costs
+		extern BOOLEAN gfCaves;
+		extern BOOLEAN gfBasement;
+		BOOLEAN fNeedEdgepoints = scheme.edgepoints.n1.empty() && scheme.edgepoints.e1.empty() && scheme.edgepoints.s1.empty() && scheme.edgepoints.w1.empty();
+		CompileWorldMovementCosts();
+		if (fNeedEdgepoints)
+		{
+			GenerateMapEdgepoints();
+		}
+	}
+
+	InitOpponentKnowledgeSystem();
+	InvalidateWorldRedundency();
+	if (gusSelectedSoldier != NOBODY && gusSelectedSoldier && gusSelectedSoldier->bActive == FALSE)
+	{
+		gusSelectedSoldier = NOBODY;
+	}
+	gfWorldLoaded = TRUE;
 	std::strncpy(gzLastLoadedFile, pMapFilename, sizeof(gzLastLoadedFile)-1);
 	gzLastLoadedFile[sizeof(gzLastLoadedFile)-1] = '\0';
 	std::snprintf(gubFilename, sizeof(gubFilename), "%s", pMapFilename);
-	gfWorldLoaded = TRUE;
-
-	Map3DGridBuildOptions gridOpts;
-	gridOpts.includeShadows = FALSE;
-	BuildOrLoadMap3DGridForMap(pMapFilename, &gridOpts);
+	LoadRadarScreenBitmap(pMapFilename);
+	GenerateBuildings();
+	DequeueAllKeyBoardEvents();
 
 	if (pMajorMapVersion) *pMajorMapVersion = (FLOAT)MAJOR_MAP_VERSION;
 	if (pMinorMapVersion) *pMinorMapVersion = (UINT8)MINOR_MAP_VERSION;
@@ -1276,25 +1955,126 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 #define	MAP_NPCSCHEDULES_SAVED				0x00000100
 #endif
 
+// The generic SCHEDULENODE::Load uses sizeof(_OLD_SCHEDULENODE), which is 40 bytes
+// in this x64 build but was 36 bytes in the 32-bit editor that wrote the .DAT.
+// Reading a whole block of schedules therefore walks four bytes into the next
+// record per entry and straight past the end of the file. Parse the on-disk
+// layout explicitly instead; the global loader is left untouched.
+static BOOLEAN M3G_ReadDatSchedules(INT8** ppBuffer, INT8* pBase, UINT32 uiFileSize,
+                                    FLOAT dMajorMapVersion, std::vector<Map3DSchedule>& out)
+{
+	if (ppBuffer == NULL || *ppBuffer == NULL || pBase == NULL) return FALSE;
+	const size_t uiPos = (size_t)(*ppBuffer - pBase);
+	if (uiPos > (size_t)uiFileSize || uiFileSize - (UINT32)uiPos < 1) return FALSE;
+
+	UINT8 ubCount = 0;
+	LOADDATA(&ubCount, *ppBuffer, 1);
+	const UINT32 uiRecordSize = (dMajorMapVersion < 7.0f) ? 36U : 52U;
+	const size_t uiRemaining = (size_t)(*ppBuffer - pBase);
+	if (uiRemaining > (size_t)uiFileSize) return FALSE;
+	if ((UINT32)ubCount > ((UINT32)uiFileSize - (UINT32)uiRemaining) / uiRecordSize) return FALSE;
+
+	out.clear();
+	out.reserve(ubCount);
+	for (UINT32 i = 0; i < ubCount; ++i)
+	{
+		Map3DSchedule sc;
+		std::memset(&sc, 0, sizeof(sc));
+
+		// First four bytes are the old 32-bit 'next' pointer; never dereference it.
+		UINT32 uiOldNext = 0;
+		LOADDATA(&uiOldNext, *ppBuffer, 4);
+		LOADDATA(sc.usTime, *ppBuffer, sizeof(sc.usTime));
+
+		if (dMajorMapVersion < 7.0f)
+		{
+			UINT16 auData1[4], auData2[4];
+			LOADDATA(auData1, *ppBuffer, sizeof(auData1));
+			LOADDATA(auData2, *ppBuffer, sizeof(auData2));
+			for (INT32 k = 0; k < 4; ++k)
+			{
+				sc.usData1[k] = auData1[k];
+				sc.usData2[k] = auData2[k];
+			}
+		}
+		else
+		{
+			LOADDATA(sc.usData1, *ppBuffer, sizeof(sc.usData1));
+			LOADDATA(sc.usData2, *ppBuffer, sizeof(sc.usData2));
+		}
+
+		LOADDATA(sc.ubAction, *ppBuffer, sizeof(sc.ubAction));
+		LOADDATA(&sc.ubScheduleID, *ppBuffer, 1);
+		LOADDATA(&sc.ubSoldierID, *ppBuffer, 1);
+		LOADDATA(&sc.usFlags, *ppBuffer, 2);
+
+		// The official loader renumbers schedules sequentially on load.
+		sc.ubScheduleID = (UINT8)(i + 1);
+		out.push_back(sc);
+	}
+	return TRUE;
+}
+
 BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 {
 	if (datPath == NULL || outMapName == NULL) return FALSE;
 
-	HWFILE hFile = FileOpen(datPath, FILE_ACCESS_READ, FALSE);
-	if (!hFile) return FALSE;
-
-	UINT32 uiFileSize = FileGetSize(hFile);
-	if (uiFileSize == 0 || uiFileSize > 128U * 1024U * 1024U) { FileClose(hFile); return FALSE; }
-
-	INT8* pBufferHead = (INT8*)MemAlloc(uiFileSize);
-	if (!pBufferHead) { FileClose(hFile); return FALSE; }
-	UINT32 uiBytesRead = 0;
-	if (!FileRead(hFile, pBufferHead, uiFileSize, &uiBytesRead) || uiBytesRead != uiFileSize)
+	INT8* pBufferHead = NULL;
+	UINT32 uiFileSize = 0;
+	// Guard tail for the raw LOADDATA-driven .DAT loaders (world items, map info,
+	// doors, soldier placements): they read without bounds checks, so a truncated or
+	// hostile file must not be allowed to walk past the allocation.
+	const UINT32 uiGuardSize = 1024U * 1024U;
+	// Prefer direct filesystem for absolute/explicit paths (batch conversion, avoids VFS shadowing)
+	FILE* fpDirect = NULL;
+	if (datPath[0] != '\0' && (datPath[1] == ':' || datPath[0] == '/' || datPath[0] == '\\' || strchr(datPath, '\\') || strchr(datPath, '/')))
 	{
-		MemFree(pBufferHead); FileClose(hFile); return FALSE;
+		fpDirect = fopen(datPath, "rb");
 	}
-	FileClose(hFile);
+	if (fpDirect)
+	{
+		fseek(fpDirect, 0, SEEK_END);
+		long fs = ftell(fpDirect);
+		fseek(fpDirect, 0, SEEK_SET);
+		if (fs <= 0 || fs > (long)(128U * 1024U * 1024U)) { fclose(fpDirect); return FALSE; }
+		uiFileSize = (UINT32)fs;
+		pBufferHead = (INT8*)MemAlloc(uiFileSize + uiGuardSize);
+		if (!pBufferHead) { fclose(fpDirect); return FALSE; }
+		size_t rd = fread(pBufferHead, 1, uiFileSize, fpDirect);
+		fclose(fpDirect);
+		if (rd != uiFileSize) { MemFree(pBufferHead); return FALSE; }
+	}
+	else
+	{
+		HWFILE hFile = FileOpen(datPath, FILE_ACCESS_READ, FALSE);
+		if (!hFile) return FALSE;
+		uiFileSize = FileGetSize(hFile);
+		if (uiFileSize == 0 || uiFileSize > 128U * 1024U * 1024U) { FileClose(hFile); return FALSE; }
+		pBufferHead = (INT8*)MemAlloc(uiFileSize + uiGuardSize);
+		if (!pBufferHead) { FileClose(hFile); return FALSE; }
+		UINT32 uiBytesRead = 0;
+		if (!FileRead(hFile, pBufferHead, uiFileSize, &uiBytesRead) || uiBytesRead != uiFileSize)
+		{
+			MemFree(pBufferHead); FileClose(hFile); return FALSE;
+		}
+		FileClose(hFile);
+	}
+	std::memset(pBufferHead + uiFileSize, 0, uiGuardSize);
+
 	INT8* pBuffer = pBufferHead;
+
+	// True once the parse cursor has consumed more than the real file payload.
+	auto cursorPastData = [&]() -> BOOLEAN
+	{
+		if (pBuffer < pBufferHead) return TRUE;
+		return ((size_t)(pBuffer - pBufferHead) > (size_t)uiFileSize) ? TRUE : FALSE;
+	};
+	auto failConvert = [&](const char* pWhere) -> BOOLEAN
+	{
+		(void)pWhere;
+		MemFree(pBufferHead);
+		return FALSE;
+	};
 
 	Map3DGridScheme scheme;
 
@@ -1311,6 +2091,9 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 		LOADDATA(&iColSize, pBuffer, sizeof(INT32));
 	}
 	if (iRowSize <= 0 || iColSize <= 0) { MemFree(pBufferHead); return FALSE; }
+	if (iRowSize > WORLD_ROWS_MAX || iColSize > WORLD_COLS_MAX) { MemFree(pBufferHead); return FALSE; }
+	if ((INT64)iRowSize * (INT64)iColSize > kM3GMaxGridCells) { MemFree(pBufferHead); return FALSE; }
+	if (cursorPastData()) return failConvert("header");
 
 	INT32 iWorldSize = iRowSize * iColSize;
 
@@ -1330,6 +2113,7 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 	for (int i=0;i<MAP3D_LAYER_COUNT;++i) scheme.layerCounts[i]=0;
 
 	scheme.cells.resize(iWorldSize);
+	scheme.edgepointArrayCount = 0;
 	for (INT32 cnt = 0; cnt < iWorldSize; ++cnt)
 	{
 		INT16 h=0; LOADDATA(&h, pBuffer, sizeof(INT16));
@@ -1339,6 +2123,8 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 		scheme.cells[cnt].ubExtFlags1 = 0;
 		scheme.cells[cnt].usRoom = 0;
 	}
+
+	if (cursorPastData()) return failConvert("cell heights/counts");
 
 	UINT8 (*bCounts)[8] = (UINT8(*)[8])MemAlloc((UINT32)iWorldSize * sizeof(*bCounts));
 	if (!bCounts) { MemFree(pBufferHead); return FALSE; }
@@ -1386,10 +2172,14 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 	for (INT32 cnt = 0; cnt < iWorldSize; ++cnt) { INT32 gx=cnt%iColSize,gy=cnt/iColSize; for(UINT8 j=0;j<bCounts[cnt][4];++j){ UINT8 ubType=0,ubSub=0; LOADDATA(&ubType,pBuffer,1); LOADDATA(&ubSub,pBuffer,1); appendPlacement(cnt,gx,gy,MAP3D_LAYER_ROOF,ubType,(UINT16)ubSub,scheme.cells[cnt].sHeight);} }
 	for (INT32 cnt = 0; cnt < iWorldSize; ++cnt) { INT32 gx=cnt%iColSize,gy=cnt/iColSize; for(UINT8 j=0;j<bCounts[cnt][5];++j){ UINT8 ubType=0,ubSub=0; LOADDATA(&ubType,pBuffer,1); LOADDATA(&ubSub,pBuffer,1); appendPlacement(cnt,gx,gy,MAP3D_LAYER_ONROOF,ubType,(UINT16)ubSub,scheme.cells[cnt].sHeight);} }
 
+	if (cursorPastData()) { MemFree(bCounts); return failConvert("tile layers"); }
+
 	if (dMajorMapVersion == 6.00f && ubMinorMapVersion < 27) { INT32 dummy[37]; LOADDATA(dummy, pBuffer, sizeof(INT32)*37); dMajorMapVersion = 5.00f; }
 
 	if (ubMinorMapVersion < 29) { for (INT32 cnt=0;cnt<iWorldSize;++cnt){ INT8 r=0; LOADDATA(&r,pBuffer,sizeof(INT8)); scheme.cells[cnt].usRoom=(UINT16)(UINT8)r; } }
 	else { for (INT32 cnt=0;cnt<iWorldSize;++cnt){ UINT16 r=0; LOADDATA(&r,pBuffer,sizeof(UINT16)); scheme.cells[cnt].usRoom=r; } }
+
+	if (cursorPastData()) { MemFree(bCounts); return failConvert("room info"); }
 
 	MemFree(bCounts);
 
@@ -1416,8 +2206,20 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 	if (uiFlags & MAP_WORLDITEMS_SAVED)
 	{
 		UINT32 uiNumWorldItems = 0; LOADDATA(&uiNumWorldItems, pBuffer, 4);
-		scheme.worldItemCount = uiNumWorldItems;
-		for (UINT32 i = 0; i < uiNumWorldItems; ++i) { WORLDITEM dummy; dummy.Load(&pBuffer, dMajorMapVersion, ubMinorMapVersion); }
+		// Every item record is far larger than one byte; a count above the remaining
+		// payload can only come from a corrupt counter.
+		if (uiNumWorldItems > (uiFileSize / 8U)) { return failConvert("world item count"); }
+		scheme.worldItems.clear();
+		scheme.worldItems.reserve(uiNumWorldItems);
+		for (UINT32 i = 0; i < uiNumWorldItems; ++i)
+		{
+			Map3DWorldItem mwi;
+			mwi.item.initialize();
+			mwi.item.Load(&pBuffer, dMajorMapVersion, ubMinorMapVersion);
+			if (cursorPastData()) return failConvert("world items");
+			scheme.worldItems.push_back(mwi);
+		}
+		scheme.worldItemCount = (UINT32)scheme.worldItems.size();
 	}
 	if (uiFlags & MAP_AMBIENTLIGHTLEVEL_SAVED)
 	{
@@ -1428,12 +2230,45 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 	if (uiFlags & MAP_WORLDLIGHTS_SAVED)
 	{
 		UINT8 ubNumColors=0; LOADDATA(&ubNumColors,pBuffer,sizeof(UINT8));
-		SKIPDATA(pBuffer, pBuffer, sizeof(SGPPaletteEntry)*ubNumColors);
+		// capture palette colors for LightSetColors
+		{
+			UINT8 toRead = (ubNumColors > 3) ? 3 : ubNumColors;
+			std::memset(scheme.ambient.lightColors, 0, sizeof(scheme.ambient.lightColors));
+			if (toRead > 0) LOADDATA(scheme.ambient.lightColors, pBuffer, sizeof(SGPPaletteEntry) * toRead);
+			if (ubNumColors > toRead) SKIPDATA(pBuffer, pBuffer, sizeof(SGPPaletteEntry) * (ubNumColors - toRead));
+			scheme.ambient.ubNumLightColors = ubNumColors ? ubNumColors : 1;
+		}
 		UINT16 usNumLights=0; LOADDATA(&usNumLights,pBuffer,sizeof(UINT16));
-		for (UINT16 li=0; li<usNumLights; ++li) { SKIPDATA(pBuffer, pBuffer, sizeof(LIGHT_SPRITE)); UINT8 ubStrLen=0; LOADDATA(&ubStrLen,pBuffer,sizeof(UINT8)); if(ubStrLen) SKIPDATA(pBuffer, pBuffer, ubStrLen); }
+		// Each light sprite plus a name occupies far more than 4 bytes; a larger count
+		// than the remaining payload is a corrupt counter, not a real map.
+		if ((UINT32)usNumLights > (uiFileSize / 4U)) return failConvert("map light count");
+		scheme.mapLights.clear();
+		scheme.mapLights.reserve(usNumLights);
+		for (UINT16 li=0; li<usNumLights; ++li)
+		{
+			LIGHT_SPRITE ls; std::memset(&ls, 0, sizeof(ls));
+			LOADDATA(&ls, pBuffer, sizeof(LIGHT_SPRITE));
+			UINT8 ubStrLen=0; LOADDATA(&ubStrLen,pBuffer,sizeof(UINT8));
+			char nm[32]; std::memset(nm, 0, sizeof(nm));
+			if (ubStrLen > 0)
+			{
+				UINT8 toRead = (ubStrLen > 31) ? 31 : ubStrLen;
+				LOADDATA(nm, pBuffer, toRead);
+				if (ubStrLen > toRead) SKIPDATA(pBuffer, pBuffer, ubStrLen - toRead);
+			}
+			Map3DLightSprite ml; std::memset(&ml, 0, sizeof(ml));
+			ml.iX = ls.iX; ml.iY = ls.iY; ml.iOldX = ls.iOldX; ml.iOldY = ls.iOldY;
+			ml.iAnimSpeed = ls.iAnimSpeed; ml.iTemplate = ls.iTemplate;
+			ml.uiFlags = ls.uiFlags; ml.uiLightType = ls.uiLightType;
+			std::strncpy(ml.szName, nm, sizeof(ml.szName)-1);
+			scheme.mapLights.push_back(ml);
+		}
+		if (cursorPastData()) return failConvert("map lights");
 	}
 
 	LoadMapInformation(&pBuffer, dMajorMapVersion);
+	if (cursorPastData()) return failConvert("map information");
+	if (gMapInformation.ubNumIndividuals > MAX_INDIVIDUALS) return failConvert("individual count");
 	scheme.mapInfo.sNorthGridNo=gMapInformation.sNorthGridNo; scheme.mapInfo.sEastGridNo=gMapInformation.sEastGridNo;
 	scheme.mapInfo.sSouthGridNo=gMapInformation.sSouthGridNo; scheme.mapInfo.sWestGridNo=gMapInformation.sWestGridNo;
 	scheme.mapInfo.sCenterGridNo=gMapInformation.sCenterGridNo; scheme.mapInfo.sIsolatedGridNo=gMapInformation.sIsolatedGridNo;
@@ -1442,14 +2277,31 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 
 	if (uiFlags & MAP_FULLSOLDIER_SAVED)
 	{
-		extern SOLDIERINITNODE *gSoldierInitHead;
-		SOLDIERINITNODE* savedHead = gSoldierInitHead; gSoldierInitHead = NULL;
-		UINT16 savedNumInd = gMapInformation.ubNumIndividuals;
-		LoadSoldiersFromMap(&pBuffer, dMajorMapVersion, ubMinorMapVersion);
-		scheme.soldierInitCount = savedNumInd;
-		// NOTE: loaded list leaked/kept in globals cleared below in simple restore - acceptable for batch converter if process exits; TODO proper cleanup
-		gSoldierInitHead = savedHead;
-		gMapInformation.ubNumIndividuals = savedNumInd;
+		// Parse soldier init list directly into scheme (no live-list side effects)
+		// Count lives in MAPINFO only; the official loader (LoadSoldiersFromMap)
+		// does not read it from the stream. Reading it here shifts every following
+		// section by two bytes and makes exit-grid counts garbage.
+		const UINT16 ubNumIndividuals = gMapInformation.ubNumIndividuals;
+		if (ubNumIndividuals > MAX_INDIVIDUALS) return failConvert("individual count");
+		scheme.mapInfo.ubNumIndividuals = ubNumIndividuals;
+		scheme.soldierInits.clear();
+		scheme.soldierInits.reserve(ubNumIndividuals);
+		for (UINT16 si = 0; si < ubNumIndividuals; ++si)
+		{
+			Map3DSoldierInit msi;
+			std::memset(&msi.basic, 0, sizeof(msi.basic));
+			msi.fHasBasic = TRUE;
+			msi.fHasDetailed = FALSE;
+			msi.basic.Load(&pBuffer, dMajorMapVersion);
+			if (msi.basic.fDetailedPlacement)
+			{
+				msi.fHasDetailed = TRUE;
+				msi.detailed.Load(&pBuffer, dMajorMapVersion, ubMinorMapVersion);
+			}
+			if (cursorPastData()) return failConvert("soldier placements");
+			scheme.soldierInits.push_back(msi);
+		}
+		scheme.soldierInitCount = (UINT32)scheme.soldierInits.size();
 	}
 
 	if (uiFlags & MAP_EXITGRIDS_SAVED)
@@ -1462,6 +2314,7 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 			scheme.exitGrids.push_back(eg);
 		}
 		TrashExitGridTable();
+		if (cursorPastData()) return failConvert("exit grids");
 	}
 
 	if (uiFlags & MAP_DOORTABLE_SAVED)
@@ -1472,9 +2325,11 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 			Map3DDoorDef d; d.sGridNo=DoorTable[di].sGridNo; d.fLocked=DoorTable[di].fLocked?1:0; d.ubTrapLevel=DoorTable[di].ubTrapLevel;
 			d.ubTrapID=DoorTable[di].ubTrapID; d.ubLockID=DoorTable[di].ubLockID; d.bPerceivedLocked=DoorTable[di].bPerceivedLocked;
 			d.bPerceivedTrapped=DoorTable[di].bPerceivedTrapped; d.bLockDamage=DoorTable[di].bLockDamage;
+			if(di < 10 || d.sGridNo < 0 || d.sGridNo >= iWorldSize)
 			scheme.doorDefs.push_back(d);
 		}
 		TrashDoorTable();
+		if (cursorPastData()) return failConvert("door table");
 	}
 
 	if (uiFlags & MAP_EDGEPOINTS_SAVED)
@@ -1496,14 +2351,14 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 			scheme.edgepoints.midS2=gus2ndSouthEdgepointMiddleIndex; scheme.edgepoints.midW2=gus2ndWestEdgepointMiddleIndex;
 		}
 		TrashMapEdgepoints();
+		if (cursorPastData()) return failConvert("edgepoints");
 	}
 
 	if (uiFlags & MAP_NPCSCHEDULES_SAVED)
 	{
-		LoadSchedules(&pBuffer, dMajorMapVersion);
-		SCHEDULENODE* p = gpScheduleList;
-		while(p){ Map3DSchedule ms; std::memset(&ms,0,sizeof(ms)); ms.ubScheduleID=p->ubScheduleID; ms.ubFlags=(UINT8)(p->usFlags&0xFF); ms.ubScheduleAction=p->ubAction[0]; ms.uiStartTime=p->usTime[0]; ms.uiEndTime=p->usTime[1]; for(int si=0;si<4;++si){ms.usData1[si]=(INT32)p->usData1[si]; ms.usData2[si]=(INT32)p->usData2[si];} scheme.schedules.push_back(ms); p=p->next; }
-		DestroyAllSchedules();
+		if (!M3G_ReadDatSchedules(&pBuffer, pBufferHead, uiFileSize, dMajorMapVersion, scheme.schedules))
+			return failConvert("schedules");
+		if (cursorPastData()) return failConvert("schedules");
 	}
 
 	// Restore globals

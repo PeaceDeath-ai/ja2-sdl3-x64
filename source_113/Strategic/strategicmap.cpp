@@ -2646,8 +2646,15 @@ void PrepareLoadedSector( )
 		}
 
 		//@@@Evaluate
+		//Omerta hideout: the rebel detailed placements of the 1.13 map can't be
+		//parsed reliably, so force their insertion through profile data first.
+		ForceOmertaBasementRebelInsertion();
+
 		//Add profiles to world using strategic info, not editor placements.
 		AddProfilesUsingProfileInsertionData( );
+
+		//The hideout's back-room rebel has no schedule from the map, walk him out.
+		MakeOmertaBasementMiguelComeOut();
 
 		PostSchedules( );
 	}

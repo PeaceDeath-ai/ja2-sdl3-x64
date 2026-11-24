@@ -1,10 +1,13 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <process.h>
 #include "DebugConsole.h"
 #include "sgp.h"
 #include "Screens.h"
 #include "vobject_blitters.h"
 #include "sysutil.h"
 #include "worlddef.h"
+#include "Map3DGrid.h"
 #include "Animation Data.h"
 #include "Overhead.h"
 #include "Font Control.h"
@@ -1550,6 +1553,59 @@ UINT32 InitializeJA2(void)
 #endif
 
 #ifdef JA2BETAVERSION
+	// Batch convert DAT -> 3dgrid package (safe, no LoadWorld screen, no DAT fallback hookup)
+	if(_strnicmp(gzCommandLine, "-CONVERT3DMAPS", 14) == 0)
+	{
+		const char* prefix = "-CONVERT3DMAPS";
+		const char* list = gzCommandLine + strlen(prefix);
+		if(*list == ':') ++list;
+		char buf[1024]; strncpy(buf, list, sizeof(buf)-1); buf[sizeof(buf)-1] = '\0';
+		DBGC(0, "[CONVERT3DMAPS] start list='%s'", buf);
+		BOOLEAN ok = TRUE;
+		char* p = buf;
+		while(p && *p)
+		{
+			char* sep = strpbrk(p, ",;");
+			if(sep) *sep = '\0';
+			char* tok = p;
+			while(*tok == ' ') ++tok;
+			char* end = tok + strlen(tok);
+			while(end > tok && (end[-1] == ' ' || end[-1] == '\r' || end[-1] == '\n')) *--end = '\0';
+			if(*tok != '\0')
+			{
+				char datPath[512];
+				const char* outName = tok;
+				const char* slash = strrchr(tok, '\\');
+				const char* slash2 = strrchr(tok, '/');
+				if(slash2 && (!slash || slash2 > slash)) slash = slash2;
+				if((tok[0] && tok[1] == ':') || slash)
+				{
+					strncpy(datPath, tok, sizeof(datPath)-1); datPath[sizeof(datPath)-1] = '\0';
+					outName = slash ? slash + 1 : tok;
+				}
+				else
+				{
+					sprintf(datPath, "MAPS\\%s", tok);
+				}
+				DBGC(0, "[CONVERT3DMAPS] converting %s -> %s", datPath, outName);
+				if(!ConvertDatMapTo3DSectorPackage(datPath, (STR)outName))
+				{
+					DBGC(0, "[CONVERT3DMAPS] FAILED %s", datPath);
+					ok = FALSE;
+					break;
+				}
+				DBGC(0, "[CONVERT3DMAPS] OK %s", datPath);
+			}
+			if(!sep) break;
+			p = sep + 1;
+		}
+		DBGC(0, "[CONVERT3DMAPS] done ok=%d", (int)ok);
+		// Normal exit() runs the full SDL/window teardown here and can park the
+		// process in a worker thread after the conversion is already complete.
+		// All package files are closed by this point, so a hard exit is safe.
+		_exit(ok ? 0 : 1);
+		return(INIT_SCREEN);
+	}
 #ifdef JA2EDITOR
 	// CHECK COMMANDLINE FOR SPECIAL UTILITY
 	if(strcmp(gzCommandLine, "-DOMAPS") == 0 || strcmp(gzCommandLine, "-DOMAPSCNV") == 0)//dnl ch79 291113
