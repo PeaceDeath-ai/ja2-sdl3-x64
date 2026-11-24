@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string>
+#include <vector>
 #include <process.h>
 #include "DebugConsole.h"
 #include "sgp.h"
@@ -1559,51 +1561,111 @@ UINT32 InitializeJA2(void)
 		const char* prefix = "-CONVERT3DMAPS";
 		const char* list = gzCommandLine + strlen(prefix);
 		if(*list == ':') ++list;
-		char buf[1024]; strncpy(buf, list, sizeof(buf)-1); buf[sizeof(buf)-1] = '\0';
-		DBGC(0, "[CONVERT3DMAPS] start list='%s'", buf);
-		BOOLEAN ok = TRUE;
-		char* p = buf;
-		while(p && *p)
+
+		std::string fileContent;
+		if(*list == '@')
 		{
-			char* sep = strpbrk(p, ",;");
-			if(sep) *sep = '\0';
-			char* tok = p;
-			while(*tok == ' ') ++tok;
-			char* end = tok + strlen(tok);
-			while(end > tok && (end[-1] == ' ' || end[-1] == '\r' || end[-1] == '\n')) *--end = '\0';
-			if(*tok != '\0')
+			const char* respPath = list + 1;
+			while(*respPath == ' ' || *respPath == '"') ++respPath;
+			std::string cleanResp(respPath);
+			while(!cleanResp.empty() && (cleanResp.back() == ' ' || cleanResp.back() == '"' || cleanResp.back() == '\r' || cleanResp.back() == '\n'))
+				cleanResp.pop_back();
+
+			FILE* fp = fopen(cleanResp.c_str(), "rb");
+			if(fp)
 			{
-				char datPath[512];
-				const char* outName = tok;
-				const char* slash = strrchr(tok, '\\');
-				const char* slash2 = strrchr(tok, '/');
-				if(slash2 && (!slash || slash2 > slash)) slash = slash2;
-				if((tok[0] && tok[1] == ':') || slash)
+				fseek(fp, 0, SEEK_END);
+				long sz = ftell(fp);
+				fseek(fp, 0, SEEK_SET);
+				if(sz > 0)
 				{
-					strncpy(datPath, tok, sizeof(datPath)-1); datPath[sizeof(datPath)-1] = '\0';
-					outName = slash ? slash + 1 : tok;
+					fileContent.resize((size_t)sz);
+					fread(&fileContent[0], 1, (size_t)sz, fp);
 				}
-				else
-				{
-					sprintf(datPath, "MAPS\\%s", tok);
-				}
-				DBGC(0, "[CONVERT3DMAPS] converting %s -> %s", datPath, outName);
-				if(!ConvertDatMapTo3DSectorPackage(datPath, (STR)outName))
-				{
-					DBGC(0, "[CONVERT3DMAPS] FAILED %s", datPath);
-					ok = FALSE;
-					break;
-				}
-				DBGC(0, "[CONVERT3DMAPS] OK %s", datPath);
+				fclose(fp);
+				DBGC(0, "[CONVERT3DMAPS] read %u bytes from response file '%s'", (unsigned)fileContent.size(), cleanResp.c_str());
 			}
-			if(!sep) break;
-			p = sep + 1;
+			else
+			{
+				DBGC(0, "[CONVERT3DMAPS] failed to open response file '%s'", cleanResp.c_str());
+			}
 		}
-		DBGC(0, "[CONVERT3DMAPS] done ok=%d", (int)ok);
+
+		const char* pSource = fileContent.empty() ? list : fileContent.c_str();
+		std::vector<std::string> tokens;
+		std::string curTok;
+		for(const char* c = pSource; *c; ++c)
+		{
+			if(*c == ',' || *c == ';' || *c == '\r' || *c == '\n')
+			{
+				while(!curTok.empty() && curTok.front() == ' ') curTok.erase(curTok.begin());
+				while(!curTok.empty() && curTok.back() == ' ') curTok.pop_back();
+				if(!curTok.empty())
+				{
+					tokens.push_back(curTok);
+					curTok.clear();
+				}
+			}
+			else
+			{
+				curTok += *c;
+			}
+		}
+		while(!curTok.empty() && curTok.front() == ' ') curTok.erase(curTok.begin());
+		while(!curTok.empty() && curTok.back() == ' ') curTok.pop_back();
+		if(!curTok.empty()) tokens.push_back(curTok);
+
+		DBGC(0, "[CONVERT3DMAPS] found %u map target(s)", (unsigned)tokens.size());
+
+		int succeeded = 0;
+		int failed = 0;
+		std::vector<std::string> failedMaps;
+
+		for(size_t i = 0; i < tokens.size(); ++i)
+		{
+			const std::string& tok = tokens[i];
+			char datPath[512];
+			const char* outName = tok.c_str();
+			const char* slash = strrchr(tok.c_str(), '\\');
+			const char* slash2 = strrchr(tok.c_str(), '/');
+			if(slash2 && (!slash || slash2 > slash)) slash = slash2;
+			if((tok.size() > 1 && tok[1] == ':') || slash)
+			{
+				strncpy(datPath, tok.c_str(), sizeof(datPath)-1); datPath[sizeof(datPath)-1] = '\0';
+				outName = slash ? slash + 1 : tok.c_str();
+			}
+			else
+			{
+				sprintf(datPath, "MAPS\\%s", tok.c_str());
+			}
+
+			DBGC(0, "[CONVERT3DMAPS] [%u/%u] converting %s -> %s", (unsigned)(i+1), (unsigned)tokens.size(), datPath, outName);
+			if(!ConvertDatMapTo3DSectorPackage(datPath, (STR)outName))
+			{
+				DBGC(0, "[CONVERT3DMAPS] FAILED %s", datPath);
+				failed++;
+				failedMaps.push_back(datPath);
+			}
+			else
+			{
+				DBGC(0, "[CONVERT3DMAPS] OK %s", datPath);
+				succeeded++;
+			}
+		}
+
+		DBGC(0, "[CONVERT3DMAPS] finished: total=%u, succeeded=%d, failed=%d", (unsigned)tokens.size(), succeeded, failed);
+		if(failed > 0)
+		{
+			for(size_t f = 0; f < failedMaps.size(); ++f)
+			{
+				DBGC(0, "[CONVERT3DMAPS] FAIL_MAP: %s", failedMaps[f].c_str());
+			}
+		}
+
 		// Normal exit() runs the full SDL/window teardown here and can park the
 		// process in a worker thread after the conversion is already complete.
 		// All package files are closed by this point, so a hard exit is safe.
-		_exit(ok ? 0 : 1);
+		_exit(failed == 0 ? 0 : 1);
 		return(INIT_SCREEN);
 	}
 #ifdef JA2EDITOR

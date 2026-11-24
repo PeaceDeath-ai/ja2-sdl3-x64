@@ -25,6 +25,8 @@ set(sgpSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/sgp_logger.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/shading.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/soundman.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/stb_vorbis.c"
+"${CMAKE_CURRENT_SOURCE_DIR}/mp3_decode.c"
 "${CMAKE_CURRENT_SOURCE_DIR}/fmod_stub.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/STCI.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/stringicmp.cpp"

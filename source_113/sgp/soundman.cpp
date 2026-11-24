@@ -8,6 +8,7 @@
 *********************************************************************************/
 	#include <stdio.h>
 	#include <string.h>
+	#include <stdlib.h>
 	#include "soundman.h"
 	#include "FileMan.h"
 	#include "DEBUG.H"
@@ -1262,6 +1263,125 @@ UINT32 uiCount;
 	return(NO_SAMPLE);
 }
 
+// Ogg Vorbis decoder (public domain, ext/stb). 1.13 ships many weapon and
+// speech samples as .ogg, while SDL_LoadWAV_IO understands only RIFF/WAVE,
+// so those samples used to fail with "Could not find RIFF or WAVE identifiers".
+extern "C" int stb_vorbis_decode_memory(const unsigned char* mem, int len, int* channels, int* sample_rate, short** output);
+extern "C" short* Ja2Mp3DecodeMemory(const void* pMem, unsigned int uiSize, int* piChannels, int* piRate, unsigned int* puiFrames);
+
+static void SoundPutU16(UINT8* p, UINT16 v)
+{
+	p[0] = (UINT8)(v & 0xFF);
+	p[1] = (UINT8)((v >> 8) & 0xFF);
+}
+
+static void SoundPutU32(UINT8* p, UINT32 v)
+{
+	p[0] = (UINT8)(v & 0xFF);
+	p[1] = (UINT8)((v >> 8) & 0xFF);
+	p[2] = (UINT8)((v >> 16) & 0xFF);
+	p[3] = (UINT8)((v >> 24) & 0xFF);
+}
+
+// Wraps interleaved PCM16 data into a self-contained RIFF/WAVE image allocated
+// from the SGP heap (the sample cache owns and frees it via MemFree).
+static UINT8* SoundBuildWavFromPcm(const short* pPcm, UINT32 uiFrames, int iChannels, int iRate, UINT32* puiWavSize)
+{
+	if (puiWavSize != NULL) *puiWavSize = 0;
+	if (pPcm == NULL || uiFrames == 0 || iChannels <= 0 || iChannels > 2 || iRate <= 0) return NULL;
+
+	const UINT32 uiDataSize = uiFrames * (UINT32)iChannels * sizeof(short);
+	const UINT32 uiTotalSize = 44 + uiDataSize;
+	UINT8* pWav = (UINT8*)MemAlloc(uiTotalSize);
+	if (pWav == NULL) return NULL;
+
+	memcpy(pWav, "RIFF", 4);
+	SoundPutU32(pWav + 4, 36 + uiDataSize);
+	memcpy(pWav + 8, "WAVEfmt ", 8);
+	SoundPutU32(pWav + 16, 16);
+	SoundPutU16(pWav + 20, 1); // PCM
+	SoundPutU16(pWav + 22, (UINT16)iChannels);
+	SoundPutU32(pWav + 24, (UINT32)iRate);
+	SoundPutU32(pWav + 28, (UINT32)iRate * (UINT32)iChannels * 2);
+	SoundPutU16(pWav + 32, (UINT16)(iChannels * 2));
+	SoundPutU16(pWav + 34, 16);
+	memcpy(pWav + 36, "data", 4);
+	SoundPutU32(pWav + 40, uiDataSize);
+	memcpy(pWav + 44, pPcm, uiDataSize);
+
+	if (puiWavSize != NULL) *puiWavSize = uiTotalSize;
+	return pWav;
+}
+
+// Decodes an Ogg Vorbis buffer into a self-contained PCM16 WAV image.
+// Returns NULL when the buffer is not Ogg or cannot be decoded.
+static UINT8* SoundDecodeOggToWav(const void* pData, UINT32 uiSize, UINT32* puiWavSize)
+{
+	if (puiWavSize != NULL) *puiWavSize = 0;
+	if (pData == NULL || uiSize < 4 || memcmp(pData, "OggS", 4) != 0) return NULL;
+
+	int iChannels = 0, iRate = 0;
+	short* pPcm = NULL;
+	const int iFrames = stb_vorbis_decode_memory((const unsigned char*)pData, (int)uiSize, &iChannels, &iRate, &pPcm);
+	if (iFrames <= 0 || pPcm == NULL || iChannels <= 0 || iChannels > 2 || iRate <= 0)
+	{
+		if (pPcm != NULL) free(pPcm);
+		return NULL;
+	}
+
+	UINT8* pWav = SoundBuildWavFromPcm(pPcm, (UINT32)iFrames, iChannels, iRate, puiWavSize);
+	free(pPcm);
+	return pWav;
+}
+
+// Decodes an MP3 buffer into a self-contained PCM16 WAV image.
+static UINT8* SoundDecodeMp3ToWav(const void* pData, UINT32 uiSize, UINT32* puiWavSize)
+{
+	if (puiWavSize != NULL) *puiWavSize = 0;
+	if (pData == NULL || uiSize < 4) return NULL;
+
+	int iChannels = 0, iRate = 0;
+	unsigned int uiFrames = 0;
+	short* pPcm = Ja2Mp3DecodeMemory(pData, uiSize, &iChannels, &iRate, &uiFrames);
+	if (pPcm == NULL || uiFrames == 0)
+		return NULL;
+
+	UINT8* pWav = SoundBuildWavFromPcm(pPcm, (UINT32)uiFrames, iChannels, iRate, puiWavSize);
+	free(pPcm);
+	return pWav;
+}
+
+// Converts any compressed sample the engine may encounter into a PCM16 WAV
+// image. Returns NULL for plain WAV (nothing to convert) or undecodable data.
+static UINT8* SoundDecodeCompressedToWav(const void* pData, UINT32 uiSize, UINT32* puiWavSize)
+{
+	if (puiWavSize != NULL) *puiWavSize = 0;
+	if (pData == NULL || uiSize < 4) return NULL;
+
+	if (memcmp(pData, "OggS", 4) == 0)
+		return SoundDecodeOggToWav(pData, uiSize, puiWavSize);
+
+	const UINT8* pBytes = (const UINT8*)pData;
+	const bool fMp3 = (pBytes[0] == 'I' && pBytes[1] == 'D' && pBytes[2] == '3') ||
+	                  (pBytes[0] == 0xFF && (pBytes[1] & 0xE0) == 0xE0);
+	if (fMp3)
+		return SoundDecodeMp3ToWav(pData, uiSize, puiWavSize);
+
+	return NULL;
+}
+
+// True when the buffer starts with a compressed container the engine cannot
+// hand to SDL_LoadWAV_IO directly (Ogg Vorbis or MPEG audio).
+static BOOLEAN SoundIsCompressedBuffer(const void* pData, UINT32 uiSize)
+{
+	if (pData == NULL || uiSize < 4) return FALSE;
+	if (memcmp(pData, "OggS", 4) == 0) return TRUE;
+
+	const UINT8* pBytes = (const UINT8*)pData;
+	return (pBytes[0] == 'I' && pBytes[1] == 'D' && pBytes[2] == '3') ||
+	       (pBytes[0] == 0xFF && (pBytes[1] & 0xE0) == 0xE0);
+}
+
 //*******************************************************************************
 // SoundLoadDisk
 //
@@ -1329,6 +1449,31 @@ BOOLEAN fRemoved;
 
 		FileRead(hFile, pSampleList[uiSample].pData, uiSize, NULL);
 		FileClose(hFile);
+
+		// JA2 1.13 ships weapon/speech samples as Ogg Vorbis, some music as MP3.
+		// Expand them to a PCM WAV image in memory so SDL_LoadWAV_IO can play them.
+		if(SoundIsCompressedBuffer(pSampleList[uiSample].pData, uiSize))
+		{
+			UINT32 uiWavSize = 0;
+			UINT8* pWav = SoundDecodeCompressedToWav(pSampleList[uiSample].pData, uiSize, &uiWavSize);
+			if(pWav == NULL)
+			{
+				SoundLog((CHAR8 *)String("	ERROR in SoundLoadDisk(): failed to decode compressed audio '%s'", pFilename));
+				MemFree(pSampleList[uiSample].pData);
+				guiSoundMemoryUsed -= uiSize;
+				memset(&pSampleList[uiSample], 0, sizeof(SAMPLETAG));
+				return(NO_SAMPLE);
+			}
+			MemFree(pSampleList[uiSample].pData);
+			guiSoundMemoryUsed -= uiSize;
+			pSampleList[uiSample].pData = pWav;
+			guiSoundMemoryUsed += uiWavSize;
+			uiSize = uiWavSize;
+
+			// decoded PCM is much larger than the Ogg source; make room if needed
+			while((guiSoundMemoryUsed > guiSoundMemoryLimit) && SoundCleanCache())
+				;
+		}
 
 		strcpy(pSampleList[uiSample].pName, pFilename);
 		_strupr(pSampleList[uiSample].pName);
@@ -1724,7 +1869,9 @@ UINT32 SoundStartStream(STR pFilename, UINT32 uiChannel, SOUNDPARMS *pParms)
 	FileRead(hFile, pBuffer, uiFileSize, &uiBytesRead);
 	FileClose(hFile);
 
+	DBGC(0, "[SND] SoundStartStream: read %u bytes, calling FromBuffer", (unsigned)uiBytesRead);
 	UINT32 uiRet = SoundStartStreamFromBuffer(pBuffer, uiBytesRead, uiChannel, pParms, pActualFilename);
+	DBGC(0, "[SND] SoundStartStream: FromBuffer returned %u", (unsigned)uiRet);
 	MemFree(pBuffer);
 	return uiRet;
 }
@@ -1743,12 +1890,30 @@ UINT32 SoundStartStreamFromBuffer(const void *soundData, UINT32 size, UINT32 cha
 	SDL_AudioSpec wavSpec;
 	Uint8 *wavBuf = NULL;
 	Uint32 wavLen = 0;
-	SDL_IOStream *io = SDL_IOFromConstMem(soundData, (size_t)size);
+	UINT8 *pConvWav = NULL;
+	UINT32 uiConvWavSize = 0;
+	const void *pcmSource = soundData;
+	UINT32 uiPcmSize = size;
+	if (soundData != NULL && SoundIsCompressedBuffer(soundData, size))
+	{
+		pConvWav = SoundDecodeCompressedToWav(soundData, size, &uiConvWavSize);
+		if (pConvWav == NULL)
+		{
+			SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): failed to decode compressed audio ('%s')", name ? name : "?"));
+			return SOUND_ERROR;
+		}
+		pcmSource = pConvWav;
+		uiPcmSize = uiConvWavSize;
+	}
+	SDL_IOStream *io = SDL_IOFromConstMem(pcmSource, (size_t)uiPcmSize);
 	if (!SDL_LoadWAV_IO(io, true, &wavSpec, &wavBuf, &wavLen))
 	{
+		if (pConvWav != NULL) MemFree(pConvWav);
 		SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): SDL_LoadWAV_IO failed ('%s'): %s", name, SDL_GetError()));
 		return SOUND_ERROR;
 	}
+	if (pConvWav != NULL) MemFree(pConvWav);
+	DBGC(0, "[SND] SoundStartStreamFromBuffer: WAV loaded '%s' len=%u freq=%d ch=%d fmt=0x%x", name ? name : "?", (unsigned)wavLen, (int)wavSpec.freq, (int)wavSpec.channels, (unsigned)wavSpec.format);
 
 	pSoundList[channel].hStream = SDL_CreateAudioStream(&wavSpec, NULL);
 	if (pSoundList[channel].hStream == NULL)
@@ -1757,6 +1922,7 @@ UINT32 SoundStartStreamFromBuffer(const void *soundData, UINT32 size, UINT32 cha
 		SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): SDL_CreateAudioStream failed ('%s')", name));
 		return SOUND_ERROR;
 	}
+	DBGC(0, "[SND] SoundStartStreamFromBuffer: stream created, binding dev=%u", (unsigned)g_SDL3AudioDevice);
 
 	if (!SDL_BindAudioStream(g_SDL3AudioDevice, pSoundList[channel].hStream))
 	{
@@ -1766,6 +1932,7 @@ UINT32 SoundStartStreamFromBuffer(const void *soundData, UINT32 size, UINT32 cha
 		SoundLog((CHAR8 *)String(" ERROR in SoundStartStreamFromBuffer(): SDL_BindAudioStream failed ('%s')", name));
 		return SOUND_ERROR;
 	}
+	DBGC(0, "[SND] SoundStartStreamFromBuffer: bound, queueing %d loops", 1);
 
 	// Loop handling
 	int loops = 1;
@@ -1782,12 +1949,13 @@ UINT32 SoundStartStreamFromBuffer(const void *soundData, UINT32 size, UINT32 cha
 		}
 	}
 
+	DBGC(0, "[SND] SoundStartStreamFromBuffer: putting %d*%u bytes", loops, (unsigned)wavLen);
 	for (int i = 0; i < loops; ++i)
 	{
 		SDL_PutAudioStreamData(pSoundList[channel].hStream, wavBuf, (int)wavLen);
 	}
 	SDL_free(wavBuf);
-
+	DBGC(0, "[SND] SoundStartStreamFromBuffer: finalizing");
 	return SoundStartOpenedStream(channel, params, name);
 }
 
