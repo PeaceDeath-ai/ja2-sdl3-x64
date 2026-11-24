@@ -6,6 +6,7 @@
 #include "worldman.h"
 #include "tiledef.h"
 #include "Isometric Utils.h"
+#include "Structure Internals.h"
 #include "FileMan.h"
 #include "Debug.h"
 #include "Map Information.h"
@@ -1773,6 +1774,44 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 			pDS->ubFlags = ds.ubFlags;
 		}
 	}
+
+	// Maps converted from a DAT without MAP_DOORTABLE_SAVED (Omerta's A10/A10_B1)
+	// still contain door structures in the struct layer, but no DOOR rows. Rebuild
+	// those rows from the live structures so locks/traps and openability work, and
+	// give every door a closed runtime status - IsDoorOpen() reports closed when no
+	// status exists, so the graphic must not stay in the open partner tile.
+	{
+		for (INT32 gridNo = 0; gridNo < scheme.totalCells; ++gridNo)
+		{
+			STRUCTURE* pStruct = FindStructure(gridNo, STRUCTURE_ANYDOOR);
+			if (pStruct == NULL)
+			{
+				continue;
+			}
+
+			STRUCTURE* pBase = FindBaseStructure(pStruct);
+			if (pBase == NULL || pBase->sGridNo != gridNo)
+			{
+				continue;
+			}
+
+			if (FindDoorInfoAtGridNo(gridNo) == NULL)
+			{
+				DOOR d;
+				memset(&d, 0, sizeof(d));
+				d.sGridNo = gridNo;
+				d.bPerceivedLocked = DOOR_PERCEIVED_UNKNOWN;
+				d.bPerceivedTrapped = DOOR_PERCEIVED_UNKNOWN;
+				AddDoorInfoToTable(&d);
+			}
+
+			if (GetDoorStatus(gridNo) == NULL)
+			{
+				ModifyDoorStatus(gridNo, FALSE, DONTSETDOORSTATUS);
+			}
+		}
+	}
+
 	UpdateDoorGraphicsFromStatus(TRUE, FALSE);
 
 	// Exit grids
@@ -2325,8 +2364,12 @@ BOOLEAN ConvertDatMapTo3DSectorPackage(const STR datPath, const STR outMapName)
 			Map3DDoorDef d; d.sGridNo=DoorTable[di].sGridNo; d.fLocked=DoorTable[di].fLocked?1:0; d.ubTrapLevel=DoorTable[di].ubTrapLevel;
 			d.ubTrapID=DoorTable[di].ubTrapID; d.ubLockID=DoorTable[di].ubLockID; d.bPerceivedLocked=DoorTable[di].bPerceivedLocked;
 			d.bPerceivedTrapped=DoorTable[di].bPerceivedTrapped; d.bLockDamage=DoorTable[di].bLockDamage;
-			if(di < 10 || d.sGridNo < 0 || d.sGridNo >= iWorldSize)
-			scheme.doorDefs.push_back(d);
+			// Keep every door that belongs to this map; a truncated table leaves doors
+			// unlockable and their graphics out of sync with the sector.
+			if (d.sGridNo >= 0 && d.sGridNo < iWorldSize)
+			{
+				scheme.doorDefs.push_back(d);
+			}
 		}
 		TrashDoorTable();
 		if (cursorPastData()) return failConvert("door table");
