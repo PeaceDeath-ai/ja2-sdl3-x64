@@ -6,6 +6,7 @@
 	#include "Overhead.h"
 	#include "Timer Control.h"
 	#include "strategicmap.h"
+	#include "DebugConsole.h"
 
 #include "Overhead Types.h"
 #include <Game Clock.h>
@@ -37,15 +38,29 @@ static BOOLEAN gfDontRestartSong = FALSE;
 enum MusicList
 {
 	MARIMBAD2_MUSIC,
+	MARIMBAD2_A_MUSIC,
+	MARIMBAD2_B_MUSIC,
+	MARIMBAD2_C_MUSIC,
 	MENUMIX_MUSIC,
+	MENUMIX_2_MUSIC,
 	NOTHING_A_MUSIC,
 	NOTHING_B_MUSIC,
 	NOTHING_C_MUSIC,
 	NOTHING_D_MUSIC,
+	NOTHING_E_MUSIC,
+	NOTHING_F_MUSIC,
+	NOTHING_G_MUSIC,
+	NOTHING_H_MUSIC,
 	TENSOR_A_MUSIC,
 	TENSOR_B_MUSIC,
 	TENSOR_C_MUSIC,
+	TENSOR_D_MUSIC,
+	TENSOR_E_MUSIC,
+	TENSOR_F_MUSIC,
 	TRIUMPH_MUSIC,
+	TRIUMPH_2_MUSIC,
+	TRIUMPH_3_MUSIC,
+	TRIUMPH_4_MUSIC,
 	DEATH_MUSIC,
 	BATTLE_A_MUSIC,
 	BATTLE_B_MUSIC, //same as tensor B
@@ -58,15 +73,29 @@ enum MusicList
 CHAR8* szMusicList[NUM_MUSIC] =
 {
 	"MUSIC\\marimbad 2",
+	"MUSIC\\marimbad 2 A",
+	"MUSIC\\marimbad 2 B",
+	"MUSIC\\marimbad 2 C",
 	"MUSIC\\menumix1",
+	"MUSIC\\menumix1 2",
 	"MUSIC\\nothing A",
 	"MUSIC\\nothing B",
 	"MUSIC\\nothing C",
 	"MUSIC\\nothing D",
+	"MUSIC\\nothing E",
+	"MUSIC\\nothing F",
+	"MUSIC\\nothing G",
+	"MUSIC\\nothing H",
 	"MUSIC\\tensor A",
 	"MUSIC\\tensor B",
 	"MUSIC\\tensor C",
+	"MUSIC\\tensor D",
+	"MUSIC\\tensor E",
+	"MUSIC\\tensor F",
 	"MUSIC\\triumph",
+	"MUSIC\\triumph 2",
+	"MUSIC\\triumph 3",
+	"MUSIC\\triumph 4",
 	"MUSIC\\death",
 	"MUSIC\\battle A",
 	"MUSIC\\battle B",
@@ -99,20 +128,58 @@ void InitializeMusicLists()
 	UINT8 constexpr buf = 64;
 	CHAR8 fileName[buf];
 
-	// Special casing original music so they can be easily replaced with new files
-	AddMusicToList(szMusicList[MENUMIX_MUSIC], MUSICLIST_MAIN_MENU);
-	AddMusicToList(szMusicList[MARIMBAD2_MUSIC], MUSICLIST_LAPTOP);
+	struct MusicAssignment
+	{
+		MusicList    track;
+		NewMusicList playlist;
+	};
 
-	AddMusicToList(szMusicList[NOTHING_A_MUSIC], MUSICLIST_TACTICAL_NOTHING);
-	AddMusicToList(szMusicList[NOTHING_B_MUSIC], MUSICLIST_TACTICAL_NOTHING);
-	AddMusicToList(szMusicList[NOTHING_C_MUSIC], MUSICLIST_TACTICAL_NOTHING);
-	AddMusicToList(szMusicList[NOTHING_D_MUSIC], MUSICLIST_TACTICAL_NOTHING);
+	static const MusicAssignment kBaseTracks[] =
+	{
+		{ MENUMIX_MUSIC,         MUSICLIST_MAIN_MENU },
+		{ MENUMIX_2_MUSIC,       MUSICLIST_MAIN_MENU },
 
-	AddMusicToList(szMusicList[TENSOR_A_MUSIC], MUSICLIST_TACTICAL_ENEMYPRESENT);
-	AddMusicToList(szMusicList[TENSOR_B_MUSIC], MUSICLIST_TACTICAL_ENEMYPRESENT);
-	AddMusicToList(szMusicList[TENSOR_C_MUSIC], MUSICLIST_TACTICAL_ENEMYPRESENT);
+		{ MARIMBAD2_MUSIC,       MUSICLIST_LAPTOP },
+		{ MARIMBAD2_A_MUSIC,     MUSICLIST_LAPTOP },
+		{ MARIMBAD2_B_MUSIC,     MUSICLIST_LAPTOP },
+		{ MARIMBAD2_C_MUSIC,     MUSICLIST_LAPTOP },
 
-	AddMusicToList(szMusicList[BATTLE_A_MUSIC], MUSICLIST_TACTICAL_BATTLE);
+		{ NOTHING_A_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_B_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_C_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_D_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_E_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_F_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_G_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+		{ NOTHING_H_MUSIC,       MUSICLIST_TACTICAL_NOTHING },
+
+		{ TENSOR_A_MUSIC,        MUSICLIST_TACTICAL_ENEMYPRESENT },
+		{ TENSOR_B_MUSIC,        MUSICLIST_TACTICAL_ENEMYPRESENT },
+		{ TENSOR_C_MUSIC,        MUSICLIST_TACTICAL_ENEMYPRESENT },
+		{ TENSOR_D_MUSIC,        MUSICLIST_TACTICAL_ENEMYPRESENT },
+		{ TENSOR_E_MUSIC,        MUSICLIST_TACTICAL_ENEMYPRESENT },
+		{ TENSOR_F_MUSIC,        MUSICLIST_TACTICAL_ENEMYPRESENT },
+
+		{ BATTLE_A_MUSIC,        MUSICLIST_TACTICAL_BATTLE },
+		{ TENSOR_D_MUSIC,        MUSICLIST_TACTICAL_BATTLE },
+		{ TENSOR_E_MUSIC,        MUSICLIST_TACTICAL_BATTLE },
+		{ TENSOR_F_MUSIC,        MUSICLIST_TACTICAL_BATTLE },
+
+		{ TRIUMPH_MUSIC,         MUSICLIST_TACTICAL_VICTORY },
+		{ TRIUMPH_2_MUSIC,       MUSICLIST_TACTICAL_VICTORY },
+		{ TRIUMPH_3_MUSIC,       MUSICLIST_TACTICAL_VICTORY },
+		{ TRIUMPH_4_MUSIC,       MUSICLIST_TACTICAL_VICTORY },
+
+		{ DEATH_MUSIC,           MUSICLIST_TACTICAL_DEATH },
+		{ CREEPY_MUSIC,          MUSICLIST_TACTICAL_CREEPY },
+		{ CREATURE_BATTLE_MUSIC, MUSICLIST_TACTICAL_CREEPY_BATTLE },
+	};
+
+	for (const MusicAssignment& entry : kBaseTracks)
+	{
+		AddMusicToList(szMusicList[entry.track], entry.playlist);
+	}
+
 	if (SoundFileExists(szMusicList[BATTLE_B_MUSIC], fileName))
 	{
 		AddMusicToList(szMusicList[BATTLE_B_MUSIC], MUSICLIST_TACTICAL_BATTLE);
@@ -121,11 +188,6 @@ void InitializeMusicLists()
 	{
 		AddMusicToList(szMusicList[TENSOR_B_MUSIC], MUSICLIST_TACTICAL_BATTLE);
 	}
-
-	AddMusicToList(szMusicList[TRIUMPH_MUSIC], MUSICLIST_TACTICAL_VICTORY);
-	AddMusicToList(szMusicList[DEATH_MUSIC], MUSICLIST_TACTICAL_DEATH);
-	AddMusicToList(szMusicList[CREEPY_MUSIC], MUSICLIST_TACTICAL_CREEPY);
-	AddMusicToList(szMusicList[CREATURE_BATTLE_MUSIC], MUSICLIST_TACTICAL_CREEPY_BATTLE);
 
 
 	// Read music files into list
@@ -177,11 +239,38 @@ void InitializeMusicLists()
 			AddMusicToList(fileName, static_cast<NewMusicList>(j));
 		}
 	}
+
+	DBGC(0, "[MUSIC] playlists: menu=%zu laptop=%zu nothing=%zu enemy=%zu battle=%zu victory=%zu death=%zu creepy=%zu creepyBattle=%zu",
+	     MusicLists[MUSICLIST_MAIN_MENU].size(),
+	     MusicLists[MUSICLIST_LAPTOP].size(),
+	     MusicLists[MUSICLIST_TACTICAL_NOTHING].size(),
+	     MusicLists[MUSICLIST_TACTICAL_ENEMYPRESENT].size(),
+	     MusicLists[MUSICLIST_TACTICAL_BATTLE].size(),
+	     MusicLists[MUSICLIST_TACTICAL_VICTORY].size(),
+	     MusicLists[MUSICLIST_TACTICAL_DEATH].size(),
+	     MusicLists[MUSICLIST_TACTICAL_CREEPY].size(),
+	     MusicLists[MUSICLIST_TACTICAL_CREEPY_BATTLE].size());
 }
 
 static STR PickRandomSongFromList(NewMusicList mode)
 {
-	return MusicLists[mode][Random(MusicLists[mode].size())];
+	const size_t count = MusicLists[mode].size();
+	if (count == 0)
+	{
+		return NULL;
+	}
+
+	static size_t s_lastIndex[MAX_MUSIC];
+	static bool   s_hasLast[MAX_MUSIC] = {};
+
+	size_t idx = Random((UINT32)count);
+	if (count > 1 && s_hasLast[mode] && idx == s_lastIndex[mode])
+	{
+		idx = (idx + 1 + Random((UINT32)(count - 1))) % count;
+	}
+	s_lastIndex[mode] = idx;
+	s_hasLast[mode] = true;
+	return MusicLists[mode][idx];
 }
 
 
@@ -203,6 +292,11 @@ BOOLEAN MusicFadeIn(void);
 //********************************************************************************
 static BOOLEAN MusicPlay(STR zFileName)
 {
+	if (!zFileName)
+	{
+		return FALSE;
+	}
+
 	SOUNDPARMS spParms;
 
 	if (fMusicPlaying)
