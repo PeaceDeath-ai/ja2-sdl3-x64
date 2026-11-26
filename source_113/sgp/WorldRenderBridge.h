@@ -38,7 +38,10 @@ void WorldRenderBridgeBeginFrame();
 // so the return value has to mean "the GPU has it" and not merely "I was called".
 bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
                            INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade,
-                           UINT8 ubDamageLevel = 0, UINT8 ubElevation = 0);
+                           UINT8 ubDamageLevel = 0, UINT8 ubElevation = 0, UINT32 uiOutline = 0);
+
+// Refresh cached GPU shade palette rows when a VObject's pShades tables are rebuilt in place.
+void WorldRenderBridgeRefreshPalette(HVOBJECT hVObject);
 
 // Push a soldier/merc animation sprite to the GPU with its active shade table
 // (from GetShadeTable()). Soldiers use per-character custom palettes rather

@@ -78,7 +78,7 @@ struct WorldInstance
     float  fDepth;         // +32  NDC depth 0..1
     UINT32 uiShade;        // +36
     UINT32 uiPalette;      // +40
-    UINT32 uiPad;          // +44  → stride 48
+    UINT32 uiOutline;      // +44  -> stride 48 (0=shadow, 1=discard 254, 0x10000|rgb565=item outline)
 };
 // Must match world_vs.hlsl `cbuffer PushConstants`:
 //   float4 ndc_rect (0) ; float2 canvas_size (16) ; uint shade_rows (24) → 32 bytes
@@ -1009,6 +1009,7 @@ static const SDL_GPUVertexAttribute kWorldAttrs[] = {
     { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT,  32  },  // inDepth
     { 4, 0, SDL_GPU_VERTEXELEMENTFORMAT_UINT,   36  },  // inShade
     { 5, 0, SDL_GPU_VERTEXELEMENTFORMAT_UINT,   40  },  // inPalette
+    { 6, 0, SDL_GPU_VERTEXELEMENTFORMAT_UINT,   44  },  // inOutline
 };
 
 static bool BuildWorldPipeline()
@@ -1539,7 +1540,7 @@ static UINT32 g_dbgPushNullTex = 0, g_dbgPushDirect = 0, g_dbgPushFull = 0, g_db
 
 bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
                           float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot,
-                          UINT8 ubDamageLevel, UINT8 ubElevation)
+                          UINT8 ubDamageLevel, UINT8 ubElevation, UINT32 uiOutline)
 {
     if (!g_worldReady || !g_worldEnabled) return false;
     if (desc.pTexture == nullptr || desc.usWidth == 0 || desc.usHeight == 0) { ++g_dbgPushNullTex; return false; }
@@ -1607,6 +1608,7 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     inst.fDepth = fDepthNDC;
     inst.uiShade   = (UINT32)ubShade | ((UINT32)ubDamageLevel << 8u) | ((UINT32)ubElevation << 16u);
     inst.uiPalette = (UINT32)(usPaletteSlot == kWorldPaletteFail ? 0u : usPaletteSlot);
+    inst.uiOutline = uiOutline;
     g_worldInstances.push_back(inst);
     return true;
 }
@@ -1722,6 +1724,32 @@ static bool UploadPaletteGrid()
 //
 //   Entries 16..47 of pShades[] are never populated (vobject.cpp stops at 15) and
 //   worlddef.h:70 caps terrain at MAX_SHADE_LEVEL 15, so 16 rows is the whole story.
+static void WriteVObjectPaletteToGrid(HVOBJECT hVObject, UINT32 uiBaseRow)
+{
+    if (!hVObject || uiBaseRow + kWorldShadeLevels > g_worldPaletteCap)
+        return;
+
+    UINT16* dst = (UINT16*)g_paletteCPU.data() + (size_t)uiBaseRow * 256u;
+    for (UINT32 s = 0; s < kWorldShadeLevels; ++s)
+    {
+        const UINT16* pRow = hVObject->pShades[s];
+        if (pRow)
+        {
+            memcpy(dst + (size_t)s * 256u, pRow, 256u * sizeof(UINT16));
+        }
+        else if (hVObject->p16BPPPalette)
+        {
+            memcpy(dst + (size_t)s * 256u, hVObject->p16BPPPalette, 256u * sizeof(UINT16));
+        }
+        else
+        {
+            for (int i = 0; i < 256; ++i)
+                dst[(size_t)s * 256u + i] = 0xFFFF;   // opaque white, never sampled
+        }
+    }
+    g_paletteDirty = true;
+}
+
 UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
 {
     if (!g_worldReady || !hVObject) return kWorldPaletteFail;
@@ -1747,25 +1775,7 @@ UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
     // build them, and the world pass rejects those separately by atlas format. Fall
     // back to the un-shaded palette across all 16 rows so the sprite still draws in
     // its true colour instead of vanishing.
-    UINT16* dst = (UINT16*)g_paletteCPU.data() + (size_t)uiBaseRow * 256u;
-    for (UINT32 s = 0; s < kWorldShadeLevels; ++s)
-    {
-        const UINT16* pRow = hVObject->pShades[s];
-        if (pRow)
-        {
-            memcpy(dst + (size_t)s * 256u, pRow, 256u * sizeof(UINT16));
-        }
-        else if (hVObject->p16BPPPalette)
-        {
-            memcpy(dst + (size_t)s * 256u, hVObject->p16BPPPalette, 256u * sizeof(UINT16));
-        }
-        else
-        {
-            for (int i = 0; i < 256; ++i)
-                dst[(size_t)s * 256u + i] = 0xFFFF;   // opaque white, never sampled
-        }
-    }
-    g_paletteDirty = true;
+    WriteVObjectPaletteToGrid(hVObject, uiBaseRow);
 
     g_worldPaletteRows += kWorldShadeLevels;
     return (UINT16)(uiBaseRow / kWorldShadeLevels);   // slot, not row
@@ -1873,8 +1883,18 @@ UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable)
 // TileEngine cannot include SDL headers, so it calls exactly one function and all
 // the SDL_GPU / atlas / palette work happens here.
 // ──────────────────────────────────────────────────────────────────────────────
+void WorldRenderBridgeRefreshPalette(HVOBJECT hVObject)
+{
+	if (!g_worldReady || !hVObject)
+		return;
+	auto it = s_PaletteSlotByHandle.find(hVObject);
+	if (it == s_PaletteSlotByHandle.end() || it->second == kWorldPaletteFail)
+		return;
+	WriteVObjectPaletteToGrid(hVObject, (UINT32)it->second * kWorldShadeLevels);
+}
+
 bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
-	INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade, UINT8 ubDamageLevel, UINT8 ubElevation)
+	INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade, UINT8 ubDamageLevel, UINT8 ubElevation, UINT32 uiOutline)
 {
 	if (!GPURendererWorldIsEnabled() || !hVObject)
 		return false;
@@ -1918,7 +1938,7 @@ bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	float fDepthNDC = 0.999f - (fZClamped / 32767.0f) * 0.998f;   // strictly < clear_depth (1.0) so land & top-left tiles always pass depth test
 
 	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
-	                            (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot, ubDamageLevel, ubElevation);
+	                            (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot, ubDamageLevel, ubElevation, uiOutline);
 }
 
 bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
@@ -1940,7 +1960,7 @@ bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
 	float fDepthNDC = 0.999f - (fZClamped / 32767.0f) * 0.998f;
 
 	// ubShade = 0 because pShadeTable already incorporates the active shade level; ubElevation = 255 (vertical soldier)
-	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot, 0, 255);
+	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot, 0, 255, 0);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,

@@ -1270,6 +1270,53 @@ static void WorldLayerLogAndReset(void)
 	memset(gWorldLayerPushCount, 0, sizeof(gWorldLayerPushCount));
 }
 
+static inline BOOLEAN IsWorldLayerGpuAllowed(UINT32 uiRowFlags, BOOLEAN fGpuExitGrid)
+{
+	return (uiRowFlags == TILES_STATIC_LAND || uiRowFlags == TILES_STATIC_OBJECTS ||
+	        uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF ||
+	        uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_STATIC_TOPMOST ||
+	        uiRowFlags == TILES_DYNAMIC_LAND || uiRowFlags == TILES_DYNAMIC_OBJECTS ||
+	        uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
+	        uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST ||
+	        fGpuExitGrid) ? TRUE : FALSE;
+}
+
+static inline void ComputeGpuTileShadeAndElev(const LEVELNODE* pNode, UINT32 uiRowFlags,
+                                              INT16 sTileHeight, BOOLEAN fWallTile, BOOLEAN fGpuExitGrid,
+                                              UINT8* outShade, UINT8* outElev)
+{
+	// Strip 1999 CPU lighting on GPU pass outdoors: force exact neutral albedo (DEFAULT_SHADE_LEVEL = 4)
+	// so neither night dark tables (>4) nor 1999 glow/brighten tables (<4) corrupt shader lighting.
+	UINT8 ubGpuShade = (pNode->ubNaturalShadeLevel > pNode->ubShadeLevel)
+		? pNode->ubNaturalShadeLevel
+		: pNode->ubShadeLevel;
+	if (!gfBasement && !gfCaves && !fGpuExitGrid)
+	{
+		ubGpuShade = DEFAULT_SHADE_LEVEL;
+	}
+	else if (fGpuExitGrid)
+	{
+		ubGpuShade = 1;
+	}
+
+	UINT8 ubGpuElev = (UINT8)__min(250, __max(0, (int)sTileHeight));
+	if (uiRowFlags == TILES_STATIC_ROOF || uiRowFlags == TILES_DYNAMIC_ROOF ||
+		uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_DYNAMIC_ONROOF)
+	{
+		ubGpuElev = (UINT8)__min(250, __max(1, (int)WALL_HEIGHT + (int)sTileHeight));
+	}
+	else if (fWallTile ||
+	         ((uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_STRUCTURES) &&
+	          pNode->pStructureData != NULL &&
+	          (pNode->pStructureData->fFlags & (STRUCTURE_WALLSTUFF | STRUCTURE_WALL | STRUCTURE_WALLNWINDOW | STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR | STRUCTURE_TREE))))
+	{
+		ubGpuElev = 255;
+	}
+
+	*outShade = ubGpuShade;
+	*outElev  = ubGpuElev;
+}
+
 static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY_M, INT32 iStartPointX_S, INT32 iStartPointY_S, INT32 iEndXS, INT32 iEndYS, UINT8 ubNumLevels, UINT32 *puiLevels, UINT16 *psLevelIDs)
 {
 
@@ -2459,42 +2506,59 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										//	bItemOutline = TRUE;
 										//}
 
-									bBlitClipVal = BltIsClippedOrOffScreen(hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-
-									if (bBlitClipVal == FALSE)
+									BOOLEAN fGpuItemOwned = FALSE;
+									if ((uiFlags & (TILES_MARKED | TILES_DIRTY)) == 0 &&
+										gWorldDepthIsLive && IsWorldLayerGpuAllowed(uiRowFlags, FALSE))
 									{
-										if (fZBlit)
+										UINT8 ubItemShade = DEFAULT_SHADE_LEVEL, ubItemElev = 0;
+										ComputeGpuTileShadeAndElev(pNode, uiRowFlags, sTileHeight, FALSE, FALSE, &ubItemShade, &ubItemElev);
+										const UINT32 uiOutline = bItemOutline ? (0x00010000u | (UINT32)usOutlineColor) : 1u;
+										if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubItemShade, 0, ubItemElev, uiOutline))
 										{
-											if (fObscuredBlitter)
-											{
-												Blt8BPPDataTo16BPPBufferOutlineZPixelateObscured((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
-											}
-											else
-											{
-												Blt8BPPDataTo16BPPBufferOutlineZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
-											}
-										}
-										else
-										{
-											Blt8BPPDataTo16BPPBufferOutline((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
+											WorldLayerCountPush(uiRowFlags);
+											fGpuItemOwned = gWorldOwnsBlits;
 										}
 									}
-									else if (bBlitClipVal == TRUE)
+
+									if (!fGpuItemOwned)
 									{
-										if (fZBlit)
+										bBlitClipVal = BltIsClippedOrOffScreen(hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+
+										if (bBlitClipVal == FALSE)
 										{
-											if (fObscuredBlitter)
+											if (fZBlit)
 											{
-												Blt8BPPDataTo16BPPBufferOutlineZPixelateObscuredClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+												if (fObscuredBlitter)
+												{
+													Blt8BPPDataTo16BPPBufferOutlineZPixelateObscured((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
+												}
+												else
+												{
+													Blt8BPPDataTo16BPPBufferOutlineZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
+												}
 											}
 											else
 											{
-												Blt8BPPDataTo16BPPBufferOutlineZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+												Blt8BPPDataTo16BPPBufferOutline((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
 											}
 										}
-										else
+										else if (bBlitClipVal == TRUE)
 										{
-											Blt8BPPDataTo16BPPBufferOutlineClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+											if (fZBlit)
+											{
+												if (fObscuredBlitter)
+												{
+													Blt8BPPDataTo16BPPBufferOutlineZPixelateObscuredClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+												}
+												else
+												{
+													Blt8BPPDataTo16BPPBufferOutlineZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+												}
+											}
+											else
+											{
+												Blt8BPPDataTo16BPPBufferOutlineClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+											}
 										}
 									}
 								}
@@ -2503,28 +2567,45 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								{
 									bItemOutline = FALSE;
 
-									bBlitClipVal = BltIsClippedOrOffScreen(hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-
-									if (fShadowBlitter)
+									BOOLEAN fGpuPhysOwned = FALSE;
+									if ((uiFlags & (TILES_MARKED | TILES_DIRTY)) == 0 &&
+										gWorldDepthIsLive && IsWorldLayerGpuAllowed(uiRowFlags, FALSE))
 									{
-										if (bBlitClipVal == FALSE)
+										UINT8 ubPhysShade = DEFAULT_SHADE_LEVEL, ubPhysElev = 0;
+										ComputeGpuTileShadeAndElev(pNode, uiRowFlags, sTileHeight, FALSE, FALSE, &ubPhysShade, &ubPhysElev);
+										const UINT32 uiOutline = fShadowBlitter ? 0u : 1u;
+										if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubPhysShade, 0, ubPhysElev, uiOutline))
 										{
-											Blt8BPPDataTo16BPPBufferShadowZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+											WorldLayerCountPush(uiRowFlags);
+											fGpuPhysOwned = gWorldOwnsBlits;
+										}
+									}
+
+									if (!fGpuPhysOwned)
+									{
+										bBlitClipVal = BltIsClippedOrOffScreen(hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+
+										if (fShadowBlitter)
+										{
+											if (bBlitClipVal == FALSE)
+											{
+												Blt8BPPDataTo16BPPBufferShadowZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+											}
+											else
+											{
+												Blt8BPPDataTo16BPPBufferShadowZNBClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+											}
 										}
 										else
 										{
-											Blt8BPPDataTo16BPPBufferShadowZNBClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-										}
-									}
-									else
-									{
-										if (bBlitClipVal == FALSE)
-										{
-											Blt8BPPDataTo16BPPBufferOutlineZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
-										}
-										else if (bBlitClipVal == TRUE)
-										{
-											Blt8BPPDataTo16BPPBufferOutlineClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+											if (bBlitClipVal == FALSE)
+											{
+												Blt8BPPDataTo16BPPBufferOutlineZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline);
+											}
+											else if (bBlitClipVal == TRUE)
+											{
+												Blt8BPPDataTo16BPPBufferOutlineClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, usOutlineColor, bItemOutline, &gClippingRect);
+											}
 										}
 									}
 								}
@@ -2586,14 +2667,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									? TRUE
 									: (fMultiZBlitter ? !fZBlitter
 									                  : (!fZBlitter && !fShadowBlitter && !fIntensityBlitter && !fMultiTransShadowZBlitter && !fPixelate));
-								const BOOLEAN fLayerAllowed =
-									(uiRowFlags == TILES_STATIC_LAND || uiRowFlags == TILES_STATIC_OBJECTS ||
-									 uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF ||
-									 uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_STATIC_TOPMOST ||
-									 uiRowFlags == TILES_DYNAMIC_LAND || uiRowFlags == TILES_DYNAMIC_OBJECTS ||
-									 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
-									 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST ||
-									 fGpuExitGrid);
+								const BOOLEAN fLayerAllowed = IsWorldLayerGpuAllowed(uiRowFlags, fGpuExitGrid);
 
 								// Z-blitting layers require hardware depth (gWorldDepthIsLive) to sort correctly.
 								// Plain non-Z layers (like static land) require fPlainBlit.
@@ -2633,33 +2707,8 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										}
 									}
 
-									// Strip 1999 CPU lighting on GPU pass outdoors: force exact neutral albedo (DEFAULT_SHADE_LEVEL = 4)
-									// so neither night dark tables (>4) nor 1999 glow/brighten tables (<4) corrupt shader lighting.
-									UINT8 ubGpuShade = (pNode->ubNaturalShadeLevel > pNode->ubShadeLevel)
-										? pNode->ubNaturalShadeLevel
-										: pNode->ubShadeLevel;
-									if (!gfBasement && !gfCaves && !fGpuExitGrid)
-									{
-										ubGpuShade = DEFAULT_SHADE_LEVEL;
-									}
-									else if (fGpuExitGrid)
-									{
-										ubGpuShade = 1;
-									}
-
-									UINT8 ubGpuElev = (UINT8)__min(250, __max(0, (int)sTileHeight));
-									if (uiRowFlags == TILES_STATIC_ROOF || uiRowFlags == TILES_DYNAMIC_ROOF ||
-										uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_DYNAMIC_ONROOF)
-									{
-										ubGpuElev = (UINT8)__min(250, __max(1, (int)WALL_HEIGHT + (int)sTileHeight));
-									}
-									else if (fWallTile ||
-									         ((uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_STRUCTURES) &&
-									          pNode->pStructureData != NULL &&
-									          (pNode->pStructureData->fFlags & (STRUCTURE_WALLSTUFF | STRUCTURE_WALL | STRUCTURE_WALLNWINDOW | STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR | STRUCTURE_TREE))))
-									{
-										ubGpuElev = 255;
-									}
+									UINT8 ubGpuShade = DEFAULT_SHADE_LEVEL, ubGpuElev = 0;
+									ComputeGpuTileShadeAndElev(pNode, uiRowFlags, sTileHeight, fWallTile, fGpuExitGrid, &ubGpuShade, &ubGpuElev);
 
 									if (fMerc)
 									{

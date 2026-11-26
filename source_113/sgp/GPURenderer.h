@@ -79,7 +79,7 @@ void GPURendererWorldBegin();
 //               NOT a brightness value: world_ps.hlsl does no colour arithmetic.
 bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
                           float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot,
-                          UINT8 ubDamageLevel = 0, UINT8 ubElevation = 0);
+                          UINT8 ubDamageLevel = 0, UINT8 ubElevation = 0, UINT32 uiOutline = 0);
 
 bool GPURendererWorldIsEnabled();
 void GPURendererWorldSetEnabled(bool fEnabled);

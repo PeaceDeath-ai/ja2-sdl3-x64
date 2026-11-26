@@ -198,6 +198,12 @@ typedef struct {
 				UINT32			uiFadeVolume;
 				UINT32			uiFadeRate;
 				UINT32			uiFadeTime;
+				HWFILE			hStreamFile;		// Open handle for chunked WAV streaming (0 = memory/cached)
+				UINT32			uiStreamDataOffset;
+				UINT32			uiStreamDataSize;
+				UINT32			uiStreamBytesFed;
+				UINT32			uiStreamLoopsLeft;
+				UINT32			uiStreamTargetQueued;
 				} SOUNDTAG;
 
 // Sample cache list for files loaded
@@ -579,12 +585,162 @@ UINT32 uiSound;
 //
 // Created:	2/24/00 Derek Beland
 //*****************************************************************************************
+static void SoundCloseChannelStreamFile(UINT32 uiChannel)
+{
+	if (pSoundList[uiChannel].hStreamFile != 0)
+	{
+		FileClose(pSoundList[uiChannel].hStreamFile);
+		pSoundList[uiChannel].hStreamFile = 0;
+	}
+	pSoundList[uiChannel].uiStreamDataOffset = 0;
+	pSoundList[uiChannel].uiStreamDataSize = 0;
+	pSoundList[uiChannel].uiStreamBytesFed = 0;
+	pSoundList[uiChannel].uiStreamLoopsLeft = 0;
+	pSoundList[uiChannel].uiStreamTargetQueued = 0;
+}
+
+static void SoundPumpStream(UINT32 uiChannel)
+{
+	SOUNDTAG& ch = pSoundList[uiChannel];
+	if (ch.hStream == NULL || ch.hStreamFile == 0)
+		return;
+
+	const int queued = SDL_GetAudioStreamQueued(ch.hStream);
+	if (queued < 0 || (UINT32)queued >= ch.uiStreamTargetQueued)
+		return;
+
+	// Cap bytes pumped per service tick to keep frame latency smooth on 192kHz WAVs.
+	UINT32 uiNeed = ch.uiStreamTargetQueued - (UINT32)queued;
+	if (uiNeed > 524288u)
+		uiNeed = 524288u;
+
+	UINT8 chunkBuf[65536];
+	while (uiNeed > 0 && ch.hStreamFile != 0)
+	{
+		if (ch.uiStreamBytesFed >= ch.uiStreamDataSize)
+		{
+			if (ch.fLooping)
+			{
+				FileSeek(ch.hStreamFile, ch.uiStreamDataOffset, FILE_SEEK_FROM_START);
+				ch.uiStreamBytesFed = 0;
+			}
+			else if (ch.uiStreamLoopsLeft > 1)
+			{
+				--ch.uiStreamLoopsLeft;
+				FileSeek(ch.hStreamFile, ch.uiStreamDataOffset, FILE_SEEK_FROM_START);
+				ch.uiStreamBytesFed = 0;
+			}
+			else
+			{
+				FileClose(ch.hStreamFile);
+				ch.hStreamFile = 0;
+				break;
+			}
+		}
+
+		const UINT32 uiRemainInTrack = ch.uiStreamDataSize - ch.uiStreamBytesFed;
+		UINT32 uiToRead = __min(uiNeed, uiRemainInTrack);
+		if (uiToRead > sizeof(chunkBuf))
+			uiToRead = (UINT32)sizeof(chunkBuf);
+
+		UINT32 uiRead = 0;
+		if (!FileRead(ch.hStreamFile, chunkBuf, uiToRead, &uiRead) || uiRead == 0)
+		{
+			FileClose(ch.hStreamFile);
+			ch.hStreamFile = 0;
+			break;
+		}
+
+		SDL_PutAudioStreamData(ch.hStream, chunkBuf, (int)uiRead);
+		ch.uiStreamBytesFed += uiRead;
+		uiNeed -= uiRead;
+	}
+}
+
+static BOOLEAN SoundParsePcmWavHeader(HWFILE hFile, UINT32 uiFileSize,
+                                      SDL_AudioSpec* outSpec, UINT32* outDataOffset,
+                                      UINT32* outDataSize, UINT32* outBytesPerSec)
+{
+	if (!hFile || uiFileSize < 44)
+		return FALSE;
+
+	FileSeek(hFile, 0, FILE_SEEK_FROM_START);
+	UINT8 riff[12];
+	UINT32 uiRead = 0;
+	if (!FileRead(hFile, riff, 12, &uiRead) || uiRead != 12)
+		return FALSE;
+
+	if (memcmp(riff, "RIFF", 4) != 0 || memcmp(riff + 8, "WAVE", 4) != 0)
+		return FALSE;
+
+	BOOLEAN fHaveFmt = FALSE;
+	SDL_AudioSpec spec = {};
+	UINT32 uiAvgBps = 0;
+	UINT32 pos = 12;
+
+	while (pos + 8 <= uiFileSize)
+	{
+		UINT8 hdr[8];
+		FileSeek(hFile, pos, FILE_SEEK_FROM_START);
+		if (!FileRead(hFile, hdr, 8, &uiRead) || uiRead != 8)
+			return FALSE;
+
+		const UINT32 chunkSize = (UINT32)hdr[4] | ((UINT32)hdr[5] << 8) |
+		                         ((UINT32)hdr[6] << 16) | ((UINT32)hdr[7] << 24);
+		const UINT32 dataPos = pos + 8;
+
+		if (memcmp(hdr, "fmt ", 4) == 0 && chunkSize >= 16 && dataPos + 16 <= uiFileSize)
+		{
+			UINT8 fmt[16];
+			if (!FileRead(hFile, fmt, 16, &uiRead) || uiRead != 16)
+				return FALSE;
+
+			const UINT16 wFormatTag     = (UINT16)fmt[0] | ((UINT16)fmt[1] << 8);
+			const UINT16 nChannels      = (UINT16)fmt[2] | ((UINT16)fmt[3] << 8);
+			const UINT32 nSamplesPerSec = (UINT32)fmt[4] | ((UINT32)fmt[5] << 8) | ((UINT32)fmt[6] << 16) | ((UINT32)fmt[7] << 24);
+			const UINT32 nAvgBps        = (UINT32)fmt[8] | ((UINT32)fmt[9] << 8) | ((UINT32)fmt[10] << 16) | ((UINT32)fmt[11] << 24);
+			const UINT16 wBitsPerSample = (UINT16)fmt[14] | ((UINT16)fmt[15] << 8);
+
+			if (wFormatTag != 1 || nChannels == 0 || nChannels > 8 || nSamplesPerSec == 0)
+				return FALSE;
+
+			SDL_AudioFormat sdlFmt = SDL_AUDIO_UNKNOWN;
+			if (wBitsPerSample == 8)       sdlFmt = SDL_AUDIO_U8;
+			else if (wBitsPerSample == 16) sdlFmt = SDL_AUDIO_S16LE;
+			else if (wBitsPerSample == 32) sdlFmt = SDL_AUDIO_S32LE;
+			else return FALSE;
+
+			spec.format   = sdlFmt;
+			spec.channels = (int)nChannels;
+			spec.freq     = (int)nSamplesPerSec;
+			uiAvgBps      = (nAvgBps > 0) ? nAvgBps : (nSamplesPerSec * nChannels * (wBitsPerSample / 8));
+			fHaveFmt      = TRUE;
+		}
+		else if (memcmp(hdr, "data", 4) == 0 && fHaveFmt && chunkSize > 0 && dataPos < uiFileSize)
+		{
+			const UINT32 avail = uiFileSize - dataPos;
+			*outSpec        = spec;
+			*outDataOffset  = dataPos;
+			*outDataSize    = (chunkSize <= avail) ? chunkSize : avail;
+			*outBytesPerSec = uiAvgBps;
+			return TRUE;
+		}
+
+		UINT32 step = chunkSize + (chunkSize & 1u);
+		if (dataPos + step < pos + 8) // overflow guard
+			return FALSE;
+		pos = dataPos + step;
+	}
+
+	return FALSE;
+}
+
 BOOLEAN SoundIndexIsPlaying(UINT32 uiSound)
 {
 	if(fSoundSystemInit)
 	{
 		if( pSoundList[uiSound].hStream!=NULL )
-			return(SDL_GetAudioStreamAvailable(pSoundList[uiSound].hStream) > 0);
+			return(pSoundList[uiSound].hStreamFile != 0 || SDL_GetAudioStreamAvailable(pSoundList[uiSound].hStream) > 0);
 	}
 
 	return(FALSE);
@@ -1000,6 +1156,8 @@ UINT32 uiCount;
 			// streams were never reaped, so the 128 channels leaked until exhausted.
 			if( pSoundList[uiCount].hStream != NULL )
 			{
+				SoundPumpStream(uiCount);
+
 				// If a sound has a handle, but isn't playing, stop it and free up the handle
 				// (Only for non-looping sounds - looping sounds re-use their buffer or stream continuously)
 				if(!pSoundList[uiCount].fLooping && !SoundIsPlaying(pSoundList[uiCount].uiSoundID))
@@ -1858,6 +2016,64 @@ UINT32 SoundStartStream(STR pFilename, UINT32 uiChannel, SOUNDPARMS *pParms)
 		return(SOUND_ERROR);
 	}
 
+	// Fast chunked path for uncompressed PCM WAV (avoids 150-200MB RAM spike & frame stall on music changes)
+	SDL_AudioSpec wavSpec = {};
+	UINT32 uiDataOffset = 0, uiDataSize = 0, uiBytesPerSec = 0;
+	if (SoundParsePcmWavHeader(hFile, uiFileSize, &wavSpec, &uiDataOffset, &uiDataSize, &uiBytesPerSec))
+	{
+		SoundCloseChannelStreamFile(uiChannel);
+		if (pSoundList[uiChannel].hStream != NULL)
+		{
+			SDL_DestroyAudioStream(pSoundList[uiChannel].hStream);
+			pSoundList[uiChannel].hStream = NULL;
+		}
+
+		pSoundList[uiChannel].hStream = SDL_CreateAudioStream(&wavSpec, NULL);
+		if (pSoundList[uiChannel].hStream == NULL ||
+		    !SDL_BindAudioStream(g_SDL3AudioDevice, pSoundList[uiChannel].hStream))
+		{
+			if (pSoundList[uiChannel].hStream != NULL)
+			{
+				SDL_DestroyAudioStream(pSoundList[uiChannel].hStream);
+				pSoundList[uiChannel].hStream = NULL;
+			}
+			FileClose(hFile);
+			SoundLog((CHAR8 *)String(" ERROR in SoundStartStream(): SDL3 stream bind failed ('%s'): %s", pActualFilename, SDL_GetError()));
+			return(SOUND_ERROR);
+		}
+
+		pSoundList[uiChannel].fLooping = FALSE;
+		UINT32 uiLoops = 1;
+		if ((pParms != NULL) && (pParms->uiLoop != SOUND_PARMS_DEFAULT))
+		{
+			if (pParms->uiLoop == 0)
+				pSoundList[uiChannel].fLooping = TRUE;
+			else
+				uiLoops = pParms->uiLoop;
+		}
+
+		UINT32 uiTargetQueued = uiBytesPerSec * 2u;
+		if (uiTargetQueued < 262144u)  uiTargetQueued = 262144u;
+		if (uiTargetQueued > 4194304u) uiTargetQueued = 4194304u;
+
+		FileSeek(hFile, uiDataOffset, FILE_SEEK_FROM_START);
+		pSoundList[uiChannel].hStreamFile          = hFile;
+		pSoundList[uiChannel].uiStreamDataOffset   = uiDataOffset;
+		pSoundList[uiChannel].uiStreamDataSize     = uiDataSize;
+		pSoundList[uiChannel].uiStreamBytesFed     = 0;
+		pSoundList[uiChannel].uiStreamLoopsLeft    = uiLoops;
+		pSoundList[uiChannel].uiStreamTargetQueued = uiTargetQueued;
+
+		// Pre-fill initial chunks (up to ~1MB) so audio starts immediately without stalling.
+		SoundPumpStream(uiChannel);
+		SoundPumpStream(uiChannel);
+
+		DBGC(0, "[SND] SoundStartStream: chunked WAV '%s' data=%u freq=%d ch=%d targetQ=%u",
+		     pActualFilename, (unsigned)uiDataSize, wavSpec.freq, wavSpec.channels, (unsigned)uiTargetQueued);
+		return SoundStartOpenedStream(uiChannel, pParms, pActualFilename);
+	}
+
+	FileSeek(hFile, 0, FILE_SEEK_FROM_START);
 	void *pBuffer = MemAlloc(uiFileSize);
 	if (!pBuffer)
 	{
@@ -1883,6 +2099,7 @@ UINT32 SoundStartStreamFromBuffer(const void *soundData, UINT32 size, UINT32 cha
 
 	if (pSoundList[channel].hStream != NULL)
 	{
+		SoundCloseChannelStreamFile(channel);
 		SDL_DestroyAudioStream(pSoundList[channel].hStream);
 		pSoundList[channel].hStream = NULL;
 	}
@@ -2115,6 +2332,7 @@ UINT32 uiSample;
 		{
 			if(pSoundList[uiChannel].hStream!=NULL)
 			{
+				SoundCloseChannelStreamFile(uiChannel);
 				SDL_DestroyAudioStream(pSoundList[uiChannel].hStream);
 				pSoundList[uiChannel].hStream = NULL;
 

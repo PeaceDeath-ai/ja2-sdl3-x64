@@ -13,6 +13,7 @@
 	#include "Overhead.h"
 	#include "opplist.h"
 	#include "renderworld.h"
+	#include "WorldRenderBridge.h"
 	#include "Radar Screen.h"
 	#include "Exit Grids.h"
 	#include "Tile Surface.h"
@@ -714,6 +715,7 @@ void BuildTileShadeTables(  )
 					#endif
 					RenderProgressBar( 0, uiLoop * 100 / giNumberOfTileTypes );
 					CreateTilePaletteTables( gTileSurfaceArray[ uiLoop ]->vo, uiLoop, fForceRebuildForSlot );
+					WorldRenderBridgeRefreshPalette( gTileSurfaceArray[ uiLoop ]->vo );
 				}
 		}
 	}

@@ -29,6 +29,7 @@ struct VS_INPUT {
     float  inDepth  : TEXCOORD3;   // NDC depth in [0,1]
     uint   inShade  : TEXCOORD4;   // shade level
     uint   inPalette: TEXCOORD5;   // palette slot index
+    uint   inOutline: TEXCOORD6;   // outline/shadow mode for palIdx == 254
 };
 
 struct VS_OUTPUT {
@@ -38,6 +39,7 @@ struct VS_OUTPUT {
     nointerpolation uint palette : TEXCOORD2;
     float2 localUV  : TEXCOORD3;
     float2 pixelPos : TEXCOORD4;
+    nointerpolation uint outline : TEXCOORD5;
 };
 
 VS_OUTPUT vs_main(VS_INPUT input, uint id : SV_VertexID) {
@@ -65,6 +67,7 @@ VS_OUTPUT vs_main(VS_INPUT input, uint id : SV_VertexID) {
     
     output.shade = input.inShade;
     output.palette = input.inPalette;
+    output.outline = input.inOutline;
     
     return output;
 }

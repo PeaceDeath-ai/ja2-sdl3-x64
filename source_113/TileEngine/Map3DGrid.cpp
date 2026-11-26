@@ -1938,9 +1938,27 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 
 	// Map lights
 	{
-		UINT8 ubNumColors = scheme.ambient.ubNumLightColors ? scheme.ambient.ubNumLightColors : 1;
+		UINT8 ubNumColors = scheme.ambient.ubNumLightColors;
 		if (ubNumColors > 3) ubNumColors = 3;
-		LightSetColors((SGPPaletteEntry*)scheme.ambient.lightColors, ubNumColors);
+		bool hasNonZeroColor = false;
+		for (UINT8 ci = 0; ci < ubNumColors; ++ci)
+		{
+			if (scheme.ambient.lightColors[ci].peRed != 0 ||
+			    scheme.ambient.lightColors[ci].peGreen != 0 ||
+			    scheme.ambient.lightColors[ci].peBlue != 0)
+			{
+				hasNonZeroColor = true;
+				break;
+			}
+		}
+		if (ubNumColors == 0 || !hasNonZeroColor)
+		{
+			SetDefaultWorldLightingColors();
+		}
+		else
+		{
+			LightSetColors((SGPPaletteEntry*)scheme.ambient.lightColors, ubNumColors);
+		}
 		for (size_t li = 0; li < scheme.mapLights.size(); ++li)
 		{
 			const Map3DLightSprite& ml = scheme.mapLights[li];

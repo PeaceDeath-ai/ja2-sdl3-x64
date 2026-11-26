@@ -608,6 +608,7 @@ void ShutdownStandardGamingPlatform(void)
 	ShutdownButtonSystem();
 	MSYS_Shutdown();
 
+	ShutdownMusicLists();
 	ShutdownSoundManager();
 
 	DestroyEnglishTransTable( );	// has to go before ShutdownFontManager()

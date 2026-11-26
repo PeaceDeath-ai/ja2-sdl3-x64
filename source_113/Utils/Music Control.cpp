@@ -252,6 +252,19 @@ void InitializeMusicLists()
 	     MusicLists[MUSICLIST_TACTICAL_CREEPY_BATTLE].size());
 }
 
+void ShutdownMusicLists()
+{
+	for (size_t mode = 0; mode < MAX_MUSIC; ++mode)
+	{
+		for (STR entry : MusicLists[mode])
+		{
+			if (entry)
+				MemFree(entry);
+		}
+		MusicLists[mode].clear();
+	}
+}
+
 static STR PickRandomSongFromList(NewMusicList mode)
 {
 	const size_t count = MusicLists[mode].size();

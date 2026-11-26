@@ -983,7 +983,51 @@ void fillMapColoursForSamSiteAirSpace( INT32( &colorMap )[ MAXIMUM_VALID_Y_COORD
 }
 
 
-static void DrawGlobalWeatherCloudsOnMap()
+struct MapNightLightNode
+{
+	float nx;
+	float ny;
+	float radiusSq;
+	float r;
+	float g;
+	float b;
+	float strength;
+	INT32 screenX;
+	INT32 screenY;
+	bool  isTown;
+};
+
+static inline float MapClamp01(float v)
+{
+	return (v < 0.0f) ? 0.0f : ((v > 1.0f) ? 1.0f : v);
+}
+
+static inline float MapSmoothStep(float edge0, float edge1, float x)
+{
+	const float t = MapClamp01((x - edge0) / (edge1 - edge0));
+	return t * t * (3.0f - 2.0f * t);
+}
+
+static inline void BlendAdditivePixel565(UINT16* pBuf, UINT32 pitchPixels, INT32 px, INT32 py,
+                                         INT32 minX, INT32 minY, INT32 maxX, INT32 maxY,
+                                         float addR, float addG, float addB)
+{
+	if (px < minX || px >= maxX || py < minY || py >= maxY) return;
+	UINT16* pPix = pBuf + (size_t)py * pitchPixels + px;
+	const UINT16 pix = *pPix;
+	float r = (float)((pix >> 11) & 0x1F) * (255.0f / 31.0f) + addR;
+	float g = (float)((pix >> 5)  & 0x3F) * (255.0f / 63.0f) + addG;
+	float b = (float)(pix & 0x1F)         * (255.0f / 31.0f) + addB;
+	if (r > 255.0f) r = 255.0f;
+	if (g > 255.0f) g = 255.0f;
+	if (b > 255.0f) b = 255.0f;
+	const UINT16 r5 = (UINT16)((int)(r * (31.0f / 255.0f) + 0.5f) & 0x1F);
+	const UINT16 g6 = (UINT16)((int)(g * (63.0f / 255.0f) + 0.5f) & 0x3F);
+	const UINT16 b5 = (UINT16)((int)(b * (31.0f / 255.0f) + 0.5f) & 0x1F);
+	*pPix = (r5 << 11) | (g6 << 5) | b5;
+}
+
+static void DrawGlobalDayNightAndWeatherOnMap()
 {
 	const INT32 left   = MapScreenRect.iLeft;
 	const INT32 top    = MapScreenRect.iTop;
@@ -993,20 +1037,128 @@ static void DrawGlobalWeatherCloudsOnMap()
 	const INT32 mapH   = bottom - top;
 	if (mapW <= 0 || mapH <= 0) return;
 
-	const float totalHours = (float)GetWorldTotalSeconds() / 3600.0f;
-	const float animShift  = (float)(GetJA2Clock() % 1000000u) * 0.00035f;
+	const UINT32 totalSec   = GetWorldTotalSeconds();
+	const float totalHours  = (float)totalSec / 3600.0f;
+	const float baseMins    = (float)(totalSec % 86400u) / 60.0f;
+	const float animShift   = (float)(GetJA2Clock() % 1000000u) * 0.00035f;
+	const bool isOverlayMode = (gusMapDisplayColourMode != MAP_DISPLAY_NORMAL);
+
+	// Collect city, mine and SAM night light nodes in normalized map space [0..1]
+	MapNightLightNode nightLights[96];
+	int numNightLights = 0;
+
+	auto addNode = [&](INT16 sx, INT16 sy, float radiusNorm, float lr, float lg, float lb, float strength, bool isTown)
+	{
+		if (numNightLights >= 96 || sx < 1 || sx > 16 || sy < 1 || sy > 16) return;
+		INT16 scrX = 0, scrY = 0;
+		GetScreenXYFromMapXY(sx, sy, &scrX, &scrY);
+		const float cx = (float)(scrX + UI_MAP.GridSize.iX / 2);
+		const float cy = (float)(scrY + UI_MAP.GridSize.iY / 2);
+		MapNightLightNode& n = nightLights[numNightLights++];
+		n.nx       = (cx - (float)left) / (float)mapW;
+		n.ny       = (cy - (float)top)  / (float)mapH;
+		n.radiusSq = radiusNorm * radiusNorm;
+		n.r        = lr;
+		n.g        = lg;
+		n.b        = lb;
+		n.strength = strength;
+		n.screenX  = (INT32)cx;
+		n.screenY  = (INT32)cy;
+		n.isTown   = isTown;
+	};
+
+	for (INT16 sy = 1; sy <= 16; ++sy)
+	{
+		for (INT16 sx = 1; sx <= 16; ++sx)
+		{
+			const UINT32 sIdx = CALCULATE_STRATEGIC_INDEX(sx, sy);
+			if (StrategicMap[sIdx].bNameId != BLANK_SECTOR)
+			{
+				const bool visited = StrategicMap[sIdx].fEnemyControlled == FALSE || GetSectorFlagStatus(sx, sy, 0, SF_ALREADY_VISITED);
+				const float str = visited ? 0.62f : 0.44f;
+				addNode(sx, sy, 0.055f, 255.0f, 196.0f, 108.0f, str, true);
+			}
+		}
+	}
+	for (UINT8 i = 0; i < NUMBER_OF_SAMS && i < MAX_NUMBER_OF_SAMS; ++i)
+	{
+		if (fSamSiteFound[i])
+		{
+			addNode(gpSamSectorX[i], gpSamSectorY[i], 0.036f, 255.0f, 148.0f, 76.0f, 0.42f, false);
+		}
+	}
+	for (INT32 i = 0; i < MAX_NUMBER_OF_MINES; ++i)
+	{
+		addNode(gMineStatus[i].sSectorX, gMineStatus[i].sSectorY, 0.034f, 255.0f, 206.0f, 118.0f, 0.38f, false);
+	}
 
 	constexpr int G = 49;
 	float covGrid[G][G];
 	float stormGrid[G][G];
 	float sandGrid[G][G];
+	float nightGrid[G][G];
+	float twilightGrid[G][G];
+	float glowRGrid[G][G];
+	float glowGGrid[G][G];
+	float glowBGrid[G][G];
 
 	for (int gy = 0; gy < G; ++gy)
 	{
-		const float secY = 1.0f + ((float)gy / (float)(G - 1)) * 15.0f;
+		const float ny = (float)gy / (float)(G - 1);
+		const float secY = 1.0f + ny * 15.0f;
 		for (int gx = 0; gx < G; ++gx)
 		{
-			const float secX = 1.0f + ((float)gx / (float)(G - 1)) * 15.0f;
+			const float nx = (float)gx / (float)(G - 1);
+			const float secX = 1.0f + nx * 15.0f;
+
+			// East->West solar terminator (~24 min span across Arulco) aligned with environment.cpp dawn/dusk
+			float localMins = baseMins + (secX - 8.5f) * 1.6f;
+			if (localMins < 0.0f) localMins += 1440.0f;
+			else if (localMins >= 1440.0f) localMins -= 1440.0f;
+
+			float nightFactor = 0.0f;
+			float twilightFactor = 0.0f;
+			if (localMins < 365.0f || localMins >= 1300.0f)
+			{
+				nightFactor = 1.0f;
+			}
+			else if (localMins < 445.0f)
+			{
+				nightFactor = 1.0f - MapSmoothStep(365.0f, 435.0f, localMins);
+				twilightFactor = sinf(3.14159265f * MapClamp01((localMins - 365.0f) / 80.0f));
+			}
+			else if (localMins >= 1220.0f)
+			{
+				nightFactor = MapSmoothStep(1225.0f, 1300.0f, localMins);
+				twilightFactor = sinf(3.14159265f * MapClamp01((localMins - 1220.0f) / 85.0f));
+			}
+
+			nightGrid[gy][gx]    = nightFactor;
+			twilightGrid[gy][gx] = twilightFactor;
+
+			float gr = 0.0f, gg = 0.0f, gb = 0.0f;
+			if (nightFactor > 0.05f)
+			{
+				for (int li = 0; li < numNightLights; ++li)
+				{
+					const MapNightLightNode& node = nightLights[li];
+					const float dx = nx - node.nx;
+					const float dy = ny - node.ny;
+					const float d2 = dx * dx + dy * dy;
+					if (d2 < node.radiusSq)
+					{
+						float falloff = 1.0f - sqrtf(d2 / node.radiusSq);
+						falloff = falloff * falloff * node.strength * nightFactor;
+						gr += node.r * falloff;
+						gg += node.g * falloff;
+						gb += node.b * falloff;
+					}
+				}
+			}
+			glowRGrid[gy][gx] = (gr > 135.0f) ? 135.0f : gr;
+			glowGGrid[gy][gx] = (gg > 105.0f) ? 105.0f : gg;
+			glowBGrid[gy][gx] = (gb > 65.0f)  ? 65.0f  : gb;
+
 			float cov = 0.0f;
 			UINT8 w   = WEATHER_FORECAST_NORMAL;
 			EvaluateGlobalCycloneAt(secX, secY, totalHours, &cov, &w);
@@ -1023,6 +1175,11 @@ static void DrawGlobalWeatherCloudsOnMap()
 	UINT16* pBuf = (UINT16*)LockVideoSurface(guiSAVEBUFFER, &uiPitchBYTES);
 	if (!pBuf) return;
 	const UINT32 pitchPixels = uiPitchBYTES >> 1;
+
+	const float nightMulR = isOverlayMode ? 0.56f : 0.30f;
+	const float nightMulG = isOverlayMode ? 0.64f : 0.38f;
+	const float nightMulB = isOverlayMode ? 0.82f : 0.60f;
+	const float desatAmt  = isOverlayMode ? 0.18f : 0.36f;
 
 	for (INT32 py = top; py < bottom; ++py)
 	{
@@ -1044,45 +1201,134 @@ static void DrawGlobalWeatherCloudsOnMap()
 			const float w01 = (1.0f - tx) * ty;
 			const float w11 = tx * ty;
 
-			const float cov   = covGrid[y0][x0] * w00 + covGrid[y0][x0 + 1] * w10 + covGrid[y0 + 1][x0] * w01 + covGrid[y0 + 1][x0 + 1] * w11;
-			if (cov <= 0.24f) continue;
+			const float night    = nightGrid[y0][x0]    * w00 + nightGrid[y0][x0 + 1]    * w10 + nightGrid[y0 + 1][x0]    * w01 + nightGrid[y0 + 1][x0 + 1]    * w11;
+			const float twilight = twilightGrid[y0][x0] * w00 + twilightGrid[y0][x0 + 1] * w10 + twilightGrid[y0 + 1][x0] * w01 + twilightGrid[y0 + 1][x0 + 1] * w11;
+			const float cov      = covGrid[y0][x0]      * w00 + covGrid[y0][x0 + 1]      * w10 + covGrid[y0 + 1][x0]      * w01 + covGrid[y0 + 1][x0 + 1]      * w11;
 
-			const float storm = stormGrid[y0][x0] * w00 + stormGrid[y0][x0 + 1] * w10 + stormGrid[y0 + 1][x0] * w01 + stormGrid[y0 + 1][x0 + 1] * w11;
-			const float sand  = sandGrid[y0][x0] * w00 + sandGrid[y0][x0 + 1] * w10 + sandGrid[y0 + 1][x0] * w01 + sandGrid[y0 + 1][x0 + 1] * w11;
-
-			float alpha = (cov - 0.24f) * 0.95f;
-			if (alpha > 0.68f) alpha = 0.68f;
-
-			// Base cloud tint: white cumulus -> dark slate storm -> warm ochre sandstorm
-			float cR = 218.0f, cG = 226.0f, cB = 238.0f;
-			if (storm > 0.05f)
+			if (night <= 0.005f && twilight <= 0.005f && cov <= 0.24f)
 			{
-				const float st = (storm > 1.0f) ? 1.0f : storm;
-				cR = cR * (1.0f - st) + 64.0f  * st;
-				cG = cG * (1.0f - st) + 82.0f  * st;
-				cB = cB * (1.0f - st) + 114.0f * st;
-			}
-			if (sand > 0.05f)
-			{
-				const float sd = (sand > 1.0f) ? 1.0f : sand;
-				cR = cR * (1.0f - sd) + 196.0f * sd;
-				cG = cG * (1.0f - sd) + 150.0f * sd;
-				cB = cB * (1.0f - sd) + 84.0f  * sd;
+				continue;
 			}
 
 			const UINT16 pix = pRow[px];
-			const float dstR = (float)((pix >> 11) & 0x1F) * (255.0f / 31.0f);
-			const float dstG = (float)((pix >> 5)  & 0x3F) * (255.0f / 63.0f);
-			const float dstB = (float)(pix & 0x1F)         * (255.0f / 31.0f);
+			float dstR = (float)((pix >> 11) & 0x1F) * (255.0f / 31.0f);
+			float dstG = (float)((pix >> 5)  & 0x3F) * (255.0f / 63.0f);
+			float dstB = (float)(pix & 0x1F)         * (255.0f / 31.0f);
 
-			const float outR = dstR + (cR - dstR) * alpha;
-			const float outG = dstG + (cG - dstG) * alpha;
-			const float outB = dstB + (cB - dstB) * alpha;
+			// 1. Apply golden-hour sunset/sunrise warmth and cool moonlight terrain shading
+			if (twilight > 0.005f)
+			{
+				const float tw = twilight * (isOverlayMode ? 0.35f : 0.65f);
+				dstR *= 1.0f + 0.08f * tw;
+				dstG *= 1.0f - 0.10f * tw;
+				dstB *= 1.0f - 0.26f * tw;
+			}
+			if (night > 0.005f)
+			{
+				const float luma = 0.299f * dstR + 0.587f * dstG + 0.114f * dstB;
+				const float dAmt = desatAmt * night;
+				dstR = dstR * (1.0f - dAmt) + luma * dAmt;
+				dstG = dstG * (1.0f - dAmt) + luma * dAmt;
+				dstB = dstB * (1.0f - dAmt) + luma * dAmt;
 
-			const UINT16 r5 = (UINT16)((int)(outR * (31.0f / 255.0f) + 0.5f) & 0x1F);
-			const UINT16 g6 = (UINT16)((int)(outG * (63.0f / 255.0f) + 0.5f) & 0x3F);
-			const UINT16 b5 = (UINT16)((int)(outB * (31.0f / 255.0f) + 0.5f) & 0x1F);
+				dstR = dstR * (1.0f + (nightMulR - 1.0f) * night) + 3.0f * night;
+				dstG = dstG * (1.0f + (nightMulG - 1.0f) * night) + 6.0f * night;
+				dstB = dstB * (1.0f + (nightMulB - 1.0f) * night) + 14.0f * night;
+
+				const float gR = glowRGrid[y0][x0] * w00 + glowRGrid[y0][x0 + 1] * w10 + glowRGrid[y0 + 1][x0] * w01 + glowRGrid[y0 + 1][x0 + 1] * w11;
+				const float gG = glowGGrid[y0][x0] * w00 + glowGGrid[y0][x0 + 1] * w10 + glowGGrid[y0 + 1][x0] * w01 + glowGGrid[y0 + 1][x0 + 1] * w11;
+				const float gB = glowBGrid[y0][x0] * w00 + glowBGrid[y0][x0 + 1] * w10 + glowBGrid[y0 + 1][x0] * w01 + glowBGrid[y0 + 1][x0 + 1] * w11;
+				dstR += gR * (1.0f - dstR / 285.0f);
+				dstG += gG * (1.0f - dstG / 285.0f);
+				dstB += gB * (1.0f - dstB / 285.0f);
+			}
+
+			// 2. Overlay global clouds (tinted by twilight / moonlight / storm lightning)
+			if (cov > 0.24f)
+			{
+				const float storm = stormGrid[y0][x0] * w00 + stormGrid[y0][x0 + 1] * w10 + stormGrid[y0 + 1][x0] * w01 + stormGrid[y0 + 1][x0 + 1] * w11;
+				const float sand  = sandGrid[y0][x0]  * w00 + sandGrid[y0][x0 + 1]  * w10 + sandGrid[y0 + 1][x0]  * w01 + sandGrid[y0 + 1][x0 + 1]  * w11;
+
+				float alpha = (cov - 0.24f) * 0.95f;
+				if (alpha > 0.68f) alpha = 0.68f;
+
+				float cR = 218.0f, cG = 226.0f, cB = 238.0f;
+				if (storm > 0.05f)
+				{
+					const float st = (storm > 1.0f) ? 1.0f : storm;
+					cR = cR * (1.0f - st) + 64.0f  * st;
+					cG = cG * (1.0f - st) + 82.0f  * st;
+					cB = cB * (1.0f - st) + 114.0f * st;
+				}
+				if (sand > 0.05f)
+				{
+					const float sd = (sand > 1.0f) ? 1.0f : sand;
+					cR = cR * (1.0f - sd) + 196.0f * sd;
+					cG = cG * (1.0f - sd) + 150.0f * sd;
+					cB = cB * (1.0f - sd) + 84.0f  * sd;
+				}
+				if (twilight > 0.01f)
+				{
+					const float tw = twilight * 0.65f;
+					cR = cR * (1.0f - tw) + 238.0f * tw;
+					cG = cG * (1.0f - tw) + 168.0f * tw;
+					cB = cB * (1.0f - tw) + 120.0f * tw;
+				}
+				if (night > 0.01f)
+				{
+					const float nMul = 1.0f - 0.70f * night;
+					cR *= nMul;
+					cG *= nMul * (1.0f + 0.06f * night);
+					cB *= nMul * (1.0f + 0.24f * night);
+				}
+
+				dstR = dstR + (cR - dstR) * alpha;
+				dstG = dstG + (cG - dstG) * alpha;
+				dstB = dstB + (cB - dstB) * alpha;
+			}
+
+			if (dstR < 0.0f) dstR = 0.0f; else if (dstR > 255.0f) dstR = 255.0f;
+			if (dstG < 0.0f) dstG = 0.0f; else if (dstG > 255.0f) dstG = 255.0f;
+			if (dstB < 0.0f) dstB = 0.0f; else if (dstB > 255.0f) dstB = 255.0f;
+
+			const UINT16 r5 = (UINT16)((int)(dstR * (31.0f / 255.0f) + 0.5f) & 0x1F);
+			const UINT16 g6 = (UINT16)((int)(dstG * (63.0f / 255.0f) + 0.5f) & 0x3F);
+			const UINT16 b5 = (UINT16)((int)(dstB * (31.0f / 255.0f) + 0.5f) & 0x1F);
 			pRow[px] = (r5 << 11) | (g6 << 5) | b5;
+		}
+	}
+
+	// Crisp twinkling settlement pinpoints beneath clouds during darkness
+	for (int li = 0; li < numNightLights; ++li)
+	{
+		const MapNightLightNode& node = nightLights[li];
+		int gx = (int)(node.nx * (float)(G - 1) + 0.5f);
+		int gy = (int)(node.ny * (float)(G - 1) + 0.5f);
+		if (gx < 0) gx = 0; else if (gx >= G) gx = G - 1;
+		if (gy < 0) gy = 0; else if (gy >= G) gy = G - 1;
+		const float night = nightGrid[gy][gx];
+		if (night <= 0.30f) continue;
+		const float cloudAtten = 1.0f - MapClamp01((covGrid[gy][gx] - 0.24f) * 1.1f) * 0.72f;
+		const float k = night * node.strength * cloudAtten;
+
+		const INT32 cx = node.screenX;
+		const INT32 cy = node.screenY;
+		BlendAdditivePixel565(pBuf, pitchPixels, cx, cy, left, top, right, bottom, 145.0f * k, 110.0f * k, 52.0f * k);
+		BlendAdditivePixel565(pBuf, pitchPixels, cx + 1, cy, left, top, right, bottom, 65.0f * k, 48.0f * k, 20.0f * k);
+		BlendAdditivePixel565(pBuf, pitchPixels, cx - 1, cy, left, top, right, bottom, 65.0f * k, 48.0f * k, 20.0f * k);
+		BlendAdditivePixel565(pBuf, pitchPixels, cx, cy + 1, left, top, right, bottom, 65.0f * k, 48.0f * k, 20.0f * k);
+		BlendAdditivePixel565(pBuf, pitchPixels, cx, cy - 1, left, top, right, bottom, 65.0f * k, 48.0f * k, 20.0f * k);
+		if (node.isTown)
+		{
+			const int spreadX = (UI_MAP.GridSize.iX > 16) ? (UI_MAP.GridSize.iX / 4) : 4;
+			const int spreadY = (UI_MAP.GridSize.iY > 16) ? (UI_MAP.GridSize.iY / 4) : 3;
+			const UINT32 h = (UINT32)(cx * 73856093 ^ cy * 19349663);
+			const INT32 ox1 = (INT32)((h % 3u) ? spreadX : -spreadX);
+			const INT32 oy1 = (INT32)(((h >> 2) % 3u) ? -spreadY / 2 : spreadY / 2);
+			const INT32 ox2 = -ox1 / 2;
+			const INT32 oy2 = (oy1 >= 0) ? -spreadY : spreadY;
+			BlendAdditivePixel565(pBuf, pitchPixels, cx + ox1, cy + oy1, left, top, right, bottom, 110.0f * k, 82.0f * k, 36.0f * k);
+			BlendAdditivePixel565(pBuf, pitchPixels, cx + ox2, cy + oy2, left, top, right, bottom, 95.0f * k, 70.0f * k, 30.0f * k);
 		}
 	}
 
@@ -1171,8 +1417,8 @@ UINT32 DrawMap(void)
 			}
 		}
 
-		// Overlay drifting global cyclone clouds & storms across Arulco above terrain and below icons
-		DrawGlobalWeatherCloudsOnMap();
+		// Overlay diurnal lighting, town night lights & drifting global cyclone clouds above terrain and below icons
+		DrawGlobalDayNightAndWeatherOnMap();
 
 		// UNFORTUNATELY, WE CAN'T SHADE THESE ICONS AS PART OF SHADING THE MAP, BECAUSE FOR AIRSPACE, THE SHADE FUNCTION
 		// DOESN'T MERELY SHADE THE EXISTING MAP SURFACE, BUT INSTEAD GRABS THE ORIGINAL GRAPHICS FROM BIGMAP, AND CHANGES

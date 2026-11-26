@@ -280,6 +280,13 @@ You are permitted to make file changes, run shell commands, and utilize your ars
        - `Tactical/Dialogue Control.h/.cpp`: параметры `uiData1`/`uiData2` в `CharacterDialogueWithSpecialEvent()` переведены с `UINT32` на `uintptr_t` (устранён x64 crash `0xC0000005` из-за усечения `GROUP*` перед `InitPreBattleInterface`).
        - `Utils/Text Utils.cpp`, `sgp/sgp.cpp`: `FormatMoney()` сделан потокобезопасным без гонки вокруг `std::locale` из таймерного потока; `CallGameLoop()` сбрасывает `gfProgramIsRunning = FALSE` при критической ошибке.
 
+      - **Музыкальные треки Suno, GPU-лут с контуром, потоковый WAV и x64/палитры (подготовка к тесту):**
+        - `Utils/Music Control.cpp/.h`: подключены 13 новых Suno-ремиксов (`MENUMIX1 2`, `MARIMBAD 2 A/B/C`, `NOTHING E..H`, `TENSOR D..F` для `ENEMYPRESENT`/`BATTLE`, `TRIUMPH 2..4`), анти-повтор в `PickRandomSongFromList()` и очистка `ShutdownMusicLists()` при выходе.
+        - `renderworld.cpp`, `GPURenderer.h/.cpp`, `WorldRenderBridge.h`, `world_vs.hlsl`, `world_ps.hlsl`, `world_direct_ps.hlsl`: `LEVELNODE_ITEM` и `LEVELNODE_PHYSICSOBJECT` переведены на GPU через `WorldInstance::uiOutline` (`0x10000 | RGB565` сохраняет яркий контур предметов на земле и ночью до ACES/ночного затемнения, а `outline & 1u` отбрасывает `palIdx == 254` для physics-объектов с не-теневыми blitter'ами).
+        - `sgp/soundman.cpp`: добавлен чанковый стриминг несжатых PCM WAV в `SoundPumpStream` (буфер очереди 2 с в пределах `[256KB, 4MB]`, чанки чтения по 64KB без аллокации 150+ МБ при смене музыки, с fallback для сжатых форматов).
+        - `Tactical/Dialogue Control.h/.cpp`, `worlddef.cpp`, `GPURenderer.cpp`, `Map3DGrid.cpp`: `SpecialCharacterDialogueEventWithExtraParam` переведена на `uintptr_t`, добавлен `WorldRenderBridgeRefreshPalette()` при перестройке `pShades` и фолбэк `SetDefaultWorldLightingColors()` при нулевых цветах в `.3dgrid`.
+        - `Strategic/Map Screen Interface Map.cpp`, `Strategic/MapScreen.cpp`: добавлен суточный/ночной цикл на стратегическую карту Арулько (`DrawGlobalDayNightAndWeatherOnMap` — плавный солнечный терминатор восток→запад, золотой закат/рассвет, холодное лунное ночное затемнение под облаками, тёплое зарево и огни городов/шахт/ПВО, ночные/закатные облака и авто-обновление карты при движении времени и облаков).
+
 5. **Следующие шаги для OpenCode:**
    - Запустить игру в секторе A9 (Омерта), визуально откалибровать силу/контраст Sun Grid теней, HDR Bloom, рефракцию ударной волны, обломки Jolt и пробитие крыш/дверей.
    - Подкрутить при необходимости баланс `gunChip` (урон от пуль по дверям/мебели) и масштаб `elevPx` / `fSizePx` для 3D-обломков.

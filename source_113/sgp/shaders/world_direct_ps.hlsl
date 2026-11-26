@@ -66,6 +66,7 @@ struct PS_INPUT {
     nointerpolation uint palette : TEXCOORD2;  // ignored, no palette for direct sprites
     float2 localUV  : TEXCOORD3;
     float2 pixelPos : TEXCOORD4;
+    nointerpolation uint outline : TEXCOORD5;
 };
 
 float ignNoise(float2 screenPos) {

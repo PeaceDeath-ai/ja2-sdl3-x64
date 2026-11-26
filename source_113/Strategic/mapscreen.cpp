@@ -5631,6 +5631,26 @@ UINT32 MapScreenHandle(void)
 #endif
 
 	// place down background
+	if (!iCurrentMapSectorZ && !fShowMapInventoryPool)
+	{
+		static UINT32 sLastMapTimeMin = 0xFFFFFFFFu;
+		static UINT32 sLastMapWeatherAnimClock = 0;
+		const UINT32 curMin = GetWorldTotalMin();
+		const UINT32 curClk = GetJA2Clock();
+		if (curMin != sLastMapTimeMin)
+		{
+			sLastMapTimeMin = curMin;
+			sLastMapWeatherAnimClock = curClk;
+			fMapPanelDirty = TRUE;
+		}
+		else if ((curClk - sLastMapWeatherAnimClock) >= 400u &&
+		         !fShowAssignmentMenu && !fShowContractMenu && !IsPreBattleInterfaceActive())
+		{
+			sLastMapWeatherAnimClock = curClk;
+			fMapPanelDirty = TRUE;
+		}
+	}
+
 	BlitBackgroundToSaveBuffer( );
 
 	if( fLeavingMapScreen == TRUE )

@@ -85,6 +85,7 @@ struct PS_INPUT {
     nointerpolation uint palette : TEXCOORD2;
     float2 localUV  : TEXCOORD3;
     float2 pixelPos : TEXCOORD4;
+    nointerpolation uint outline : TEXCOORD5;
 };
 
 float ignNoise(float2 screenPos) {
@@ -267,8 +268,18 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     // Stored value is palIdx + 1, so undo the bias.
     uint palIdx = stored - 1u;
 
-    // Index 254 is VOBF_SHADOW: semi-transparent shadow darkening the background.
+    // Index 254 is VOBF_SHADOW or item outline (world items & physics objects).
     if (palIdx == 254u) {
+        if ((input.outline & 0x10000u) != 0u) {
+            uint c = input.outline & 0xFFFFu;
+            float r = (float)((c >> 11) & 0x1Fu) / 31.0f;
+            float g = (float)((c >> 5) & 0x3Fu) / 63.0f;
+            float b = (float)(c & 0x1Fu) / 31.0f;
+            return float4(float3(r, g, b) * 1.25f, 1.0f);
+        }
+        if ((input.outline & 1u) != 0u) {
+            discard;
+        }
         return float4(0.0f, 0.0f, 0.0f, 0.5f);
     }
 
