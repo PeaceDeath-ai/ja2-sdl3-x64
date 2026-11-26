@@ -1,4 +1,5 @@
 	#include "Vehicles.h"
+#include "DebugConsole.h"
 	#include "Strategic Pathing.h"
 	#include "Assignments.h"
 	#include "Strategic Movement.h"
@@ -2375,6 +2376,7 @@ BOOLEAN LoadVehicleInformationFromSavedGameFile( HWFILE hFile, UINT32 uiSavedGam
 	{
 		return( FALSE );
 	}
+	DBGC(0,"[LOAD-VEH] num=%u sizeof(VEHICLETYPE)=%u", (unsigned)ubNumberOfVehicles, (unsigned)sizeof(VEHICLETYPE));
 
 	if( ubNumberOfVehicles != 0 )
 	{
@@ -2388,6 +2390,7 @@ BOOLEAN LoadVehicleInformationFromSavedGameFile( HWFILE hFile, UINT32 uiSavedGam
 		//loop through all the vehicles and load each one
 		for( cnt=0; cnt< ubNumberOfVehicles; cnt++ )
 		{
+			DBGC(0,"[LOAD-VEH] reading veh %u", (unsigned)cnt);
 			//Load if the vehicle spot is valid
 			FileRead( hFile, &pVehicleList[cnt].fValid, sizeof( BOOLEAN ), &uiNumBytesRead );
 			if( uiNumBytesRead != sizeof( BOOLEAN ) )
@@ -2401,8 +2404,10 @@ BOOLEAN LoadVehicleInformationFromSavedGameFile( HWFILE hFile, UINT32 uiSavedGam
 				FileRead( hFile, &pVehicleList[cnt], sizeof( VEHICLETYPE ), &uiNumBytesRead );
 				if( uiNumBytesRead != sizeof( VEHICLETYPE ) )
 				{
+					DBGC(0,"[LOAD-VEH] veh %u struct read fail %u", (unsigned)cnt, (unsigned)uiNumBytesRead);
 					return( FALSE );
 				}
+				DBGC(0,"[LOAD-VEH] veh %u struct ok", (unsigned)cnt);
 
 				//
 				// Build the passenger list

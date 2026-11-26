@@ -295,7 +295,8 @@ HWFILE FileOpen( STR strFilename, UINT32 uiOptions, BOOLEAN fDeleteOnClose, STR 
 			// 'vfs::CVirtualFile::SF_TOP' should be enough, but if for some strange reason
 			// file creation fails, we will stop at a writable profile 
 			// and won't unintentionally mess up a file from another profile
-			vfs::COpenWriteFile open_w( path, true, false, vfs::CVirtualFile::SF_STOP_ON_WRITABLE_PROFILE);
+			bool bTruncate = (uiOptions & FILE_CREATE_ALWAYS) != 0;
+			vfs::COpenWriteFile open_w( path, true, bTruncate, vfs::CVirtualFile::SF_STOP_ON_WRITABLE_PROFILE);
 			pFile = &open_w.file();
 			open_w.release();
 			s_mapFiles[pFile].op = SOperation::WRITE;

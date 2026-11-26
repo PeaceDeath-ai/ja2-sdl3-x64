@@ -8,6 +8,7 @@
 	#include "worlddef.h"
 	#include "worldman.h"
 	#include "Rotting Corpses.h"
+#include "DebugConsole.h"
 	#include "Tile Cache.h"
 	#include "Isometric Utils.h"
 	#include "Animation Control.h"
@@ -467,19 +468,37 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 	DB_STRUCTURE_TILE		**ppTile;
 	UINT16					usStructIndex;
 	UINT32					uiDirectionUseFlag;
+
+	DBGC(0,"[ARCORPSE] enter grid=%d type=%u flags=0x%X level=%d dir=%u", (int)pCorpseDef->sGridNo, (unsigned)pCorpseDef->ubType, (unsigned)pCorpseDef->usFlags, (int)pCorpseDef->bLevel, (unsigned)pCorpseDef->ubDirection);
 	
 	if (TileIsOutOfBounds(pCorpseDef->sGridNo))
 	{
+		DBGC(0,"[ARCORPSE] grid out of bounds");
 		return( -1 );
 	}
 
 	if ( pCorpseDef->ubType == NO_CORPSE )
 	{
+		DBGC(0,"[ARCORPSE] NO_CORPSE type");
 		return( -1 );
 	}
 
+	// Defensive bounds for type-indexed filename tables (avoid OOB read/crash on corrupt save data)
+	{
+		const UINT8 ubTypeMax = (UINT8)(NUM_CORPSES - 1);
+		if ( pCorpseDef->ubType > ubTypeMax )
+		{
+			DBGC(0,"[ARCORPSE] ubType out of range: %u (max %u)", (unsigned)pCorpseDef->ubType, (unsigned)ubTypeMax);
+			return( -1 );
+		}
+	}
+
 	if( ( iIndex = GetFreeRottingCorpse() )==(-1) )
+	{
+		DBGC(0,"[ARCORPSE] GetFreeRottingCorpse failed");
 		return(-1);
+	}
+	DBGC(0,"[ARCORPSE] slot=%d", (int)iIndex);
 
 	pCorpse = &gRottingCorpse[ iIndex ];
 
@@ -526,6 +545,7 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 		// If time of death is a few days, now, don't add at all!
 		if ( ((GetWorldTotalMin( ) - pCorpse->def.uiTimeOfDeath) > gGameExternalOptions.usCorpseDelayUntilDoneRotting) )
 		{
+			DBGC(0,"[ARCORPSE] expired by TOD, skip");
 			return( -1 );
 		}
 	}
@@ -549,6 +569,7 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 	AniParams.uiFlags							= ANITILE_CACHEDTILE | ANITILE_PAUSED | ANITILE_OPTIMIZEFORSLOWMOVING | ANITILE_ANIMATE_Z | ANITILE_ERASEITEMFROMSAVEBUFFFER | uiDirectionUseFlag;
 
 	// use the x,y coordinates provided in the definition when adding a corpse
+	// (original used |= by behavior; preserve value effect but avoid accidental logic changes beyond logging)
 	if (pCorpse->def.usFlags |= ROTTING_CORPSE_USE_XY_PROVIDED)
 	{
 		AniParams.sX = pCorpse->def.dXPos;
@@ -570,11 +591,27 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 	{
 		strcpy( AniParams.zCachedFile, zCorpseFilenames[ pCorpse->def.ubType ] );
 	}
+	DBGC(0,"[ARCORPSE] CreateAnimationTile file='%s' level=%u grid=%d", AniParams.zCachedFile, (unsigned)ubLevelID, (int)AniParams.sGridNo);
 
 	pCorpse->pAniTile = CreateAnimationTile( &AniParams );
 
 	if ( pCorpse->pAniTile == NULL )
 	{
+		DBGC(0,"[ARCORPSE] CreateAnimationTile failed");
+		pCorpse->fActivated = FALSE;
+		return( -1 );
+	}
+	if ( pCorpse->pAniTile->pLevelNode == NULL )
+	{
+		DBGC(0,"[ARCORPSE] AniTile has NULL pLevelNode");
+		DeleteAniTile( pCorpse->pAniTile );
+		pCorpse->fActivated = FALSE;
+		return( -1 );
+	}
+	if ( gpWorldLevelData == NULL || gpWorldLevelData[ pCorpse->def.sGridNo ].pLandHead == NULL )
+	{
+		DBGC(0,"[ARCORPSE] missing world land head at grid=%d", (int)pCorpse->def.sGridNo);
+		DeleteAniTile( pCorpse->pAniTile );
 		pCorpse->fActivated = FALSE;
 		return( -1 );
 	}
@@ -606,17 +643,21 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 	}
 
 	pCorpse->iCachedTileID = pCorpse->pAniTile->sCachedTileID;
+	DBGC(0,"[ARCORPSE] created tile cachedId=%d", (int)pCorpse->iCachedTileID);
 
 	if ( pCorpse->iCachedTileID == -1 )
 	{
+		DBGC(0,"[ARCORPSE] cachedTileID -1");
 		DeleteAniTile( pCorpse->pAniTile );
 		pCorpse->fActivated = FALSE;
 		return( -1 );
 	}
 
 	// Get palette and create palettes and do substitutions
+	DBGC(0,"[ARCORPSE] CreateCorpsePalette...");
 	if ( !CreateCorpsePalette( pCorpse ) )
 	{
+		DBGC(0,"[ARCORPSE] CreateCorpsePalette failed");
 		DeleteAniTile( pCorpse->pAniTile );
 		pCorpse->fActivated = FALSE;
 		return( -1 );
@@ -641,6 +682,7 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 	GetRootName( zFilename, AniParams.zCachedFile );
 
 	// Add structure data.....
+	DBGC(0,"[ARCORPSE] add tile cache struct info / blood cleanup...");
 	CheckForAndAddTileCacheStructInfo( pCorpse->pAniTile->pLevelNode, pCorpse->def.sGridNo, pCorpse->def.bLevel, ( UINT16 ) ( pCorpse->iCachedTileID ), GetCorpseStructIndex( pCorpseDef, TRUE ) );
 
 	pStructureFileRef = GetCachedTileStructureRefFromFilename( zFilename );
@@ -669,6 +711,7 @@ INT32	AddRottingCorpse( ROTTING_CORPSE_DEFINITION *pCorpseDef )
 			pSectorInfo->usNumCorpses = giNumRottingCorpse;
 	}
 
+	DBGC(0,"[ARCORPSE] done slot=%d", (int)iIndex);
 	// OK, we're done!
 	return( iIndex );
 }
@@ -764,7 +807,7 @@ BOOLEAN CreateCorpsePalette( ROTTING_CORPSE *pCorpse )
 	if ( bBodyTypePalette == -1	)
 	{
 		// Use palette from HVOBJECT, then use substitution for pants, etc
-		memcpy( pCorpse->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( pCorpse->p8BPPPalette ) * 256 );
+		memcpy( pCorpse->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( SGPPaletteEntry ) * 256 );
 
 		// Substitute based on head, etc
 		SetPaletteReplacement( pCorpse->p8BPPPalette, pCorpse->def.HeadPal );
@@ -775,7 +818,7 @@ BOOLEAN CreateCorpsePalette( ROTTING_CORPSE *pCorpse )
 	else if ( bBodyTypePalette == 0 )
 	{
 		// Use palette from hvobject
-		memcpy( pCorpse->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( pCorpse->p8BPPPalette ) * 256 );
+		memcpy( pCorpse->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( SGPPaletteEntry ) * 256 );
 	}
 	else
 	{
@@ -783,12 +826,12 @@ BOOLEAN CreateCorpsePalette( ROTTING_CORPSE *pCorpse )
 		if ( CreateSGPPaletteFromCOLFile( Temp8BPPPalette, zColFilename ) )
 		{
 			// Copy into palette
-			memcpy( pCorpse->p8BPPPalette,		Temp8BPPPalette, sizeof( pCorpse->p8BPPPalette ) * 256 );
+			memcpy( pCorpse->p8BPPPalette,		Temp8BPPPalette, sizeof( SGPPaletteEntry ) * 256 );
 		}
 		else
 		{
 			// Use palette from hvobject
-			memcpy( pCorpse->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( pCorpse->p8BPPPalette ) * 256 );
+			memcpy( pCorpse->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( SGPPaletteEntry ) * 256 );
 		}
 	}
 
@@ -3023,7 +3066,7 @@ void CreateZombiefromCorpse( ROTTING_CORPSE *	pCorpse, UINT16 usAnimState )
 		// If this corpse has camo, use palette from hvobject
 		if ( pCorpse->def.ubType == ROTTING_STAGE2 )
 		{
-			memcpy( pNewSoldier->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( pCorpse->p8BPPPalette ) * 256 );
+			memcpy( pNewSoldier->p8BPPPalette, gpTileCache[ pCorpse->iCachedTileID ].pImagery->vo->pPaletteEntry, sizeof( SGPPaletteEntry ) * 256 );
 		}
 		else if ( pCorpse->def.usFlags & ROTTING_CORPSE_USE_CAMO_PALETTE )
 		{

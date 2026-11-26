@@ -1,3 +1,4 @@
+#include "DebugConsole.h"
 	#include	"types.h"
 	#include	"GameSettings.h"
 	#include	"FileMan.h"
@@ -502,12 +503,17 @@ BOOLEAN LoadFeatureFlags()
 
 BOOLEAN	SaveGameSettings()
 {
+	DBGC(0,"[SGS] SaveGameSettings enter net=%d", (int)is_networked);
 	if (!is_networked)
 	{
+		DBGC(0,"[SGS] reading volumes...");
 		//Record the current settings into the game settins structure
 		gGameSettings.ubSoundEffectsVolume = (UINT8)GetSoundEffectsVolume( );
+		DBGC(0,"[SGS] sfx ok");
 		gGameSettings.ubSpeechVolume       = (UINT8)GetSpeechVolume( );
+		DBGC(0,"[SGS] speech ok");
 		gGameSettings.ubMusicVolumeSetting = (UINT8)MusicGetVolume( );
+		DBGC(0,"[SGS] music ok, building settings text...");
 
 		std::stringstream settings;
 		const char endl[] = "\r\n";
@@ -542,6 +548,7 @@ BOOLEAN	SaveGameSettings()
 		settings << ";******************************************************************************************************************************" << endl;
 		settings << endl << endl;
 		settings << "[JA2 Game Settings]" << endl;
+		DBGC(0,"[SGS] text header ok");
 
 		settings << "bLastSavedGameSlot                       = " << (int)gGameSettings.bLastSavedGameSlot << endl;
 		settings << "ubMusicVolumeSetting                     = " << (int)gGameSettings.ubMusicVolumeSetting << endl;
@@ -549,6 +556,7 @@ BOOLEAN	SaveGameSettings()
 		settings << "ubSpeechVolume                           = " << (int)gGameSettings.ubSpeechVolume << endl;
 		settings << "uiMeanwhileScenesSeenFlags               = " << gGameSettings.uiMeanwhileScenesSeenFlags << endl;
 		settings << "fHideHelpInAllScreens                    = " << (gGameSettings.fHideHelpInAllScreens								?    "TRUE" : "FALSE" ) << endl;
+		DBGC(0,"[SGS] core fields ok");
 		settings << "TOPTION_SPEECH                           = " << (gGameSettings.fOptions[TOPTION_SPEECH]							?    "TRUE" : "FALSE" ) << endl;
 		settings << "TOPTION_MUTE_CONFIRMATIONS               = " << (gGameSettings.fOptions[TOPTION_MUTE_CONFIRMATIONS]				?	 "TRUE" : "FALSE" ) << endl;
 		settings << "TOPTION_SUBTITLES                        = " << (gGameSettings.fOptions[TOPTION_SUBTITLES]							?    "TRUE" : "FALSE" ) << endl;
@@ -627,15 +635,20 @@ BOOLEAN	SaveGameSettings()
 		settings << "NUM_GAME_OPTIONS                         = " << (gGameSettings.fOptions[NUM_GAME_OPTIONS]							?    "TRUE" : "FALSE" ) << endl;
 		settings << "TOPTION_HIDE_BULLETS                     = " << (gGameSettings.fOptions[TOPTION_HIDE_BULLETS]						?    "TRUE" : "FALSE" ) << endl;
 		settings << "TOPTION_TRACKING_MODE                    = " << (gGameSettings.fOptions[TOPTION_TRACKING_MODE]						?    "TRUE" : "FALSE" ) << endl;
+		DBGC(0,"[SGS] options late ok");
 		settings << "NUM_ALL_GAME_OPTIONS                     = " << (gGameSettings.fOptions[NUM_ALL_GAME_OPTIONS]						?    "TRUE" : "FALSE" ) << endl;
+		DBGC(0,"[SGS] options end ok");
 
+		DBGC(0,"[SGS] writing file...");
 		try
 		{
 			vfs::COpenWriteFile wfile(GAME_SETTINGS_FILE,true,true);
 			wfile->write(settings.str().c_str(), settings.str().length());
+			DBGC(0,"[SGS] write ok");
 		}
 		catch(vfs::Exception& ex)
 		{
+			DBGC(0,"[SGS] write exception: %s", ex.what());
 			SGP_WARNING(ex.what());
 			vfs::CFile file(GAME_SETTINGS_FILE);
 			if(file.openWrite(true,true))
@@ -645,12 +658,14 @@ BOOLEAN	SaveGameSettings()
 			}
 		}
 	}
+	DBGC(0,"[SGS] SaveGameSettings exit");
 
 	return( TRUE );
 }
 
 BOOLEAN SaveFeatureFlags()
 {
+	DBGC(0,"[SGS] SaveFeatureFlags enter net=%d", (int)is_networked);
 	if (!is_networked)
 	{
 		std::stringstream settings;

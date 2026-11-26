@@ -1,4 +1,5 @@
 	#include "sgp.h"
+	#include "DebugConsole.h"
 	#include "message.h"
 	#include "Quests.h"
 	#include "Game Clock.h"
@@ -1651,22 +1652,27 @@ BOOLEAN LoadQuestInfoFromSavedGameFile( HWFILE hFile, UINT8 MaxQuest )
 {
 	UINT32	uiNumBytesRead;
 
+	DBGC(0, "[LOAD-QUEST] reading quests MaxQuest=%u", (unsigned)MaxQuest);
 	//Save all the states if the Quests
 	//FileRead( hFile, gubQuest, MAX_QUESTS, &uiNumBytesRead );
 	//if( uiNumBytesRead != MAX_QUESTS )
 	FileRead( hFile, gubQuest, MaxQuest, &uiNumBytesRead );
 	if( uiNumBytesRead != MaxQuest )
 	{
+		DBGC(0, "[LOAD-QUEST] quests read failed %u!=%u", (unsigned)uiNumBytesRead, (unsigned)MaxQuest);
 		return(FALSE);
 	}
 
+	DBGC(0, "[LOAD-QUEST] reading facts NUM_FACTS=%u", (unsigned)NUM_FACTS);
 	//Save all the states for the facts
 	FileRead( hFile, gubFact, NUM_FACTS, &uiNumBytesRead );
 	if( uiNumBytesRead != NUM_FACTS )
 	{
+		DBGC(0, "[LOAD-QUEST] facts read failed %u!=%u", (unsigned)uiNumBytesRead, (unsigned)NUM_FACTS);
 		return(FALSE);
 	}
 
+	DBGC(0, "[LOAD-QUEST] OK");
 	return( TRUE );
 }
 
@@ -1689,13 +1695,15 @@ BOOLEAN LoadLUAModderDataFromSavedGameFile( HWFILE hFile )
 {
 	UINT32	uiNumBytesRead;
 
-	//Save all the states for the facts
+	DBGC(0, "[LOAD-LUA] reading modder data size=%u", (unsigned)(sizeof(INT32)* MODDER_LUA_DATA_MAX));
 	FileRead( hFile, gubModderLuaData, sizeof(INT32)* MODDER_LUA_DATA_MAX, &uiNumBytesRead );
 	if ( uiNumBytesRead != sizeof(INT32)* MODDER_LUA_DATA_MAX )
 	{
+		DBGC(0, "[LOAD-LUA] failed %u", (unsigned)uiNumBytesRead);
 		return(FALSE);
 	}
 
+	DBGC(0, "[LOAD-LUA] OK");
 	return(TRUE);
 }
 

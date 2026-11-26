@@ -687,7 +687,21 @@ static BOOLEAN SDL3BridgeInit(void)
 		g_iSDL3BridgeMonitorW = SCREEN_WIDTH;
 		g_iSDL3BridgeMonitorH = SCREEN_HEIGHT;
 		SDL_SetWindowSize(g_pSDL3BridgeWindow, SCREEN_WIDTH, SCREEN_HEIGHT);
-		SDL_SetWindowPosition(g_pSDL3BridgeWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+		// Optional explicit window position via environment variable JA2_WINDOW_POS="X,Y"
+		// (used to place the window on a secondary monitor). Falls back to centered.
+		{
+			const char *pPosEnv = SDL_getenv("JA2_WINDOW_POS");
+			INT32 iEnvX = 0, iEnvY = 0;
+			if (pPosEnv != NULL && SDL_sscanf(pPosEnv, "%d,%d", &iEnvX, &iEnvY) == 2)
+			{
+				DBGC(0, "[SDL] bridge window pos from JA2_WINDOW_POS: %d,%d", iEnvX, iEnvY);
+				SDL_SetWindowPosition(g_pSDL3BridgeWindow, iEnvX, iEnvY);
+			}
+			else
+			{
+				SDL_SetWindowPosition(g_pSDL3BridgeWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+			}
+		}
 	}
 	else
 	{

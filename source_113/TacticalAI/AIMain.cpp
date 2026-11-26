@@ -788,7 +788,7 @@ void HandleSoldierAI( SOLDIERTYPE *pSoldier ) // FIXME - this function is named 
 					else
 					{
 						// make sure this guy is handled next frame!
-						pSoldier->flags.uiStatusFlags |= AI_HANDLE_EVERY_FRAME;
+						pSoldier->aiData.fAIFlags |= AI_HANDLE_EVERY_FRAME;
 					}
 				}
 				// for regular guys still have to check for leaving the map

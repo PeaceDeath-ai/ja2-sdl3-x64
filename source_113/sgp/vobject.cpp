@@ -281,9 +281,6 @@ BOOLEAN AddStandardVideoObject( VOBJECT_DESC *pVObjectDesc, UINT32 *puiIndex )
 		}
 	#endif
 
-	// Phase 3a: register in GPU sprite atlas (deferred if GPU not yet initialized).
-	SpriteAtlasManager::Instance().RegisterVObject( *puiIndex, hVObject, hVObject->pPaletteEntry );
-
 	return TRUE ;
 }
 
@@ -509,6 +506,18 @@ BOOLEAN BltVideoObject(UINT32 uiDestVSurface, HVOBJECT hSrcVObject, UINT16 usReg
 // *******************************************************************************
 
 
+static void RegisterCreatedVObjectInAtlas( HVOBJECT hVObject )
+{
+	static UINT32 s_uiNextAtlasVObjectID = 1;
+	if ( hVObject )
+	{
+		UINT32 uiAtlasID = s_uiNextAtlasVObjectID++;
+		if ( s_uiNextAtlasVObjectID == 0 )
+			s_uiNextAtlasVObjectID = 1;
+		SpriteAtlasManager::Instance().RegisterVObject( uiAtlasID, hVObject, hVObject->pPaletteEntry );
+	}
+}
+
 HVOBJECT CreateVideoObject( VOBJECT_DESC *VObjectDesc )
 {
 	HVOBJECT						hVObject;
@@ -599,6 +608,7 @@ HVOBJECT CreateVideoObject( VOBJECT_DESC *VObjectDesc )
 					DestroyImage( hImage );
 				}
 
+				RegisterCreatedVObjectInAtlas( hVObject );
 				return hVObject;
 			}
 			else if(hImage->ubBitDepth == 16)
@@ -638,6 +648,7 @@ HVOBJECT CreateVideoObject( VOBJECT_DESC *VObjectDesc )
 					DestroyImage( hImage );
 				}
 
+				RegisterCreatedVObjectInAtlas( hVObject );
 				return hVObject;
 			}
 
@@ -696,6 +707,7 @@ HVOBJECT CreateVideoObject( VOBJECT_DESC *VObjectDesc )
 	// All is well
 //	DbgMessage( TOPIC_VIDEOOBJECT, DBG_LEVEL_3, String("Success in Creating Video Object" ) );
 
+	RegisterCreatedVObjectInAtlas( hVObject );
 	return( hVObject );
 }
 

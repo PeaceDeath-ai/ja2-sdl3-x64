@@ -269,6 +269,7 @@ foreach(app IN LISTS ApplicationTargets)
   # supplies the FSOUND_* surface and the sound manager runs hardware-less.
   target_link_libraries(${app}_sgp PRIVATE SDL3::SDL3-static)
   target_link_libraries(${app}_sgp PRIVATE libpng)
+  target_link_libraries(${app}_sgp PRIVATE dbghelp)
   target_compile_definitions(${app}_sgp PRIVATE ${compilationFlags} ${debugFlags} NO_ZLIB_COMPRESSION)
   target_link_options(${app} PRIVATE "/MAP:${PROJECT_SOURCE_DIR}/gamedir/${app}.map")
 endforeach()

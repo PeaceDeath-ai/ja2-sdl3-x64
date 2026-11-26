@@ -52,6 +52,8 @@
 #include "Facilities.h"
 
 #include "LaptopSave.h"
+#include "environment.h"
+#include <cmath>
 #include <language.hpp>
 
 // added by Flugente
@@ -981,6 +983,112 @@ void fillMapColoursForSamSiteAirSpace( INT32( &colorMap )[ MAXIMUM_VALID_Y_COORD
 }
 
 
+static void DrawGlobalWeatherCloudsOnMap()
+{
+	const INT32 left   = MapScreenRect.iLeft;
+	const INT32 top    = MapScreenRect.iTop;
+	const INT32 right  = MapScreenRect.iRight;
+	const INT32 bottom = MapScreenRect.iBottom;
+	const INT32 mapW   = right - left;
+	const INT32 mapH   = bottom - top;
+	if (mapW <= 0 || mapH <= 0) return;
+
+	const float totalHours = (float)GetWorldTotalSeconds() / 3600.0f;
+	const float animShift  = (float)(GetJA2Clock() % 1000000u) * 0.00035f;
+
+	constexpr int G = 49;
+	float covGrid[G][G];
+	float stormGrid[G][G];
+	float sandGrid[G][G];
+
+	for (int gy = 0; gy < G; ++gy)
+	{
+		const float secY = 1.0f + ((float)gy / (float)(G - 1)) * 15.0f;
+		for (int gx = 0; gx < G; ++gx)
+		{
+			const float secX = 1.0f + ((float)gx / (float)(G - 1)) * 15.0f;
+			float cov = 0.0f;
+			UINT8 w   = WEATHER_FORECAST_NORMAL;
+			EvaluateGlobalCycloneAt(secX, secY, totalHours, &cov, &w);
+			// Richer billowy cloud detail across the strategic map
+			const float wisp1 = 0.11f * sinf(secX * 2.3f + animShift * 1.1f) * cosf(secY * 2.1f - animShift * 0.8f);
+			const float wisp2 = 0.06f * cosf((secX - secY) * 4.1f + animShift * 1.7f);
+			covGrid[gy][gx]   = cov + wisp1 + wisp2;
+			stormGrid[gy][gx] = (w == WEATHER_FORECAST_THUNDERSHOWERS) ? 1.0f : ((w == WEATHER_FORECAST_RAIN) ? 0.65f : 0.0f);
+			sandGrid[gy][gx]  = (w == WEATHER_FORECAST_SANDSTORM) ? 1.0f : 0.0f;
+		}
+	}
+
+	UINT32 uiPitchBYTES = 0;
+	UINT16* pBuf = (UINT16*)LockVideoSurface(guiSAVEBUFFER, &uiPitchBYTES);
+	if (!pBuf) return;
+	const UINT32 pitchPixels = uiPitchBYTES >> 1;
+
+	for (INT32 py = top; py < bottom; ++py)
+	{
+		const float fy = ((float)(py - top) / (float)mapH) * (float)(G - 1);
+		int y0 = (int)fy;
+		if (y0 >= G - 1) y0 = G - 2;
+		const float ty = fy - (float)y0;
+		UINT16* pRow = pBuf + (size_t)py * pitchPixels;
+
+		for (INT32 px = left; px < right; ++px)
+		{
+			const float fx = ((float)(px - left) / (float)mapW) * (float)(G - 1);
+			int x0 = (int)fx;
+			if (x0 >= G - 1) x0 = G - 2;
+			const float tx = fx - (float)x0;
+
+			const float w00 = (1.0f - tx) * (1.0f - ty);
+			const float w10 = tx * (1.0f - ty);
+			const float w01 = (1.0f - tx) * ty;
+			const float w11 = tx * ty;
+
+			const float cov   = covGrid[y0][x0] * w00 + covGrid[y0][x0 + 1] * w10 + covGrid[y0 + 1][x0] * w01 + covGrid[y0 + 1][x0 + 1] * w11;
+			if (cov <= 0.24f) continue;
+
+			const float storm = stormGrid[y0][x0] * w00 + stormGrid[y0][x0 + 1] * w10 + stormGrid[y0 + 1][x0] * w01 + stormGrid[y0 + 1][x0 + 1] * w11;
+			const float sand  = sandGrid[y0][x0] * w00 + sandGrid[y0][x0 + 1] * w10 + sandGrid[y0 + 1][x0] * w01 + sandGrid[y0 + 1][x0 + 1] * w11;
+
+			float alpha = (cov - 0.24f) * 0.95f;
+			if (alpha > 0.68f) alpha = 0.68f;
+
+			// Base cloud tint: white cumulus -> dark slate storm -> warm ochre sandstorm
+			float cR = 218.0f, cG = 226.0f, cB = 238.0f;
+			if (storm > 0.05f)
+			{
+				const float st = (storm > 1.0f) ? 1.0f : storm;
+				cR = cR * (1.0f - st) + 64.0f  * st;
+				cG = cG * (1.0f - st) + 82.0f  * st;
+				cB = cB * (1.0f - st) + 114.0f * st;
+			}
+			if (sand > 0.05f)
+			{
+				const float sd = (sand > 1.0f) ? 1.0f : sand;
+				cR = cR * (1.0f - sd) + 196.0f * sd;
+				cG = cG * (1.0f - sd) + 150.0f * sd;
+				cB = cB * (1.0f - sd) + 84.0f  * sd;
+			}
+
+			const UINT16 pix = pRow[px];
+			const float dstR = (float)((pix >> 11) & 0x1F) * (255.0f / 31.0f);
+			const float dstG = (float)((pix >> 5)  & 0x3F) * (255.0f / 63.0f);
+			const float dstB = (float)(pix & 0x1F)         * (255.0f / 31.0f);
+
+			const float outR = dstR + (cR - dstR) * alpha;
+			const float outG = dstG + (cG - dstG) * alpha;
+			const float outB = dstB + (cB - dstB) * alpha;
+
+			const UINT16 r5 = (UINT16)((int)(outR * (31.0f / 255.0f) + 0.5f) & 0x1F);
+			const UINT16 g6 = (UINT16)((int)(outG * (63.0f / 255.0f) + 0.5f) & 0x3F);
+			const UINT16 b5 = (UINT16)((int)(outB * (31.0f / 255.0f) + 0.5f) & 0x1F);
+			pRow[px] = (r5 << 11) | (g6 << 5) | b5;
+		}
+	}
+
+	UnLockVideoSurface(guiSAVEBUFFER);
+}
+
 UINT32 DrawMap(void)
 {
 	MapScreenRect.iLeft = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX - 2;
@@ -1062,6 +1170,9 @@ UINT32 DrawMap(void)
 			break;
 			}
 		}
+
+		// Overlay drifting global cyclone clouds & storms across Arulco above terrain and below icons
+		DrawGlobalWeatherCloudsOnMap();
 
 		// UNFORTUNATELY, WE CAN'T SHADE THESE ICONS AS PART OF SHADING THE MAP, BECAUSE FOR AIRSPACE, THE SHADE FUNCTION
 		// DOESN'T MERELY SHADE THE EXISTING MAP SURFACE, BUT INSTEAD GRABS THE ORIGINAL GRAPHICS FROM BIGMAP, AND CHANGES

@@ -9054,7 +9054,22 @@ BOOLEAN ObjectExistsInSoldierProfile( UINT8 ubProfile, UINT16 usItem )
 	INT8	bSlot;
 
 	bSlot = FindObjectInSoldierProfile( ubProfile, usItem );
-	return( bSlot != NO_SLOT );
+	if ( bSlot != NO_SLOT )
+	{
+		return( TRUE );
+	}
+
+	// Check if the soldier is active in current tactical sector and holds the item
+	SOLDIERTYPE *pSoldier = FindSoldierByProfileID( ubProfile, FALSE );
+	if ( pSoldier != NULL )
+	{
+		if ( FindObj( pSoldier, usItem ) != NO_SLOT )
+		{
+			return( TRUE );
+		}
+	}
+
+	return( FALSE );
 }
 
 void RemoveInvObject( SOLDIERTYPE *pSoldier, UINT16 usItem )
@@ -10158,7 +10173,7 @@ BOOLEAN ApplyClothes( SOLDIERTYPE * pSoldier, UINT16 usItem, UINT16 usPointsToUs
 			}
 
 			// Use palette from HVOBJECT, then use substitution for pants, etc
-			memcpy( pSoldier->p8BPPPalette, gAnimSurfaceDatabase[ usPaletteAnimSurface ].hVideoObject->pPaletteEntry, sizeof( pSoldier->p8BPPPalette ) * 256 );
+			memcpy( pSoldier->p8BPPPalette, gAnimSurfaceDatabase[ usPaletteAnimSurface ].hVideoObject->pPaletteEntry, sizeof( SGPPaletteEntry ) * 256 );
 
 			SetPaletteReplacement( pSoldier->p8BPPPalette, pSoldier->HeadPal );
 			SetPaletteReplacement( pSoldier->p8BPPPalette, pSoldier->VestPal );

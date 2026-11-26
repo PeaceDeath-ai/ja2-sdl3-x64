@@ -186,5 +186,7 @@ void HandleRoofDestruction( INT32 sGridNo, INT16 sDamage );
 
 // Collects active procedural explosions and shockwaves and syncs them to GPU pass
 void ExplosionCollectGPUEffects(void);
+void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection = 0);
+void ExplosionTriggerImpactFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubMaterial);
 
 #endif

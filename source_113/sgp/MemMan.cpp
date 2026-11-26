@@ -23,10 +23,13 @@
 	#include <malloc.h>
 	#include <stdlib.h>
 	#include <string.h>
+	#include <new>
+	#include <intrin.h>
 	#include "MemMan.h"
 	#include "DEBUG.H"
 	#include <stdio.h>
 	#include "sgp_logger.h"
+	#include "DebugConsole.h"
 	#ifdef _DEBUG
 		#include <crtdbg.h>
 	#endif
@@ -229,6 +232,278 @@ void ShutdownMemoryManager( void )
 
 #ifdef _DEBUG
 
+// ============================================================================
+// Guard allocator  (diagnostic mode, opt-in: set JA2_GUARD_ALLOC=1)
+// ----------------------------------------------------------------------------
+// Purpose: name the OWNER of an out-of-bounds write instead of its victim.
+//
+// Layout of every block:
+//   [ GUARD_HEADER 48B ][ user data uiSize ][ 32B canary 0xCD ]
+//                        ^ pointer returned to the caller
+//
+// - An overrun smashes the canary; detected on free/realloc/scan.
+// - An underrun smashes the header (magic dies); detected on free.
+// - The header records file:line of the allocation, so the log names the code
+//   that owns the block, not where the heap later exploded.
+//
+// Why not _CRTDBG_CHECK_ALWAYS_DF: it walks the entire heap on EVERY
+// allocation (an ETRLE image load took 14+ seconds) and, in this multithreaded
+// build, it races SDL_GPU/audio allocations and aborts without a report.
+// This guard is O(1), thread-safe and only touches our own blocks.
+// ============================================================================
+
+#include <stdint.h>
+
+#define GUARD_MAGIC        0x4744424Du   // 'DBMG' - live block
+#define GUARD_CANARY_LEN   32
+#define GUARD_CANARY_BYTE  0xCD
+
+#pragma pack(push, 16)
+typedef struct GUARD_HEADER
+{
+	uint32_t uiMagic;          // GUARD_MAGIC while alive
+	uint32_t uiSize;           // size requested by the caller
+	const char* pFile;         // owner: allocation site
+	int32_t   iLine;           // owner: allocation line
+	int32_t   iCanaryLen;      // GUARD_CANARY_LEN
+	uint32_t  uiSeq;           // allocation order, useful in reports
+	struct GUARD_HEADER* pPrev;
+	struct GUARD_HEADER* pNext;
+	void*     pRetAddr;        // _ReturnAddress() of the allocator, for new/malloc
+} GUARD_HEADER;                // 56 bytes on x64 -> user pointer stays 16-byte aligned
+#pragma pack(pop)
+
+static GUARD_HEADER* gpGuardHead = NULL;
+static GUARD_HEADER* gpGuardTail = NULL;
+static UINT32        guiGuardBlocks = 0;
+static UINT32        guiGuardSeq = 0;
+static CRITICAL_SECTION g_GuardCS;
+static volatile LONG    g_GuardCSInit = 0;
+static int           g_GuardEnabled = -1;   // -1 = not resolved yet
+static DWORD         g_GuardEnableAtTick = 0; // 0 = no delay / already due
+
+static void GuardLockInit(void)
+{
+	if (InterlockedCompareExchange(&g_GuardCSInit, 1, 0) == 0)
+		InitializeCriticalSection(&g_GuardCS);
+}
+
+static BOOLEAN GuardEnabled(void)
+{
+	if (g_GuardEnabled < 0)
+	{
+		// Opt-in only: this must never slow down or destabilise a normal run.
+		const char* pEnv = getenv("JA2_GUARD_ALLOC");
+		g_GuardEnabled = (pEnv != NULL && *pEnv != 0 && *pEnv != '0') ? 1 : 0;
+		if (g_GuardEnabled)
+		{
+			const char* pDelay = getenv("JA2_GUARD_ALLOC_DELAY");
+			const int iDelaySec = (pDelay != NULL) ? atoi(pDelay) : 0;
+			g_GuardEnableAtTick = (iDelaySec > 0) ? (GetTickCount() + (DWORD)(iDelaySec * 1000)) : 0;
+		}
+	}
+	if (!g_GuardEnabled)
+		return FALSE;
+	if (g_GuardEnableAtTick != 0)
+	{
+		if ((LONG)(GetTickCount() - g_GuardEnableAtTick) < 0)
+			return FALSE;
+		g_GuardEnableAtTick = 0; // delay elapsed, stay enabled
+	}
+	return TRUE;
+}
+
+static UINT8* GuardUser(GUARD_HEADER* pHeader)
+{
+	return ((UINT8*)pHeader) + sizeof(GUARD_HEADER);
+}
+
+static BOOLEAN GuardCanaryIntact(GUARD_HEADER* pHeader)
+{
+	const UINT8* pCanary;
+	int i;
+
+	// Sanity bound: a corrupted header can carry a wild uiSize and make us read
+	// into unmapped memory. Treat that as "not intact" - the caller reports it.
+	if (pHeader->uiSize > (64u * 1024u * 1024u))
+		return FALSE;
+
+	pCanary = GuardUser(pHeader) + pHeader->uiSize;
+	for (i = 0; i < GUARD_CANARY_LEN; ++i)
+	{
+		if (pCanary[i] != GUARD_CANARY_BYTE)
+			return FALSE;
+	}
+	return TRUE;
+}
+
+// Report an overflow with the owner's file:line and the first bad byte offset.
+// Reentrancy guard: DBGC/fprintf may allocate in the CRT, so never report from
+// inside a report. TLS is cheap and avoids deadlock/recursion.
+static __declspec(thread) int g_InGuardReport = 0;
+
+static void GuardReportOverflow(GUARD_HEADER* pHeader, const char* pcWhen, const char* pcBy, INT32 iByLine)
+{
+	const UINT8* pCanary;
+	int iBad = -1;
+	int i;
+	char msg[512];
+
+	if (g_InGuardReport)
+		return;
+	g_InGuardReport = 1;
+
+	pCanary = GuardUser(pHeader) + pHeader->uiSize;
+	for (i = 0; i < GUARD_CANARY_LEN; ++i)
+	{
+		if (pCanary[i] != GUARD_CANARY_BYTE) { iBad = i; break; }
+	}
+
+	// Raw OutputDebugStringA + DBGC: the ODS path does not touch the CRT heap.
+	_snprintf_s(msg, sizeof(msg), _TRUNCATE,
+		"[GUARD] OVERFLOW %s: owner=%s:%d size=%u seq=%u firstBadByte=+%d ret=0x%p (by %s:%d)",
+		pcWhen ? pcWhen : "?",
+		pHeader->pFile ? pHeader->pFile : "?", (int)pHeader->iLine,
+		(unsigned)pHeader->uiSize, (unsigned)pHeader->uiSeq,
+		iBad, pHeader->pRetAddr, pcBy ? pcBy : "?", (int)iByLine);
+	OutputDebugStringA(msg);
+	OutputDebugStringA("\n");
+	DBGC(0, "%s", msg);
+
+	g_InGuardReport = 0;
+}
+
+static PTR GuardAlloc(UINT32 uiSize, const STR8 pcFile, INT32 iLine, void* pRetAddr)
+{
+	GUARD_HEADER* pHeader;
+	UINT8* pUser;
+	size_t uiTotal;
+
+	uiTotal = sizeof(GUARD_HEADER) + (size_t)uiSize + GUARD_CANARY_LEN;
+	pHeader = (GUARD_HEADER*)_aligned_malloc(uiTotal, 16);
+	if (pHeader == NULL)
+		return NULL;
+
+	pHeader->uiMagic = GUARD_MAGIC;
+	pHeader->uiSize = uiSize;
+	pHeader->pFile = pcFile;
+	pHeader->iLine = iLine;
+	pHeader->iCanaryLen = GUARD_CANARY_LEN;
+	pHeader->pRetAddr = pRetAddr;
+
+	GuardLockInit();
+	EnterCriticalSection(&g_GuardCS);
+	pHeader->uiSeq = ++guiGuardSeq;
+	pHeader->pPrev = gpGuardTail;
+	pHeader->pNext = NULL;
+	if (gpGuardTail != NULL)
+		gpGuardTail->pNext = pHeader;
+	else
+		gpGuardHead = pHeader;
+	gpGuardTail = pHeader;
+	++guiGuardBlocks;
+	LeaveCriticalSection(&g_GuardCS);
+
+	pUser = GuardUser(pHeader);
+	memset(pUser + uiSize, GUARD_CANARY_BYTE, GUARD_CANARY_LEN);
+	return pUser;
+}
+
+// Returns TRUE and the header if the pointer came from GuardAlloc.
+// Reads memory before the block, so it must be fault-protected: a foreign
+// pointer (CRT block, GPU buffer) may point at the very start of a page.
+static BOOLEAN GuardIsOurs(PTR ptr, GUARD_HEADER** ppHeader)
+{
+	GUARD_HEADER* pHeader;
+	BOOLEAN fOurs = FALSE;
+
+	pHeader = (GUARD_HEADER*)(((UINT8*)ptr) - sizeof(GUARD_HEADER));
+	__try
+	{
+		fOurs = (pHeader->uiMagic == GUARD_MAGIC) ? TRUE : FALSE;
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER)
+	{
+		fOurs = FALSE;
+	}
+
+	if (fOurs)
+		*ppHeader = pHeader;
+	return fOurs;
+}
+
+static void GuardUnlink(GUARD_HEADER* pHeader)
+{
+	GuardLockInit();
+	EnterCriticalSection(&g_GuardCS);
+	if (pHeader->pPrev != NULL) pHeader->pPrev->pNext = pHeader->pNext; else gpGuardHead = pHeader->pNext;
+	if (pHeader->pNext != NULL) pHeader->pNext->pPrev = pHeader->pPrev; else gpGuardTail = pHeader->pPrev;
+	if (guiGuardBlocks > 0) --guiGuardBlocks;
+	LeaveCriticalSection(&g_GuardCS);
+}
+
+static void GuardFree(GUARD_HEADER* pHeader, const STR8 pcFile, INT32 iLine)
+{
+	if (!GuardCanaryIntact(pHeader))
+		GuardReportOverflow(pHeader, "on free", pcFile, iLine);
+
+	GuardUnlink(pHeader);
+	pHeader->uiMagic = 0;                 // poison: a double free is caught
+	_aligned_free(pHeader);
+}
+
+// Walk every live guard block and verify its canary. Cheap (no heap walk:
+// only our own registry) and safe to call from a checkpoint.
+void MemGuardScan(const char* pcTag)
+{
+	GUARD_HEADER* pHeader;
+	UINT32 uiBad = 0;
+	UINT32 uiTotal = 0;
+
+	if (!GuardEnabled())
+		return;
+
+	GuardLockInit();
+	EnterCriticalSection(&g_GuardCS);
+	for (pHeader = gpGuardHead; pHeader != NULL; pHeader = pHeader->pNext)
+	{
+		++uiTotal;
+
+		// A corrupted node (zeroed header, smashed magic) means the list is no
+		// longer trustworthy; keep reporting but stop walking before we follow a
+		// wild pNext into an infinite loop or an AV.
+		if (pHeader->uiMagic != GUARD_MAGIC)
+		{
+			++uiBad;
+			DBGC(0, "[GUARD] scan '%s': CORRUPT NODE at #%u ptr=%p magic=0x%08X size=%u seq=%u - stopping walk",
+				pcTag ? pcTag : "?", (unsigned)uiTotal, (void*)pHeader,
+				(unsigned)pHeader->uiMagic, (unsigned)pHeader->uiSize, (unsigned)pHeader->uiSeq);
+			break;
+		}
+
+		if (!GuardCanaryIntact(pHeader))
+		{
+			++uiBad;
+			GuardReportOverflow(pHeader, "scan", pcTag ? pcTag : "?", 0);
+		}
+
+		// Hard cap: with global operator new hooked there can be millions of
+		// live blocks; a full walk under the lock freezes the game. Sample the
+		// head of the list (oldest blocks) which is where long-lived overruns
+		// accumulate, then stop.
+		if (uiTotal >= 200000u)
+		{
+			DBGC(0, "[GUARD] scan '%s': capped at %u blocks (total live=%u) - partial scan",
+				pcTag ? pcTag : "?", (unsigned)uiTotal, (unsigned)guiGuardBlocks);
+			break;
+		}
+	}
+	LeaveCriticalSection(&g_GuardCS);
+
+	DBGC(0, "[GUARD] scan '%s': %u checked, %u bad (live=%u)",
+		pcTag ? pcTag : "?", (unsigned)uiTotal, (unsigned)uiBad, (unsigned)guiGuardBlocks);
+}
+
 PTR MemAllocReal( UINT32 uiSize, const STR8 pcFile, INT32 iLine )
 {
 	PTR	ptr;
@@ -242,7 +517,15 @@ PTR MemAllocReal( UINT32 uiSize, const STR8 pcFile, INT32 iLine )
 	DbgMessage( TOPIC_MEMORY_MANAGER, DBG_LEVEL_0, String("MemAlloc: Warning -- Memory manager not initialized -- Line %d in %s", iLine, pcFile) );
 
 
-	ptr = _malloc_dbg( uiSize, _NORMAL_BLOCK, pcFile, iLine );
+	if (GuardEnabled())
+	{
+		ptr = GuardAlloc(uiSize, pcFile, iLine, _ReturnAddress());
+	}
+	else
+	{
+		ptr = _malloc_dbg( uiSize, _NORMAL_BLOCK, pcFile, iLine );
+	}
+
 	if (ptr != NULL)
 	{
 		guiMemTotal	+= uiSize;
@@ -271,10 +554,42 @@ void MemFreeReal( PTR ptr, const STR8 pcFile, INT32 iLine )
 
 	if (ptr != NULL)
 	{
-		uiSize = _msize(ptr);
-		guiMemTotal -= uiSize;
-		guiMemFreed += uiSize;
-		_free_dbg( ptr, _NORMAL_BLOCK );
+		GUARD_HEADER* pGuard = NULL;
+
+		if (GuardEnabled() && GuardIsOurs(ptr, &pGuard))
+		{
+			uiSize = pGuard->uiSize;
+			guiMemTotal -= uiSize;
+			guiMemFreed += uiSize;
+			GuardFree(pGuard, pcFile, iLine);
+		}
+		else
+		{
+		// The debug CRT aborts inside _msize()/free_dbg() when the pointer does not
+		// belong to a live block, which hides the actual corruption. Report it and
+		// bail out instead, so the offending caller is named in the log.
+		if (!_CrtIsValidHeapPointer(ptr))
+		{
+			DBGC(0, "[MEM] MemFree on INVALID heap pointer %p (caller %s:%d) - skipped",
+				(void*)ptr, pcFile ? pcFile : "?", (int)iLine);
+			MemDebugCounter--;
+			return;
+		}
+		__try
+		{
+			uiSize = _msize(ptr);
+			guiMemTotal -= uiSize;
+			guiMemFreed += uiSize;
+			_free_dbg( ptr, _NORMAL_BLOCK );
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			DBGC(0, "[MEM] MemFree EXCEPTION during _msize/_free_dbg ptr=%p (caller %s:%d) - skipped",
+				(void*)ptr, pcFile ? pcFile : "?", (int)iLine);
+			MemDebugCounter--;
+			return;
+		}
+		}
 
 #ifdef DEBUG_MEM_LEAKS
 	DbgMessage( TOPIC_MEMORY_MANAGER, DBG_LEVEL_1, String("MemFree	%p: %d bytes (line %d file %s)", ptr, uiSize, iLine, pcFile) );
@@ -300,6 +615,46 @@ PTR MemReallocReal( PTR ptr, UINT32 uiSize, const STR8 pcFile, INT32 iLine )
 
 	if ( !fMemManagerInit )
 	DbgMessage( TOPIC_MEMORY_MANAGER, DBG_LEVEL_0, String("MemRealloc: Warning -- Memory manager not initialized -- Line %d in %s", iLine, pcFile) );
+
+	if (GuardEnabled())
+	{
+		GUARD_HEADER* pGuard = NULL;
+
+		if (ptr == NULL)
+		{
+			return MemAllocReal(uiSize, pcFile, iLine);
+		}
+
+		if (GuardIsOurs(ptr, &pGuard))
+		{
+			UINT32 uiCopy;
+
+			uiOldSize = pGuard->uiSize;
+			guiMemTotal -= uiOldSize;
+			guiMemFreed += uiOldSize;
+			MemDebugCounter--;
+
+			ptrNew = GuardAlloc(uiSize, pcFile, iLine, _ReturnAddress());
+			if (ptrNew == NULL)
+			{
+				guiMemTotal += uiOldSize;
+				guiMemFreed -= uiOldSize;
+				MemDebugCounter++;
+				return NULL;
+			}
+
+			uiCopy = (uiOldSize < uiSize) ? uiOldSize : uiSize;
+			memcpy(ptrNew, ptr, uiCopy);
+			GuardFree(pGuard, pcFile, iLine);
+
+			guiMemTotal += uiSize;
+			guiMemAlloced += uiSize;
+			MemDebugCounter++;
+			return ptrNew;
+		}
+		// Not a guard block (allocated before the guard was enabled, or by the
+		// CRT directly): fall through to the regular path below.
+	}
 
 	if(ptr != NULL)
 	{
@@ -334,6 +689,114 @@ PTR MemReallocReal( PTR ptr, UINT32 uiSize, const STR8 pcFile, INT32 iLine )
 	}
 
 	return( ptrNew );
+}
+
+// ---------------------------------------------------------------------------
+// Global operator new/delete guard wrappers (debug, opt-in via JA2_GUARD_ALLOC).
+// Catches overruns in STL/new-allocated objects that bypass MemMan.
+//
+// MemMan.h defines `#define new NEW(_NORMAL_BLOCK, __FILE__, __LINE__)` for
+// debug tracking; that macro would mangle these operator definitions, so we
+// suspend it for this block only.
+// ---------------------------------------------------------------------------
+#pragma push_macro("new")
+#undef new
+
+static void* GuardNewImpl(size_t uiSize, void* pRetAddr)
+{
+	void* p;
+
+	if (uiSize == 0) uiSize = 1;
+
+	if (GuardEnabled())
+	{
+		p = GuardAlloc((UINT32)uiSize, "operator new", 0, pRetAddr);
+		if (p != NULL)
+		{
+			guiMemTotal += (UINT32)uiSize;
+			guiMemAlloced += (UINT32)uiSize;
+			MemDebugCounter++;
+		}
+		return p;
+	}
+
+	p = malloc(uiSize);
+	return p;
+}
+
+static void GuardDeleteImpl(void* ptr, void* pRetAddr)
+{
+	GUARD_HEADER* pGuard = NULL;
+
+	if (ptr == NULL)
+		return;
+
+	if (GuardEnabled() && GuardIsOurs(ptr, &pGuard))
+	{
+		UINT32 uiSize = pGuard->uiSize;
+		guiMemTotal -= uiSize;
+		guiMemFreed += uiSize;
+		MemDebugCounter--;
+		GuardFree(pGuard, "operator delete", 0);
+		return;
+	}
+
+	// Not ours (guard off, or allocated before guard enabled, or by foreign
+	// allocator). Fall back to free().
+	free(ptr);
+}
+
+void* operator new(size_t uiSize)
+{
+	void* p = GuardNewImpl(uiSize, _ReturnAddress());
+	if (p == NULL) throw std::bad_alloc();
+	return p;
+}
+
+void* operator new[](size_t uiSize)
+{
+	void* p = GuardNewImpl(uiSize, _ReturnAddress());
+	if (p == NULL) throw std::bad_alloc();
+	return p;
+}
+
+void* operator new(size_t uiSize, const std::nothrow_t&) noexcept
+{
+	return GuardNewImpl(uiSize, _ReturnAddress());
+}
+
+void* operator new[](size_t uiSize, const std::nothrow_t&) noexcept
+{
+	return GuardNewImpl(uiSize, _ReturnAddress());
+}
+
+void operator delete(void* ptr) noexcept
+{
+	GuardDeleteImpl(ptr, _ReturnAddress());
+}
+
+void operator delete[](void* ptr) noexcept
+{
+	GuardDeleteImpl(ptr, _ReturnAddress());
+}
+
+void operator delete(void* ptr, size_t) noexcept
+{
+	GuardDeleteImpl(ptr, _ReturnAddress());
+}
+
+void operator delete[](void* ptr, size_t) noexcept
+{
+	GuardDeleteImpl(ptr, _ReturnAddress());
+}
+
+#pragma pop_macro("new")
+
+#else
+
+void MemGuardScan(const char* pcTag)
+{
+	(void)pcTag;
 }
 
 #endif

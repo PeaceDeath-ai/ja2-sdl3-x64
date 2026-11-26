@@ -7,20 +7,30 @@
 
 auto FormatMoney(INT32 iNumber) -> std::wstring
 {
-    static std::wstringstream wss([] {
-        std::wstringstream ss;
-        try {
-            ss.imbue(std::locale("en_US.UTF-8"));
-        }
-        catch (const std::exception&) {
-            ss.imbue(std::locale::classic());
-        }
-        return ss;
-        }());
-    wss.str(L"");
-    wss << iNumber;
+    bool negative = (iNumber < 0);
+    UINT64 absVal = negative
+        ? (static_cast<UINT64>(-(static_cast<INT64>(iNumber) + 1)) + 1ULL)
+        : static_cast<UINT64>(iNumber);
 
-    return L"$" + wss.str();
+    std::wstring digits = std::to_wstring(absVal);
+    std::wstring result;
+    result.reserve(digits.size() + digits.size() / 3 + 2);
+    if (negative)
+    {
+        result.push_back(L'-');
+    }
+    result.push_back(L'$');
+
+    const size_t len = digits.size();
+    for (size_t i = 0; i < len; ++i)
+    {
+        if (i > 0 && ((len - i) % 3) == 0)
+        {
+            result.push_back(L',');
+        }
+        result.push_back(digits[i]);
+    }
+    return result;
 }
 
 BOOLEAN LoadItemInfo(UINT16 ubIndex, STR16 pNameString, STR16 pInfoString )

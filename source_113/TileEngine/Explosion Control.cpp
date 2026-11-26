@@ -17,6 +17,7 @@
 #include "Action Items.h"
 #include "interface Dialogue.h"
 #include "LightEffects.h"
+#include "lighting.h"
 #include "ai.h"
 #include "soldier tile.h"
 #include "Render Fun.h"
@@ -712,6 +713,12 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 
 	if ( bLevel > 0 )
 	{
+		// Roof-level explosion: attempt vertical penetration down into ground floor (bLevel 0)
+		// Guard against basements and caves where roof == solid rock ceiling.
+		if ( !gfBasement && !gfCaves && sWoundAmt >= 30 && !IsRoofPresentAtGridNo( sGridNo ) )
+		{
+			ExplosiveDamageGridNo( sGridNo, (INT16)(sWoundAmt * 0.65f), uiDist, pfRecompileMovementCosts, FALSE, -1, 0, ubOwner, 0, ubReason );
+		}
 		return( 1 );
 	}
 
@@ -789,7 +796,13 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 			if ( docontinue )
 			{
 				// Spawn dynamic physics debris flying away from explosion epicenter via Jolt Physics
-				PhysicsSpawnWallDebris(sBaseGridNo, sGridNo, 10);
+				UINT8 ubDebrisMat = PHYSICS_MAT_BRICK;
+				if (pCurrent->fFlags & (STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR | STRUCTURE_FENCE | STRUCTURE_TREE | STRUCTURE_GENERIC | STRUCTURE_OPENABLE))
+					ubDebrisMat = PHYSICS_MAT_WOOD;
+				else if (pCurrent->fFlags & (STRUCTURE_VEHICLE | STRUCTURE_WIREFENCE))
+					ubDebrisMat = PHYSICS_MAT_METAL;
+				PhysicsSpawnMaterialDebris(sBaseGridNo, sGridNo, 12, ubDebrisMat, 0.8f);
+				LightInvalidateSunGrid();
 
 				// Remove the beast!
 				while ( (*ppNextCurrent) != NULL && (*ppNextCurrent)->usStructureID == pCurrent->usStructureID )
@@ -2339,15 +2352,34 @@ BOOLEAN ExpAffect( INT32 sBombGridNo, INT32 sGridNo, UINT32 uiDist, UINT16 usIte
 			sBreathAmt = 0;
 
 		// damage structures
-		if ( uiDist <= __max( 1, (UINT32) (newDamage / 30) ) )
+		const BOOLEAN fIsHandGrenade = (Item[ usItem ].usItemClass & IC_GRENADE) != 0;
+		const UINT32 uiStructRadius = fIsHandGrenade
+			? __max( 1u, (UINT32)(newDamage / 25) )
+			: __min( (UINT32)pExplosive->ubRadius, __max( 2u, (UINT32)(newDamage / 14) ) );
+
+		if ( uiDist <= uiStructRadius )
 		{
-			if ( Item[ usItem ].usItemClass & IC_GRENADE )
+			if ( fIsHandGrenade )
 			{
-				sStructDmgAmt = sWoundAmt / 3;
+				sStructDmgAmt = (INT16)(sWoundAmt * 0.55f);
 			}
-			else // most explosives
+			else // TNT, Dynamite, C4, HMX, RPG, Mortars, Fuel barrels
 			{
-				sStructDmgAmt = sWoundAmt;
+				// sWoundAmt already attenuates by uiDist/ubRadius; boost demolition power
+				// at epicenter/adjacent tiles (breaches walls & doors), while distant tiles
+				// (dist >= 2) fall into partial structural damage & cracks.
+				if ( uiDist <= 1 )
+				{
+					sStructDmgAmt = (INT16)(sWoundAmt * 1.65f);
+				}
+				else if ( uiDist == 2 )
+				{
+					sStructDmgAmt = (INT16)(sWoundAmt * 0.90f);
+				}
+				else
+				{
+					sStructDmgAmt = (INT16)(sWoundAmt * 0.45f);
+				}
 			}
 
 			// Flugente: roof collapse
@@ -6367,40 +6399,45 @@ void RoofDestruction( INT32 sGridNo, BOOLEAN fWithExplosion )
 	RemoveAllRoofsOfTypeRangeAdjustSaveFile( sGridNo, FIRSTTEXTURE, WIREFRAMES );
 }
 
+// Roof HP pool (separate from STRUCTURE.ubHitPoints which is shadowed by sBaseGridNo)
+static std::vector<UINT8> g_roofHP;
+
+static UINT8& GetRoofHP(INT32 sGridNo)
+{
+	if ((INT32)g_roofHP.size() != WORLD_MAX)
+	{
+		g_roofHP.assign(WORLD_MAX, 75);
+	}
+	return g_roofHP[sGridNo];
+}
+
 // damage, or even destroy, a roof tile
 // return true if it roof was destroyed
 BOOLEAN DamageRoof( INT32 sGridNo, INT16 sDamage )
 {
+	// Never collapse ceilings in underground basements or caves
+	if ( gfBasement || gfCaves )
+		return FALSE;
+
 	// only if there is significant damage done
 	if ( sDamage < 1 || TileIsOutOfBounds( sGridNo ) || !IsRoofPresentAtGridNo( sGridNo ) )
 		return FALSE;
 
-	// sadly, pStruct->ubHitPoints of roof structures is shadowed by sBaseGridNo, so we cannot use it
-	// pStruct->pDBStructureRef->pDBStructure->ubHitPoints is always 0 for roof tiles, so we cannot use that either
-	// therefore roofs have no HP pool, and we have to outright destroy them
-	// should that ever be corrected, comment this part back in
-	// I could jut write something into pStruct->pDBStructureRef->pDBStructure->ubHitPoints, but knowing the code the 0 will also be used somewhere else - if you try that, be careful!
-	/*STRUCTURE* pStruct = FindStructure( sGridNo, STRUCTURE_ROOF );
-
-	if ( pStruct )
+	UINT8& hp = GetRoofHP(sGridNo);
+	if (sDamage < (INT16)hp)
 	{
-		// if damage exceeds hitpoints, destroy the thing
-		if ( (UINT8)sDamage >= pStruct->pDBStructureRef->pDBStructure->ubHitPoints )
-		{
-			RoofDestruction( sGridNo );
-			return TRUE;
-		}
-		// otherwise just damage it
-		else
-		{
-			pStruct->pDBStructureRef->pDBStructure->ubHitPoints = (UINT8)max( 1, pStruct->ubHitPoints - sDamage );
-		}
+		hp -= (UINT8)sDamage;
+		gpWorldLevelData[ sGridNo ].uiFlags |= MAPELEMENT_STRUCTURE_DAMAGED;
+		SetRenderFlags( RENDER_FLAG_FULL );
+		// Spawn small falling roof chips even before total collapse
+		PhysicsSpawnMaterialDebris(sGridNo, sGridNo, 3, PHYSICS_MAT_ROOF, 2.4f);
+		return FALSE;
 	}
-	
-	return FALSE;*/
 
-	// just destroy the thing
+	hp = 0;
+	PhysicsSpawnMaterialDebris(sGridNo, sGridNo, 10, PHYSICS_MAT_ROOF, 2.5f);
 	RoofDestruction( sGridNo );
+	LightInvalidateSunGrid();
 
 	return TRUE;
 }
@@ -6506,48 +6543,398 @@ void HandleRoofDestruction( INT32 sGridNo, INT16 sDamage )
 	SetRenderFlags( RENDER_FLAG_FULL );
 }
 
+// Persistent GPU blast plumes (decoupled from the short 0.4s ANITILE frame lifetime
+// so fireballs, lingering smoke columns and shockwaves evolve naturally over ~3 seconds)
+struct GPUBlastPlume
+{
+	INT16  sWorldX;
+	INT16  sWorldY;
+	UINT32 uiStartMS;
+	UINT32 uiExplosionID;
+	float  fSeed;
+	float  fBlastScale;
+	bool   bActive;
+};
+static GPUBlastPlume g_gpuPlumes[16] = {};
+static UINT32        g_nextPlumeSlot = 0;
+
+struct GPUMuzzleFlash
+{
+	INT16  sWorldX;
+	INT16  sWorldY;
+	UINT32 uiStartMS;
+	UINT8  ubDirection;
+	bool   bActive;
+};
+static GPUMuzzleFlash g_gpuMuzzleFlashes[16] = {};
+static UINT32         g_nextMuzzleSlot = 0;
+
+void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection)
+{
+	GPUMuzzleFlash& mf = g_gpuMuzzleFlashes[g_nextMuzzleSlot];
+	g_nextMuzzleSlot = (g_nextMuzzleSlot + 1) % 16;
+	mf.sWorldX     = sWorldX;
+	mf.sWorldY     = sWorldY;
+	mf.uiStartMS   = GetJA2Clock();
+	mf.ubDirection = ubDirection;
+	mf.bActive     = true;
+}
+
+struct GPUImpactFlash
+{
+	INT16  sWorldX;
+	INT16  sWorldY;
+	UINT32 uiStartMS;
+	UINT8  ubMaterial;
+	float  fSeed;
+	bool   bActive;
+};
+static GPUImpactFlash g_gpuImpacts[32] = {};
+static UINT32         g_nextImpactSlot = 0;
+
+void ExplosionTriggerImpactFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubMaterial)
+{
+	GPUImpactFlash& im = g_gpuImpacts[g_nextImpactSlot];
+	g_nextImpactSlot = (g_nextImpactSlot + 1) % 32;
+	im.sWorldX    = sWorldX;
+	im.sWorldY    = sWorldY;
+	im.uiStartMS  = GetJA2Clock();
+	im.ubMaterial = ubMaterial;
+	im.fSeed      = (float)(im.uiStartMS % 733) * 0.017f;
+	im.bActive    = true;
+}
+
 void ExplosionCollectGPUEffects(void)
 {
+	const INT16 viewCenterX = (gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2;
+	const INT16 viewCenterY = (gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2;
+	const UINT32 nowMS = GetJA2Clock();
+
+	// Ambient brightness factor (0=noon -> 1.0, 12+=night -> ~0.25) so smoke & debris match scene lighting
+	const float ambFactor = max(0.24f, 1.0f - (float)LightGetAmbient() / 16.0f);
+
+	// Register any newly started explosion into our persistent 3.0s plume pool
 	for (UINT32 i = 0; i < NUM_EXPLOSION_SLOTS; ++i)
 	{
-		if (gExplosionData[i].fAllocated)
+		if (!gExplosionData[i].fAllocated) continue;
+		bool alreadyTracked = false;
+		for (UINT32 k = 0; k < 16; ++k)
 		{
-			INT16 sDistX = gExplosionData[i].Params.sX - gsRenderCenterX;
-			INT16 sDistY = gExplosionData[i].Params.sY - gsRenderCenterY;
+			if (g_gpuPlumes[k].bActive &&
+			    g_gpuPlumes[k].uiExplosionID == i &&
+			    g_gpuPlumes[k].sWorldX == gExplosionData[i].Params.sX &&
+			    g_gpuPlumes[k].sWorldY == gExplosionData[i].Params.sY &&
+			    (nowMS - g_gpuPlumes[k].uiStartMS) < 1500)
+			{
+				alreadyTracked = true;
+				break;
+			}
+		}
+		if (!alreadyTracked && gExplosionData[i].sCurrentFrame <= 2)
+		{
+			GPUBlastPlume& pl = g_gpuPlumes[g_nextPlumeSlot];
+			g_nextPlumeSlot = (g_nextPlumeSlot + 1) % 16;
+			pl.sWorldX       = gExplosionData[i].Params.sX;
+			pl.sWorldY       = gExplosionData[i].Params.sY;
+			pl.uiStartMS     = nowMS;
+			pl.uiExplosionID = i;
+			pl.fSeed         = (float)(nowMS % 997) * 0.013f + (float)i * 1.37f;
 
-			INT16 sScreenX, sScreenY;
-			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+			// Scale blast volume/radius from explosive item properties
+			UINT16 usExpItem = gExplosionData[i].Params.usItem;
+			float rawRad = 4.0f;
+			if (usExpItem > 0 && usExpItem < MAXITEMS && (Item[usExpItem].usItemClass & IC_EXPLOSV))
+			{
+				rawRad = (float)Explosive[Item[usExpItem].ubClassIndex].ubRadius;
+			}
+			pl.fBlastScale = max(0.65f, min(2.20f, rawRad / 4.0f));
+			pl.bActive     = true;
+		}
+	}
 
-			sScreenX += ((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2) - gsRenderWorldOffsetX;
-			sScreenY += ((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2) - gsRenderWorldOffsetY;
+	for (UINT32 k = 0; k < 16; ++k)
+	{
+		GPUBlastPlume& pl = g_gpuPlumes[k];
+		if (!pl.bActive) continue;
 
-			float progress = (float)gExplosionData[i].sCurrentFrame / 15.0f;
+		float ageSec = (float)(nowMS - pl.uiStartMS) * 0.001f;
+		const float durSmoke = 2.8f + pl.fBlastScale * 0.8f;
+		if (ageSec >= durSmoke)
+		{
+			pl.bActive = false;
+			continue;
+		}
 
-			// Procedural Fireball expanding and turning to smoke (type 1)
-			WorldEffect effFire = {};
-			effFire.fPosX = (float)sScreenX;
-			effFire.fPosY = (float)sScreenY;
-			effFire.fSizeX = 130.0f * (0.4f + progress * 0.9f);
-			effFire.fSizeY = effFire.fSizeX * 0.8f;
-			effFire.fColor[0] = 1.0f; effFire.fColor[1] = 0.85f; effFire.fColor[2] = 0.4f; effFire.fColor[3] = 1.0f;
-			effFire.fParams[0] = progress;
-			effFire.fParams[1] = 1.0f; // type 1 = fireball
-			effFire.fParams[2] = 1.5f;
+		INT16 sDistX = pl.sWorldX - gsRenderCenterX;
+		INT16 sDistY = pl.sWorldY - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY;
 
-			WorldRenderBridgePushEffect(effFire);
+		float seed = pl.fSeed;
+		const float bScale = pl.fBlastScale;
 
-			// Procedural Shockwave ring (type 2)
+		// 1. Screen-Space Refraction Shockwave (0.0s -> 0.35s) - 2:1 isometric ground plane
+		if (ageSec < 0.35f)
+		{
+			float wp = ageSec / 0.35f;
 			WorldEffect effWave = {};
 			effWave.fPosX = (float)sScreenX;
 			effWave.fPosY = (float)sScreenY;
-			effWave.fSizeX = 200.0f * progress;
-			effWave.fSizeY = effWave.fSizeX * 0.6f;
-			effWave.fColor[0] = 1.0f; effWave.fColor[1] = 0.95f; effWave.fColor[2] = 0.8f; effWave.fColor[3] = 0.7f;
-			effWave.fParams[0] = progress;
-			effWave.fParams[1] = 2.0f; // type 2 = shockwave
-			effWave.fParams[2] = 1.0f;
-
+			effWave.fSizeX = 240.0f * bScale * wp;
+			effWave.fSizeY = effWave.fSizeX * 0.50f;
+			effWave.fColor[0] = 1.0f; effWave.fColor[1] = 0.95f; effWave.fColor[2] = 0.85f; effWave.fColor[3] = 1.0f;
+			effWave.fParams[0] = wp;
+			effWave.fParams[1] = 2.0f; // type 2 = screen-space refraction shockwave
+			effWave.fParams[2] = 1.25f;
+			effWave.fParams[3] = seed;
 			WorldRenderBridgePushEffect(effWave);
 		}
+
+		// 2. Lingering Volumetric Smoke Column (0.08s -> durSmoke)
+		if (ageSec >= 0.08f)
+		{
+			float sp = min(1.0f, (ageSec - 0.08f) / (durSmoke - 0.08f));
+			for (int p = 0; p < 4; ++p)
+			{
+				float ang = seed * 2.1f + (float)p * 1.57f;
+				float spread = (8.0f + (float)p * 5.0f) * bScale * sqrtf(sp);
+				float fadeIn = min(1.0f, (ageSec - 0.08f) / 0.25f);
+				float fadeOut = max(0.0f, 1.0f - sp * 0.92f);
+				WorldEffect effSmoke = {};
+				effSmoke.fPosX = (float)sScreenX + cosf(ang) * spread;
+				effSmoke.fPosY = (float)sScreenY + sinf(ang) * spread * 0.38f - sp * (42.0f + (float)p * 14.0f) * bScale;
+				effSmoke.fSizeX = (52.0f + (float)p * 12.0f) * bScale * (0.45f + sp * 1.15f);
+				effSmoke.fSizeY = effSmoke.fSizeX * 0.92f;
+				effSmoke.fColor[0] = 0.45f * ambFactor;
+				effSmoke.fColor[1] = 0.42f * ambFactor;
+				effSmoke.fColor[2] = 0.39f * ambFactor;
+				effSmoke.fColor[3] = 0.72f * fadeIn * fadeOut;
+				effSmoke.fParams[0] = sp * 2.2f + (float)p * 0.2f;
+				effSmoke.fParams[1] = 0.0f; // type 0 = volumetric lit smoke
+				effSmoke.fParams[2] = 1.15f;
+				effSmoke.fParams[3] = seed + (float)p * 4.3f;
+				WorldRenderBridgePushEffect(effSmoke);
+			}
+		}
+
+		// 3. Asymmetric Blackbody Fireball Column (0.0s -> 0.75s) - drawn OVER smoke
+		if (ageSec < 0.75f)
+		{
+			float fp = ageSec / 0.75f;
+			static const float kLobeAngles[4] = { 0.0f, 1.35f, 3.65f, 5.10f };
+			static const float kLobeSizes[4]  = { 82.0f, 58.0f, 46.0f, 38.0f };
+			static const float kLobeRise[4]   = { 16.0f, 30.0f, 44.0f, 22.0f };
+			for (int f = 0; f < 4; ++f)
+			{
+				float ang = seed * 3.7f + kLobeAngles[f];
+				float spread = (f == 0) ? 0.0f : ((9.0f + (float)f * 4.5f) * bScale * fp);
+				WorldEffect effFire = {};
+				effFire.fPosX = (float)sScreenX + cosf(ang) * spread;
+				effFire.fPosY = (float)sScreenY + sinf(ang) * spread * 0.35f - fp * kLobeRise[f] * bScale;
+				effFire.fSizeX = kLobeSizes[f] * bScale * (0.35f + fp * 0.75f);
+				effFire.fSizeY = (f == 0) ? (effFire.fSizeX * 0.68f) : (effFire.fSizeX * 1.15f);
+				effFire.fColor[0] = 1.0f; effFire.fColor[1] = 0.92f; effFire.fColor[2] = 0.65f; effFire.fColor[3] = 1.0f;
+				effFire.fParams[0] = fp;
+				effFire.fParams[1] = 1.0f; // type 1 = blackbody fireball
+				effFire.fParams[2] = (f == 0) ? 1.55f : (1.25f - (float)f * 0.1f);
+				effFire.fParams[3] = seed + (float)f * 7.1f;
+				WorldRenderBridgePushEffect(effFire);
+			}
+		}
+
+		// 4. Radial Velocity-Stretched HDR Sparks / Shrapnel Streaks (0.0s -> 0.85s)
+		if (ageSec < 0.85f)
+		{
+			float sp = ageSec / 0.85f;
+			for (int s = 0; s < 14; ++s)
+			{
+				float sang = seed * 5.3f + (float)s * 0.4488f + ((s % 2) ? 0.19f : -0.14f);
+				float sdist = (24.0f + (float)(s % 4) * 16.0f) * bScale * sqrtf(sp);
+				float gravityDrop = 38.0f * bScale * sp * sp;
+				float dx = cosf(sang) * sdist;
+				float dy = sinf(sang) * sdist * 0.45f - 36.0f * bScale * sp + gravityDrop;
+				// Tangent direction for streaked spark orientation
+				float velAngle = atan2f(sinf(sang) * 0.45f - 0.5f + sp, cosf(sang));
+				WorldEffect effSpark = {};
+				effSpark.fPosX = (float)sScreenX + dx;
+				effSpark.fPosY = (float)sScreenY + dy;
+				effSpark.fSizeX = (8.0f + (float)(s % 3) * 2.5f) * max(0.8f, bScale * 0.9f);
+				effSpark.fSizeY = effSpark.fSizeX;
+				effSpark.fColor[0] = 1.0f; effSpark.fColor[1] = 0.72f; effSpark.fColor[2] = 0.25f;
+				effSpark.fColor[3] = max(0.0f, 1.0f - sp * 1.1f);
+				effSpark.fParams[0] = sp;
+				effSpark.fParams[1] = 3.0f; // type 3 = streaked HDR spark
+				effSpark.fParams[2] = 1.7f;
+				effSpark.fParams[3] = velAngle;
+				WorldRenderBridgePushEffect(effSpark);
+			}
+		}
+
+		// 5. Dynamic GPU Point Light Flash illuminating nearby walls/roofs/mercs (0.0s -> 0.45s)
+		if (ageSec < 0.45f)
+		{
+			float lt = 1.0f - (ageSec / 0.45f);
+			WorldLight blastLight = {};
+			blastLight.fPosX      = (float)sScreenX;
+			blastLight.fPosY      = (float)sScreenY;
+			blastLight.fRadius    = 240.0f * bScale;
+			blastLight.fIntensity = 2.6f * lt * lt;
+			blastLight.fColor[0]  = 1.0f;
+			blastLight.fColor[1]  = 0.58f;
+			blastLight.fColor[2]  = 0.18f;
+			blastLight.fColor[3]  = 1.0f;
+			WorldRenderBridgeAddLight(blastLight);
+		}
+	}
+
+	// Render gunfire muzzle flashes + dynamic point lights (0.0s -> 0.12s)
+	for (UINT32 m = 0; m < 16; ++m)
+	{
+		GPUMuzzleFlash& mf = g_gpuMuzzleFlashes[m];
+		if (!mf.bActive) continue;
+		float ageSec = (float)(nowMS - mf.uiStartMS) * 0.001f;
+		if (ageSec >= 0.12f)
+		{
+			mf.bActive = false;
+			continue;
+		}
+		INT16 sDistX = mf.sWorldX - gsRenderCenterX;
+		INT16 sDistY = mf.sWorldY - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY - 24;
+
+		// Offset light forward along shooter's facing direction (0=N .. 7=NW)
+		static const float kDirOffX[8] = {  0.0f,  18.0f,  26.0f,  18.0f,  0.0f, -18.0f, -26.0f, -18.0f };
+		static const float kDirOffY[8] = { -16.0f, -11.0f,  0.0f,  11.0f, 16.0f,  11.0f,   0.0f, -11.0f };
+		const UINT8 dir = mf.ubDirection & 7;
+
+		float lt = 1.0f - (ageSec / 0.12f);
+		// Only emit the dynamic point light (JA2 already renders the exact barrel-aligned muzzle flash sprite)
+		WorldLight muzzleLight = {};
+		muzzleLight.fPosX      = (float)sScreenX + kDirOffX[dir];
+		muzzleLight.fPosY      = (float)sScreenY + kDirOffY[dir];
+		muzzleLight.fRadius    = 175.0f;
+		muzzleLight.fIntensity = 1.75f * lt;
+		muzzleLight.fColor[0]  = 1.0f;
+		muzzleLight.fColor[1]  = 0.78f;
+		muzzleLight.fColor[2]  = 0.38f;
+		muzzleLight.fColor[3]  = 1.0f;
+		WorldRenderBridgeAddLight(muzzleLight);
+	}
+
+	// Render bullet impact ricochet sparks & material dust puffs (0.0s -> 0.45s)
+	for (UINT32 imIdx = 0; imIdx < 32; ++imIdx)
+	{
+		GPUImpactFlash& im = g_gpuImpacts[imIdx];
+		if (!im.bActive) continue;
+		float ageSec = (float)(nowMS - im.uiStartMS) * 0.001f;
+		if (ageSec >= 0.45f)
+		{
+			im.bActive = false;
+			continue;
+		}
+		INT16 sDistX = im.sWorldX - gsRenderCenterX;
+		INT16 sDistY = im.sWorldY - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY - 14;
+
+		float ip = ageSec / 0.45f;
+		// Small dust puff on brick/wood impact
+		if (im.ubMaterial != PHYSICS_MAT_METAL)
+		{
+			WorldEffect dustEff = {};
+			dustEff.fPosX = (float)sScreenX;
+			dustEff.fPosY = (float)sScreenY - ip * 10.0f;
+			dustEff.fSizeX = 14.0f + ip * 14.0f;
+			dustEff.fSizeY = dustEff.fSizeX;
+			dustEff.fColor[0] = 0.55f * ambFactor;
+			dustEff.fColor[1] = 0.52f * ambFactor;
+			dustEff.fColor[2] = 0.48f * ambFactor;
+			dustEff.fColor[3] = 0.55f * (1.0f - ip);
+			dustEff.fParams[0] = ip * 1.4f;
+			dustEff.fParams[1] = 0.0f; // volumetric dust
+			dustEff.fParams[2] = 1.0f;
+			dustEff.fParams[3] = im.fSeed;
+			WorldRenderBridgePushEffect(dustEff);
+		}
+		// Streaked ricochet sparks
+		if (ageSec < 0.22f)
+		{
+			float sp = ageSec / 0.22f;
+			int numSparks = (im.ubMaterial == PHYSICS_MAT_METAL) ? 5 : 2;
+			for (int k = 0; k < numSparks; ++k)
+			{
+				float ang = im.fSeed * 4.1f + (float)k * 1.25f;
+				float dist = (10.0f + (float)k * 4.0f) * sqrtf(sp);
+				WorldEffect spEff = {};
+				spEff.fPosX = (float)sScreenX + cosf(ang) * dist;
+				spEff.fPosY = (float)sScreenY + sinf(ang) * dist * 0.5f - 8.0f * sp + 14.0f * sp * sp;
+				spEff.fSizeX = 6.5f;
+				spEff.fSizeY = 6.5f;
+				spEff.fColor[0] = 1.0f; spEff.fColor[1] = (im.ubMaterial == PHYSICS_MAT_METAL) ? 0.88f : 0.70f; spEff.fColor[2] = (im.ubMaterial == PHYSICS_MAT_METAL) ? 0.65f : 0.25f;
+				spEff.fColor[3] = max(0.0f, 1.0f - sp);
+				spEff.fParams[0] = sp;
+				spEff.fParams[1] = 3.0f;
+				spEff.fParams[2] = 1.6f;
+				spEff.fParams[3] = ang;
+				WorldRenderBridgePushEffect(spEff);
+			}
+		}
+	}
+
+	// Render active Jolt Physics 3D debris chunks (bricks, wood splinters, roof slate)
+	PhysicsDebrisRenderInfo debris[256];
+	UINT32 debrisCount = PhysicsGetActiveDebris(debris, 256);
+	for (UINT32 d = 0; d < debrisCount; ++d)
+	{
+		const PhysicsDebrisRenderInfo& info = debris[d];
+		// Map continuous grid coordinates to world cell units (CELL_X_SIZE=10, CELL_Y_SIZE=10)
+		INT16 worldX = (INT16)(info.fGridX * 10.0f);
+		INT16 worldY = (INT16)(info.fGridY * 10.0f);
+		INT16 sDistX = worldX - gsRenderCenterX;
+		INT16 sDistY = worldY - gsRenderCenterY;
+
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY;
+
+		// Ground contact shadow when chunk is airborne
+		if (info.fHeightM > 0.06f)
+		{
+			WorldEffect shadowEff = {};
+			shadowEff.fPosX = (float)sScreenX;
+			shadowEff.fPosY = (float)sScreenY;
+			shadowEff.fSizeX = info.fSize * 0.9f;
+			shadowEff.fSizeY = info.fSize * 0.45f;
+			shadowEff.fColor[0] = 0.05f; shadowEff.fColor[1] = 0.05f; shadowEff.fColor[2] = 0.05f;
+			shadowEff.fColor[3] = info.fAlpha * 0.45f * max(0.2f, 1.0f - info.fHeightM * 0.25f);
+			shadowEff.fParams[0] = 0.2f;
+			shadowEff.fParams[1] = 0.0f; // soft dark shadow puff
+			shadowEff.fParams[2] = 0.9f;
+			shadowEff.fParams[3] = (float)d;
+			WorldRenderBridgePushEffect(shadowEff);
+		}
+
+		// Elevated 3D chunk position (1m ≈ 22 screen pixels vertically in isometric)
+		float elevPx = info.fHeightM * 22.0f;
+		WorldEffect chunkEff = {};
+		chunkEff.fPosX = (float)sScreenX;
+		chunkEff.fPosY = (float)sScreenY - elevPx;
+		chunkEff.fSizeX = info.fSize;
+		chunkEff.fSizeY = info.fSize;
+		chunkEff.fColor[0] = ambFactor; chunkEff.fColor[1] = ambFactor; chunkEff.fColor[2] = ambFactor;
+		chunkEff.fColor[3] = info.fAlpha;
+		chunkEff.fParams[0] = info.fAngle;
+		chunkEff.fParams[1] = 4.0f; // type 4 = 3D-shaded tumbling debris chunk
+		chunkEff.fParams[2] = (float)info.ubMaterial;
+		chunkEff.fParams[3] = (float)(d % 37);
+		WorldRenderBridgePushEffect(chunkEff);
 	}
 }

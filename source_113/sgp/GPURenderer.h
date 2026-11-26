@@ -78,7 +78,8 @@ void GPURendererWorldBegin();
 //   ubShade     0..15, indexes the VObject's real pShades[] row in the shade grid.
 //               NOT a brightness value: world_ps.hlsl does no colour arithmetic.
 bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
-                          float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot);
+                          float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot,
+                          UINT8 ubDamageLevel = 0, UINT8 ubElevation = 0);
 
 bool GPURendererWorldIsEnabled();
 void GPURendererWorldSetEnabled(bool fEnabled);
@@ -111,7 +112,15 @@ struct GPULight
 };
 
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR = 1.0f, float ambientG = 1.0f, float ambientB = 1.0f, bool fEnable = true);
+void GPURendererAddLight(const GPULight& light);
+void GPURendererUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows, const UINT8* pWallGrid = nullptr);
+void GPURendererSetSunParams(float dirX, float dirY, float tanElev, float strength,
+                             float camGridX, float camGridY, float viewOffX, float viewOffY,
+                             float sunR, float sunG, float sunB, float gridCols);
+void GPURendererSetWeather(float cloudCover, float weatherKind, float lightningFlash = 0.0f);
+float GPURendererGetTimeSec();
 void GPURendererTriggerScreenShake(float fIntensity = 12.0f);
+void GPURendererSetViewportClip(int viewTop, int viewBottom);
 
 struct GPUEffectInstance
 {

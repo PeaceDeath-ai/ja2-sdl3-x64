@@ -64,6 +64,10 @@ void	ChangeWeather( UINT8 aSector, UINT8 aType );
 
 UINT8	GetWeatherInCurrentSector();
 
+// Global continuous cyclone simulation (syncs strategic map + live tactical transitions)
+void	EvaluateGlobalCycloneAt( float sectorX, float sectorY, float totalHours, float* pOutCloudCover, UINT8* pOutWeather );
+void	UpdateGlobalCycloneWeather();
+
 extern UINT8		gubEnvLightValue;
 extern BOOLEAN		gfDoLighting;
 

@@ -37,7 +37,8 @@ void WorldRenderBridgeBeginFrame();
 // the direct path off). In every one of those cases the CPU must still draw it,
 // so the return value has to mean "the GPU has it" and not merely "I was called".
 bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
-                           INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade);
+                           INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade,
+                           UINT8 ubDamageLevel = 0, UINT8 ubElevation = 0);
 
 // Push a soldier/merc animation sprite to the GPU with its active shade table
 // (from GetShadeTable()). Soldiers use per-character custom palettes rather
@@ -83,9 +84,25 @@ struct WorldLight
 };
 
 void WorldRenderBridgeSetLights(const WorldLight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable);
+void WorldRenderBridgeAddLight(const WorldLight& light);
+
+// Updates the Sun Grid occlusion heightmap (R=sun obstacles, G=solid walls only for point lights)
+void WorldRenderBridgeUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows, const UINT8* pWallGrid = nullptr);
+
+// Sets directional sun/moon raymarch parameters and camera screen->grid mapping
+void WorldRenderBridgeSetSunParams(float dirX, float dirY, float tanElev, float strength,
+                                    float camGridX, float camGridY, float viewOffX, float viewOffY,
+                                    float sunR, float sunG, float sunB, float gridCols);
+
+// Sets procedural cloud cover (0..1), weather mode (0=clear, 1=rain, 2=thunder, 3=sandstorm) and lightning flash (0..1)
+void WorldRenderBridgeSetWeather(float cloudCover, float weatherKind, float lightningFlash = 0.0f);
+float WorldRenderBridgeGetTimeSec();
 
 // Triggers an explosive camera screen shake (in screen pixels, e.g. 10..20px)
 void WorldRenderBridgeTriggerScreenShake(float fIntensity);
+
+// Sets vertical clip bounds in game canvas pixels (protects bottom tactical panel)
+void WorldRenderBridgeSetViewportClip(int viewTop, int viewBottom);
 
 struct WorldEffect
 {

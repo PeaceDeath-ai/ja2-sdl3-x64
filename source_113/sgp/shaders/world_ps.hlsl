@@ -44,10 +44,14 @@
 // therefore mean two pairs, hence two samplers (s0 for the atlas, s1 for the shade
 // grid). Declaring a single shared sampler would not match how SDL allocates
 // binding slots.
-Texture2D<float4> atlas_tex  : register(t0, space2);  // R16_UNORM indexed page
-SamplerState      atlas_smp  : register(s0, space2);
-Texture2D<float4> shade_tex  : register(t1, space2);  // B5G6R5_UNORM shade grid
-SamplerState      shade_smp  : register(s1, space2);
+Texture2D<float4> atlas_tex    : register(t0, space2);  // R16_UNORM indexed page
+SamplerState      atlas_smp    : register(s0, space2);
+Texture2D<float4> shade_tex    : register(t1, space2);  // B5G6R5_UNORM shade grid
+SamplerState      shade_smp    : register(s1, space2);
+Texture2D<float4> sun_grid_tex : register(t2, space2);  // R8_UNORM 320x320 Sun Grid heights
+SamplerState      sun_grid_smp : register(s2, space2);
+Texture2D<float4> cloud_tex    : register(t3, space2);  // R8G8B8A8_UNORM seamless 512x512 cloud deck
+SamplerState      cloud_smp    : register(s3, space2);
 
 // SDL 3.4 DXIL binding order: pixel-shader uniform buffers live in (b, space3),
 // NOT space0. Fed with SDL_PushGPUFragmentUniformData(cmd, slot 0, ...). There is no
@@ -66,9 +70,12 @@ struct GPULightData {
 
 cbuffer LightConstants : register(b1, space3) {
     float4 ambient_light; // RGB color, A = enable dynamic lights (1.0 = on)
-    uint   num_lights;    // active count up to 16
-    float3 light_padding;
-    GPULightData lights[16];
+    uint   num_lights;    // active count up to 48
+    float3 weather_params; // x = timeSec, y = cloudCover (0..1), z = weatherKind + lightning*0.95
+    GPULightData lights[48];
+    float4 sun_params;    // xy = dir, z = tan(elev), w = strength (0 = off)
+    float4 cam_params;    // xy = camGridXY, zw = viewOffXY
+    float4 sun_color;     // rgb = sun/moon tint, w = gridSize (160.0)
 };
 
 struct PS_INPUT {
@@ -76,7 +83,167 @@ struct PS_INPUT {
     float2 uv       : TEXCOORD0;
     nointerpolation uint shade   : TEXCOORD1;
     nointerpolation uint palette : TEXCOORD2;
+    float2 localUV  : TEXCOORD3;
+    float2 pixelPos : TEXCOORD4;
 };
+
+float ignNoise(float2 screenPos) {
+    return frac(52.9829189f * frac(dot(screenPos, float2(0.06711056f, 0.00583715f))));
+}
+
+float GridRayLit(float2 gridPos, float2 dir, float tanElev, float gridSize, float rayZ, float selfSkip, float startBias) {
+    float invGrid = 1.0f / max(1.0f, gridSize);
+    float minVis = 1.0f;
+    [loop]
+    for (int k = 1; k <= 38; ++k) {
+        float stepCells = 0.16f + startBias + (float)k * 0.25f;
+        if (stepCells < selfSkip) continue;
+        float2 sp = gridPos + dir * stepCells;
+        if (sp.x < 0.0f || sp.y < 0.0f || sp.x >= gridSize || sp.y >= gridSize) break;
+        float h = sun_grid_tex.SampleLevel(sun_grid_smp, sp * invGrid, 0).r * 255.0f;
+        float rayHeight = rayZ + stepCells * 20.0f * tanElev;
+        if (h > rayHeight + 2.0f) {
+            float occ = saturate((h - (rayHeight + 2.0f)) / 14.0f);
+            minVis = min(minVis, 1.0f - occ);
+            if (minVis <= 0.01f) return 0.0f;
+        }
+    }
+    return minVis;
+}
+
+float2 ScreenToGrid(float2 px) {
+    float dSX = px.x - cam_params.z;
+    float dSY = px.y - cam_params.w;
+    float dCX = (dSX + 2.0f * dSY) * 0.25f;
+    float dCY = (2.0f * dSY - dSX) * 0.25f;
+    return float2(cam_params.x + dCX * 0.1f, cam_params.y + dCY * 0.1f);
+}
+
+float ComputeSunVisibility(float2 pixelPos, float2 fragCoord, float rayZ, float selfSkip) {
+    if (sun_params.w <= 0.01f) return 1.0f;
+    float2 gridPos = ScreenToGrid(pixelPos);
+    float gSize = sun_color.w;
+    if (gridPos.x < 0.0f || gridPos.y < 0.0f || gridPos.x >= gSize || gridPos.y >= gSize) return 1.0f;
+
+    float2 dir = sun_params.xy;
+    float2 perp = float2(-dir.y, dir.x);
+    float jit = (ignNoise(fragCoord) - 0.5f) * 0.20f;
+
+    // 2D sun-disk cross kernel (both lateral perp and radial dir) eliminates grid staircases & step banding
+    float vC = GridRayLit(gridPos,                           dir, sun_params.z,         gSize, rayZ, selfSkip, 0.04f + jit);
+    float vL = GridRayLit(gridPos - perp * 0.56f,            dir, sun_params.z * 0.96f, gSize, rayZ, selfSkip, 0.10f + jit);
+    float vR = GridRayLit(gridPos + perp * 0.56f,            dir, sun_params.z * 1.04f, gSize, rayZ, selfSkip, 0.00f + jit);
+    float vF = GridRayLit(gridPos + dir * 0.42f + perp * 0.18f, dir, sun_params.z * 0.98f, gSize, rayZ, selfSkip, 0.06f + jit);
+    float vB = GridRayLit(gridPos - dir * 0.42f - perp * 0.18f, dir, sun_params.z * 1.02f, gSize, rayZ, selfSkip, 0.14f + jit);
+    return (vC * 0.30f + vL * 0.18f + vR * 0.18f + vF * 0.17f + vB * 0.17f);
+}
+
+float PointLightVisible(float2 pixelGrid, float2 lightScreenPos, float gridSize) {
+    float2 lightGrid = ScreenToGrid(lightScreenPos);
+    float2 delta = lightGrid - pixelGrid;
+    float distCells = length(delta);
+    if (distCells < 0.35f) return 1.0f;
+
+    float invGrid = 1.0f / max(1.0f, gridSize);
+    int steps = min(22, max(4, (int)ceil(distCells * 2.4f)));
+    float tStart = 0.25f / distCells;
+    float tEnd   = 1.0f - (0.25f / distCells);
+    if (tEnd <= tStart) return 1.0f;
+
+    float maxBlock = 0.0f;
+    [loop]
+    for (int s = 0; s < steps; ++s) {
+        float t = lerp(tStart, tEnd, ((float)s + 0.5f) / (float)steps);
+        float2 sp = pixelGrid + delta * t;
+        if (sp.x < 0.0f || sp.y < 0.0f || sp.x >= gridSize || sp.y >= gridSize) continue;
+        // Sample .g (solid walls only, NOT .r roofs): intact walls block light 100%, breaches/doors pass light out
+        float h = sun_grid_tex.SampleLevel(sun_grid_smp, sp * invGrid, 0).g * 255.0f;
+        maxBlock = max(maxBlock, smoothstep(18.0f, 32.0f, h));
+        if (maxBlock >= 0.98f) return 0.0f;
+    }
+    return 1.0f - maxBlock;
+}
+
+float dmgHash(float2 p) {
+    p = frac(p * float2(123.34f, 456.21f));
+    p += dot(p, p + 45.32f);
+    return frac(p.x * p.y);
+}
+
+float dmgNoise(float2 p) {
+    float2 i = floor(p);
+    float2 f = frac(p);
+    float2 u = f * f * (3.0f - 2.0f * f);
+    return lerp(lerp(dmgHash(i), dmgHash(i + float2(1.0f, 0.0f)), u.x),
+                lerp(dmgHash(i + float2(0.0f, 1.0f)), dmgHash(i + float2(1.0f, 1.0f)), u.x), u.y);
+}
+
+// Dual-layer projected seamless cloud shadow deck (512x512 organic clouds in world-pixel space)
+float ComputeCloudTransmission(float2 sunSamplePos) {
+    float cloudCover = weather_params.y;
+    if (cloudCover <= 0.01f) return 1.0f;
+    float timeSec = weather_params.x;
+
+    // Camera-invariant Cartesian world pixels (1 unit = 1 pixel, zero tile-grid alignment)
+    float2 dScreen = sunSamplePos - cam_params.zw;
+    float2 worldPx = dScreen + float2(20.0f * (cam_params.x - cam_params.y),
+                                      10.0f * (cam_params.x + cam_params.y));
+
+    float2 sunScr = float2(2.0f * sun_params.x - 2.0f * sun_params.y,
+                           sun_params.x + sun_params.y);
+    float2 sunDirScr = sunScr * rsqrt(max(0.0001f, dot(sunScr, sunScr)));
+    float invTan = 1.0f / max(0.30f, sun_params.z);
+
+    // Layer 1: Low slow cumulus bodies (rotated 19 deg, ~1950px period)
+    float2 pLow = float2(worldPx.x * 0.945f - worldPx.y * 0.326f,
+                         worldPx.x * 0.326f + worldPx.y * 0.945f);
+    float2 sLow = float2(sunDirScr.x * 0.945f - sunDirScr.y * 0.326f,
+                         sunDirScr.x * 0.326f + sunDirScr.y * 0.945f);
+    float2 uvLow = pLow / 1950.0f
+                 + sLow * (0.045f * invTan)
+                 + float2(timeSec * 0.018f, timeSec * 0.006f);
+    float lowShape = cloud_tex.SampleLevel(cloud_smp, uvLow, 0).r;
+
+    // Layer 2: High fast shearing clouds (rotated -33 deg, ~1450px period, ~3x speed)
+    float2 pHigh = float2(worldPx.x * 0.839f + worldPx.y * 0.545f,
+                         -worldPx.x * 0.545f + worldPx.y * 0.839f);
+    float2 sHigh = float2(sunDirScr.x * 0.839f + sunDirScr.y * 0.545f,
+                         -sunDirScr.x * 0.545f + sunDirScr.y * 0.839f);
+    float2 uvHigh = pHigh / 1450.0f
+                  + sHigh * (0.080f * invTan)
+                  + float2(timeSec * 0.052f, -timeSec * 0.014f);
+    float highShape = cloud_tex.SampleLevel(cloud_smp, uvHigh, 0).g;
+
+    float lowThresh  = lerp(0.56f, 0.14f, cloudCover);
+    float lowDensity = smoothstep(lowThresh - 0.18f, lowThresh + 0.18f, lowShape);
+    float lowTrans   = 1.0f - lowDensity * lerp(0.38f, 0.56f, cloudCover);
+
+    float highThresh  = lerp(0.54f, 0.16f, cloudCover);
+    float highDensity = smoothstep(highThresh - 0.20f, highThresh + 0.18f, highShape);
+    float highTrans   = 1.0f - highDensity * lerp(0.20f, 0.32f, cloudCover);
+
+    return lowTrans * highTrans;
+}
+
+// Volumetric sun-ray air scattering through sun_grid_tex gaps & cloud breaks
+float ComputeSunShafts(float2 gridPos, float gSize, float cloudTrans) {
+    float invGrid = 1.0f / max(1.0f, gSize);
+    float openAir = 0.0f;
+    [unroll]
+    for (int s = 1; s <= 4; ++s) {
+        float stepC = (float)s * 1.4f;
+        float2 sp = gridPos + sun_params.xy * stepC;
+        if (sp.x >= 0.0f && sp.y >= 0.0f && sp.x < gSize && sp.y < gSize) {
+            float h = sun_grid_tex.SampleLevel(sun_grid_smp, sp * invGrid, 0).r * 255.0f;
+            float airH = 16.0f + stepC * 16.0f * sun_params.z;
+            openAir += 0.25f * smoothstep(airH + 14.0f, airH - 10.0f, h);
+        } else {
+            openAir += 0.25f;
+        }
+    }
+    float lowSun = saturate(1.22f - sun_params.z * 0.65f);
+    return openAir * cloudTrans * lowSun;
+}
 
 // ACES filmic tonemapping curve for cinematic HDR look
 float3 ACESFilm(float3 x) {
@@ -105,10 +272,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         return float4(0.0f, 0.0f, 0.0f, 0.5f);
     }
 
-    // Shade row for this sprite: its palette slot times the rows-per-palette, plus the
-    // shade level the CPU blit would have used.
+    // Shade row for this sprite: lower 8 bits = shade level, upper bits = damage level (0=pristine, 1=damaged, 2=critical)
     uint levels = max(1u, shade_levels);
-    uint row = input.palette * levels + min(input.shade, levels - 1u);
+    uint shadeIdx = input.shade & 0xFFu;
+    uint dmgLevel = (input.shade >> 8u) & 0xFFu;
+    uint row = input.palette * levels + min(shadeIdx, levels - 1u);
 
     float2 shadeUV = float2(
         ((float)palIdx + 0.5f) / 256.0f,
@@ -117,25 +285,115 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
     float4 baseColor = shade_tex.Sample(shade_smp, shadeUV);
 
-    // Apply dynamic GPU point lights (flashlights, muzzle flashes, explosions)
-    if (ambient_light.a > 0.5f && num_lights > 0u) {
-        float3 dynLight = float3(0.0f, 0.0f, 0.0f);
-        uint count = min(num_lights, 16u);
-        for (uint i = 0u; i < count; ++i) {
-            float dist = distance(input.pos.xy, lights[i].pos);
-            if (dist < lights[i].radius && lights[i].radius > 0.0f) {
-                float atten = 1.0f - smoothstep(0.0f, lights[i].radius, dist);
-                dynLight += lights[i].color.rgb * (atten * lights[i].intensity);
-            }
+    // Procedural structural damage: cracks, chipped holes & blast soot on damaged walls/roofs
+    if (dmgLevel > 0u) {
+        float2 dp = input.localUV * 10.0f;
+        float n = dmgNoise(dp) * 0.65f + dmgNoise(dp * 2.3f) * 0.35f;
+        float crack = abs(dmgNoise(dp * 1.8f) - 0.5f);
+        float fissure = 1.0f - smoothstep(0.015f, (dmgLevel > 1u) ? 0.09f : 0.05f, crack);
+        float soot = smoothstep(0.35f, 0.85f, n) * ((dmgLevel > 1u) ? 0.65f : 0.42f);
+        if (dmgLevel > 1u && crack < 0.022f && n > 0.58f) {
+            discard; // small chipped-through crack hole on critically damaged walls
         }
-        baseColor.rgb = saturate(baseColor.rgb + dynLight * baseColor.rgb);
+        baseColor.rgb *= (1.0f - soot) * (1.0f - fissure * 0.72f);
     }
 
-    // Gamma-corrected ACES filmic tonemapping: transform to linear space, apply ACES curve, then decode back to sRGB
-    if (ambient_light.a >= 1.5f) {
-        float3 lin = pow(max(float3(0.0f, 0.0f, 0.0f), baseColor.rgb), 2.2f);
-        float3 mapped = ACESFilm(lin * 1.1f);
-        baseColor.rgb = saturate(pow(mapped, 1.0f / 2.2f));
+    // Neutralize 1999 muddy lilac/purple night cast in dark areas toward clean cool moonlight
+    float baseLuma = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
+    if (baseLuma < 0.28f) {
+        float nightBlend = saturate((0.28f - baseLuma) * 3.0f);
+        float3 cleanSlate = baseLuma * float3(0.84f, 0.92f, 1.08f);
+        baseColor.rgb = lerp(baseColor.rgb, cleanSlate, nightBlend * 0.55f);
+    }
+
+    // Sun Grid directional raymarched shadows + drifting clouds + sun shafts + Day/Night/Weather grading
+    uint elevRaw = (input.shade >> 16u) & 0xFFu;
+    float2 sunSamplePos = input.pixelPos;
+    if (elevRaw == 255u) {
+        float vertH = (1.0f - saturate(input.localUV.y)) * 24.0f;
+        sunSamplePos.y += vertH * 0.45f;
+    } else if (elevRaw > 0u) {
+        sunSamplePos.y += (float)elevRaw;
+    }
+    float2 gridP = ScreenToGrid(sunSamplePos);
+
+    if (sun_params.w > 0.01f) {
+        float baseRayZ = 6.0f;
+        float selfSkip = 0.0f;
+        if (elevRaw == 255u) {
+            float vertH = (1.0f - saturate(input.localUV.y)) * 24.0f;
+            baseRayZ = 10.0f + vertH * 0.72f;
+            selfSkip = 1.15f;
+        } else if (elevRaw > 0u) {
+            baseRayZ = (float)elevRaw + 8.0f;
+        }
+
+        float sunVis = ComputeSunVisibility(sunSamplePos, input.pos.xy, baseRayZ, selfSkip);
+        float cloudTrans = ComputeCloudTransmission(sunSamplePos);
+        float effectiveSun = sunVis * cloudTrans;
+
+        float weatherKind = floor(weather_params.z + 0.01f);
+        float lightning = saturate(frac(weather_params.z) / 0.95f);
+        float lumBoost = saturate((sun_params.w - 0.52f) / 0.60f);
+        float nightFactor = saturate(max((sun_color.b / max(0.01f, sun_color.r) - 1.12f) * 3.0f, 1.0f - lumBoost));
+
+        float shadeFloor = lerp(0.20f, 0.36f, lumBoost);
+        float directBoost = lerp(0.46f, 1.12f, lumBoost);
+        float shadowFactor = lerp(shadeFloor, directBoost, effectiveSun);
+
+        float3 skyShadowTint = lerp(float3(0.74f, 0.84f, 1.08f), float3(0.45f, 0.60f, 1.08f), nightFactor);
+        float3 tint = lerp(skyShadowTint, sun_color.rgb, effectiveSun);
+
+        if (nightFactor > 0.01f) {
+            float lumaN = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
+            float3 moonMono = lumaN * float3(0.68f, 0.82f, 1.16f);
+            baseColor.rgb = lerp(baseColor.rgb, moonMono, nightFactor * (1.0f - effectiveSun * 0.45f) * 0.48f);
+        }
+
+        baseColor.rgb *= shadowFactor * tint;
+
+        if (nightFactor < 0.85f && weatherKind < 1.5f) {
+            float shafts = ComputeSunShafts(gridP, sun_color.w, cloudTrans);
+            baseColor.rgb += sun_color.rgb * (shafts * sunVis * (1.0f - nightFactor) * 0.10f);
+        }
+
+        if (weatherKind >= 2.5f) {
+            float timeSec = weather_params.x;
+            float sandWave = dmgNoise(gridP * 0.14f + float2(timeSec * 0.42f, timeSec * 0.16f));
+            baseColor.rgb = lerp(baseColor.rgb, float3(0.78f, 0.60f, 0.36f), sandWave * 0.24f);
+        }
+
+        if (lightning > 0.01f) {
+            baseColor.rgb += float3(0.80f, 0.90f, 1.18f) * (lightning * (0.28f + 0.55f * sunVis));
+        }
+    }
+
+    // Apply smooth per-pixel dynamic GPU point lights using neutral albedo (DEFAULT_SHADE_LEVEL = 4)
+    // so warm lamps & flashes reveal true colors instead of multiplying 1999 lilac night shades
+    if (ambient_light.a > 0.5f && num_lights > 0u) {
+        uint albedoRow = input.palette * levels + min(4u, levels - 1u);
+        float2 albedoUV = float2(
+            ((float)palIdx + 0.5f) / 256.0f,
+            ((float)albedoRow + 0.5f) / max(1.0f, (float)shade_rows)
+        );
+        float3 albedo = shade_tex.Sample(shade_smp, albedoUV).rgb;
+
+        float gSize = sun_color.w;
+        float3 dynLight = float3(0.0f, 0.0f, 0.0f);
+        bool isRoofFrag = (elevRaw > 0u && elevRaw < 250u);
+        uint count = min(num_lights, 48u);
+        for (uint i = 0u; i < count; ++i) {
+            if (isRoofFrag && lights[i].color.a < 0.75f) continue; // indoor lights never leak onto roofs
+            float dist = distance(input.pos.xy, lights[i].pos);
+            if (dist < lights[i].radius && lights[i].radius > 0.0f) {
+                float normD = dist / lights[i].radius;
+                float atten = pow(saturate(1.0f - normD), 2.15f);
+                float vis = PointLightVisible(gridP, lights[i].pos, gSize);
+                if (isRoofFrag) vis *= 0.20f;
+                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis);
+            }
+        }
+        baseColor.rgb = baseColor.rgb + dynLight * albedo;
     }
 
     return baseColor;

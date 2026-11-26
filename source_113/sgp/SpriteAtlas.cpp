@@ -273,11 +273,16 @@ bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubInd
 	for (UINT32 y = 0; y < usHeight; ++y)
 	{
 		UINT32 x = 0;
-		while (x < usWidth)
+		for (;;)
 		{
 			if (pSrc >= pSrcEnd) { y = usHeight; break; }
 			UINT8 ctl = *pSrc++;
-			if (ctl & 0x80)
+			if (ctl == 0x00)
+			{
+				// End of line
+				break;
+			}
+			else if (ctl & 0x80)
 			{
 				// Transparent run
 				// 0 is the correct sentinel for transparency in R16_UNORM index format.
@@ -285,22 +290,20 @@ bool SpriteAtlasManager::DecodeETRLEToIndexed(HVOBJECT hVObject, UINT16 usSubInd
 				UINT32 run = (UINT32)(ctl & 0x7F);
 				x += run;
 			}
-			else if (ctl == 0x00)
-			{
-				// End of line
-				break;
-			}
 			else
 			{
-				// Non-transparent run of pixels
+				// Non-transparent run of pixels (always keep reading until 0x00 EOL marker)
 				UINT32 run = (UINT32)ctl;
-				while (run-- > 0 && x < usWidth && pSrc < pSrcEnd)
+				while (run-- > 0 && pSrc < pSrcEnd)
 				{
 					UINT8 palIdx = *pSrc++;
-					UINT32 dstIdx = (y * usWidth + x) * 2;
-					UINT16 val = (UINT16)palIdx + 1;
-					outPixels[dstIdx + 0] = (UINT8)(val & 0xFF);
-					outPixels[dstIdx + 1] = (UINT8)(val >> 8);
+					if (x < usWidth)
+					{
+						UINT32 dstIdx = (y * usWidth + x) * 2;
+						UINT16 val = (UINT16)palIdx + 1;
+						outPixels[dstIdx + 0] = (UINT8)(val & 0xFF);
+						outPixels[dstIdx + 1] = (UINT8)(val >> 8);
+					}
 					x++;
 				}
 			}
@@ -665,6 +668,9 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 
 	if (!m_pDevice)
 		return false;
+
+	if (hVObject->pETRLEObject && hVObject->usNumberOfObjects > 0)
+		DBGC(0, "[Atlas] RegisterVObject ETRLE: VObj=%u objs=%u bitDepth=%u", uiVObjectID, (unsigned)hVObject->usNumberOfObjects, (unsigned)hVObject->ubBitDepth);
 
 	// pPalette is intentionally unused in the indexed path: the atlas stores raw
 	// 8bpp palette indices in R=G=B and resolves them on the GPU through the

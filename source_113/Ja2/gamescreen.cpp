@@ -1,4 +1,4 @@
-#include <stdio.h>
+﻿#include <stdio.h>
 #include "sgp.h"
 #include "DebugConsole.h"
 #include "gameloop.h"
@@ -627,7 +627,27 @@ UINT32	MainGameScreenHandle(void)
 		}
 		else
 		{
-			InternalLocateGridNo(gMapInformation.sCenterGridNo, TRUE);
+			// Center on actual heli drop/insertion point (mercs enter here), not on map's geometric center.
+			// Prefer a player merc already placed for this heli run; fall back to map entry center grid.
+			{
+				BOOLEAN fHeliLocated = FALSE;
+				SoldierID hSoldier = gTacticalStatus.Team[ gbPlayerNum ].bFirstID;
+				SoldierID hLastTeamID = gTacticalStatus.Team[ gbPlayerNum ].bLastID;
+				for ( ; hSoldier <= hLastTeamID; ++hSoldier)
+				{
+					if ( MercPtrs[ hSoldier ]->bActive && MercPtrs[ hSoldier ]->bInSector && MercPtrs[ hSoldier ]->stats.bLife >= OKLIFE )
+					{
+						LocateSoldier( hSoldier, 10 );
+						SelectSoldier( hSoldier, FALSE, TRUE );
+						fHeliLocated = TRUE;
+						break;
+					}
+				}
+				if ( !fHeliLocated && gMapInformation.sCenterGridNo != -1 && gMapInformation.sCenterGridNo != NOWHERE )
+				{
+					InternalLocateGridNo(gMapInformation.sCenterGridNo, TRUE);
+				}
+			}
 		}
 #endif
 		// Flugente: we might have reloaded the game, so we are currently not dropping mercs out of a helicopter
@@ -848,8 +868,8 @@ UINT32	MainGameScreenHandle(void)
 		SetFontBackground( FONT_MCOLOR_BLACK );
 		SetFontForeground( FONT_MCOLOR_LTGREEN );
 
-		mprintf( 0, 0, L"IN CONVERSATION %d", giNPCReferenceCount );
-		gprintfdirty( 0, 0, L"IN CONVERSATION %d", giNPCReferenceCount );
+		mprintf( 0, 0, L"В ДИАЛОГЕ %d", giNPCReferenceCount );
+		gprintfdirty( 0, 0, L"В ДИАЛОГЕ %d", giNPCReferenceCount );
 	}
 
 #ifdef JA2BETAVERSION
@@ -860,8 +880,8 @@ UINT32	MainGameScreenHandle(void)
 		SetFontBackground( FONT_MCOLOR_BLACK );
 		SetFontForeground( FONT_MCOLOR_LTGREEN );
 
-		mprintf( 0, 10, L"Game Clock Paused" );
-		gprintfdirty( 0, 10, L"Game Clock Paused" );
+		mprintf( 0, 10, L"ЧАСЫ ОСТАНОВЛЕНЫ" );
+		gprintfdirty( 0, 10, L"ЧАСЫ ОСТАНОВЛЕНЫ" );
 	}
 
 #endif
@@ -1022,12 +1042,15 @@ void DisableFPSOverlay( BOOLEAN fEnable )
 void TacticalScreenLocateToSoldier( )
 {
 	BOOLEAN fPreferedGuyUsed = FALSE;
+	DBGC(0, "[CAM-ENTRY] TacticalScreenLocateToSoldier gfHandleHeli=%d gsGridNoSweetSpot=%d centerGrid=%d pref=%d",
+		(int)gfHandleHeli, (int)gsGridNoSweetSpot, (int)gMapInformation.sCenterGridNo, (int)gubPreferredInitialSelectedGuy);
 
 	if ( gubPreferredInitialSelectedGuy != NOBODY )
 	{
 		// ATE: Put condition here...
 		if ( OK_CONTROLLABLE_MERC( gubPreferredInitialSelectedGuy ) && OK_INTERRUPT_MERC( gubPreferredInitialSelectedGuy ) )
 		{
+			DBGC(0, "[CAM-ENTRY] locate preferred soldier %d", (int)gubPreferredInitialSelectedGuy);
 			LocateSoldier( gubPreferredInitialSelectedGuy, 10 );
 			SelectSoldier( gubPreferredInitialSelectedGuy, FALSE, TRUE );
 			fPreferedGuyUsed = TRUE;
@@ -1044,11 +1067,47 @@ void TacticalScreenLocateToSoldier( )
 		{
 			if ( OK_CONTROLLABLE_MERC( Soldier ) && OK_INTERRUPT_MERC( Soldier ) )
 			{
+				DBGC(0, "[CAM-ENTRY] locate controllable soldier %d grid=%d", (int)Soldier, (int)MercPtrs[Soldier]->sGridNo);
 				LocateSoldier( Soldier, 10 );
 				SelectSoldier( Soldier, FALSE, TRUE );
-				break;
+				return;
 			}
 		}
+
+		// Fallback: center on any in-sector player merc (insertion/drop point), e.g. when strict
+		// controllable/interrupt checks fail at sector entry.
+		for ( Soldier = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; Soldier <= bLastTeamID; ++Soldier)
+		{
+			if ( MercPtrs[ Soldier ]->bActive && MercPtrs[ Soldier ]->bInSector && MercPtrs[ Soldier ]->stats.bLife >= OKLIFE )
+			{
+				DBGC(0, "[CAM-ENTRY] locate in-sector soldier %d grid=%d", (int)Soldier, (int)MercPtrs[Soldier]->sGridNo);
+				LocateSoldier( Soldier, 10 );
+				SelectSoldier( Soldier, FALSE, TRUE );
+				return;
+			}
+		}
+
+		// Helicopter arrival: mercs may not be in-sector yet, center on drop point.
+		// gfIgnoreScrolling is TRUE during heli script; temporarily bypass so camera lands on drop.
+		if ( gfHandleHeli && gsGridNoSweetSpot != -1 && gsGridNoSweetSpot != NOWHERE )
+		{
+			DBGC(0, "[CAM-ENTRY] locate heli sweet spot %d", (int)gsGridNoSweetSpot);
+			BOOLEAN fOldIgnoreScrolling = gfIgnoreScrolling;
+			gfIgnoreScrolling = FALSE;
+			InternalLocateGridNo( gsGridNoSweetSpot, TRUE );
+			gfIgnoreScrolling = fOldIgnoreScrolling;
+			return;
+		}
+
+		// Last resort: map-defined insertion/center grid if available (not geometric map middle).
+		if ( gMapInformation.sCenterGridNo != -1 && gMapInformation.sCenterGridNo != NOWHERE )
+		{
+			DBGC(0, "[CAM-ENTRY] locate map center grid %d", (int)gMapInformation.sCenterGridNo);
+			InternalLocateGridNo( gMapInformation.sCenterGridNo, TRUE );
+			return;
+		}
+
+		DBGC(0, "[CAM-ENTRY] no locate target found");
 	}
 }
 

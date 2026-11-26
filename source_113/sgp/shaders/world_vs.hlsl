@@ -36,6 +36,8 @@ struct VS_OUTPUT {
     float2 uv       : TEXCOORD0;
     nointerpolation uint shade   : TEXCOORD1;
     nointerpolation uint palette : TEXCOORD2;
+    float2 localUV  : TEXCOORD3;
+    float2 pixelPos : TEXCOORD4;
 };
 
 VS_OUTPUT vs_main(VS_INPUT input, uint id : SV_VertexID) {
@@ -43,9 +45,11 @@ VS_OUTPUT vs_main(VS_INPUT input, uint id : SV_VertexID) {
     
     // Unit quad corners
     float2 quadPos = float2(id & 1, id >> 1);
+    output.localUV = quadPos;
     
     // Pixel coordinates in game space
     float2 pixelPos = input.inPos + quadPos * input.inSize;
+    output.pixelPos = pixelPos;
     
     // Normalize to [0, 1] relative to the game canvas
     float2 normPos = pixelPos / canvas_size;

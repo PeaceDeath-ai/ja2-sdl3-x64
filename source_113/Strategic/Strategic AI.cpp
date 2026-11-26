@@ -3,6 +3,7 @@
 	#include "Strategic Movement.h"
 	#include "Queen Command.h"
 	#include "Strategic AI.h"
+#include "DebugConsole.h"
 	#include "Game Event Hook.h"
 	#include "GameSettings.h"
 	#include "Campaign Types.h"
@@ -3761,6 +3762,7 @@ BOOLEAN SaveStrategicAI( HWFILE hFile )
 
 BOOLEAN LoadStrategicAI( HWFILE hFile )
 {
+	DBGC(0,"[LOAD-SAI] start");
 	GROUP *pGroup, *next;
 	GARRISON_GROUP gTempGarrisonGroup;
 	PATROL_GROUP gTempPatrolGroup;
@@ -3774,6 +3776,7 @@ BOOLEAN LoadStrategicAI( HWFILE hFile )
 	gfAggressiveQueen = zDiffSetting[gGameOptions.ubDifficultyLevel].bAggressiveQueenAi;
 
 	DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Strategic6");
+	DBGC(0,"[LOAD-SAI] header reads...");
 	FileRead( hFile, gbPadding2,							3, &uiNumBytesRead );
 	if( uiNumBytesRead != 3 )
 		return FALSE;

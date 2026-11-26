@@ -1,5 +1,6 @@
 	#include <string.h>
 	#include "DEBUG.H"
+#include "DebugConsole.h"
 	#include "math.h"
 	#include "worlddef.h"
 	#include "Animation Data.h"
@@ -1570,8 +1571,19 @@ SOLDIERTYPE *ChangeSoldierTeam( SOLDIERTYPE *pSoldier, UINT8 ubTeam )
 
 	sOldGridNo = pSoldier->sGridNo;
 
+	DBGC(0, "[PROFILE-TRACE] ChangeSoldierTeam enter oldID=%d prof=%d Type=%d ubFaceIndex=%u team=%d->%d",
+		(int)ubID, (int)pSoldier->ubProfile, (int)gMercProfiles[pSoldier->ubProfile].Type,
+		(unsigned)gMercProfiles[pSoldier->ubProfile].ubFaceIndex, (int)pSoldier->bTeam, (int)ubTeam);
+
 	// Remove him from the game!
 	InternalTacticalRemoveSoldier( ubID, FALSE );
+
+	if ( pSoldier->ubProfile != NO_PROFILE )
+	{
+		DBGC(0, "[PROFILE-TRACE] ChangeSoldierTeam after InternalTacticalRemoveSoldier prof=%d Type=%d ubFaceIndex=%u",
+			(int)pSoldier->ubProfile, (int)gMercProfiles[pSoldier->ubProfile].Type,
+			(unsigned)gMercProfiles[pSoldier->ubProfile].ubFaceIndex);
+	}
 
 	// Create a new one!
 	MercCreateStruct.bTeam							= ubTeam;
@@ -1600,9 +1612,16 @@ SOLDIERTYPE *ChangeSoldierTeam( SOLDIERTYPE *pSoldier, UINT8 ubTeam )
 		MercCreateStruct.ubSoldierClass = pSoldier->ubSoldierClass;
 	}
 
+	DBGC(0, "[PROFILE-TRACE] ChangeSoldierTeam before TacticalCreateSoldier prof=%d Type=%d ubFaceIndex=%u",
+		(int)MercCreateStruct.ubProfile, (int)gMercProfiles[MercCreateStruct.ubProfile].Type,
+		(unsigned)gMercProfiles[MercCreateStruct.ubProfile].ubFaceIndex);
+
 	if ( TacticalCreateSoldier( &MercCreateStruct, &ubID ) )
 	{
 		pNewSoldier = MercPtrs[ ubID ];
+		DBGC(0, "[PROFILE-TRACE] ChangeSoldierTeam after TacticalCreateSoldier newID=%d prof=%d Type=%d ubFaceIndex=%u",
+			(int)ubID, (int)pNewSoldier->ubProfile, (int)gMercProfiles[pNewSoldier->ubProfile].Type,
+			(unsigned)gMercProfiles[pNewSoldier->ubProfile].ubFaceIndex);
 
 		// Copy vital stats back!
 		pNewSoldier->stats.bLife													= pSoldier->stats.bLife;
@@ -1743,11 +1762,15 @@ BOOLEAN RecruitRPC( UINT8 ubCharNum )
 {
 	SOLDIERTYPE *pSoldier, *pNewSoldier;
 
+	DBGC(0, "[PROFILE-TRACE] RecruitRPC enter ubCharNum=%d Type=%d ubFaceIndex=%u",
+		(int)ubCharNum, (int)gMercProfiles[ubCharNum].Type, (unsigned)gMercProfiles[ubCharNum].ubFaceIndex);
+
 	// Get soldier pointer
 	pSoldier = FindSoldierByProfileID( ubCharNum, FALSE );
 
 	if (!pSoldier)
 	{
+		DBGC(0, "[PROFILE-TRACE] RecruitRPC no soldier for ubCharNum=%d", (int)ubCharNum);
 		return( FALSE );
 	}
 
@@ -1758,6 +1781,9 @@ BOOLEAN RecruitRPC( UINT8 ubCharNum )
 
 	// Add this guy to our team!
 	pNewSoldier = ChangeSoldierTeam( pSoldier, gbPlayerNum );
+
+	DBGC(0, "[PROFILE-TRACE] RecruitRPC after ChangeSoldierTeam ubCharNum=%d Type=%d ubFaceIndex=%u pNew=%p",
+		(int)ubCharNum, (int)gMercProfiles[ubCharNum].Type, (unsigned)gMercProfiles[ubCharNum].ubFaceIndex, (void*)pNewSoldier);
 
 	if (!pNewSoldier)
 	{
@@ -1876,6 +1902,9 @@ BOOLEAN RecruitRPC( UINT8 ubCharNum )
 	// Flugente: external scripts might have extra functionality on recruiting someone
 	if (first_time_recruited)
 		LuaRecruitRPCAdditionalHandling( ubCharNum );
+
+	DBGC(0, "[PROFILE-TRACE] RecruitRPC exit ubCharNum=%d Type=%d ubFaceIndex=%u",
+		(int)ubCharNum, (int)gMercProfiles[ubCharNum].Type, (unsigned)gMercProfiles[ubCharNum].ubFaceIndex);
 
 	return( TRUE );
 }

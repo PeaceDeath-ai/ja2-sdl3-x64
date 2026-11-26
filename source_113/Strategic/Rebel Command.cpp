@@ -59,6 +59,7 @@ Points of interest:
 
 */
 #include "Rebel Command.h"
+#include "DebugConsole.h"
 
 #include "ASD.h"
 #include "Button System.h"
@@ -4086,17 +4087,20 @@ void Init()
 
 BOOLEAN Load(HWFILE file)
 {
+	DBGC(0,"[LOAD-RC] start ver=%u sizeof(SaveInfo)=%u", (unsigned)guiCurrentSaveGameVersion, (unsigned)sizeof(RebelCommand::SaveInfo));
 	if (guiCurrentSaveGameVersion >= REBELCOMMAND)
 	{
 		UINT32 numBytesRead = 0;
 
-		numBytesRead = FileRead(file, &rebelCommandSaveInfo, sizeof(RebelCommand::SaveInfo), &numBytesRead);
-
+		FileRead(file, &rebelCommandSaveInfo, sizeof(RebelCommand::SaveInfo), &numBytesRead);
+		DBGC(0,"[LOAD-RC] read done bytes=%u", (unsigned)numBytesRead);
 		SetupInfo();
+		DBGC(0,"[LOAD-RC] SetupInfo done");
 	}
 	else
 	{
 		Init();
+		DBGC(0,"[LOAD-RC] Init done (old ver)");
 	}
 
 	// missions update check
@@ -4109,6 +4113,7 @@ BOOLEAN Load(HWFILE file)
 		}
 	}
 
+	DBGC(0,"[LOAD-RC] rebuilding mission map");
 	// go through every strategic event to find active agent missions
 	std::vector<std::pair<UINT32,UINT32>> missions = GetAllStrategicEventsOfType(EVENT_REBELCOMMAND);
 	missionMap.clear();
@@ -4129,6 +4134,7 @@ BOOLEAN Load(HWFILE file)
 			missionMap.insert(std::make_pair(static_cast<RebelCommandAgentMissions>(evt2.missionId), it->second));
 		}
 	}
+	DBGC(0,"[LOAD-RC] done");
 	return TRUE;
 }
 

@@ -55,6 +55,7 @@
 #include "Text.h"
 #include "Dialogue Control.h"
 #include "GameSettings.h"
+#include "DebugConsole.h"
 #include "LOS.h"
 #include "Campaign Types.h"
 #include "Queen Command.h"
@@ -849,7 +850,7 @@ void SetUIMouseCursor( )
 				guiNewUICursor = NOEXIT_EAST_UICURSOR;
 			}
 
-			if ( gusMouseXPos < SCREEN_WIDTH - 5 )
+			if ( gusMouseXPos < SCREEN_WIDTH - 12 )
 			{
 				gfUIShowExitEast = FALSE;
 			}
@@ -876,7 +877,7 @@ void SetUIMouseCursor( )
 				guiNewUICursor = NOEXIT_WEST_UICURSOR;
 			}
 
-			if ( gusMouseXPos > 5 )
+			if ( gusMouseXPos > 11 )
 			{
 				gfUIShowExitWest = FALSE;
 			}
@@ -903,7 +904,7 @@ void SetUIMouseCursor( )
 				guiNewUICursor = NOEXIT_NORTH_UICURSOR;
 			}
 
-			if ( gusMouseYPos > 5 )
+			if ( gusMouseYPos > 11 )
 			{
 				gfUIShowExitNorth = FALSE;
 			}
@@ -930,7 +931,7 @@ void SetUIMouseCursor( )
 				guiNewUICursor = NOEXIT_SOUTH_UICURSOR;
 			}
 
-			if ( gusMouseYPos < SCREEN_HEIGHT - 2 )
+			if ( gusMouseYPos < SCREEN_HEIGHT - 12 )
 			{
 				gfUIShowExitSouth = FALSE;
 

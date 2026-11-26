@@ -1,6 +1,8 @@
 	#include <stdio.h>
 	#include "sgp.h"
 	#include "faces.h"
+	#include "DebugConsole.h"
+	#include "MemMan.h"
 	#include "WCheck.h"
 	#include "Soldier Profile.h"
 	#include "WordWrap.h"
@@ -256,7 +258,12 @@ enum
 
 BOOLEAN InitiateConversation( SOLDIERTYPE *pDestSoldier, SOLDIERTYPE *pSrcSoldier, INT8 bApproach, uintptr_t uiApproachData )
 {
-	DebugQuestInfo(String("InitiateConversation: from [%d] to [%d] %d data %llu", pSrcSoldier->ubID, pDestSoldier->ubID, bApproach, (unsigned long long)uiApproachData));
+	if ( pDestSoldier == NULL )
+	{
+		return( FALSE );
+	}
+
+	DebugQuestInfo(String("InitiateConversation: from [%d] to [%d] %d data %llu", (pSrcSoldier != NULL ? pSrcSoldier->ubID : NOBODY), pDestSoldier->ubID, bApproach, (unsigned long long)uiApproachData));
 
 	// ATE: OK, let's check the status of the Q
 	// If it has something in it....delay this until after....
@@ -296,6 +303,10 @@ void HandlePendingInitConv( )
 {
 	if ( gfConversationPending )
 	{
+		DBGC(0, "[DLG] HandlePendingInitConv: dest=%u src=%u approach=%d data=%u",
+			gpPendingDestSoldier ? (unsigned)gpPendingDestSoldier->ubProfile : 255u,
+			gpPendingSrcSoldier ? (unsigned)gpPendingSrcSoldier->ubProfile : 255u,
+			(int)gbPendingApproach, (unsigned)guiPendingApproachData);
 		// OK, if pending, remove and now call........
 		InternalInitiateConversation( gpPendingDestSoldier, gpPendingSrcSoldier, gbPendingApproach, guiPendingApproachData );
 	}
@@ -304,8 +315,17 @@ void HandlePendingInitConv( )
 
 BOOLEAN InternalInitiateConversation( SOLDIERTYPE *pDestSoldier, SOLDIERTYPE *pSrcSoldier, INT8 bApproach, uintptr_t uiApproachData )
 {
+	if ( pDestSoldier == NULL )
+	{
+		return( FALSE );
+	}
 	// OK, init talking menu
 	BOOLEAN	fFromPending;
+
+	DBGC(0, "[DLG] InternalInitiateConversation: dest=%u src=%u approach=%d data=%u pending=%d inTalk=%d",
+		pDestSoldier ? (unsigned)pDestSoldier->ubProfile : 255u,
+		pSrcSoldier ? (unsigned)pSrcSoldier->ubProfile : 255u,
+		(int)bApproach, (unsigned)uiApproachData, (int)gfConversationPending, (int)gfInTalkPanel);
 
 	fFromPending = gfConversationPending;
 
@@ -348,11 +368,11 @@ BOOLEAN InternalInitiateConversation( SOLDIERTYPE *pDestSoldier, SOLDIERTYPE *pS
 	}
 
 	// find which squad this guy is, then set selected squad to this guy
-	if ( pSrcSoldier->bTeam == gbPlayerNum && gTacticalStatus.ubCurrentTeam == gbPlayerNum )
+	if ( pSrcSoldier != NULL && pSrcSoldier->bTeam == gbPlayerNum && gTacticalStatus.ubCurrentTeam == gbPlayerNum )
 	{
-		SetCurrentSquad( gpSrcSoldier->bAssignment, FALSE );
+		SetCurrentSquad( pSrcSoldier->bAssignment, FALSE );
 
-	SelectSoldier( pSrcSoldier->ubID, FALSE, FALSE );
+		SelectSoldier( pSrcSoldier->ubID, FALSE, FALSE );
 	}
 
 	Converse( gTalkPanel.ubCharNum, gubSrcSoldierProfile, bApproach, uiApproachData );
@@ -383,6 +403,7 @@ BOOLEAN InternalInitiateConversation( SOLDIERTYPE *pDestSoldier, SOLDIERTYPE *pS
 
 BOOLEAN InitTalkingMenu( UINT8 ubCharacterNum, INT32 sGridNo )
 {
+	DBGC(0, "[DLG] InitTalkingMenu enter ubChar=%u grid=%d gfInTalkPanel=%d", (unsigned)ubCharacterNum, (int)sGridNo, (int)gfInTalkPanel);
 	INT16							sXMapPos, sYMapPos, sScreenX, sScreenY;
 	INT16							sX, sY;
 
@@ -406,6 +427,7 @@ BOOLEAN InitTalkingMenu( UINT8 ubCharacterNum, INT32 sGridNo )
 
 BOOLEAN InternalInitTalkingMenu( UINT8 ubCharacterNum, INT16 sX, INT16 sY )
 {
+	DBGC(0, "[DLG] InternalInitTalkingMenu enter ubChar=%u sX=%d sY=%d gfInTalkPanel=%d", (unsigned)ubCharacterNum, (int)sX, (int)sY, (int)gfInTalkPanel);
 	INT32	iFaceIndex, cnt;
 	VSURFACE_DESC			vs_desc;
 	FACETYPE				*pFace;
@@ -430,6 +452,7 @@ BOOLEAN InternalInitTalkingMenu( UINT8 ubCharacterNum, INT16 sX, INT16 sY )
 	gTalkPanel.fOnName		=		FALSE;
 
 	// Load Video gTempObject!
+	DBGC(0, "[DLG] InternalInitTalkingMenu: loading talkbox1.sti");
 	VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
 	sprintf( VObjectDesc.ImageFile, "INTERFACE\\talkbox1.sti" );
 	// Load
@@ -438,6 +461,7 @@ BOOLEAN InternalInitTalkingMenu( UINT8 ubCharacterNum, INT16 sX, INT16 sY )
 		return( 0 );
 	}
 
+	DBGC(0, "[DLG] InternalInitTalkingMenu: talkbox1 loaded, getting ETRLE props");
 	// Get ETRLE Properties
 	GetVideoObjectETRLESubregionProperties( gTalkPanel.uiPanelVO, 0, &usWidth, &usHeight );
 
@@ -490,10 +514,12 @@ BOOLEAN InternalInitTalkingMenu( UINT8 ubCharacterNum, INT16 sX, INT16 sY )
 
 	CalculatePopupTextOrientation( TALK_PANEL_CALC_SUBTITLE_WIDTH, TALK_PANEL_CALC_SUBTITLE_HEIGHT );
 
+	DBGC(0, "[DLG] InternalInitTalkingMenu: creating face prof=%u", (unsigned)ubCharacterNum);
 	// Create face ( a big face! )....
 	iFaceIndex = InitFace( ubCharacterNum, NOBODY, FACE_BIGFACE | FACE_POTENTIAL_KEYWAIT );
 
 	CHECKF( iFaceIndex != -1 );
+	DBG_HEAP("dlg_init_face");
 
 	// Set face
 	gTalkPanel.iFaceIndex	= iFaceIndex;
@@ -548,14 +574,17 @@ BOOLEAN InternalInitTalkingMenu( UINT8 ubCharacterNum, INT16 sX, INT16 sY )
 	vs_desc.usHeight = pFace->usFaceHeight;
 	vs_desc.ubBitDepth = 16;
 	CHECKF( AddVideoSurface( &vs_desc, &(gTalkPanel.uiSaveBuffer ) ) );
+	DBG_HEAP("dlg_init_savebuffer");
 
 	// Set face to auto
 	SetAutoFaceActive( gTalkPanel.uiSaveBuffer, FACE_AUTO_RESTORE_BUFFER, iFaceIndex , 0, 0 );
 	gFacesData[ iFaceIndex ].uiFlags |= FACE_INACTIVE_HANDLED_ELSEWHERE;
 
 	// Load buttons, create button
+	DBGC(0, "[DLG] InternalInitTalkingMenu: loading talkbox2/buttons");
 	sprintf( ubString, "INTERFACE\\talkbox2.sti" );
 	gTalkPanel.iButtonImages			= LoadButtonImage( ubString, -1,3,-1,4,-1 );
+	DBG_HEAP("dlg_init_buttonimages");
 
 
 	gTalkPanel.uiCancelButton = CreateIconAndTextButton( gTalkPanel.iButtonImages, zDialogActions[ DIALOG_DONE ], MILITARYFONT1,
@@ -580,6 +609,7 @@ BOOLEAN InternalInitTalkingMenu( UINT8 ubCharacterNum, INT16 sX, INT16 sY )
 
 
 	// return OK....
+	DBGC(0, "[DLG] InternalInitTalkingMenu exit OK face=%d", (int)gTalkPanel.iFaceIndex);
 	return( TRUE );
 }
 
@@ -606,26 +636,34 @@ void DeleteTalkingMenu( )
 {
 	INT32 cnt;
 
+	DBGC(0, "[DLG] DeleteTalkingMenu enter gfInTalkPanel=%d", (int)gfInTalkPanel);
 	if ( !gfInTalkPanel )
 		return;
 
+	DBG_HEAP("dlg_del_enter");
+
 	// Delete sound if playing....
 	ShutupaYoFace( gTalkPanel.iFaceIndex );
+	DBG_HEAP("dlg_del_shutupface");
 
 	// Delete screen region
 	MSYS_RemoveRegion( &(gTalkPanel.ScreenRegion));
+	DBG_HEAP("dlg_del_region_screen");
 
 	// Delete main region
 	MSYS_RemoveRegion( &(gTalkPanel.BackRegion));
+	DBG_HEAP("dlg_del_region_back");
 
 	// Delete name region
 	MSYS_RemoveRegion( &(gTalkPanel.NameRegion));
+	DBG_HEAP("dlg_del_region_name");
 
 	// Delete mouse regions
 	for ( cnt = 0; cnt < 6; cnt++ )
 	{
 		MSYS_RemoveRegion( &(gTalkPanel.Regions[cnt]));
 	}
+	DBG_HEAP("dlg_del_regions_mouse");
 
 	if ( gTalkPanel.fTextRegionOn )
 	{
@@ -633,21 +671,27 @@ void DeleteTalkingMenu( )
 		MSYS_RemoveRegion( &(gTalkPanel.TextRegion) );
 		gTalkPanel.fTextRegionOn = FALSE;
 	}
+	DBG_HEAP("dlg_del_region_text");
 
 	// Delete save buffer
 	DeleteVideoSurfaceFromIndex( gTalkPanel.uiSaveBuffer );
+	DBG_HEAP("dlg_del_surface_save");
 
 	// Remove video object
 	DeleteVideoObjectFromIndex( gTalkPanel.uiPanelVO );
+	DBG_HEAP("dlg_del_vo_panel");
 
 	// Remove face....
 	DeleteFace( gTalkPanel.iFaceIndex );
+	DBG_HEAP("dlg_del_face");
 
 	// Remove button
 	RemoveButton( gTalkPanel.uiCancelButton );
+	DBG_HEAP("dlg_del_button");
 
 	// Remove button images
 	UnloadButtonImage( gTalkPanel.iButtonImages );
+	DBG_HEAP("dlg_del_button_images");
 
 	// Set cursor back to normal mode...
 	guiPendingOverrideEvent = A_CHANGE_TO_MOVE;
@@ -662,7 +706,10 @@ void DeleteTalkingMenu( )
 	gfIgnoreScrolling = FALSE;
 
 	// Set this guy up as NOT engaged in conversation
-	gpDestSoldier->flags.uiStatusFlags &= (~SOLDIER_ENGAGEDINACTION);
+	if ( gpDestSoldier != NULL )
+	{
+		gpDestSoldier->flags.uiStatusFlags &= (~SOLDIER_ENGAGEDINACTION);
+	}
 
 	//NOT Engaged on conv...
 	if ( !giNPCReferenceCount )
@@ -672,6 +719,7 @@ void DeleteTalkingMenu( )
 
 	// restore scroll messages in tactical
 	UnHideMessagesDuringNPCDialogue( );
+	DBGC(0, "[DLG] DeleteTalkingMenu exit");
 
 	if ( CheckFact( FACT_NEED_TO_SAY_SOMETHING, 0 ) )
 	{
@@ -820,6 +868,7 @@ void RenderTalkingMenu( )
 		iInterfaceDialogueBox = -1;
 		}
 			iInterfaceDialogueBox = PrepareMercPopupBox( iInterfaceDialogueBox,BASIC_MERC_POPUP_BACKGROUND, BASIC_MERC_POPUP_BORDER,	gTalkPanel.zQuoteStr, TALK_PANEL_DEFAULT_SUBTITLE_WIDTH, 0, 0, 0, &usTextBoxWidth, &usTextBoxHeight );
+			MemGuardScan("RenderTalkingMenu/after-PrepareMercPopupBox");
 
 			gTalkPanel.fSetupSubTitles = FALSE;
 
@@ -1143,6 +1192,8 @@ BOOLEAN HandleTalkingMenu( )
 
 BOOLEAN TalkingMenuDialogue( UINT16 usQuoteNum )
 {
+	DBGC(0, "[DLG] TalkingMenuDialogue: char=%u quote=%u face=%d handled=%d",
+		(unsigned)gTalkPanel.ubCharNum, (unsigned)usQuoteNum, (int)gTalkPanel.iFaceIndex, (int)gTalkPanel.fHandled);
 	// Set back current select....
 	gTalkPanel.bCurSelect	= -1;
 	gTalkPanel.fOnName		= FALSE;
@@ -1404,6 +1455,7 @@ BOOLEAN	NPCGotoGridNo( UINT8 ubTargetNPC, INT32 usGridNo, UINT8 ubRecordNum )
 
 BOOLEAN	NPCDoAction( UINT8 ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum )
 {
+	DBGC(0, "[DLG] NPCDoAction(queue): npc=%u action=%u quote=%u", (unsigned)ubTargetNPC, (unsigned)usActionCode, (unsigned)ubQuoteNum);
 	CHECKF( SpecialCharacterDialogueEvent( DIALOGUE_SPECIAL_EVENT_DO_ACTION, ubTargetNPC, usActionCode, ubQuoteNum, gTalkPanel.iFaceIndex, DIALOGUE_NPC_UI ) != FALSE );
 	DebugQuestInfo(String("NPCDoAction:<%d>, action code %d, quote num %d", ubTargetNPC, usActionCode, ubQuoteNum));
 
@@ -1492,6 +1544,9 @@ void HandleNPCItemGiven( UINT8 ubNPC, OBJECTTYPE *pObject, INT8 bInvPos )
 void HandleNPCTriggerNPC( UINT8 ubTargetNPC, UINT8 ubTargetRecord, BOOLEAN fShowDialogueMenu, UINT8 ubTargetApproach )
 {
 	DebugQuestInfo(String("HandleNPCTriggerNPC: <%d>, record %d, %d, display %d", ubTargetNPC, ubTargetRecord, ubTargetApproach, fShowDialogueMenu));
+	DBGC(0, "[DLG] HandleNPCTriggerNPC enter: target=%u rec=%u approach=%u showMenu=%d gfInTalkPanel=%d",
+		(unsigned)ubTargetNPC, (unsigned)ubTargetRecord, (unsigned)ubTargetApproach, (int)fShowDialogueMenu, (int)gfInTalkPanel);
+	DBG_HEAP("HandleNPCTriggerNPC_enter");
 
 	SOLDIERTYPE *pSoldier;
 
@@ -1499,6 +1554,7 @@ void HandleNPCTriggerNPC( UINT8 ubTargetNPC, UINT8 ubTargetRecord, BOOLEAN fShow
 
 	if ( pSoldier == NULL )
 	{
+		DBGC(0, "[DLG] HandleNPCTriggerNPC: no soldier for target=%u", (unsigned)ubTargetNPC);
 		return;
 	}
 
@@ -1524,13 +1580,18 @@ void HandleNPCTriggerNPC( UINT8 ubTargetNPC, UINT8 ubTargetRecord, BOOLEAN fShow
 	{
 		if ( gpDestSoldier == pSoldier && fShowDialogueMenu )
 		{
+			DBGC(0, "[DLG] HandleNPCTriggerNPC: same-panel fast path target=%u rec=%u", (unsigned)ubTargetNPC, (unsigned)ubTargetRecord);
+			DBG_HEAP("HandleNPCTriggerNPC_before_HandleNPCTrigger_samepanel");
 			HandleNPCTrigger( );
+			DBG_HEAP("HandleNPCTriggerNPC_after_HandleNPCTrigger_samepanel");
 			return;
 		}
 	}
 
 	if ( fShowDialogueMenu )
 	{
+		DBGC(0, "[DLG] HandleNPCTriggerNPC: showMenu path target=%u rec=%u", (unsigned)ubTargetNPC, (unsigned)ubTargetRecord);
+		DBG_HEAP("HandleNPCTriggerNPC_showMenu_path");
 
 		// ALRIGHTY, NOW DO THIS!
 		// WAIT IN NON-INTERACTIVE MODE UNTIL TIMER IS DONE
@@ -1554,16 +1615,25 @@ void HandleNPCTriggerNPC( UINT8 ubTargetNPC, UINT8 ubTargetRecord, BOOLEAN fShow
 	}
 	else
 	{
+		DBGC(0, "[DLG] HandleNPCTriggerNPC: direct HandleNPCTrigger target=%u rec=%u", (unsigned)ubTargetNPC, (unsigned)ubTargetRecord);
+		DBG_HEAP("HandleNPCTriggerNPC_before_HandleNPCTrigger_direct");
 		HandleNPCTrigger( );
+		DBG_HEAP("HandleNPCTriggerNPC_after_HandleNPCTrigger_direct");
 	}
 
 	// Being already here, we know that this is not the guy whose panel is up.
 	// Only close the panel if dialogue is involved in the new record.
+	DBGC(0, "[DLG] HandleNPCTriggerNPC: before RecordHasDialogue target=%u rec=%u", (unsigned)ubTargetNPC, (unsigned)ubTargetRecord);
+	DBG_HEAP("HandleNPCTriggerNPC_before_RecordHasDialogue");
 	if ( RecordHasDialogue( ubTargetNPC, ubTargetRecord ) )
 	{
+		DBGC(0, "[DLG] HandleNPCTriggerNPC: calling DeleteTalkingMenu (RecordHasDialogue) target=%u rec=%u", (unsigned)ubTargetNPC, (unsigned)ubTargetRecord);
+		DBG_HEAP("HandleNPCTriggerNPC_before_DeleteTalkingMenu");
 		// Shutdown any panel we had up...
 		DeleteTalkingMenu( );
+		DBG_HEAP("HandleNPCTriggerNPC_after_DeleteTalkingMenu");
 	}
+	DBG_HEAP("HandleNPCTriggerNPC_exit");
 }
 
 void HandleNPCTrigger( )
@@ -1614,9 +1684,24 @@ void HandleNPCTrigger( )
 				if (!TileIsOutOfBounds(sPlayerGridNo))
 				{
 					ubPlayerID = WhoIsThere2( sPlayerGridNo, 0 );
-					if (ubPlayerID != NOBODY)
+					if (ubPlayerID == NOBODY)
+					{
+						ubPlayerID = WhoIsThere2( sPlayerGridNo, 1 );
+					}
+					if (ubPlayerID != NOBODY && MercPtrs[ ubPlayerID ] != NULL)
 					{
 						InitiateConversation( pSoldier, MercPtrs[ ubPlayerID ], gubTargetApproach, gubTargetRecord );
+						return;
+					}
+				}
+
+				// Fallback: search for any active player merc in current sector
+				SoldierID bMercID = gTacticalStatus.Team[ gbPlayerNum ].bFirstID;
+				for ( ; bMercID <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; ++bMercID )
+				{
+					if ( MercPtrs[ bMercID ] && MercPtrs[ bMercID ]->bActive && MercPtrs[ bMercID ]->bInSector && MercPtrs[ bMercID ]->stats.bLife >= OKLIFE )
+					{
+						InitiateConversation( pSoldier, MercPtrs[ bMercID ], gubTargetApproach, gubTargetRecord );
 						return;
 					}
 				}
@@ -1815,6 +1900,9 @@ void HandleNPCDoAction( UINT8 ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum
 	UINT8		ubMineIndex;
 	INT16		sX, sY, sX2, sY2;
 
+	DBGC(0, "[DLG] HandleNPCDoAction(exec): npc=%u action=%u quote=%u", (unsigned)ubTargetNPC, (unsigned)usActionCode, (unsigned)ubQuoteNum);
+	DBG_HEAP("HandleNPCDoAction_enter");
+
 	pSoldier2 = NULL;
 	//ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"Handling %s, action %d at %ld", gMercProfiles[ ubTargetNPC ].zNickname, usActionCode, GetJA2Clock() );
 
@@ -1937,9 +2025,18 @@ void HandleNPCDoAction( UINT8 ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum
 					// Look for item....
 					bInvPos = FindObj( pSoldier, LETTER );
 
-					AssertMsg( bInvPos != NO_SLOT, "Interface Dialogue.C:	Gift item does not exist in NPC." );
+					if ( bInvPos == NO_SLOT )
+					{
+						// If somehow letter was lost from tactical inventory during sector transitions, recreate it
+						CreateItem( LETTER, 100, &gTempObject );
+						AutoPlaceObject( pSoldier, &gTempObject, FALSE );
+						bInvPos = FindObj( pSoldier, LETTER );
+					}
 
-					SoldierGiveItem( pSoldier, pSoldier2, &(pSoldier->inv[ bInvPos ] ), bInvPos );
+					if ( bInvPos != NO_SLOT )
+					{
+						SoldierGiveItem( pSoldier, pSoldier2, &(pSoldier->inv[ bInvPos ] ), bInvPos );
+					}
 				}
 				break;
 

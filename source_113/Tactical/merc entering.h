@@ -2,6 +2,8 @@
 #define _MERC_ENTRING_H
 
 extern BOOLEAN		gfIngagedInDrop;
+extern BOOLEAN		gfHandleHeli;
+extern INT32		gsGridNoSweetSpot;
 
 void ResetHeliSeats( );
 void AddMercToHeli( SoldierID ubID );

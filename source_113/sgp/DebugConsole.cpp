@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 // DebugConsole.cpp  (SDL3 migration diagnostics)
 // See DebugConsole.h for the API and ini keys.
 // ============================================================================
@@ -9,6 +9,14 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
+#include <fcntl.h>
+#include <io.h>
+#include <share.h>
+#include <sys/stat.h>
+
+#ifdef _DEBUG
+#include <crtdbg.h>
+#endif
 
 // ----------------------------------------------------------------------------
 // Module state
@@ -20,6 +28,26 @@ static int   g_Enabled    = 0;      // master switch from the ini (file logging 
 static int   g_ConsoleOn  = 0;      // AllocConsole attached? affects only the window, NOT the log
 static DWORD g_StartTicks = 0;      // process-relative time base for markers
 static CRITICAL_SECTION g_CS;       // WinMain is single-threaded, but be safe
+
+// Performance controls. The log used to flush (unbuffered!) on every single
+// line and mirror every line to the console window. With per-frame markers on
+// a paused game that is 3+ write syscalls per frame for nothing, so the file
+// is now block-buffered and only low-level markers reach the console.
+static char  g_LogBuffer[64 * 1024];
+static int   g_MirrorLevel   = 1;    // console window mirror: only level <= this
+static int   g_FlushPending  = 0;    // lines since last flush
+static int   g_FlushEvery    = 128;  // block-flush cadence (crash handlers force a flush)
+
+// Heap instrumentation state (see header).
+static int   g_HeapCheckEnabled = 0; // ini DEBUG_HEAP_CHECK
+static int   g_HeapStrictAllowed = 0; // ini DEBUG_HEAP_STRICT (single-threaded only!)
+static int   g_HeapStrictDepth  = 0; // nested strict windows
+static int   g_ReportHookOn     = 0;
+static int   g_hHeapReportFile  = -1; // CRT report sink (heap_report.log)
+
+#ifdef _DEBUG
+static int __cdecl DebugConsole_CrtReportHook(int nReportType, char* szMessage, int* pnReturnValue);
+#endif
 
 // ----------------------------------------------------------------------------
 // Tiny ini helper: find  DEBUG_X = value  inside  [Ja2 Settings]  section of gamedir/Ja2.ini
@@ -198,6 +226,14 @@ void DebugConsole_Init(void)
 	// 2) Verbosity: 0 = key steps only, 2 = everything (sensible default for migration work).
 	g_Level = IniReadInt("DEBUG_CONSOLE_LEVEL", 2);
 
+	// Per-frame markers are pure overhead unless someone is actively chasing a
+	// present-path bug: default the console mirror to level 1 and honour the ini.
+	g_MirrorLevel      = IniReadInt("DEBUG_CONSOLE_MIRROR_LEVEL", 1);
+	g_FlushEvery       = IniReadInt("DEBUG_CONSOLE_FLUSH_EVERY", 128);
+	if (g_FlushEvery < 1) g_FlushEvery = 1;
+	g_HeapCheckEnabled = IniReadBool("DEBUG_HEAP_CHECK", 0);
+	g_HeapStrictAllowed = IniReadBool("DEBUG_HEAP_STRICT", 0);
+
 	// 3) Mirror file FIRST, unconditionally w.r.t. the console window. The file IS the
 	//    primary diagnostics: The SDL3 migration must be debuggable even if no console
 	//    window can be created (e.g. started from a console that is already attached, or
@@ -208,7 +244,12 @@ void DebugConsole_Init(void)
 	_snprintf_s(logPath, sizeof(logPath), _TRUNCATE, "%s\\debug_console.log", exeDir);
 	g_LogFile = fopen(logPath, "w");
 	if (g_LogFile)
-		setvbuf(g_LogFile, NULL, _IONBF, 0); // line-buffered: always up to date
+	{
+		// Block-buffered: an unbuffered log costs one write syscall per marker,
+		// which on a paused tactical frame is several writes per frame. Crash and
+		// termination handlers call DebugConsole_Flush() so nothing is lost.
+		setvbuf(g_LogFile, g_LogBuffer, _IOFBF, sizeof(g_LogBuffer));
+	}
 
 	// 4) Attach a real console to this GUI app and point CRT streams at it.
 	//    Failure here must NOT kill the log file above (that's the whole point).
@@ -230,6 +271,21 @@ void DebugConsole_Init(void)
 
 void DebugConsole_Shutdown(void)
 {
+	DebugConsole_Flush();
+
+#ifdef _DEBUG
+	if (g_ReportHookOn)
+	{
+		_CrtSetReportHook2(_CRT_RPTHOOK_REMOVE, DebugConsole_CrtReportHook);
+		g_ReportHookOn = 0;
+	}
+	if (g_hHeapReportFile != -1)
+	{
+		_close(g_hHeapReportFile);
+		g_hHeapReportFile = -1;
+	}
+#endif
+
 	if (g_LogFile)
 	{
 		fclose(g_LogFile);
@@ -247,6 +303,134 @@ int DebugConsole_Enabled(void)
 int DebugConsole_Level(void)
 {
 	return g_Level;
+}
+
+int DebugConsole_HeapCheck(void)
+{
+#ifdef _DEBUG
+	// _CrtCheckMemory() walks the heap structures; if one of them is already
+	// smashed, it faults instead of returning FALSE. Swallow that fault: a
+	// checkpoint must report "bad", not kill the process with the very check
+	// that was supposed to diagnose it.
+	__try
+	{
+		return _CrtCheckMemory() ? 1 : 0;
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER)
+	{
+		return 0;
+	}
+#else
+	return -1;
+#endif
+}
+
+int DebugConsole_HeapCheckEnabled(void)
+{
+	return (g_Enabled && (g_HeapCheckEnabled || g_HeapStrictDepth > 0)) ? 1 : 0;
+}
+
+void DebugConsole_Flush(void)
+{
+	if (!g_LogFile)
+		return;
+
+	EnterCriticalSection(&g_CS);
+	fflush(g_LogFile);
+	g_FlushPending = 0;
+#ifdef _DEBUG
+	if (g_hHeapReportFile != -1)
+		_commit(g_hHeapReportFile);
+#endif
+	LeaveCriticalSection(&g_CS);
+}
+
+#ifdef _DEBUG
+// Report hook: keep a timestamped one-liner in the main log and let the CRT
+// write its own detailed heap report (damaged block owner file:line + hex
+// dump) into heap_report.log through the report file handle installed below.
+static int __cdecl DebugConsole_CrtReportHook(int nReportType, char* szMessage, int* pnReturnValue)
+{
+	if (pnReturnValue)
+		*pnReturnValue = 0;
+
+	if (szMessage)
+		DebugConsole_Log(0, "[CRT] report type=%d: %s", nReportType, szMessage);
+
+	return FALSE;
+}
+#endif
+
+void DebugConsole_HeapStrictBegin(const char* tag)
+{
+#ifdef _DEBUG
+	// Hard gate: see the header. The CRT full-walk is both catastrophically
+	// slow and unsafe in this multithreaded build, so it stays off unless the
+	// ini explicitly asks for it.
+	if (!g_Enabled || !g_HeapStrictAllowed)
+		return;
+
+	if (g_HeapStrictDepth++ > 0)
+		return;
+
+	if (!g_ReportHookOn)
+	{
+		_CrtSetReportHook2(_CRT_RPTHOOK_INSTALL, DebugConsole_CrtReportHook);
+		g_ReportHookOn = 1;
+	}
+
+	if (g_hHeapReportFile == -1)
+	{
+		char exeDir[MAX_PATH];
+		GetExeDir(exeDir, sizeof(exeDir));
+		char rptPath[MAX_PATH];
+		_snprintf_s(rptPath, sizeof(rptPath), _TRUNCATE, "%s\\heap_report.log", exeDir);
+
+		int fh = _sopen(rptPath, _O_CREAT | _O_WRONLY | _O_APPEND, _SH_DENYWR, _S_IREAD | _S_IWRITE);
+		if (fh != -1)
+		{
+			g_hHeapReportFile = fh;
+			// Route every CRT report class into that file so no modal window can
+			// block an unattended run and so the full block dump survives.
+			_CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_FILE);
+			_CrtSetReportFile(_CRT_WARN, (_HFILE)(intptr_t)fh);
+			_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+			_CrtSetReportFile(_CRT_ERROR, (_HFILE)(intptr_t)fh);
+			_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+			_CrtSetReportFile(_CRT_ASSERT, (_HFILE)(intptr_t)fh);
+		}
+	}
+
+	// Verify what is already in the heap before the suspect window runs.
+	const int iPre = DebugConsole_HeapCheck();
+
+	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) | _CRTDBG_CHECK_ALWAYS_DF);
+
+	DebugConsole_Log(0, "[HEAPSTRICT] begin: %s (pre-check=%d)", tag ? tag : "?", iPre);
+#else
+	(void)tag;
+#endif
+}
+
+void DebugConsole_HeapStrictEnd(const char* tag)
+{
+#ifdef _DEBUG
+	if (!g_Enabled)
+		return;
+
+	if (g_HeapStrictDepth <= 0)
+		return;
+
+	if (--g_HeapStrictDepth > 0)
+		return;
+
+	const int iPost = DebugConsole_HeapCheck();
+	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) & ~_CRTDBG_CHECK_ALWAYS_DF);
+
+	DebugConsole_Log(0, "[HEAPSTRICT] end: %s (post-check=%d)", tag ? tag : "?", iPost);
+#else
+	(void)tag;
+#endif
 }
 
 void DebugConsole_Log(int level, const char* fmt, ...)
@@ -272,17 +456,22 @@ void DebugConsole_Log(int level, const char* fmt, ...)
 	// always to the mirror file
 	fprintf(g_LogFile, "[+%8u][L%d] %s\n", ms, level, buf);
 
-	// to the OS console only if we actually own a console window
-	if (g_ConsoleOn && stdout)
+	// Mirror the console window only for low-level markers: duplicating every
+	// per-frame line to a redirected CONOUT$ doubles the syscall cost for zero
+	// diagnostic value.
+	if (g_ConsoleOn && stdout && level <= g_MirrorLevel)
 		fprintf(stdout, "[+%8u][L%d] %s\n", ms, level, buf);
 
-	// FLUSH ON EVERY LINE. The CRT buffers the file, so a hard crash (access
-	// violation, fast-fail, stack overflow) used to eat the last few KB - which
-	// is precisely the part you need to diagnose the crash. Log volume is low
-	// enough that the syscall cost is irrelevant next to losing the evidence.
-	fflush(g_LogFile);
-	if (g_ConsoleOn)
-		fflush(stdout);
+	// Block-flush cadence instead of flushing every single line. Crash and
+	// termination handlers call DebugConsole_Flush(), so a hard abort still
+	// leaves the tail of the log on disk.
+	if (++g_FlushPending >= g_FlushEvery)
+	{
+		fflush(g_LogFile);
+		g_FlushPending = 0;
+		if (g_ConsoleOn)
+			fflush(stdout);
+	}
 
 	LeaveCriticalSection(&g_CS);
 }

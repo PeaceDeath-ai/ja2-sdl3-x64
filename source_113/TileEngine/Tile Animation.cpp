@@ -13,6 +13,7 @@
 #include "Bullets.h"
 #include "LightEffects.h"
 #include "SmokeEffects.h"
+#include "DebugConsole.h"
 
 
 ANITILE					*pAniTileHead = NULL;
@@ -81,6 +82,7 @@ ANITILE *CreateAnimationTile( ANITILE_PARAMS *pAniParams )
 		case ANI_STRUCT_LEVEL:
 
 			pNode = ForceStructToTail( sGridNo, usTileIndex );
+			if(!pNode){ DBGC(0,"[CATILE] ForceStructToTail NULL grid=%d idx=%u", (int)sGridNo, (unsigned)usTileIndex); MemFree(pNewAniNode); return(NULL); }
 			break;
 
 		case ANI_SHADOW_LEVEL:
@@ -119,6 +121,7 @@ ANITILE *CreateAnimationTile( ANITILE_PARAMS *pAniParams )
 		}
 
 		// SET NEW TILE VALUES
+		if(!pNode){ DBGC(0,"[CATILE] NULL pNode after level alloc grid=%d", (int)sGridNo); MemFree(pNewAniNode); return(NULL); }
 		pNode->ubShadeLevel=DEFAULT_SHADE_LEVEL;
 		pNode->ubNaturalShadeLevel=DEFAULT_SHADE_LEVEL;
 
@@ -238,7 +241,9 @@ ANITILE *CreateAnimationTile( ANITILE_PARAMS *pAniParams )
 
 	if ( ( uiFlags & ANITILE_CACHEDTILE ) )
 	{
+		if ( iCachedTile < 0 || gpTileCache == NULL ) { DBGC(0,"[CATILE] bad cached tile id=%d", (int)iCachedTile); return(NULL); }
 		pNewAniNode->usNumFrames			= gpTileCache[ iCachedTile ].ubNumFrames;
+		DBGC(0,"[CATILE] cached frames=%u id=%d", (unsigned)pNewAniNode->usNumFrames, (int)iCachedTile);
 	}
 	else
 	{

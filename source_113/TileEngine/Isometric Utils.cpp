@@ -531,8 +531,12 @@ void FromCellToScreenCoordinates( INT16 sCellX, INT16 sCellY, INT16 *psScreenX, 
 
 void FromScreenToCellCoordinates( INT16 sScreenX, INT16 sScreenY, INT16 *psCellX, INT16 *psCellY )
 {
-	*psCellX = ( ( sScreenX + ( 2 * sScreenY ) + 2 ) / 4 );
-	*psCellY = ( ( 2 * sScreenY ) - sScreenX + 2 ) / 4;
+	// Round-to-nearest with correct handling for negative values (C integer division truncates toward zero,
+	// so the old fixed "+2" bias broke pure horizontal screen moves into a diagonal-down drift).
+	INT32 xNum = (INT32)sScreenX + ( 2 * (INT32)sScreenY );
+	INT32 yNum = ( 2 * (INT32)sScreenY ) - (INT32)sScreenX;
+	*psCellX = (INT16)( ( xNum >= 0 ) ? ( ( xNum + 2 ) / 4 ) : ( ( xNum - 2 ) / 4 ) );
+	*psCellY = (INT16)( ( yNum >= 0 ) ? ( ( yNum + 2 ) / 4 ) : ( ( yNum - 2 ) / 4 ) );
 }
 
 // These two functions take into account that our world is projected and attached

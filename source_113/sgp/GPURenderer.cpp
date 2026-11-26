@@ -15,6 +15,7 @@
 #include "gpu_shaders.h"   // kQuadVS_DXIL[], kQuadPS_DXIL[]  (FROZEN, proven)
 #include "gpu_shaders_world.h"  // kWorldVS_DXIL[], kWorldPS_DXIL[]
 
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -28,7 +29,8 @@ static SDL_GPUDevice*            g_dev            = nullptr;
 static SDL_Window*               g_wnd            = nullptr;
 static SDL_GPUTexture*           g_tex            = nullptr;   // B5G6R5 game-frame texture
 static SDL_GPUSampler*           g_sampler        = nullptr;   // nearest (game pixels)
-static SDL_GPUSampler*           g_samplerLinear  = nullptr;   // linear  (backdrop scaling)
+static SDL_GPUSampler*           g_samplerLinear  = nullptr;   // linear  (backdrop scaling, clamped)
+static SDL_GPUSampler*           g_samplerLinearRepeat = nullptr; // linear repeat (seamless cloud shadow deck)
 static SDL_GPUGraphicsPipeline*  g_pipe           = nullptr;
 static SDL_GPUTransferBuffer*    g_xfer           = nullptr;   // persistent game upload buffer
 static int                       g_texW           = 0;
@@ -47,7 +49,7 @@ static int                       g_backdropH      = 0;
 // ──────────────────────────────────────────────────────────────────────────────
 // World sprite pass (Phase 3 Wave 1)
 // ──────────────────────────────────────────────────────────────────────────────
-static const UINT32 kWorldMaxInstances  = 16384;
+static const UINT32 kWorldMaxInstances  = 65536;
 // Shading is a TABLE lookup, not a multiplier, so one registered palette contributes
 // kWorldShadeLevels rows - one per real JA2 shade level (vobject.h:27 declares 48
 // slots, but vobject.cpp:846-886 only ever populates 0..15, and worlddef.h:70 caps
@@ -131,12 +133,49 @@ static SDL_GPUGraphicsPipeline*    g_worldPipeDirect    = nullptr;
 static bool                        g_worldDirectEnabled = false;  // JA2_GPU_WORLD_DIRECT, default off
 static bool                        g_worldOwnsBlits      = false;
 
-// ── GPU Procedural Effects (Smoke, Fireball, Shockwave) ─────────────────────
+// ── GPU Procedural Effects (Smoke, Fireball, Shockwave, Sparks, Debris) ──────
 static std::vector<GPUEffectInstance> g_gpuEffects;
 static SDL_GPUGraphicsPipeline*       g_effectPipe     = nullptr;
 static SDL_GPUBuffer*                 g_effectInstBuf  = nullptr;
 static SDL_GPUTransferBuffer*         g_effectInstXfer = nullptr;
 static const Uint32                   kMaxEffects      = 512;
+
+// ── HDR + Bloom + ACES Post-Process Pipeline ─────────────────────────────────
+static const SDL_GPUTextureFormat kHDRFormat = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
+static SDL_GPUTexture*         g_hdrSceneTex    = nullptr;
+static SDL_GPUTexture*         g_refractCopyTex = nullptr;
+static SDL_GPUTexture*         g_worldSnapTex   = nullptr;
+static bool                    g_hasWorldSnap   = false;
+static SDL_GPUTexture*         g_bloomTexA      = nullptr;
+static SDL_GPUTexture*         g_bloomTexB      = nullptr;
+static Uint32                  g_hdrW           = 0;
+static Uint32                  g_hdrH           = 0;
+static SDL_GPUGraphicsPipeline* g_bloomPipe     = nullptr;
+static SDL_GPUGraphicsPipeline* g_tonemapPipe   = nullptr;
+static SDL_GPUGraphicsPipeline* g_uiOverlayPipe = nullptr;
+static int                      g_viewClipTop   = 0;
+static int                      g_viewClipBottom = -1;
+
+struct EffectPSConstants
+{
+    float invScreenSize[2];
+    float pad[2];
+};
+
+struct BloomParams
+{
+    float texelSize[2];
+    float threshold;
+    float passMode;
+};
+
+struct TonemapParams
+{
+    float bloomIntensity;
+    float exposure;
+    float enableACES;
+    float pad;
+};
 
 void GPURendererPushEffect(const GPUEffectInstance& effect)
 {
@@ -163,14 +202,107 @@ static std::unordered_map<const UINT16*, UINT16> s_ShadeTableSlots;
 struct LightConstants
 {
     float fAmbient[4];       // RGB ambient tint, A = enable flag
-    uint32_t uiNumLights;    // active count up to 16
+    uint32_t uiNumLights;    // active count up to 48
     float fPadding[3];       // 16-byte alignment
-    GPULight lights[16];     // point light array (32 bytes each)
+    GPULight lights[48];     // point light array (32 bytes each)
+    float fSunParams[4];     // xy = dir, z = tan(elev), w = strength (0 = off)
+    float fCamParams[4];     // xy = camGridXY, zw = viewOffXY
+    float fSunColor[4];      // rgb = sun/moon tint, w = gridSize (160.0)
 };
-static_assert(sizeof(LightConstants) == 544, "LightConstants must match HLSL layout");
-static LightConstants g_lightConstants = { { 1.0f, 1.0f, 1.0f, 0.0f }, 0, { 0.0f, 0.0f, 0.0f }, {} };
+static_assert(sizeof(LightConstants) == 1616, "LightConstants must match HLSL layout");
+static LightConstants g_lightConstants = {
+    { 1.0f, 1.0f, 1.0f, 0.0f }, 0, { 0.0f, 0.0f, 0.0f }, {},
+    { 0.7f, -0.7f, 0.65f, 0.0f }, { 80.0f, 80.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 160.0f }
+};
 static bool g_worldAcesEnabled = true; // ACES filmic tonemapping active by default
 static float g_fScreenShakeIntensity = 0.0f; // Screen shake intensity in pixels
+
+// ── Sun Grid Occlusion Heightmap (160x160 R8_UNORM) ─────────────────────────
+static SDL_GPUTexture*        g_sunGridTex  = nullptr;
+static SDL_GPUTransferBuffer* g_sunGridXfer = nullptr;
+static std::vector<UINT8>     g_sunGridCPU;
+static std::vector<UINT8>     g_wallGridCPU;
+static Uint32                 g_sunGridCols = 160;
+static Uint32                 g_sunGridRows = 160;
+static bool                   g_sunGridDirty = false;
+static SDL_GPUTexture*        g_cloudTex    = nullptr;   // 512x512 seamless R=low cumulus, G=high fast clouds
+
+void GPURendererUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows, const UINT8* pWallGrid)
+{
+    if (!pHeightGrid || cols == 0 || rows == 0) return;
+    if (g_sunGridCols != cols || g_sunGridRows != rows)
+    {
+        if (g_dev && (g_sunGridTex || g_sunGridXfer))
+        {
+            SDL_WaitForGPUIdle(g_dev);
+            if (g_sunGridXfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_sunGridXfer); g_sunGridXfer = nullptr; }
+            if (g_sunGridTex)  { SDL_ReleaseGPUTexture(g_dev, g_sunGridTex);            g_sunGridTex  = nullptr; }
+        }
+    }
+    g_sunGridCols = cols;
+    g_sunGridRows = rows;
+    const size_t count = (size_t)cols * (size_t)rows;
+    g_sunGridCPU.assign(pHeightGrid, pHeightGrid + count);
+    if (pWallGrid)
+        g_wallGridCPU.assign(pWallGrid, pWallGrid + count);
+    else
+        g_wallGridCPU.assign(count, 0);
+    g_sunGridDirty = true;
+}
+
+void WorldRenderBridgeUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows, const UINT8* pWallGrid)
+{
+    GPURendererUpdateSunGrid(pHeightGrid, cols, rows, pWallGrid);
+}
+
+void GPURendererSetSunParams(float dirX, float dirY, float tanElev, float strength,
+                             float camGridX, float camGridY, float viewOffX, float viewOffY,
+                             float sunR, float sunG, float sunB, float gridCols)
+{
+    g_lightConstants.fPadding[0]   = (float)SDL_GetTicks() * 0.001f;
+    g_lightConstants.fSunParams[0] = dirX;
+    g_lightConstants.fSunParams[1] = dirY;
+    g_lightConstants.fSunParams[2] = tanElev;
+    g_lightConstants.fSunParams[3] = strength;
+    g_lightConstants.fCamParams[0] = camGridX;
+    g_lightConstants.fCamParams[1] = camGridY;
+    g_lightConstants.fCamParams[2] = viewOffX;
+    g_lightConstants.fCamParams[3] = viewOffY;
+    g_lightConstants.fSunColor[0]  = sunR;
+    g_lightConstants.fSunColor[1]  = sunG;
+    g_lightConstants.fSunColor[2]  = sunB;
+    g_lightConstants.fSunColor[3]  = gridCols;
+}
+
+void WorldRenderBridgeSetSunParams(float dirX, float dirY, float tanElev, float strength,
+                                    float camGridX, float camGridY, float viewOffX, float viewOffY,
+                                    float sunR, float sunG, float sunB, float gridCols)
+{
+    GPURendererSetSunParams(dirX, dirY, tanElev, strength, camGridX, camGridY, viewOffX, viewOffY, sunR, sunG, sunB, gridCols);
+}
+
+void GPURendererSetWeather(float cloudCover, float weatherKind, float lightningFlash)
+{
+    g_lightConstants.fPadding[0] = (float)SDL_GetTicks() * 0.001f;
+    g_lightConstants.fPadding[1] = std::clamp(cloudCover, 0.0f, 1.0f);
+    float clampedFlash = std::clamp(lightningFlash, 0.0f, 1.0f);
+    g_lightConstants.fPadding[2] = std::floor(std::max(0.0f, weatherKind)) + clampedFlash * 0.95f;
+}
+
+void WorldRenderBridgeSetWeather(float cloudCover, float weatherKind, float lightningFlash)
+{
+    GPURendererSetWeather(cloudCover, weatherKind, lightningFlash);
+}
+
+float GPURendererGetTimeSec()
+{
+    return (float)SDL_GetTicks() * 0.001f;
+}
+
+float WorldRenderBridgeGetTimeSec()
+{
+    return GPURendererGetTimeSec();
+}
 
 void GPURendererTriggerScreenShake(float fIntensity)
 {
@@ -180,6 +312,17 @@ void GPURendererTriggerScreenShake(float fIntensity)
 void WorldRenderBridgeTriggerScreenShake(float fIntensity)
 {
     GPURendererTriggerScreenShake(fIntensity);
+}
+
+void GPURendererSetViewportClip(int viewTop, int viewBottom)
+{
+    g_viewClipTop = viewTop;
+    g_viewClipBottom = viewBottom;
+}
+
+void WorldRenderBridgeSetViewportClip(int viewTop, int viewBottom)
+{
+    GPURendererSetViewportClip(viewTop, viewBottom);
 }
 
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
@@ -193,11 +336,28 @@ void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambient
     else if (fEnable)                      modeA = 1.0f;
     else if (g_worldAcesEnabled)            modeA = 2.0f;
     g_lightConstants.fAmbient[3] = modeA;
-    g_lightConstants.uiNumLights = std::min(count, 16u);
+    g_lightConstants.uiNumLights = std::min(count, 48u);
     if (pLights && count > 0)
     {
         memcpy(g_lightConstants.lights, pLights, g_lightConstants.uiNumLights * sizeof(GPULight));
     }
+}
+
+void GPURendererAddLight(const GPULight& light)
+{
+    if (g_lightConstants.uiNumLights < 48u)
+    {
+        g_lightConstants.lights[g_lightConstants.uiNumLights++] = light;
+        if (g_lightConstants.fAmbient[3] < 1.0f)
+        {
+            g_lightConstants.fAmbient[3] = g_worldAcesEnabled ? 2.0f : 1.0f;
+        }
+    }
+}
+
+void WorldRenderBridgeAddLight(const WorldLight& light)
+{
+    GPURendererAddLight(*(const GPULight*)&light);
 }
 
 // CPU-side mirror of the palette grid. Registering a palette is a pure CPU write
@@ -350,6 +510,60 @@ static void ReleaseWorldDepthTexture()
     g_worldDepthH = 0;
 }
 
+static void ReleaseHDRTargets()
+{
+    if (!g_dev) return;
+    if (g_hdrSceneTex)    { SDL_ReleaseGPUTexture(g_dev, g_hdrSceneTex);    g_hdrSceneTex = nullptr; }
+    if (g_refractCopyTex) { SDL_ReleaseGPUTexture(g_dev, g_refractCopyTex); g_refractCopyTex = nullptr; }
+    if (g_worldSnapTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldSnapTex);   g_worldSnapTex = nullptr; }
+    g_hasWorldSnap = false;
+    if (g_bloomTexA)      { SDL_ReleaseGPUTexture(g_dev, g_bloomTexA);      g_bloomTexA = nullptr; }
+    if (g_bloomTexB)      { SDL_ReleaseGPUTexture(g_dev, g_bloomTexB);      g_bloomTexB = nullptr; }
+    g_hdrW = 0;
+    g_hdrH = 0;
+}
+
+static bool EnsureHDRTargets(Uint32 uiSwapW, Uint32 uiSwapH)
+{
+    if (uiSwapW == 0 || uiSwapH == 0) return true;
+    if (g_hdrSceneTex && g_hdrW == uiSwapW && g_hdrH == uiSwapH) return true;
+
+    SDL_WaitForGPUIdle(g_dev);
+    ReleaseHDRTargets();
+
+    auto makeTex = [&](Uint32 w, Uint32 h) -> SDL_GPUTexture* {
+        SDL_GPUTextureCreateInfo tci = {};
+        tci.type                 = SDL_GPU_TEXTURETYPE_2D;
+        tci.format               = kHDRFormat;
+        tci.usage                = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        tci.width                = w;
+        tci.height               = h;
+        tci.layer_count_or_depth = 1;
+        tci.num_levels           = 1;
+        return SDL_CreateGPUTexture(g_dev, &tci);
+    };
+
+    Uint32 bw = (uiSwapW > 1) ? (uiSwapW / 2) : 1;
+    Uint32 bh = (uiSwapH > 1) ? (uiSwapH / 2) : 1;
+
+    g_hdrSceneTex    = makeTex(uiSwapW, uiSwapH);
+    g_refractCopyTex = makeTex(uiSwapW, uiSwapH);
+    g_worldSnapTex   = makeTex(uiSwapW, uiSwapH);
+    g_bloomTexA      = makeTex(bw, bh);
+    g_bloomTexB      = makeTex(bw, bh);
+
+    if (!g_hdrSceneTex || !g_refractCopyTex || !g_worldSnapTex || !g_bloomTexA || !g_bloomTexB) {
+        DBGC(0, "[GPU/HDR] Failed to create HDR/Bloom targets %ux%u: %s", uiSwapW, uiSwapH, SDL_GetError());
+        ReleaseHDRTargets();
+        return false;
+    }
+
+    g_hdrW = uiSwapW;
+    g_hdrH = uiSwapH;
+    DBGC(0, "[GPU/HDR] Created HDR scene (%ux%u) + Bloom (%ux%u) RGBA16F targets", uiSwapW, uiSwapH, bw, bh);
+    return true;
+}
+
 static bool BuildPipeline()
 {
     SDL_GPUShader* vs = MakeShader(g_dev,
@@ -365,10 +579,8 @@ static bool BuildPipeline()
         return false;
     }
 
-    SDL_GPUTextureFormat swapFmt = SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd);
-
     SDL_GPUColorTargetDescription cd = {};
-    cd.format = swapFmt;
+    cd.format = kHDRFormat;
 
     SDL_GPUGraphicsPipelineCreateInfo pci = {};
     pci.vertex_shader   = vs;
@@ -381,6 +593,54 @@ static bool BuildPipeline()
     SDL_ReleaseGPUShader(g_dev, vs);
     SDL_ReleaseGPUShader(g_dev, ps);
     if (!g_pipe) { DBGC(0,"[GPU] CreatePipeline failed: %s", SDL_GetError()); return false; }
+
+    // ── Bloom & Final Tonemap Pipelines ─────────────────────────────────────
+    SDL_GPUTextureFormat swapFmt = SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd);
+    SDL_GPUShader* qvs  = MakeShader(g_dev, kQuadVS_DXIL,     sizeof(kQuadVS_DXIL),     SDL_GPU_SHADERSTAGE_VERTEX,   0, 1);
+    SDL_GPUShader* bps  = MakeShader(g_dev, kBloomPS_DXIL,    sizeof(kBloomPS_DXIL),    SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
+    SDL_GPUShader* tps  = MakeShader(g_dev, kTonemapPS_DXIL,  sizeof(kTonemapPS_DXIL),  SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1);
+    if (qvs && bps && tps) {
+        SDL_GPUColorTargetDescription bcd = {};
+        bcd.format = kHDRFormat;
+        SDL_GPUGraphicsPipelineCreateInfo bpci = {};
+        bpci.vertex_shader   = qvs;
+        bpci.fragment_shader = bps;
+        bpci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+        bpci.target_info.color_target_descriptions = &bcd;
+        bpci.target_info.num_color_targets         = 1;
+        g_bloomPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &bpci);
+
+        SDL_GPUColorTargetDescription tcd = {};
+        tcd.format = swapFmt;
+        SDL_GPUGraphicsPipelineCreateInfo tpci = {};
+        tpci.vertex_shader   = qvs;
+        tpci.fragment_shader = tps;
+        tpci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+        tpci.target_info.color_target_descriptions = &tcd;
+        tpci.target_info.num_color_targets         = 1;
+        g_tonemapPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &tpci);
+
+        SDL_GPUShader* ups = MakeShader(g_dev, kUIOverlayPS_DXIL, sizeof(kUIOverlayPS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
+        if (ups) {
+            SDL_GPUColorTargetDescription ucd = {};
+            ucd.format = kHDRFormat;
+            SDL_GPUGraphicsPipelineCreateInfo upci = {};
+            upci.vertex_shader   = qvs;
+            upci.fragment_shader = ups;
+            upci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+            upci.target_info.color_target_descriptions = &ucd;
+            upci.target_info.num_color_targets         = 1;
+            g_uiOverlayPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &upci);
+            SDL_ReleaseGPUShader(g_dev, ups);
+        }
+    }
+    if (qvs) SDL_ReleaseGPUShader(g_dev, qvs);
+    if (bps) SDL_ReleaseGPUShader(g_dev, bps);
+    if (tps) SDL_ReleaseGPUShader(g_dev, tps);
+    if (!g_bloomPipe || !g_tonemapPipe) {
+        DBGC(0, "[GPU/HDR] Bloom/Tonemap pipeline failed: %s", SDL_GetError());
+        return false;
+    }
     return true;
 }
 
@@ -417,10 +677,20 @@ bool GPURendererInit(SDL_Window* pWindow)
         DBGC(0,"[GPU] SDL_CreateProperties failed: %s", SDL_GetError());
         return false;
     }
-    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, true);
-    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_VERBOSE_BOOLEAN, true);
+    // Validation layers are OFF by default and must stay that way for normal
+    // play. D3D12 SDKLayers validates every call and formats a message through
+    // vswprintf+malloc on each Submit/AcquireSwapchainTexture: that is a large
+    // constant cost per frame (the game felt sluggish) AND the layer itself
+    // crashes with 0xC0000005 / access=0xFFFFFFFFFFFFFFFF inside RtlSizeHeap
+    // while formatting. Enable explicitly for a single diagnostic session:
+    //   set JA2_GPU_DEBUG=1
+    const char* envGpuDebug = SDL_getenv("JA2_GPU_DEBUG");
+    const bool  fGpuDebug   = (envGpuDebug != NULL && *envGpuDebug != 0 && *envGpuDebug != '0');
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, fGpuDebug);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_VERBOSE_BOOLEAN, fGpuDebug);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, true);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
+    if (fGpuDebug) DBGC(0,"[GPU] validation layers ON (JA2_GPU_DEBUG=1) - expect heavy slowdown");
     if (envDriver && *envDriver) {
         SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, envDriver);
     }
@@ -511,6 +781,12 @@ bool GPURendererInit(SDL_Window* pWindow)
     g_samplerLinear = SDL_CreateGPUSampler(g_dev, &sci);
     if (!g_samplerLinear) { DBGC(0,"[GPU] CreateLinearSampler: %s", SDL_GetError()); GPURendererShutdown(); return false; }
 
+    sci.address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+    sci.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+    sci.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+    g_samplerLinearRepeat = SDL_CreateGPUSampler(g_dev, &sci);
+    if (!g_samplerLinearRepeat) { DBGC(0,"[GPU] CreateRepeatSampler: %s", SDL_GetError()); GPURendererShutdown(); return false; }
+
     if (!BuildPipeline()) { GPURendererShutdown(); return false; }
 
     // The world env switches are read HERE, before InitWorld(), and not inside the
@@ -599,12 +875,17 @@ void GPURendererShutdown()
         // while g_dev is still alive, otherwise SDL asserts on a dead device handle.
         SpriteAtlasManager::Instance().Shutdown();
         ShutdownWorld();
+        ReleaseHDRTargets();
         if (g_xfer)        { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer);        g_xfer        = nullptr; }
         if (g_tex)         { SDL_ReleaseGPUTexture(g_dev, g_tex);                g_tex         = nullptr; }
         if (g_backdropTex) { SDL_ReleaseGPUTexture(g_dev, g_backdropTex);        g_backdropTex = nullptr; }
         if (g_sampler)     { SDL_ReleaseGPUSampler(g_dev, g_sampler);            g_sampler     = nullptr; }
         if (g_samplerLinear){SDL_ReleaseGPUSampler(g_dev, g_samplerLinear);      g_samplerLinear = nullptr; }
-        if (g_pipe)        { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe);      g_pipe        = nullptr; }
+        if (g_samplerLinearRepeat){SDL_ReleaseGPUSampler(g_dev, g_samplerLinearRepeat); g_samplerLinearRepeat = nullptr; }
+        if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
+        if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
+        if (g_uiOverlayPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe); g_uiOverlayPipe = nullptr; }
+        if (g_pipe)          { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe);          g_pipe          = nullptr; }
         SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
     }
     g_wnd  = nullptr;
@@ -622,6 +903,7 @@ void GPURendererInvalidateFrame()
     if (!g_dev) return;
     // Drain in-flight work before touching the resources it may still reference.
     SDL_WaitForGPUIdle(g_dev);
+    ReleaseHDRTargets();
     if (g_xfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_xfer); g_xfer = nullptr; }
     if (g_tex)  { SDL_ReleaseGPUTexture(g_dev, g_tex);         g_tex  = nullptr; }
     g_texW = g_texH = 0;
@@ -734,7 +1016,7 @@ static bool BuildWorldPipeline()
     SDL_GPUShader* vs = MakeShader(g_dev, kWorldVS_DXIL, sizeof(kWorldVS_DXIL),
                                    SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
     SDL_GPUShader* ps = MakeShader(g_dev, kWorldPS_DXIL, sizeof(kWorldPS_DXIL),
-                                   SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 2); // 2 texture+sampler pairs + 2 UBOs (PSConstants, LightConstants)
+                                   SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 2); // 4 texture+sampler pairs (atlas, shade, sunGrid, cloud) + 2 UBOs
     if (!vs || !ps) {
         DBGC(0, "[GPU/World] shader creation failed: %s", SDL_GetError());
         if (vs) SDL_ReleaseGPUShader(g_dev, vs);
@@ -743,7 +1025,7 @@ static bool BuildWorldPipeline()
     }
 
     SDL_GPUColorTargetDescription cd = {};
-    cd.format = SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd);
+    cd.format = kHDRFormat;
     // Alpha-blend the world sprites over the CPU canvas. Palette slot 0 is pre-filled
     // with alpha 255, so an unregistered palette shows as solid white rather than
     // silently punching a hole in the frame.
@@ -781,7 +1063,7 @@ static bool BuildWorldPipeline()
         SDL_GPUDepthStencilState ds = {};
         ds.enable_depth_test  = true;
         ds.enable_depth_write = true;
-        ds.compare_op         = SDL_GPU_COMPAREOP_LESS;
+        ds.compare_op         = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
         ds.enable_stencil_test= false;
 
         pci.depth_stencil_state = ds;
@@ -811,7 +1093,7 @@ static bool BuildWorldPipeline()
         SDL_GPUShader* dvs = MakeShader(g_dev, kWorldVS_DXIL, sizeof(kWorldVS_DXIL),
                                         SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
         SDL_GPUShader* dps = MakeShader(g_dev, kWorldDirectPS_DXIL, sizeof(kWorldDirectPS_DXIL),
-                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1); // 1 pair, 1 UBO (LightConstants)
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 3, 1); // 3 pairs (direct, sunGrid, cloud), 1 UBO (LightConstants)
         if (dvs && dps)
         {
             // Copy the indexed description for the state that must match - depth
@@ -836,12 +1118,12 @@ static bool BuildWorldPipeline()
         if (dps) SDL_ReleaseGPUShader(g_dev, dps);
     }
 
-    // ── Procedural Effects (Smoke, Fireball, Shockwave) Pipeline ───────────
+    // ── Procedural Effects (Smoke, Fireball, Shockwave, Sparks, Debris) ──────
     {
         SDL_GPUShader* evs = MakeShader(g_dev, kEffectVS_DXIL, sizeof(kEffectVS_DXIL),
                                         SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
         SDL_GPUShader* eps = MakeShader(g_dev, kEffectPS_DXIL, sizeof(kEffectPS_DXIL),
-                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 0);
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1); // 1 sampler (scene_tex), 1 UBO (EffectPSConstants)
         if (evs && eps)
         {
             static const SDL_GPUVertexAttribute kEffectAttrs[] = {
@@ -866,6 +1148,10 @@ static bool BuildWorldPipeline()
             epci.vertex_shader   = evs;
             epci.fragment_shader = eps;
             epci.vertex_input_state = evis;
+            // Effects are transparent/volumetric and all share z=0 in effect_vs.
+            // Disabling depth test/write prevents smoke from Z-culling fireballs and sparks.
+            epci.depth_stencil_state.enable_depth_test  = false;
+            epci.depth_stencil_state.enable_depth_write = false;
 
             g_effectPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &epci);
             SDL_ReleaseGPUShader(g_dev, evs);
@@ -887,6 +1173,9 @@ static void ShutdownWorld()
         if (g_worldInstBuf)    { SDL_ReleaseGPUBuffer(g_dev, g_worldInstBuf);           g_worldInstBuf    = nullptr; }
         if (g_worldPaletteXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_worldPaletteXfer);g_worldPaletteXfer= nullptr; }
         if (g_worldPaletteTex) { SDL_ReleaseGPUTexture(g_dev, g_worldPaletteTex);       g_worldPaletteTex = nullptr; }
+        if (g_sunGridXfer)     { SDL_ReleaseGPUTransferBuffer(g_dev, g_sunGridXfer);     g_sunGridXfer     = nullptr; }
+        if (g_sunGridTex)      { SDL_ReleaseGPUTexture(g_dev, g_sunGridTex);            g_sunGridTex      = nullptr; }
+        if (g_cloudTex)        { SDL_ReleaseGPUTexture(g_dev, g_cloudTex);              g_cloudTex        = nullptr; }
         if (g_worldDepthTex)   { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex);         g_worldDepthTex   = nullptr; g_worldDepthW = 0; g_worldDepthH = 0; }
         if (g_worldPipeDirect) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipeDirect); g_worldPipeDirect = nullptr; }
         if (g_worldPipe)       { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_worldPipe);    g_worldPipe       = nullptr; }
@@ -901,6 +1190,184 @@ static void ShutdownWorld()
     g_gpuEffects.clear();
     s_PaletteSlotByHandle.clear();
     s_ShadeTableSlots.clear();
+}
+
+// Generates a 512x512 seamless toroidal RGBA8 cloud shadow deck (R=low cumulus, G=high wind-shear wisps)
+static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
+{
+    auto hashU32 = [](UINT32 x) -> UINT32 {
+        x ^= x >> 16;
+        x *= 0x7feb352du;
+        x ^= x >> 15;
+        x *= 0x846ca68bu;
+        x ^= x >> 16;
+        return x;
+    };
+    auto gradDot = [&](int gx, int gy, int period, float dx, float dy, UINT32 seed) -> float {
+        int wx = gx % period; if (wx < 0) wx += period;
+        int wy = gy % period; if (wy < 0) wy += period;
+        UINT32 h = hashU32((UINT32)wx * 73856093u ^ (UINT32)wy * 19349663u ^ seed);
+        float ang = (float)(h & 0xFFFFu) * (6.2831853f / 65536.0f);
+        return cosf(ang) * dx + sinf(ang) * dy;
+    };
+    auto perlinPeriodic = [&](float u, float v, int period, UINT32 seed) -> float {
+        float x = u * (float)period;
+        float y = v * (float)period;
+        int ix = (int)floorf(x);
+        int iy = (int)floorf(y);
+        float fx = x - (float)ix;
+        float fy = y - (float)iy;
+        auto fade = [](float t) { return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f); };
+        float ux = fade(fx);
+        float uy = fade(fy);
+        float n00 = gradDot(ix,     iy,     period, fx,        fy,        seed);
+        float n10 = gradDot(ix + 1, iy,     period, fx - 1.0f, fy,        seed);
+        float n01 = gradDot(ix,     iy + 1, period, fx,        fy - 1.0f, seed);
+        float n11 = gradDot(ix + 1, iy + 1, period, fx - 1.0f, fy - 1.0f, seed);
+        float nx0 = n00 + (n10 - n00) * ux;
+        float nx1 = n01 + (n11 - n01) * ux;
+        return (nx0 + (nx1 - nx0) * uy) * 0.7071f + 0.5f;
+    };
+    auto fbmPeriodic = [&](float u, float v, int basePeriod, int octaves, UINT32 seed) -> float {
+        float sum = 0.0f, amp = 0.5f, norm = 0.0f;
+        int per = basePeriod;
+        for (int o = 0; o < octaves; ++o) {
+            sum  += amp * perlinPeriodic(u, v, per, seed + (UINT32)o * 1013u);
+            norm += amp;
+            amp  *= 0.5f;
+            per  *= 2;
+        }
+        return sum / norm;
+    };
+
+    struct Puff { float cx, cy, invRx2, invRy2, ca, sa, weight; };
+    auto rand01 = [&](UINT32 idx, UINT32 salt) -> float {
+        return (float)(hashU32(idx * 2654435761u ^ salt) & 0xFFFFFFu) / 16777216.0f;
+    };
+
+    // Low cumulus deck: 18 multi-lobe cohesive cloud bodies
+    std::vector<Puff> lowPuffs;
+    lowPuffs.reserve(18 * 6);
+    for (UINT32 c = 0; c < 18u; ++c) {
+        // Golden-ratio quasirandom placement prevents grid alignment or clumping
+        float baseX = fmodf(0.5f + (float)c * 0.61803399f + (rand01(c, 11u) - 0.5f) * 0.08f, 1.0f);
+        float baseY = fmodf(((float)c + 0.5f) / 18.0f + (rand01(c, 23u) - 0.5f) * 0.08f, 1.0f);
+        if (baseX < 0.0f) baseX += 1.0f;
+        if (baseY < 0.0f) baseY += 1.0f;
+        float cloudAng = rand01(c, 37u) * 6.2831853f;
+        for (UINT32 l = 0; l < 6u; ++l) {
+            UINT32 id = c * 16u + l;
+            float offA = cloudAng + (rand01(id, 41u) - 0.5f) * 2.1f;
+            float offD = rand01(id, 53u) * 0.065f;
+            float rx = 0.075f + rand01(id, 61u) * 0.060f;
+            float ry = rx * (0.65f + rand01(id, 73u) * 0.45f);
+            float ang = cloudAng + (rand01(id, 89u) - 0.5f) * 0.9f;
+            Puff p;
+            p.cx = fmodf(baseX + cosf(offA) * offD + 1.0f, 1.0f);
+            p.cy = fmodf(baseY + sinf(offA) * offD + 1.0f, 1.0f);
+            p.invRx2 = 1.0f / (rx * rx);
+            p.invRy2 = 1.0f / (ry * ry);
+            p.ca = cosf(ang);
+            p.sa = sinf(ang);
+            p.weight = 0.72f + rand01(id, 97u) * 0.48f;
+            lowPuffs.push_back(p);
+        }
+    }
+
+    // High-altitude fast shearing wisps: 26 elongated organic cloud bands
+    std::vector<Puff> highPuffs;
+    highPuffs.reserve(26 * 3);
+    for (UINT32 c = 0; c < 26u; ++c) {
+        float baseX = fmodf(0.23f + (float)c * 0.61803399f + (rand01(c, 101u) - 0.5f) * 0.07f, 1.0f);
+        float baseY = fmodf(((float)c + 0.5f) / 26.0f + (rand01(c, 113u) - 0.5f) * 0.07f, 1.0f);
+        if (baseX < 0.0f) baseX += 1.0f;
+        if (baseY < 0.0f) baseY += 1.0f;
+        float bandAng = 0.25f + (rand01(c, 127u) - 0.5f) * 0.55f;
+        for (UINT32 l = 0; l < 3u; ++l) {
+            UINT32 id = c * 16u + l + 500u;
+            float offD = ((float)l - 1.0f) * 0.048f;
+            float rx = 0.090f + rand01(id, 131u) * 0.065f;
+            float ry = rx * (0.38f + rand01(id, 139u) * 0.25f);
+            Puff p;
+            p.cx = fmodf(baseX + cosf(bandAng) * offD + 1.0f, 1.0f);
+            p.cy = fmodf(baseY + sinf(bandAng) * offD + 1.0f, 1.0f);
+            p.invRx2 = 1.0f / (rx * rx);
+            p.invRy2 = 1.0f / (ry * ry);
+            p.ca = cosf(bandAng);
+            p.sa = sinf(bandAng);
+            p.weight = 0.65f + rand01(id, 149u) * 0.45f;
+            highPuffs.push_back(p);
+        }
+    }
+
+    auto evalPuffs = [](float u, float v, const std::vector<Puff>& puffs) -> float {
+        float acc = 0.0f;
+        for (const Puff& p : puffs) {
+            float dx = u - p.cx;
+            if (dx > 0.5f) dx -= 1.0f; else if (dx < -0.5f) dx += 1.0f;
+            float dy = v - p.cy;
+            if (dy > 0.5f) dy -= 1.0f; else if (dy < -0.5f) dy += 1.0f;
+            float rx =  dx * p.ca + dy * p.sa;
+            float ry = -dx * p.sa + dy * p.ca;
+            float d2 = rx * rx * p.invRx2 + ry * ry * p.invRy2;
+            if (d2 < 2.2f) {
+                acc += expf(-d2 * 1.95f) * p.weight;
+            }
+        }
+        return 1.0f - expf(-acc * 1.15f);
+    };
+
+    const size_t pxCount = (size_t)size * (size_t)size;
+    std::vector<float> rawLow(pxCount), rawHigh(pxCount);
+    const float invSize = 1.0f / (float)size;
+    for (Uint32 y = 0; y < size; ++y) {
+        const float v = ((float)y + 0.5f) * invSize;
+        for (Uint32 x = 0; x < size; ++x) {
+            const float u = ((float)x + 0.5f) * invSize;
+            float wLx = (fbmPeriodic(u, v, 5, 3, 1337u) - 0.5f) * 0.068f;
+            float wLy = (fbmPeriodic(u, v, 5, 3, 4919u) - 0.5f) * 0.068f;
+            float bodyL = evalPuffs(fmodf(u + wLx + 1.0f, 1.0f), fmodf(v + wLy + 1.0f, 1.0f), lowPuffs);
+            float billowL = fbmPeriodic(u, v, 8, 3, 7901u);
+            float lowVal = bodyL * (0.76f + 0.36f * billowL);
+            if (lowVal > 1.0f) lowVal = 1.0f;
+            rawLow[(size_t)y * size + x] = lowVal;
+
+            float wHx = (fbmPeriodic(u, v, 7, 3, 9127u) - 0.5f) * 0.052f;
+            float wHy = (fbmPeriodic(u, v, 7, 3, 2741u) - 0.5f) * 0.052f;
+            float bodyH = evalPuffs(fmodf(u + wHx + 1.0f, 1.0f), fmodf(v + wHy + 1.0f, 1.0f), highPuffs);
+            float wispH = fbmPeriodic(u, v, 10, 3, 5503u);
+            float highVal = bodyH * (0.72f + 0.40f * wispH);
+            if (highVal > 1.0f) highVal = 1.0f;
+            rawHigh[(size_t)y * size + x] = highVal;
+        }
+    }
+
+    outRGBA.resize(pxCount * 4u);
+    for (Uint32 y = 0; y < size; ++y) {
+        for (Uint32 x = 0; x < size; ++x) {
+            float accL = 0.0f, accH = 0.0f;
+            for (int dy = -1; dy <= 1; ++dy) {
+                Uint32 yy = (y + size + (Uint32)dy) % size;
+                float wy = (dy == 0) ? 2.0f : 1.0f;
+                for (int dx = -1; dx <= 1; ++dx) {
+                    Uint32 xx = (x + size + (Uint32)dx) % size;
+                    float w = wy * ((dx == 0) ? 2.0f : 1.0f);
+                    size_t idx = (size_t)yy * size + xx;
+                    accL += rawLow[idx] * w;
+                    accH += rawHigh[idx] * w;
+                }
+            }
+            int qL = (int)(accL * (255.0f / 16.0f) + 0.5f);
+            int qH = (int)(accH * (255.0f / 16.0f) + 0.5f);
+            if (qL < 0) qL = 0; else if (qL > 255) qL = 255;
+            if (qH < 0) qH = 0; else if (qH > 255) qH = 255;
+            size_t o = ((size_t)y * size + x) * 4u;
+            outRGBA[o + 0] = (UINT8)qL;
+            outRGBA[o + 1] = (UINT8)qH;
+            outRGBA[o + 2] = (UINT8)((qL + qH) / 2);
+            outRGBA[o + 3] = 255;
+        }
+    }
 }
 
 static bool InitWorld()
@@ -994,6 +1461,53 @@ static bool InitWorld()
         // exactly once, in ShutdownWorld.
     }
 
+    // Create 512x512 seamless cloud deck texture once at world init
+    {
+        constexpr Uint32 kCloudSize = 512;
+        std::vector<UINT8> cloudRGBA;
+        BuildSeamlessCloudDeck(cloudRGBA, kCloudSize);
+
+        SDL_GPUTextureCreateInfo cci = {};
+        cci.type                 = SDL_GPU_TEXTURETYPE_2D;
+        cci.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        cci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        cci.width                = kCloudSize;
+        cci.height               = kCloudSize;
+        cci.layer_count_or_depth = 1;
+        cci.num_levels           = 1;
+        g_cloudTex = SDL_CreateGPUTexture(g_dev, &cci);
+
+        SDL_GPUTransferBufferCreateInfo cxi = {};
+        cxi.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        cxi.size  = (Uint32)cloudRGBA.size();
+        SDL_GPUTransferBuffer* cxfer = SDL_CreateGPUTransferBuffer(g_dev, &cxi);
+        if (g_cloudTex && cxfer) {
+            void* cm = SDL_MapGPUTransferBuffer(g_dev, cxfer, false);
+            if (cm) {
+                memcpy(cm, cloudRGBA.data(), cloudRGBA.size());
+                SDL_UnmapGPUTransferBuffer(g_dev, cxfer);
+                SDL_GPUCommandBuffer* ccmd = SDL_AcquireGPUCommandBuffer(g_dev);
+                if (ccmd) {
+                    SDL_GPUCopyPass* ccp = SDL_BeginGPUCopyPass(ccmd);
+                    SDL_GPUTextureTransferInfo csrc = {};
+                    csrc.transfer_buffer = cxfer;
+                    csrc.pixels_per_row  = kCloudSize;
+                    csrc.rows_per_layer  = kCloudSize;
+                    SDL_GPUTextureRegion cdst = {};
+                    cdst.texture = g_cloudTex;
+                    cdst.w = kCloudSize;
+                    cdst.h = kCloudSize;
+                    cdst.d = 1;
+                    SDL_UploadToGPUTexture(ccp, &csrc, &cdst, false);
+                    SDL_EndGPUCopyPass(ccp);
+                    SDL_SubmitGPUCommandBuffer(ccmd);
+                    SDL_WaitForGPUIdle(g_dev);
+                }
+            }
+            SDL_ReleaseGPUTransferBuffer(g_dev, cxfer);
+        }
+    }
+
     g_worldInstances.reserve(kWorldMaxInstances);
     // CPU mirror of the shade grid, pre-filled with opaque white (0xFFFF in B5G6R5)
     // so an unregistered slot renders white instead of sampling uninitialised VRAM.
@@ -1021,11 +1535,14 @@ void WorldRenderBridgeBeginFrame()
     GPURendererWorldBegin();
 }
 
+static UINT32 g_dbgPushNullTex = 0, g_dbgPushDirect = 0, g_dbgPushFull = 0, g_dbgPushAccepted = 0, g_dbgPushPalFail = 0, g_dbgPushAtlasMiss = 0;
+
 bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
-                          float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot)
+                          float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot,
+                          UINT8 ubDamageLevel, UINT8 ubElevation)
 {
     if (!g_worldReady || !g_worldEnabled) return false;
-    if (desc.pTexture == nullptr || desc.usWidth == 0 || desc.usHeight == 0) return false;
+    if (desc.pTexture == nullptr || desc.usWidth == 0 || desc.usHeight == 0) { ++g_dbgPushNullTex; return false; }
 
     // The 16bpp direct pool has its own pixel stage (world_direct_ps.hlsl), which
     // samples the R8G8B8A8 page and returns it unchanged - those sprites already
@@ -1036,6 +1553,7 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     {
         if (!g_worldDirectEnabled || !g_worldPipeDirect)
         {
+            ++g_dbgPushDirect;
             if (!g_worldLogged) {
                 DBGC(0, "[GPU/World] DIRECT (16bpp) sprites ignored (JA2_GPU_WORLD_DIRECT off)");
                 g_worldLogged = true;
@@ -1044,7 +1562,8 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
         }
     }
 
-    if (g_worldInstances.size() >= kWorldMaxInstances) return false;
+    if (g_worldInstances.size() >= kWorldMaxInstances) { ++g_dbgPushFull; return false; }
+    ++g_dbgPushAccepted;
 
     SDL_GPUTexture* pThisPage = desc.pTexture;
     const Uint32 instIdx = (Uint32)g_worldInstances.size();
@@ -1086,7 +1605,7 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     inst.fUV2   = desc.u1;
     inst.fUV3   = desc.v1;
     inst.fDepth = fDepthNDC;
-    inst.uiShade   = (UINT32)ubShade;
+    inst.uiShade   = (UINT32)ubShade | ((UINT32)ubDamageLevel << 8u) | ((UINT32)ubElevation << 16u);
     inst.uiPalette = (UINT32)(usPaletteSlot == kWorldPaletteFail ? 0u : usPaletteSlot);
     g_worldInstances.push_back(inst);
     return true;
@@ -1355,7 +1874,7 @@ UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable)
 // the SDL_GPU / atlas / palette work happens here.
 // ──────────────────────────────────────────────────────────────────────────────
 bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
-	INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade)
+	INT16 sXPos, INT16 sYPos, INT16 sZLevel, UINT8 ubShade, UINT8 ubDamageLevel, UINT8 ubElevation)
 {
 	if (!GPURendererWorldIsEnabled() || !hVObject)
 		return false;
@@ -1371,12 +1890,16 @@ bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 		usSlot = GPURendererWorldRegisterPalette(hVObject);
 		s_PaletteSlotByHandle[hVObject] = usSlot;
 	}
-	if (usSlot == kWorldPaletteFail)
+	if (usSlot == kWorldPaletteFail) {
+		++g_dbgPushPalFail;
 		return false;   // palette grid exhausted: the CPU has to draw this one
+	}
 
 	const AtlasSpriteDesc* pDesc = nullptr;
-	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc))
+	if (!SpriteAtlasManager::Instance().GetSpriteDescByHandle(hVObject, usImageIndex, &pDesc)) {
+		++g_dbgPushAtlasMiss;
 		return false;   // not in the atlas (16bpp pool, or not uploaded yet): the CPU has to draw it
+	}
 
 	// In the CPU software renderer, a LARGER sZLevel wins (drawn on top, closer to
 	// camera) and the Z buffer is cleared to 0 - see vobBlitPixel() in
@@ -1392,10 +1915,10 @@ bool WorldRenderBridgePush(HVOBJECT hVObject, UINT16 usImageIndex,
 	// the collection gate only admits the Z-blitter-free static-land layer, but the
 	// gate is explicitly marked as waiting for a real depth buffer, so clamp now.
 	const float fZClamped = (sZLevel < 0) ? 0.0f : ((float)sZLevel > 32767.0f ? 32767.0f : (float)sZLevel);
-	float fDepthNDC = 1.0f - (fZClamped / 32767.0f);   // TOPMOST_Z_LEVEL, renderworld.h:47
+	float fDepthNDC = 0.999f - (fZClamped / 32767.0f) * 0.998f;   // strictly < clear_depth (1.0) so land & top-left tiles always pass depth test
 
 	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC,
-	                            (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot);
+	                            (UINT8)((ubShade > 16) ? 16 : ubShade), usSlot, ubDamageLevel, ubElevation);
 }
 
 bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
@@ -1414,10 +1937,10 @@ bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
 		return false;
 
 	const float fZClamped = (sZLevel < 0) ? 0.0f : ((float)sZLevel > 32767.0f ? 32767.0f : (float)sZLevel);
-	float fDepthNDC = 1.0f - (fZClamped / 32767.0f);
+	float fDepthNDC = 0.999f - (fZClamped / 32767.0f) * 0.998f;
 
-	// ubShade = 0 because pShadeTable already incorporates the active shade level
-	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot);
+	// ubShade = 0 because pShadeTable already incorporates the active shade level; ubElevation = 255 (vertical soldier)
+	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot, 0, 255);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
@@ -1447,10 +1970,11 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     FlushPaletteGridIfDirty();
     static UINT32 uiWorldFrameNo = 0;
     ++uiWorldFrameNo;
-    if (!constWorld.empty() && (uiWorldFrameNo % 30u) == 1u)
+    if ((uiWorldFrameNo % 600u) == 1u && !constWorld.empty())
     {
-        DBGC(0, "[GPU/World] frame %u: %u instances in %u batches, %u palette rows, %u xfers pending retire",
-             uiWorldFrameNo, (UINT32)constWorld.size(), (UINT32)constBatches.size(), g_worldPaletteRows, AtlasDeferredPending());
+        DBGC(0, "[GPU/World] frame %u: inst=%u batches=%u acc=%u dir=%u palF=%u atlM=%u nullT=%u full=%u",
+             uiWorldFrameNo, (UINT32)constWorld.size(), (UINT32)constBatches.size(),
+             g_dbgPushAccepted, g_dbgPushDirect, g_dbgPushPalFail, g_dbgPushAtlasMiss, g_dbgPushNullTex, g_dbgPushFull);
     }
 
     // ── Lazy alloc / resolution change ──────────────────────────────────────
@@ -1463,7 +1987,28 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         if (!AllocFrameResources(iW, iH)) return;
     }
 
-    // ── 1. Copy the raw B5G6R5 frame into the transfer buffer ───────────────
+    // ── 1. Detect tactical modal pause (empty constWorld while canvas still holds 0x0021 sentinel) ─
+    bool bCanvasHasWorldSentinel = false;
+    if (constWorld.empty() && g_hasWorldSnap && g_worldSnapTex && g_viewClipBottom > g_viewClipTop && iH > 0 && iW > 0)
+    {
+        int topY = std::clamp(g_viewClipTop + 20, 0, iH - 1);
+        int botY = std::clamp(g_viewClipBottom - 20, topY, iH - 1);
+        int hits = 0;
+        const uint8_t* pBase = static_cast<const uint8_t*>(pPixels);
+        for (int gy = 0; gy < 8; ++gy)
+        {
+            int y = topY + (botY - topY) * gy / 7;
+            const uint16_t* row = reinterpret_cast<const uint16_t*>(pBase + (size_t)y * (size_t)iSrcPitch);
+            for (int gx = 0; gx < 8; ++gx)
+            {
+                int x = (iW * (gx * 2 + 1)) / 16;
+                if (row[x] == 0x0021u) ++hits;
+            }
+        }
+        bCanvasHasWorldSentinel = (hits >= 4);
+    }
+
+    // Copy the raw B5G6R5 frame into the transfer buffer
     void* mapped = SDL_MapGPUTransferBuffer(g_dev, g_xfer, /*cycle=*/true);
     if (!mapped) { DBGC(0,"[GPU] Map XferBuf: %s", SDL_GetError()); return; }
     PackB5G6R5(pPixels, iSrcPitch, mapped, iW, iH);
@@ -1489,6 +2034,67 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         dstRegion.d = 1;
 
         SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, /*cycle=*/true);
+
+        // Upload Sun Grid occlusion heightmap when dirty (or create fallback 160x160 zeroed)
+        if (!g_sunGridTex || g_sunGridDirty)
+        {
+            if (g_sunGridCPU.empty())
+            {
+                g_sunGridCols = 160;
+                g_sunGridRows = 160;
+                g_sunGridCPU.assign(160 * 160, 0);
+            }
+            if (!g_sunGridTex)
+            {
+                SDL_GPUTextureCreateInfo sgci = {};
+                sgci.type                 = SDL_GPU_TEXTURETYPE_2D;
+                sgci.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+                sgci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+                sgci.width                = g_sunGridCols;
+                sgci.height               = g_sunGridRows;
+                sgci.layer_count_or_depth = 1;
+                sgci.num_levels           = 1;
+                g_sunGridTex = SDL_CreateGPUTexture(g_dev, &sgci);
+            }
+            const Uint32 sgPixels = g_sunGridCols * g_sunGridRows;
+            const Uint32 sgBytes  = sgPixels * 4u;
+            if (!g_sunGridXfer)
+            {
+                SDL_GPUTransferBufferCreateInfo sxt = {};
+                sxt.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+                sxt.size  = sgBytes;
+                g_sunGridXfer = SDL_CreateGPUTransferBuffer(g_dev, &sxt);
+            }
+            if (g_sunGridTex && g_sunGridXfer)
+            {
+                void* mp = SDL_MapGPUTransferBuffer(g_dev, g_sunGridXfer, /*cycle=*/true);
+                if (mp)
+                {
+                    uint8_t* dst = (uint8_t*)mp;
+                    for (Uint32 p = 0; p < sgPixels; ++p)
+                    {
+                        uint8_t v = g_sunGridCPU[p];
+                        uint8_t w = (p < g_wallGridCPU.size()) ? g_wallGridCPU[p] : 0;
+                        dst[p * 4 + 0] = v;
+                        dst[p * 4 + 1] = w;
+                        dst[p * 4 + 2] = 0;
+                        dst[p * 4 + 3] = 255;
+                    }
+                    SDL_UnmapGPUTransferBuffer(g_dev, g_sunGridXfer);
+                    SDL_GPUTextureTransferInfo ti = {};
+                    ti.transfer_buffer = g_sunGridXfer;
+                    ti.pixels_per_row  = g_sunGridCols;
+                    ti.rows_per_layer  = g_sunGridRows;
+                    SDL_GPUTextureRegion reg = {};
+                    reg.texture = g_sunGridTex;
+                    reg.w       = g_sunGridCols;
+                    reg.h       = g_sunGridRows;
+                    reg.d       = 1;
+                    SDL_UploadToGPUTexture(cp, &ti, &reg, /*cycle=*/false);
+                }
+            }
+            g_sunGridDirty = false;
+        }
 
         // World instances ride along in the SAME copy pass. They must be uploaded
         // before the render pass opens: acquiring a command buffer while a render
@@ -1560,7 +2166,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     // the swapchain size is the only thing that tells us the right dimensions and SDL
     // forbids acquiring a command buffer while a render pass is open.
     // EnsureWorldDepthTexture() is a no-op when depth is disabled.
-    if (!EnsureWorldDepthTexture(swapW, swapH)) {
+    if (!EnsureWorldDepthTexture(swapW, swapH) || !EnsureHDRTargets(swapW, swapH)) {
         SDL_SubmitGPUCommandBuffer(cmd);
         return;
     }
@@ -1575,9 +2181,9 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
          1.0f - 2.0f * (float)(iViewY + iViewH) / fh  // bottom
     };
 
-    // ── 6. Render pass: backdrop (optional) then the letterboxed game quad ──
+    // ── 6. Render pass 1: backdrop + canvas + world sprites -> HDR scene ─────
     SDL_GPUColorTargetInfo ct = {};
-    ct.texture    = swapTex;
+    ct.texture    = g_hdrSceneTex;
     ct.load_op    = SDL_GPU_LOADOP_CLEAR;
     ct.store_op   = SDL_GPU_STOREOP_STORE;
     ct.clear_color = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -1646,12 +2252,29 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     vsc.fCanvasH    = (float)iH;
     vsc.uiShadeRows = g_worldPaletteCap;
 
+    // Compute tactical world scissor rectangle in swapchain pixels so bottom tactical UI panel is never overwritten
+    SDL_Rect fullScissor = { 0, 0, (int)swapW, (int)swapH };
+    SDL_Rect worldScissor = fullScissor;
+    if (g_viewClipBottom > g_viewClipTop && iH > 0 && iViewW > 0 && iViewH > 0)
+    {
+        int topClamped = std::clamp(g_viewClipTop, 0, iH);
+        int botClamped = std::clamp(g_viewClipBottom, topClamped, iH);
+        int sy0 = iViewY + (int)((float)topClamped * (float)iViewH / (float)iH);
+        int sy1 = iViewY + (int)((float)botClamped * (float)iViewH / (float)iH + 0.5f);
+        int sx0 = std::clamp(iViewX, 0, (int)swapW);
+        int sx1 = std::clamp(iViewX + iViewW, sx0, (int)swapW);
+        sy0 = std::clamp(sy0, 0, (int)swapH);
+        sy1 = std::clamp(sy1, sy0, (int)swapH);
+        worldScissor = { sx0, sy0, std::max(1, sx1 - sx0), std::max(1, sy1 - sy0) };
+    }
+
     // (c) World sprites: same pass, composited over the canvas. Off by default, and
     //     gated on readiness, so a failure anywhere above leaves Phase 1 untouched.
     //     Solo mode forces the pass on even when it is otherwise disabled, because the
     //     whole point is to look at the GPU output with nothing underneath it.
     if ((g_worldEnabled || g_worldSolo) && g_worldReady && !constWorld.empty() && !constBatches.empty())
     {
+        SDL_SetGPUScissor(rp, &worldScissor);
         SDL_GPUBufferBinding bb = {};
         bb.buffer = g_worldInstBuf;
         bb.offset = 0;
@@ -1674,38 +2297,182 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 
             SDL_BindGPUGraphicsPipeline(rp, pPipe);
 
-            SDL_GPUTextureSamplerBinding tsb[2] = {
-                { batch.pPageTexture, g_sampler },
-                { g_worldPaletteTex,  g_sampler },
-            };
-            SDL_BindGPUFragmentSamplers(rp, 0, tsb, bUseDirect ? 1 : 2);
-
             if (!bUseDirect)
             {
+                SDL_GPUTextureSamplerBinding tsb[4] = {
+                    { batch.pPageTexture, g_sampler },
+                    { g_worldPaletteTex,  g_sampler },
+                    { g_sunGridTex ? g_sunGridTex : g_worldPaletteTex, g_samplerLinear },
+                    { g_cloudTex ? g_cloudTex : g_worldPaletteTex, g_samplerLinearRepeat ? g_samplerLinearRepeat : g_samplerLinear },
+                };
+                SDL_BindGPUFragmentSamplers(rp, 0, tsb, 4);
                 SDL_PushGPUFragmentUniformData(cmd, 0, &psc, sizeof(psc));
                 SDL_PushGPUFragmentUniformData(cmd, 1, &g_lightConstants, sizeof(g_lightConstants));
             }
             else
             {
+                SDL_GPUTextureSamplerBinding tsb[3] = {
+                    { batch.pPageTexture, g_sampler },
+                    { g_sunGridTex ? g_sunGridTex : batch.pPageTexture, g_samplerLinear },
+                    { g_cloudTex ? g_cloudTex : batch.pPageTexture, g_samplerLinearRepeat ? g_samplerLinearRepeat : g_samplerLinear },
+                };
+                SDL_BindGPUFragmentSamplers(rp, 0, tsb, 3);
                 SDL_PushGPUFragmentUniformData(cmd, 0, &g_lightConstants, sizeof(g_lightConstants));
             }
             SDL_DrawGPUPrimitives(rp, 4, batch.instanceCount, 0, batch.firstInstance);
         }
+        SDL_SetGPUScissor(rp, &fullScissor);
     }
-
-    // (d) Procedural GPU Volumetric Effects (FBM Smoke, Fireball, Shockwave)
-    if (g_effectPipe && g_effectInstBuf && !constEffects.empty())
+    else if (bCanvasHasWorldSentinel && g_worldSnapTex)
     {
-        SDL_GPUBufferBinding ebb = {};
-        ebb.buffer = g_effectInstBuf;
-        ebb.offset = 0;
-        SDL_BindGPUVertexBuffers(rp, 0, &ebb, 1);
-        SDL_BindGPUGraphicsPipeline(rp, g_effectPipe);
-        SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
-        SDL_DrawGPUPrimitives(rp, 4, (Uint32)constEffects.size(), 0, 0);
+        // Tactical UI pause / modal dialog: preserve the last GPU world frame under the dialog
+        float fullSnap[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
+        SDL_SetGPUScissor(rp, &worldScissor);
+        SDL_BindGPUGraphicsPipeline(rp, g_pipe);
+        SDL_GPUTextureSamplerBinding ssb = { g_worldSnapTex, g_sampler };
+        SDL_BindGPUFragmentSamplers(rp, 0, &ssb, 1);
+        SDL_PushGPUVertexUniformData(cmd, 0, fullSnap, sizeof(fullSnap));
+        SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+        SDL_SetGPUScissor(rp, &fullScissor);
     }
 
     SDL_EndGPURenderPass(rp);
+
+    // ── 7. Pass 2: Procedural Effects & Debris (with Screen-Space Refraction) ─
+    if (g_effectPipe && g_effectInstBuf && !constEffects.empty() && g_refractCopyTex)
+    {
+        SDL_GPUCopyPass* rcp = SDL_BeginGPUCopyPass(cmd);
+        if (rcp) {
+            SDL_GPUTextureLocation srcLoc = {};
+            srcLoc.texture = g_hdrSceneTex;
+            SDL_GPUTextureLocation dstLoc = {};
+            dstLoc.texture = g_refractCopyTex;
+            SDL_CopyGPUTextureToTexture(rcp, &srcLoc, &dstLoc, swapW, swapH, 1, false);
+            SDL_EndGPUCopyPass(rcp);
+        }
+
+        SDL_GPUColorTargetInfo ect = {};
+        ect.texture  = g_hdrSceneTex;
+        ect.load_op  = SDL_GPU_LOADOP_LOAD;
+        ect.store_op = SDL_GPU_STOREOP_STORE;
+
+        SDL_GPUDepthStencilTargetInfo edti = {};
+        SDL_GPUDepthStencilTargetInfo* pEdti = nullptr;
+        if (g_worldDepthEnabled && g_worldDepthTex) {
+            edti.texture          = g_worldDepthTex;
+            edti.load_op          = SDL_GPU_LOADOP_LOAD;
+            edti.store_op         = SDL_GPU_STOREOP_DONT_CARE;
+            edti.stencil_load_op  = SDL_GPU_LOADOP_DONT_CARE;
+            edti.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+            pEdti = &edti;
+        }
+
+        SDL_GPURenderPass* erp = SDL_BeginGPURenderPass(cmd, &ect, 1, pEdti);
+        if (erp) {
+            SDL_SetGPUScissor(erp, &worldScissor);
+            SDL_GPUBufferBinding ebb = {};
+            ebb.buffer = g_effectInstBuf;
+            ebb.offset = 0;
+            SDL_BindGPUVertexBuffers(erp, 0, &ebb, 1);
+            SDL_BindGPUGraphicsPipeline(erp, g_effectPipe);
+
+            SDL_GPUTextureSamplerBinding esb = { g_refractCopyTex, g_samplerLinear };
+            SDL_BindGPUFragmentSamplers(erp, 0, &esb, 1);
+
+            EffectPSConstants epsc = { { 1.0f / fw, 1.0f / fh }, { 0.0f, 0.0f } };
+            SDL_PushGPUVertexUniformData(cmd, 0, &vsc, sizeof(vsc));
+            SDL_PushGPUFragmentUniformData(cmd, 0, &epsc, sizeof(epsc));
+            SDL_DrawGPUPrimitives(erp, 4, (Uint32)constEffects.size(), 0, 0);
+            SDL_EndGPURenderPass(erp);
+        }
+    }
+
+    // ── 7b. Pass 2b: Tactical CPU UI Overlay (cursor, merc labels, popups) ─
+    if (g_uiOverlayPipe && g_worldOwnsBlits && (!constWorld.empty() || bCanvasHasWorldSentinel))
+    {
+        SDL_GPUColorTargetInfo uct = {};
+        uct.texture  = g_hdrSceneTex;
+        uct.load_op  = SDL_GPU_LOADOP_LOAD;
+        uct.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass* urp = SDL_BeginGPURenderPass(cmd, &uct, 1, nullptr);
+        if (urp) {
+            SDL_SetGPUScissor(urp, &worldScissor);
+            SDL_BindGPUGraphicsPipeline(urp, g_uiOverlayPipe);
+            SDL_GPUTextureSamplerBinding usb = { g_tex, g_sampler };
+            SDL_BindGPUFragmentSamplers(urp, 0, &usb, 1);
+            SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
+            SDL_DrawGPUPrimitives(urp, 4, 1, 0, 0);
+            SDL_EndGPURenderPass(urp);
+        }
+    }
+
+    // Snapshot complete live tactical HDR scene so modal dialogs (ESC / Save / Load) preserve the sector behind them
+    if (!constWorld.empty() && g_worldSnapTex)
+    {
+        SDL_GPUCopyPass* scp = SDL_BeginGPUCopyPass(cmd);
+        if (scp) {
+            SDL_GPUTextureLocation srcLoc = {};
+            srcLoc.texture = g_hdrSceneTex;
+            SDL_GPUTextureLocation dstLoc = {};
+            dstLoc.texture = g_worldSnapTex;
+            SDL_CopyGPUTextureToTexture(scp, &srcLoc, &dstLoc, swapW, swapH, 1, false);
+            SDL_EndGPUCopyPass(scp);
+            g_hasWorldSnap = true;
+        }
+    }
+
+    // ── 8. Pass 3: Half-res Bloom Extract + Separable Blur ──────────────────
+    const float fullNdc[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
+    if (g_bloomPipe && g_bloomTexA && g_bloomTexB)
+    {
+        const Uint32 bw = (swapW > 1) ? (swapW / 2) : 1;
+        const Uint32 bh = (swapH > 1) ? (swapH / 2) : 1;
+
+        auto runBloomPass = [&](SDL_GPUTexture* srcTex, SDL_GPUTexture* dstTex, float texW, float texH, float mode) {
+            SDL_GPUColorTargetInfo bct = {};
+            bct.texture  = dstTex;
+            bct.load_op  = SDL_GPU_LOADOP_DONT_CARE;
+            bct.store_op = SDL_GPU_STOREOP_STORE;
+            SDL_GPURenderPass* brp = SDL_BeginGPURenderPass(cmd, &bct, 1, nullptr);
+            if (brp) {
+                SDL_BindGPUGraphicsPipeline(brp, g_bloomPipe);
+                SDL_GPUTextureSamplerBinding bsb = { srcTex, g_samplerLinear };
+                SDL_BindGPUFragmentSamplers(brp, 0, &bsb, 1);
+                BloomParams bp = { { 1.0f / texW, 1.0f / texH }, 1.0f, mode };
+                SDL_PushGPUVertexUniformData(cmd, 0, fullNdc, sizeof(fullNdc));
+                SDL_PushGPUFragmentUniformData(cmd, 0, &bp, sizeof(bp));
+                SDL_DrawGPUPrimitives(brp, 4, 1, 0, 0);
+                SDL_EndGPURenderPass(brp);
+            }
+        };
+
+        runBloomPass(g_hdrSceneTex, g_bloomTexA, fw, fh, 0.0f);               // bright extract + downsample
+        runBloomPass(g_bloomTexA,   g_bloomTexB, (float)bw, (float)bh, 1.0f); // horiz blur
+        runBloomPass(g_bloomTexB,   g_bloomTexA, (float)bw, (float)bh, 2.0f); // vert blur
+    }
+
+    // ── 9. Pass 4: Final ACES Tonemap + Bloom Composite -> Swapchain ────────
+    if (g_tonemapPipe)
+    {
+        SDL_GPUColorTargetInfo tct = {};
+        tct.texture  = swapTex;
+        tct.load_op  = SDL_GPU_LOADOP_DONT_CARE;
+        tct.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass* trp = SDL_BeginGPURenderPass(cmd, &tct, 1, nullptr);
+        if (trp) {
+            SDL_BindGPUGraphicsPipeline(trp, g_tonemapPipe);
+            SDL_GPUTextureSamplerBinding tsb[2] = {
+                { g_hdrSceneTex, g_samplerLinear },
+                { g_bloomTexA ? g_bloomTexA : g_hdrSceneTex, g_samplerLinear }
+            };
+            SDL_BindGPUFragmentSamplers(trp, 0, tsb, 2);
+            TonemapParams tp = { 0.35f, 1.15f, (g_lightConstants.fAmbient[3] >= 1.5f) ? 1.0f : 0.0f, 0.0f };
+            SDL_PushGPUVertexUniformData(cmd, 0, fullNdc, sizeof(fullNdc));
+            SDL_PushGPUFragmentUniformData(cmd, 0, &tp, sizeof(tp));
+            SDL_DrawGPUPrimitives(trp, 4, 1, 0, 0);
+            SDL_EndGPURenderPass(trp);
+        }
+    }
 
     // Take a fence on this submission and hand it to the atlas retire list.
     //

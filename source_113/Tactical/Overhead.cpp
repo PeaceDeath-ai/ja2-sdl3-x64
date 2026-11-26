@@ -1146,8 +1146,10 @@ BOOLEAN ExecuteOverhead( )
 
                     // OK, re-evaluate guy's roof marker
                     HandlePlacingRoofMarker( pSoldier, pSoldier->sGridNo, TRUE, FALSE );
+                    if (pSoldier->bTeam == ENEMY_TEAM) DBGC(0, "[ENEMY-PREP] fade-in handled id=%d", (int)pSoldier->ubID);
                 }
             }
+            if (pSoldier->bTeam == ENEMY_TEAM && pSoldier->bLastRenderVisibleValue != pSoldier->bVisible) DBGC(0, "[ENEMY-PREP] vis-block pre-assign id=%d", (int)pSoldier->ubID);
             pSoldier->bLastRenderVisibleValue = pSoldier->bVisible;
 
             // Handle stationary polling...
@@ -1201,7 +1203,10 @@ BOOLEAN ExecuteOverhead( )
                 // Check if we are moving and we deduct points and we have no points
                 if ( !( ( gAnimControl[ pSoldier->usAnimState ].uiFlags & ( ANIM_MOVING | ANIM_SPECIALMOVE ) ) && pSoldier->flags.fNoAPToFinishMove ) && !pSoldier->flags.fPauseAllAnimation    )
                 {
-                    if ( !AdjustToNextAnimationFrame( pSoldier ) )
+                    const BOOLEAN fAniOk = AdjustToNextAnimationFrame( pSoldier );
+                    if ( !fAniOk || pSoldier->stats.bLife == 0 )
+                        DBGC(0, "[DEATH] Overhead post-Adjust id=%u anim=%u life=%d ret=%d", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState, (int)pSoldier->stats.bLife, (int)fAniOk);
+                    if ( !fAniOk )
                     {
                         continue;
                     }

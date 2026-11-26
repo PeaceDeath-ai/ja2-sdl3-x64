@@ -115,6 +115,22 @@ static BPLayerInterfaceImpl                      g_BPLayerInterface;
 static ObjectVsBroadPhaseLayerFilterImpl         g_ObjectVsBPLayerFilter;
 static ObjectLayerPairFilterImpl                 g_ObjectLayerPairFilter;
 
+struct TrackedDebris
+{
+	JPH::BodyID bodyID;
+	UINT8       ubMaterial;
+	FLOAT       fSizePx;
+	FLOAT       fAngle;
+	FLOAT       fAngSpeed;
+	FLOAT       fAge;
+	FLOAT       fMaxAge;
+	bool        bActive;
+};
+
+static constexpr UINT32 kMaxTrackedDebris = 256;
+static TrackedDebris    g_TrackedDebris[kMaxTrackedDebris] = {};
+static UINT32           g_NextDebrisSlot = 0;
+
 BOOLEAN InitPhysicsWorld(void)
 {
 	if (g_PhysicsInitialized)
@@ -178,12 +194,41 @@ void StepPhysicsWorld(FLOAT fDeltaTime)
 	// Clamp delta time to avoid large timesteps
 	const float clampedDelta = std::min(fDeltaTime, 1.0f / 30.0f);
 	g_PhysicsSystem->Update(clampedDelta, 1, g_TempAllocator.get(), g_JobSystem.get());
+
+	JPH::BodyInterface& bodyInterface = g_PhysicsSystem->GetBodyInterface();
+	for (UINT32 i = 0; i < kMaxTrackedDebris; ++i)
+	{
+		TrackedDebris& d = g_TrackedDebris[i];
+		if (!d.bActive) continue;
+
+		d.fAge += clampedDelta;
+		JPH::Vec3 vel = bodyInterface.GetLinearVelocity(d.bodyID);
+		if (vel.LengthSq() > 0.05f)
+		{
+			d.fAngle += d.fAngSpeed * clampedDelta;
+		}
+
+		if (d.fAge >= d.fMaxAge)
+		{
+			if (bodyInterface.IsAdded(d.bodyID))
+			{
+				bodyInterface.RemoveBody(d.bodyID);
+				bodyInterface.DestroyBody(d.bodyID);
+			}
+			d.bActive = false;
+		}
+	}
 }
 
 void ShutdownPhysicsWorld(void)
 {
 	if (!g_PhysicsInitialized)
 		return;
+
+	for (UINT32 i = 0; i < kMaxTrackedDebris; ++i)
+	{
+		g_TrackedDebris[i].bActive = false;
+	}
 
 	g_PhysicsSystem.reset();
 	g_JobSystem.reset();
@@ -277,16 +322,16 @@ void PhysicsDestroyBody(UINT32 uiBodyID)
 	}
 }
 
-void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 uiCount)
+void PhysicsSpawnMaterialDebris(INT32 sGridNo, INT32 sEpicenterGridNo, UINT32 uiCount, UINT8 ubMaterial, FLOAT fSpawnHeightM)
 {
 	if (!g_PhysicsInitialized || !g_PhysicsSystem)
 		return;
 
 	JPH::BodyInterface& bodyInterface = g_PhysicsSystem->GetBodyInterface();
 
-	// Convert grid numbers to world coordinates (in meters)
-	const float wallX = (float)(sWallGridNo % 160) * 0.5f;
-	const float wallZ = (float)(sWallGridNo / 160) * 0.5f;
+	// Convert grid numbers to world coordinates (1 cell = 0.5 meters)
+	const float wallX = (float)(sGridNo % 160) * 0.5f;
+	const float wallZ = (float)(sGridNo / 160) * 0.5f;
 
 	const float blastX = (float)(sEpicenterGridNo % 160) * 0.5f;
 	const float blastZ = (float)(sEpicenterGridNo / 160) * 0.5f;
@@ -295,13 +340,12 @@ void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 ui
 	float dirZ = wallZ - blastZ;
 	float len = std::sqrt(dirX * dirX + dirZ * dirZ);
 	if (len > 0.001f) { dirX /= len; dirZ /= len; }
-	else              { dirX = 1.0f; dirZ = 0.0f; }
+	else              { dirX = ((float)(rand() % 200) - 100.0f) * 0.01f; dirZ = ((float)(rand() % 200) - 100.0f) * 0.01f; }
 
 	uiCount = std::min(uiCount, 16u);
 
 	for (UINT32 i = 0; i < uiCount; ++i)
 	{
-		// Brick/rubble box dimensions (approx 10-25 cm)
 		float hx = 0.08f + ((i % 3) * 0.03f);
 		float hy = 0.05f + ((i % 2) * 0.02f);
 		float hz = 0.10f + ((i % 4) * 0.02f);
@@ -310,9 +354,9 @@ void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 ui
 		JPH::ShapeSettings::ShapeResult shapeResult = boxShape.Create();
 		if (!shapeResult.IsValid()) continue;
 
-		float spawnY = 0.5f + (float)(i % 5) * 0.35f;
-		float offsetX = ((float)(rand() % 100) - 50.0f) * 0.005f;
-		float offsetZ = ((float)(rand() % 100) - 50.0f) * 0.005f;
+		float spawnY = std::max(0.15f, fSpawnHeightM) + (float)(i % 5) * 0.25f;
+		float offsetX = ((float)(rand() % 100) - 50.0f) * 0.006f;
+		float offsetZ = ((float)(rand() % 100) - 50.0f) * 0.006f;
 
 		JPH::BodyCreationSettings debrisSettings(
 			shapeResult.Get(),
@@ -322,19 +366,72 @@ void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 ui
 			Layers::MOVING
 		);
 
-		debrisSettings.mRestitution = 0.3f;
-		debrisSettings.mFriction    = 0.6f;
+		debrisSettings.mRestitution = (ubMaterial == PHYSICS_MAT_WOOD) ? 0.42f : 0.28f;
+		debrisSettings.mFriction    = 0.65f;
 
-		// Outward explosive velocity + upward kick
-		float speed = 3.0f + (float)(rand() % 50) * 0.1f;
-		float upSpeed = 2.5f + (float)(rand() % 40) * 0.1f;
-		debrisSettings.mLinearVelocity = JPH::Vec3(dirX * speed + offsetX * 2.0f, upSpeed, dirZ * speed + offsetZ * 2.0f);
+		float spreadX = ((float)(rand() % 100) - 50.0f) * 0.025f;
+		float spreadZ = ((float)(rand() % 100) - 50.0f) * 0.025f;
+		float speed   = 1.1f + (float)(rand() % 22) * 0.1f;
+		float upSpeed = (ubMaterial == PHYSICS_MAT_ROOF) ? (0.4f + (float)(rand() % 18) * 0.08f) : (1.8f + (float)(rand() % 28) * 0.1f);
+		debrisSettings.mLinearVelocity  = JPH::Vec3(dirX * speed + spreadX, upSpeed, dirZ * speed + spreadZ);
 		debrisSettings.mAngularVelocity = JPH::Vec3((float)(rand() % 20) - 10.0f, (float)(rand() % 20) - 10.0f, (float)(rand() % 20) - 10.0f);
 
 		JPH::Body* pBody = bodyInterface.CreateBody(debrisSettings);
 		if (pBody)
 		{
-			bodyInterface.AddBody(pBody->GetID(), JPH::EActivation::Activate);
+			JPH::BodyID bid = pBody->GetID();
+			bodyInterface.AddBody(bid, JPH::EActivation::Activate);
+
+			TrackedDebris& slot = g_TrackedDebris[g_NextDebrisSlot];
+			g_NextDebrisSlot = (g_NextDebrisSlot + 1) % kMaxTrackedDebris;
+			if (slot.bActive && bodyInterface.IsAdded(slot.bodyID))
+			{
+				bodyInterface.RemoveBody(slot.bodyID);
+				bodyInterface.DestroyBody(slot.bodyID);
+			}
+			slot.bodyID     = bid;
+			slot.ubMaterial = ubMaterial;
+			slot.fSizePx    = 2.2f + (float)(i % 3) * 0.8f;
+			slot.fAngle     = (float)(rand() % 628) * 0.01f;
+			slot.fAngSpeed  = ((float)(rand() % 100) - 50.0f) * 0.25f;
+			slot.fAge       = 0.0f;
+			slot.fMaxAge    = 3.5f + (float)(rand() % 15) * 0.1f;
+			slot.bActive    = true;
 		}
 	}
+}
+
+void PhysicsSpawnWallDebris(INT32 sWallGridNo, INT32 sEpicenterGridNo, UINT32 uiCount)
+{
+	PhysicsSpawnMaterialDebris(sWallGridNo, sEpicenterGridNo, uiCount, PHYSICS_MAT_BRICK, 0.8f);
+}
+
+UINT32 PhysicsGetActiveDebris(PhysicsDebrisRenderInfo* pOut, UINT32 uiMaxCount)
+{
+	if (!g_PhysicsInitialized || !g_PhysicsSystem || !pOut || uiMaxCount == 0)
+		return 0;
+
+	JPH::BodyInterface& bodyInterface = g_PhysicsSystem->GetBodyInterface();
+	UINT32 written = 0;
+
+	for (UINT32 i = 0; i < kMaxTrackedDebris && written < uiMaxCount; ++i)
+	{
+		const TrackedDebris& d = g_TrackedDebris[i];
+		if (!d.bActive) continue;
+		if (!bodyInterface.IsAdded(d.bodyID)) continue;
+
+		JPH::RVec3 pos = bodyInterface.GetPosition(d.bodyID);
+		FLOAT remain = d.fMaxAge - d.fAge;
+		FLOAT alpha = (remain < 0.75f) ? std::max(0.0f, remain / 0.75f) : 1.0f;
+
+		PhysicsDebrisRenderInfo& info = pOut[written++];
+		info.fGridX     = (FLOAT)pos.GetX() * 2.0f; // 0.5m per cell -> *2.0
+		info.fGridY     = (FLOAT)pos.GetZ() * 2.0f;
+		info.fHeightM   = std::max(0.0f, (FLOAT)pos.GetY());
+		info.fAngle     = d.fAngle;
+		info.fSize      = d.fSizePx;
+		info.fAlpha     = alpha;
+		info.ubMaterial = d.ubMaterial;
+	}
+	return written;
 }

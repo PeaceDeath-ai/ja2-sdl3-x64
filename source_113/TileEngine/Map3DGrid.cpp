@@ -14,6 +14,9 @@
 #include "Exit Grids.h"
 #include "Scheduling.h"
 #include "lighting.h"
+#include "environment.h"
+#include "jascreens.h"
+#include "Sys Globals.h"
 #include "World Items.h"
 #include "Soldier Init List.h"
 #include "Soldier Control.h"
@@ -1686,7 +1689,18 @@ BOOLEAN TryLoadWorldFrom3DSectorPackage(const STR8 pMapFilename, FLOAT* pMajorMa
 
 	gfBasement = scheme.ambient.gfBasement ? TRUE : FALSE;
 	gfCaves = scheme.ambient.gfCaves ? TRUE : FALSE;
-	ubAmbientLightLevel = scheme.ambient.ubAmbientLightLevel;
+	if (gfBasement || gfCaves)
+	{
+		ubAmbientLightLevel = scheme.ambient.ubAmbientLightLevel;
+	}
+	else
+	{
+		// Above-ground sectors never use baked .3dgrid/.DAT ambient levels; match LoadWorld()
+		if (!gfEditMode && guiCurrentScreen != MAPUTILITY_SCREEN)
+			ubAmbientLightLevel = GetTimeOfDayAmbientLightLevel();
+		else
+			ubAmbientLightLevel = 4;
+	}
 
 	// Cell base state is not optional. Without a full set the loader would apply
 	// placements on top of default heights/flags/rooms and produce a map that looks

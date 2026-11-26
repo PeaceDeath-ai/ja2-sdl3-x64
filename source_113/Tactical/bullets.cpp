@@ -11,6 +11,10 @@
 	#include "GameSettings.h"
 	#include "FileMan.h"
 	#include "lighting.h"
+	#include "Explosion Control.h"
+	#include "renderworld.h"
+	#include "WorldRenderBridge.h"
+	#include <cmath>
 
 // Defines
 // HEADROCK HAM 5: Increasing... with the hope of making spectacular fragmenting explosives.
@@ -92,6 +96,10 @@ INT32	CreateBullet( SoldierID ubFirerID, BOOLEAN fFake, UINT16 usFlags,UINT16 fr
 		if (!(Item[fromItem].usItemClass & IC_EXPLOSV))
 		{
 			gTacticalStatus.ubAttackBusyCount++;
+			if (ubFirerID != NOBODY)
+			{
+				ExplosionTriggerMuzzleFlash(ubFirerID->sX, ubFirerID->sY, ubFirerID->ubDirection);
+			}
 		}
 		DebugAttackBusy( String( "Creating a new bullet for %d.	ABC now %d\n", ubFirerID, gTacticalStatus.ubAttackBusyCount) );
 	}
@@ -750,3 +758,75 @@ void PointsPath(int sx1, int sy1, int ex2, int ey2)
 	return;
 }
 //afp-end
+
+void BulletsCollectGPUTracers(void)
+{
+	const INT16 viewCenterX = (gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2;
+	const INT16 viewCenterY = (gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2;
+
+	for (UINT32 i = 0; i < guiNumBullets; ++i)
+	{
+		const BULLET& b = gBullets[i];
+		if (!b.fAllocated || !b.fReal) continue;
+		if (b.usFlags & (BULLET_STOPPED | BULLET_FLAG_KNIFE | BULLET_FLAG_CREATURE_SPIT)) continue;
+
+		INT16 bWorldX = (INT16)FIXEDPT_TO_INT32(b.qCurrX);
+		INT16 bWorldY = (INT16)FIXEDPT_TO_INT32(b.qCurrY);
+		INT16 bWorldZ = (INT16)CONVERT_HEIGHTUNITS_TO_PIXELS(FIXEDPT_TO_INT32(b.qCurrZ));
+
+		INT16 sDistX = bWorldX - gsRenderCenterX;
+		INT16 sDistY = bWorldY - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY - bWorldZ;
+
+		// Screen-space travel direction from world velocity (16.16 fixed point)
+		float vx = (float)b.qIncrX / 65536.0f;
+		float vy = (float)b.qIncrY / 65536.0f;
+		float dsx = 2.0f * vx - 2.0f * vy;
+		float dsy = vx + vy;
+		float velAngle = atan2f(dsy, dsx);
+
+		const bool fMissile = (b.usFlags & (BULLET_FLAG_MISSILE | BULLET_FLAG_SMALL_MISSILE | BULLET_FLAG_TANK_CANNON)) != 0;
+		const bool fTracerFlag = (b.usFlags & BULLET_FLAG_TRACER) != 0;
+
+		WorldEffect eff = {};
+		eff.fPosX = (float)sScreenX;
+		eff.fPosY = (float)sScreenY;
+		eff.fSizeX = fMissile ? 18.0f : (fTracerFlag ? 10.0f : 7.0f);
+		eff.fSizeY = eff.fSizeX;
+		if (fMissile)
+		{
+			eff.fColor[0] = 1.0f; eff.fColor[1] = 0.65f; eff.fColor[2] = 0.20f; eff.fColor[3] = 1.0f;
+		}
+		else if (fTracerFlag)
+		{
+			eff.fColor[0] = 1.0f; eff.fColor[1] = 0.35f; eff.fColor[2] = 0.12f; eff.fColor[3] = 0.90f;
+		}
+		else
+		{
+			eff.fColor[0] = 1.0f; eff.fColor[1] = 0.82f; eff.fColor[2] = 0.42f; eff.fColor[3] = 0.78f;
+		}
+		eff.fParams[0] = 0.0f;
+		eff.fParams[1] = 3.0f; // velocity-stretched HDR streak
+		eff.fParams[2] = fMissile ? 1.8f : 0.95f;
+		eff.fParams[3] = velAngle;
+		WorldRenderBridgePushEffect(eff);
+
+		if (fMissile)
+		{
+			WorldEffect smoke = {};
+			smoke.fPosX = (float)sScreenX - cosf(velAngle) * 14.0f;
+			smoke.fPosY = (float)sScreenY - sinf(velAngle) * 14.0f;
+			smoke.fSizeX = 20.0f;
+			smoke.fSizeY = 20.0f;
+			smoke.fColor[0] = 0.55f; smoke.fColor[1] = 0.53f; smoke.fColor[2] = 0.50f; smoke.fColor[3] = 0.65f;
+			smoke.fParams[0] = 0.3f;
+			smoke.fParams[1] = 0.0f;
+			smoke.fParams[2] = 1.0f;
+			smoke.fParams[3] = (float)i * 2.1f;
+			WorldRenderBridgePushEffect(smoke);
+		}
+	}
+}

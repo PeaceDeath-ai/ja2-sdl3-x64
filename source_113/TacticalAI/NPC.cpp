@@ -7,6 +7,7 @@
 	#include "NPC.h"
 	#include "Isometric Utils.h"
 	#include "Quests.h"
+#include "DebugConsole.h"
 	#include "interface Dialogue.h"
 	#include "Game Clock.h"
 	#include "FileMan.h"
@@ -979,6 +980,7 @@ UINT8 NPCConsiderTalking( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT8 ubRec
 	UINT8									ubFirstQuoteRecord, ubLastQuoteRecord;
 	SOLDIERTYPE						*pSoldier=NULL;
 
+	DBGC(0, "[NPC] NPCConsiderTalking: npc=%u merc=%u approach=%d record=%u", (unsigned)ubNPC, (unsigned)ubMerc, (int)bApproach, (unsigned)ubRecord);
 	ubTalkDesire = ubQuote = 0;
 
 	pSoldier = FindSoldierByProfileID( ubNPC, FALSE );
@@ -1049,7 +1051,20 @@ UINT8 NPCConsiderTalking( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT8 ubRec
 		// Check if we have the item / are in right spot
 		if ( pNPCQuoteInfo->sRequiredItem > 0 )
 		{
-			if ( !ObjectExistsInSoldierProfile( ubNPC, pNPCQuoteInfo->sRequiredItem )  )
+			BOOLEAN fHasRequiredItem = ObjectExistsInSoldierProfile( ubNPC, pNPCQuoteInfo->sRequiredItem );
+			if ( !fHasRequiredItem && pSoldier != NULL )
+			{
+				fHasRequiredItem = ( FindObj( pSoldier, pNPCQuoteInfo->sRequiredItem ) != NO_SLOT );
+			}
+			// Special quest safeguard: Fatima having the letter from Enrico
+			if ( !fHasRequiredItem && ubNPC == FATIMA && pNPCQuoteInfo->sRequiredItem == LETTER )
+			{
+				if ( CheckFact( FACT_LETTER_DELIVERED, FATIMA ) )
+				{
+					fHasRequiredItem = TRUE;
+				}
+			}
+			if ( !fHasRequiredItem )
 			{
 				continue;
 			}
@@ -1928,6 +1943,7 @@ void Converse( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, uintptr_t uiApproachDa
 	BOOLEAN								fAttemptingToGiveItem;
 
 	DebugQuestInfo(String("Converse: merc <%d> to NPC <%d> approach %d data %d", ubMerc, ubNPC, bApproach, uiApproachData));
+	DBGC(0, "[NPC] Converse enter: npc=%u merc=%u approach=%d data=%u", (unsigned)ubNPC, (unsigned)ubMerc, (int)bApproach, (unsigned)uiApproachData);
 
 	// we have to record whether an item is being given in order to determine whether,
 	// in the case where the approach is overridden, we need to return the item to the
@@ -2470,10 +2486,9 @@ void Converse( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, uintptr_t uiApproachDa
 					    else
 					    {
 						    // turn off cowering
-						    if ( pNPC->flags.uiStatusFlags & SOLDIER_COWERING) // FIXME: Dereferencing null pointer
+						    if ( pSoldier->flags.uiStatusFlags & SOLDIER_COWERING )
 						    {
-							    //pNPC->flags.uiStatusFlags &= ~SOLDIER_COWERING;
-							    pNPC->EVENT_InitNewSoldierAnim( STANDING, 0 , FALSE );
+							    pSoldier->EVENT_InitNewSoldierAnim( STANDING, 0 , FALSE );
 						    }
 
 						    pSoldier->ubQuoteRecord = ubRecordNum + 1; // add 1 so that the value is guaranteed nonzero
@@ -2631,10 +2646,14 @@ INT32 NPCConsiderInitiatingConv( SOLDIERTYPE * pNPC, SoldierID * pubDesiredMerc 
 
 	if (ubDesiredMerc == NOBODY)
 	{
+		DBGC(0, "[NPC] NPCConsiderInitiatingConv: npc=%u -> NOWHERE (no desired merc)", (unsigned)ubNPC);
+		*pubDesiredMerc = NOBODY;
 		return( NOWHERE );
 	}
 	else
 	{
+		DBGC(0, "[NPC] NPCConsiderInitiatingConv: npc=%u -> merc=%u grid=%d dist=%d desire=%u",
+			(unsigned)ubNPC, (unsigned)pDesiredMerc->ubProfile, (int)pDesiredMerc->sGridNo, (int)sDesiredMercDist, (unsigned)ubHighestTalkDesire);
 		*pubDesiredMerc = ubDesiredMerc;
 		return ( pDesiredMerc->sGridNo );
 	}
@@ -2642,6 +2661,8 @@ INT32 NPCConsiderInitiatingConv( SOLDIERTYPE * pNPC, SoldierID * pubDesiredMerc 
 
 UINT8 NPCTryToInitiateConv( SOLDIERTYPE * pNPC )
 { // assumes current action is ACTION_APPROACH_MERC
+	DBGC(0, "[NPC] NPCTryToInitiateConv: prof=%u grid=%d action=%d target=%u",
+		(unsigned)pNPC->ubProfile, (int)pNPC->sGridNo, (int)pNPC->aiData.bAction, (unsigned)pNPC->aiData.usActionData);
 	if (pNPC->aiData.bAction != AI_ACTION_APPROACH_MERC)
 	{
 		return( AI_ACTION_NONE );
@@ -2649,6 +2670,8 @@ UINT8 NPCTryToInitiateConv( SOLDIERTYPE * pNPC )
 	if (PythSpacesAway( pNPC->sGridNo, MercPtrs[pNPC->aiData.usActionData]->sGridNo ) < CONVO_DIST)
 	{
 		// initiate conversation!
+		DBGC(0, "[NPC] NPCTryToInitiateConv: prof=%u in range -> Converse with merc %u",
+			(unsigned)pNPC->ubProfile, (unsigned)MercPtrs[pNPC->aiData.usActionData]->ubProfile);
 		Converse( pNPC->ubProfile, MercPtrs[pNPC->aiData.usActionData]->ubProfile, NPC_INITIATING_CONV, 0 );
 		// after talking, wait a while before moving anywhere else
 		return( AI_ACTION_WAIT );
@@ -2716,10 +2739,13 @@ void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere )
 		// the "under ai control" flag was set temporarily; better turn it off now
 		pNPC->flags.uiStatusFlags &= (~SOLDIER_PCUNDERAICONTROL);
 		// make damn sure the AI_HANDLE_EVERY_FRAME flag is turned off
-		pNPC->aiData.fAIFlags &= (AI_HANDLE_EVERY_FRAME);
+		pNPC->aiData.fAIFlags &= (~AI_HANDLE_EVERY_FRAME);
 	}
 
 	ubNPC = pNPC->ubProfile;
+	DBGC(0, "[NPC] NPCReachedDestination: prof=%u grid=%d final=%d already=%d quoteRec=%u action=%d orders=%d",
+		(unsigned)ubNPC, (int)pNPC->sGridNo, (int)pNPC->pathing.sFinalDestination,
+		(int)fAlreadyThere, (unsigned)ubQuoteRecord, (int)pNPC->aiData.bAction, (int)pNPC->aiData.bOrders);
 	if (EnsureQuoteFileLoaded( ubNPC ) == FALSE)
 	{
 		// error!!!
@@ -2746,8 +2772,12 @@ void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere )
 		pQuotePtr = &(pNPCQuoteInfoArray[ubLoop]);
 		if ( pNPC->sGridNo == pQuotePtr->sRequiredGridNo )//dnl ch46 031009
 		{
-			if ( NPCConsiderQuote( ubNPC, 0, TRIGGER_NPC, ubLoop, 0, pNPCQuoteInfoArray ) )
+			const BOOLEAN fConsider = NPCConsiderQuote( ubNPC, 0, TRIGGER_NPC, ubLoop, 0, pNPCQuoteInfoArray );
+			DBGC(0, "[NPC] NPCReachedDestination: prof=%u grid=%d rec=%u reqGrid=%d consider=%d already=%d",
+				(unsigned)ubNPC, (int)pNPC->sGridNo, (unsigned)ubLoop, (int)pQuotePtr->sRequiredGridNo, (int)fConsider, (int)fAlreadyThere);
+			if ( fConsider )
 			{
+				DBG_HEAP("NPCReachedDest_before_trigger");
 				if (fAlreadyThere)
 				{
 					TriggerNPCRecord( ubNPC, ubLoop );
@@ -2757,10 +2787,12 @@ void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere )
 					// trigger this quote
 					TriggerNPCRecordImmediately( ubNPC, ubLoop );
 				}
+				DBG_HEAP("NPCReachedDest_after_trigger");
 				return;
 			}
 		}
 	}
+	DBGC(0, "[NPC] NPCReachedDestination: prof=%u grid=%d - no matching/accepted trigger record", (unsigned)ubNPC, (int)pNPC->sGridNo);
 }
 
 void TriggerNPCRecord( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
@@ -2770,6 +2802,7 @@ void TriggerNPCRecord( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
 	BOOLEAN      fDisplayDialogue = TRUE;
 
 	DebugQuestInfo(String("TriggerNPCRecord: <%d> record %d", ubTriggerNPC, ubTriggerNPCRec));
+	DBGC(0, "[NPC] TriggerNPCRecord: npc=%u rec=%u", (unsigned)ubTriggerNPC, (unsigned)ubTriggerNPCRec);
 
 	if (EnsureQuoteFileLoaded( ubTriggerNPC ) == FALSE)
 	{
@@ -2790,6 +2823,16 @@ void TriggerNPCRecord( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
 	{
 		// don't do anything
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "WARNING: trigger of %d, record %d cannot proceed, possible error", ubTriggerNPC, ubTriggerNPCRec ) );
+		DBGC(0, "[NPC] TriggerNPCRecord REJECTED: npc=%u rec=%u said=%u quest=%u factT=%u factF=%u approach=%u day=%u-%u grid=%d",
+			(unsigned)ubTriggerNPC, (unsigned)ubTriggerNPCRec,
+			(unsigned)CHECK_FLAG(pQuotePtr->fFlags, QUOTE_FLAG_SAID),
+			(unsigned)pQuotePtr->ubQuest,
+			(unsigned)pQuotePtr->usFactMustBeTrue,
+			(unsigned)pQuotePtr->usFactMustBeFalse,
+			(unsigned)pQuotePtr->ubApproachRequired,
+			(unsigned)pQuotePtr->ubFirstDay,
+			(unsigned)pQuotePtr->ubLastDay,
+			(int)pQuotePtr->sRequiredGridNo);
 	}
 }
 
@@ -2800,6 +2843,7 @@ void TriggerNPCRecordImmediately( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
 	BOOLEAN      fDisplayDialogue = TRUE;
 
 	DebugQuestInfo(String("TriggerNPCRecordImmediately: <%d> record %d", ubTriggerNPC, ubTriggerNPCRec));
+	DBGC(0, "[NPC] TriggerNPCRecordImmediately: npc=%u rec=%u", (unsigned)ubTriggerNPC, (unsigned)ubTriggerNPCRec);
 
 	if (EnsureQuoteFileLoaded( ubTriggerNPC ) == FALSE)
 	{
@@ -2822,6 +2866,16 @@ void TriggerNPCRecordImmediately( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
 	{
 		// don't do anything
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "WARNING: trigger of %d, record %d cannot proceed, possible error", ubTriggerNPC, ubTriggerNPCRec ) );
+		DBGC(0, "[NPC] TriggerNPCRecordImmediately REJECTED: npc=%u rec=%u said=%u quest=%u factT=%u factF=%u approach=%u day=%u-%u grid=%d",
+			(unsigned)ubTriggerNPC, (unsigned)ubTriggerNPCRec,
+			(unsigned)CHECK_FLAG(pQuotePtr->fFlags, QUOTE_FLAG_SAID),
+			(unsigned)pQuotePtr->ubQuest,
+			(unsigned)pQuotePtr->usFactMustBeTrue,
+			(unsigned)pQuotePtr->usFactMustBeFalse,
+			(unsigned)pQuotePtr->ubApproachRequired,
+			(unsigned)pQuotePtr->ubFirstDay,
+			(unsigned)pQuotePtr->ubLastDay,
+			(int)pQuotePtr->sRequiredGridNo);
 	}
 }
 
@@ -2833,6 +2887,7 @@ void PCsNearNPC( UINT8 ubNPC )
 	SOLDIERTYPE *pSoldier;
 	NPCQuoteInfo *				pQuotePtr;
 
+	DBGC(0, "[NPC] PCsNearNPC: npc=%u", (unsigned)ubNPC);
 
 	if (EnsureQuoteFileLoaded( ubNPC ) == FALSE)
 	{
@@ -2915,6 +2970,10 @@ void TriggerClosestMercWhoCanSeeNPC( UINT8 ubNPC, NPCQuoteInfo *pQuotePtr )
 
 	// First get pointer to NPC
 	pSoldier = FindSoldierByProfileID( ubNPC, FALSE );
+	if ( !pSoldier )
+	{
+		return;
+	}
 
 	// Loop through all our guys and randomly say one from someone in our sector
 
@@ -2941,6 +3000,10 @@ void TriggerClosestMercWhoCanSeeNPC( UINT8 ubNPC, NPCQuoteInfo *pQuotePtr )
 		// Post action to close panel
 		NPCClosePanel( );
 
+		DBGC(0, "[NPC] TriggerClosestMercWhoCanSeeNPC: npc=%u rec=%u chosenMercSlot=%u num=%u special=%d",
+			(unsigned)ubNPC, (unsigned)pQuotePtr->ubTriggerNPCRec, (unsigned)ubMercsInSector[ubChosenMerc],
+			(unsigned)ubNumMercs, (int)(pQuotePtr->ubTriggerNPCRec == QUOTE_RESPONSE_TO_MIGUEL_SLASH_QUOTE_MERC_OR_RPC_LETGO));
+
 		// If 64, do something special
 		if ( pQuotePtr->ubTriggerNPCRec == QUOTE_RESPONSE_TO_MIGUEL_SLASH_QUOTE_MERC_OR_RPC_LETGO )
 		{
@@ -2950,6 +3013,10 @@ void TriggerClosestMercWhoCanSeeNPC( UINT8 ubNPC, NPCQuoteInfo *pQuotePtr )
 		{
 			TacticalCharacterDialogue( ubMercsInSector[ ubChosenMerc ], pQuotePtr->ubTriggerNPCRec );
 		}
+	}
+	else
+	{
+		DBGC(0, "[NPC] TriggerClosestMercWhoCanSeeNPC: npc=%u rec=%u -> no merc can see", (unsigned)ubNPC, (unsigned)pQuotePtr->ubTriggerNPCRec);
 	}
 
 }

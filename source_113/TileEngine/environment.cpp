@@ -161,6 +161,9 @@ void EnvironmentController( BOOLEAN fCheckForLights )
 {
 	UINT32			uiOldWorldHour;
 	UINT8			ubLightAdjustFromWeather = 0;
+
+	// Advance global moving weather cyclones in real-time
+	UpdateGlobalCycloneWeather();
 	
 	// do none of this stuff in the basement or caves
 	if( gfBasement || gfCaves )
@@ -903,6 +906,133 @@ UINT8	GetWeatherInCurrentSector()
 		return WEATHER_FORECAST_NORMAL;
 	
 	return SectorInfo[SECTOR( gWorldSectorX, gWorldSectorY )].usWeather;
+}
+
+static float EnvHash2(float x, float y)
+{
+	float h = sinf(x * 127.1f + y * 311.7f) * 43758.5453f;
+	return h - floorf(h);
+}
+
+static float EnvNoise2(float x, float y)
+{
+	float ix = floorf(x), iy = floorf(y);
+	float fx = x - ix, fy = y - iy;
+	float ux = fx * fx * (3.0f - 2.0f * fx);
+	float uy = fy * fy * (3.0f - 2.0f * fy);
+	float a = EnvHash2(ix, iy);
+	float b = EnvHash2(ix + 1.0f, iy);
+	float c = EnvHash2(ix, iy + 1.0f);
+	float d = EnvHash2(ix + 1.0f, iy + 1.0f);
+	return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
+}
+
+static float EnvFbm3(float x, float y)
+{
+	float v = 0.0f;
+	float a = 0.55f;
+	for (int i = 0; i < 3; ++i)
+	{
+		v += a * EnvNoise2(x, y);
+		float nx = x * 1.68f - y * 1.12f + 13.7f;
+		float ny = x * 1.12f + y * 1.68f + 29.3f;
+		x = nx; y = ny;
+		a *= 0.5f;
+	}
+	return v;
+}
+
+void EvaluateGlobalCycloneAt( float sectorX, float sectorY, float totalHours, float* pOutCloudCover, UINT8* pOutWeather )
+{
+	// 1. Macro-synoptic regime (lasts ~18..54 hours = 0.75..2.25 days):
+	//    swings smoothly between clear sunny anticyclone and prolonged overcast cyclone
+	const float windAngle = 0.35f + 0.45f * sinf(totalHours * 0.035f);
+	const float wx = cosf(windAngle);
+	const float wy = sinf(windAngle);
+
+	// Macro air mass (broad regions across Arulco, ~8-14 sectors wide)
+	const float macroU = sectorX * 0.11f - totalHours * wx * 0.042f;
+	const float macroV = sectorY * 0.11f - totalHours * wy * 0.042f;
+	const float macroRegime = EnvFbm3(macroU + 4.1f, macroV + 9.3f); // ~0.25..0.85
+
+	// 2. Medium-duration fronts (3..10 hours): broad overcast & steady prolonged rain bands
+	const float medU = sectorX * 0.24f - totalHours * wx * 0.16f;
+	const float medV = sectorY * 0.24f - totalHours * wy * 0.16f;
+	const float medFront = EnvFbm3(medU + 21.4f, medV - 7.2f);
+
+	// 3. Fast convective squall cells (25..75 minutes): intense short-lived downpours & thunderstorms
+	const float squallU = sectorX * 0.52f - totalHours * (wx * 0.58f + 0.18f);
+	const float squallV = sectorY * 0.52f - totalHours * (wy * 0.58f - 0.12f);
+	const float squallCell = EnvFbm3(squallU - 11.8f, squallV + 33.5f);
+
+	// Combine into organic multi-scale cloud cover [0.08 .. 0.98]
+	// Macro determines sunny day (~0.20) vs overcast (~0.72), fronts & squalls push into rain/storm
+	float baseCloud = (macroRegime - 0.28f) * 1.35f; // ~0.0 .. 0.85
+	float frontBoost = (medFront > 0.52f) ? (medFront - 0.52f) * 1.45f : 0.0f;
+	float squallBoost = (squallCell > 0.60f) ? (squallCell - 0.60f) * 1.95f : 0.0f;
+
+	float cloudCover = baseCloud * 0.62f + frontBoost * 0.58f + squallBoost * 0.65f + 0.12f;
+	if (cloudCover > 0.98f) cloudCover = 0.98f;
+	if (cloudCover < 0.08f) cloudCover = 0.08f;
+
+	UINT8 weather = WEATHER_FORECAST_NORMAL;
+	const INT16 sx = (INT16)__max(1, __min(16, (int)roundf(sectorX)));
+	const INT16 sy = (INT16)__max(1, __min(16, (int)roundf(sectorY)));
+	const BOOLEAN isDesert = IsSectorDesert(sx, sy);
+
+	// Classify precipitation while keeping prolonged overcast (0.58..0.72) as dry cloudy weather!
+	if (isDesert && gGameExternalOptions.gfAllowSandStorms && squallBoost > 0.22f && macroRegime < 0.56f)
+	{
+		weather = WEATHER_FORECAST_SANDSTORM;
+	}
+	else if (cloudCover >= 0.86f && squallBoost > 0.24f && gGameExternalOptions.gfAllowRain && gGameExternalOptions.gfAllowLightning)
+	{
+		// Short-lived heavy thunderstorm squall
+		weather = WEATHER_FORECAST_THUNDERSHOWERS;
+	}
+	else if (cloudCover >= 0.74f && gGameExternalOptions.gfAllowRain)
+	{
+		// Light-to-moderate steady rain (either brief squall edge or multi-hour frontal rain)
+		weather = WEATHER_FORECAST_RAIN;
+	}
+
+	if (pOutCloudCover) *pOutCloudCover = cloudCover;
+	if (pOutWeather)    *pOutWeather = weather;
+}
+
+void UpdateGlobalCycloneWeather()
+{
+	static UINT32 s_uiLastCycloneUpdateMin = 0xFFFFFFFFu;
+	const UINT32 uiNowMin = GetWorldTotalMin();
+	if (s_uiLastCycloneUpdateMin == uiNowMin)
+		return;
+	s_uiLastCycloneUpdateMin = uiNowMin;
+
+	const float totalHours = (float)uiNowMin / 60.0f;
+	const UINT8 currentSec = (gWorldSectorX >= 1 && gWorldSectorX <= 16 && gWorldSectorY >= 1 && gWorldSectorY <= 16)
+		? (UINT8)SECTOR(gWorldSectorX, gWorldSectorY)
+		: 0xFFu;
+
+	for (INT16 sy = 1; sy <= 16; ++sy)
+	{
+		for (INT16 sx = 1; sx <= 16; ++sx)
+		{
+			UINT8 newWeather = WEATHER_FORECAST_NORMAL;
+			EvaluateGlobalCycloneAt((float)sx, (float)sy, totalHours, nullptr, &newWeather);
+			const UINT8 secIdx = (UINT8)SECTOR(sx, sy);
+			if (SectorInfo[secIdx].usWeather != newWeather)
+			{
+				if (secIdx == currentSec && !gbWorldSectorZ && !gfBasement && !gfCaves)
+				{
+					ChangeWeather(secIdx, newWeather);
+				}
+				else
+				{
+					SectorInfo[secIdx].usWeather = newWeather;
+				}
+			}
+		}
+	}
 }
 
 //end rain

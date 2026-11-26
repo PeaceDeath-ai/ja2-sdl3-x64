@@ -1,5 +1,6 @@
 	#include "types.h"
 	#include "MemMan.h"
+	#include "DebugConsole.h"
 	#include "message.h"
 	#include "Items.h"
 	#include "Handle Items.h"
@@ -366,12 +367,14 @@ BOOLEAN	LoadMapTempFilesFromSavedGameFile( HWFILE hFile )
 	//
 
 	//First look through the above ground sectors
+	DBGC(0, "[LOAD-TEMP] above-ground sectors scan start");
 	for ( INT16 sMapY = 1; sMapY < MAP_WORLD_Y - 1; ++sMapY )
 	{
 		for ( INT16 sMapX = 1; sMapX < MAP_WORLD_X - 1; ++sMapX )
 		{
 			if( SectorInfo[ SECTOR( sMapX,sMapY) ].uiFlags & SF_ITEM_TEMP_FILE_EXISTS )
 			{
+				DBGC(0, "[LOAD-TEMP] sector (%d,%d,0) ITEM", (int)sMapX, (int)sMapY);
 				if ( !RetrieveTempFileFromSavedGame( hFile, SF_ITEM_TEMP_FILE_EXISTS, sMapX, sMapY, 0 ) )
 					return FALSE;
 				// Load world items from map temp files into global struct
@@ -459,6 +462,7 @@ BOOLEAN	LoadMapTempFilesFromSavedGameFile( HWFILE hFile )
 			RenderProgressBar( 0, uiPercentage );
 		}
 	}
+	DBGC(0, "[LOAD-TEMP] above-ground sectors scan done, underground start");
 	
 	//then look throught all the underground sectors
 	while( TempNode )
@@ -542,6 +546,7 @@ BOOLEAN	LoadMapTempFilesFromSavedGameFile( HWFILE hFile )
 
 		TempNode = TempNode->next;
 	}
+	DBGC(0, "[LOAD-TEMP] all map temp files loaded OK");
 //ttt
 	return( TRUE );
 }
@@ -1271,6 +1276,7 @@ void HandleAllReachAbleItemsInTheSector( INT16 sSectorX, INT16 sSectorY, INT8 bS
 BOOLEAN LoadCurrentSectorsInformationFromTempItemsFile()
 {
 	BOOLEAN fUsedTempFile = FALSE;
+	DBGC(0,"[LCURTEMP] enter sector=(%d,%d,%d) ver=%u", (int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ, (unsigned)guiCurrentSaveGameVersion);
 
 	//
 	// Load in the sectors ITems
@@ -1278,135 +1284,220 @@ BOOLEAN LoadCurrentSectorsInformationFromTempItemsFile()
 #ifdef JA2UB
 //Ja25v no meanwhiles
 #else
+	DBGC(0,"[LCURTEMP] checking AreInMeanwhile...");
 	if( AreInMeanwhile() )
 	{ //There will never be a temp file for the meanwhile scene, so return TRUE.  However,
 		//set a flag to not save it either!
+		DBGC(0,"[LCURTEMP] in meanwhile, id=%d", (int)GetMeanwhileID());
 		gfWasInMeanwhile = TRUE;
 
 		// OK  - this is true except for interrotations - we need that item temp file to be
 		// processed!
 		if ( GetMeanwhileID() == INTERROGATION )
 		{
+			DBGC(0,"[LCURTEMP] meanwhile interrogation: SectorIsInWorldItems...");
 			//We no longer use item temp files during gameplay, so check for the sector in gAllWorldItems
 			if (SectorIsInWorldItems(gWorldSectorX, gWorldSectorY, gbWorldSectorZ))
 			{
+				DBGC(0,"[LCURTEMP] loading world items (interrogation)...");
 				if (!LoadAndAddWorldItemsFromTempFile(gWorldSectorX, gWorldSectorY, gbWorldSectorZ))
 					return(FALSE);
+				DBGC(0,"[LCURTEMP] world items (interrogation) done");
 			}
 			gfWasInMeanwhile = FALSE;
 		}
+		DBGC(0,"[LCURTEMP] returning from meanwhile path");
 		return TRUE;
 	}
 #endif
 	//if we are in an above ground sector
+	DBGC(0,"[LCURTEMP] post-meanwhile checks");
 
 	//If there is a map modifications file, load the data from the temp file
+	DBGC(0,"[LCURTEMP] check MAP_MODIFICATIONS exists...");
 	if ( DoesTempFileExistsForMap( SF_MAP_MODIFICATIONS_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading MAP_MODIFICATIONS...");
 		fUsedTempFile = TRUE;
 		if ( !LoadAllMapChangesFromMapTempFileAndApplyThem() )
+		{
+			DBGC(0,"[LCURTEMP] MAP_MODIFICATIONS FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] MAP_MODIFICATIONS done");
+		DBG_HEAP("lc_after_mapmods");
 	}
 
 	//We no longer use item temp files during gameplay, so check for the sector in gAllWorldItems
+	DBGC(0,"[LCURTEMP] check SectorIsInWorldItems...");
 	if (SectorIsInWorldItems(gWorldSectorX, gWorldSectorY, gbWorldSectorZ))
 	{
+		DBGC(0,"[LCURTEMP] loading world items from temp/gAllWorldItems...");
 		if (!LoadAndAddWorldItemsFromTempFile(gWorldSectorX, gWorldSectorY, gbWorldSectorZ))
+		{
+			DBGC(0,"[LCURTEMP] LoadAndAddWorldItemsFromTempFile FAILED");
 			return(FALSE);
-
+		}
+		DBGC(0,"[LCURTEMP] world items loaded");
 	}
 
 	//If there is a rotting corpse temp file, load the data from the temp file
+	DBGC(0,"[LCURTEMP] check ROTTING_CORPSE exists...");
 	if( DoesTempFileExistsForMap( SF_ROTTING_CORPSE_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading ROTTING_CORPSE...");
 		fUsedTempFile = TRUE;
 		if( !LoadRottingCorpsesFromTempCorpseFile( gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
+		{
+			DBGC(0,"[LCURTEMP] ROTTING_CORPSE FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] ROTTING_CORPSE done");
+		DBG_HEAP("lc_after_corpses");
 	}
 
 	//if there is a door table temp file, load the data from the temp file
+	DBGC(0,"[LCURTEMP] check DOOR_TABLE exists...");
 	if( DoesTempFileExistsForMap( SF_DOOR_TABLE_TEMP_FILES_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading DOOR_TABLE...");
 		fUsedTempFile = TRUE;
 		if( !LoadDoorTableFromDoorTableTempFile( ) )
+		{
+			DBGC(0,"[LCURTEMP] DOOR_TABLE FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] DOOR_TABLE done");
 	}
 
 	//if there is a revealed status temp file, load the data from the temp file
+	DBGC(0,"[LCURTEMP] check REVEALED_STATUS exists...");
 	if( DoesTempFileExistsForMap( SF_REVEALED_STATUS_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading REVEALED_STATUS...");
 		fUsedTempFile = TRUE;
 		if( !LoadRevealedStatusArrayFromRevealedTempFile( ) )
+		{
+			DBGC(0,"[LCURTEMP] REVEALED_STATUS FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] REVEALED_STATUS done");
 	}
 
 	//if there is a door status temp file, load the data from the temp file
+	DBGC(0,"[LCURTEMP] check DOOR_STATUS exists...");
 	if( DoesTempFileExistsForMap( SF_DOOR_STATUS_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading DOOR_STATUS...");
 		fUsedTempFile = TRUE;
 		if( !LoadDoorStatusArrayFromDoorStatusTempFile( ) )
+		{
+			DBGC(0,"[LCURTEMP] DOOR_STATUS FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] DOOR_STATUS done");
 	}
 
 
 	//if the save is an older version, use the old way of loading it up
+	DBGC(0,"[LCURTEMP] enemy/civ preserved files ver=%u...", (unsigned)guiCurrentSaveGameVersion);
 	if( guiCurrentSaveGameVersion < 57 )
 	{
+		DBGC(0,"[LCURTEMP] old enemy path check...");
 		if( DoesTempFileExistsForMap( SF_ENEMY_PRESERVED_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 		{
+			DBGC(0,"[LCURTEMP] loading old enemy soldiers...");
 			fUsedTempFile = TRUE;
 			if( !LoadEnemySoldiersFromTempFile( ) )
+			{
+				DBGC(0,"[LCURTEMP] old enemy soldiers FAILED");
 				return( FALSE );
+			}
+			DBGC(0,"[LCURTEMP] old enemy soldiers done");
 		}
 	}
 
 	//else use the new way of loading the enemy and civilian placements
 	else
 	{
+		DBGC(0,"[LCURTEMP] new enemy/civ path: check ENEMY_PRESERVED...");
 		if( DoesTempFileExistsForMap( SF_ENEMY_PRESERVED_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 		{
+			DBGC(0,"[LCURTEMP] loading new enemy soldiers...");
 			fUsedTempFile = TRUE;
 			if( !NewWayOfLoadingEnemySoldiersFromTempFile( ) )
+			{
+				DBGC(0,"[LCURTEMP] new enemy soldiers FAILED");
 				return( FALSE );
+			}
+			DBGC(0,"[LCURTEMP] new enemy soldiers done");
+			DBG_HEAP("lc_after_enemyload");
 		}
 
+		DBGC(0,"[LCURTEMP] check CIV_PRESERVED...");
 		if( DoesTempFileExistsForMap( SF_CIV_PRESERVED_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 		{
+			DBGC(0,"[LCURTEMP] loading civilians...");
 			fUsedTempFile = TRUE;
 			if( !NewWayOfLoadingCiviliansFromTempFile( ) )
+			{
+				DBGC(0,"[LCURTEMP] civilians FAILED");
 				return( FALSE );
+			}
+			DBGC(0,"[LCURTEMP] civilians done");
 		}
 	}
 
+	DBGC(0,"[LCURTEMP] check SMOKE_EFFECTS exists...");
 	if( DoesTempFileExistsForMap( SF_SMOKE_EFFECTS_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading SMOKE_EFFECTS...");
 		fUsedTempFile = TRUE;
 		if( !LoadSmokeEffectsFromMapTempFile( gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
+		{
+			DBGC(0,"[LCURTEMP] SMOKE_EFFECTS FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] SMOKE_EFFECTS done");
 	}
 
+	DBGC(0,"[LCURTEMP] check LIGHTING_EFFECTS exists...");
 	if( DoesTempFileExistsForMap( SF_LIGHTING_EFFECTS_TEMP_FILE_EXISTS, gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
 	{
+		DBGC(0,"[LCURTEMP] loading LIGHTING_EFFECTS...");
 		fUsedTempFile = TRUE;
 		if( !LoadLightEffectsFromMapTempFile( gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) )
+		{
+			DBGC(0,"[LCURTEMP] LIGHTING_EFFECTS FAILED");
 			return( FALSE );
+		}
+		DBGC(0,"[LCURTEMP] LIGHTING_EFFECTS done");
 	}
 
 //ttt
 
 	// Check to see if any npc are in this sector, if so load up some saved data for them
+	DBGC(0,"[LCURTEMP] LoadNPCInformationFromProfileStruct...");
+	DBG_HEAP("before_npc_profiles");
 	LoadNPCInformationFromProfileStruct();
+	DBGC(0,"[LCURTEMP] LoadNPCInformationFromProfileStruct done");
+	DBG_HEAP("after_npc_profiles");
 
 	//if we are loading a saved game
 //	if( gTacticalStatus.uiFlags & LOADING_SAVED_GAME )
 	{
 		//Init the world since we have modified the map
+		DBGC(0,"[LCURTEMP] InitLoadedWorld...");
 		InitLoadedWorld();
+		DBGC(0,"[LCURTEMP] InitLoadedWorld done");
+		DBG_HEAP("lc_after_initworld");
 	}
 
 
 	// Get the last time the player was in the sector
+	DBGC(0,"[LCURTEMP] GetLastTimePlayerWasInSector...");
 	guiTimeCurrentSectorWasLastLoaded = GetLastTimePlayerWasInSector();
+	DBGC(0,"[LCURTEMP] GetLastTimePlayerWasInSector done val=%u", (unsigned)guiTimeCurrentSectorWasLastLoaded);
 
 	if( fUsedTempFile )
 	{
@@ -1414,7 +1505,9 @@ BOOLEAN LoadCurrentSectorsInformationFromTempItemsFile()
 	}
 
 
+	DBGC(0,"[LCURTEMP] StripEnemyDetailedPlacementsIfSectorWasPlayerLiberated...");
 	StripEnemyDetailedPlacementsIfSectorWasPlayerLiberated();
+	DBG_HEAP("auto AFTER strip_enemy");
 
 	return( TRUE );
 }
@@ -1771,64 +1864,86 @@ BOOLEAN LoadRottingCorpsesFromTempCorpseFile( INT16 sMapX, INT16 sMapY, INT8 bMa
 	UINT32		cnt;
 	ROTTING_CORPSE_DEFINITION		def;
 	INT8                        bTownId;
+
+	DBGC(0,"[LRCORPSE] enter (%d,%d,%d)", (int)sMapX, (int)sMapY, (int)bMapZ);
 	
 	//Delete the existing rotting corpse array
+	DBGC(0,"[LRCORPSE] RemoveCorpses...");
 	RemoveCorpses( );
+	DBGC(0,"[LRCORPSE] RemoveCorpses done");
 
 	GetMapTempFileName( SF_ROTTING_CORPSE_TEMP_FILE_EXISTS, zMapName, sMapX, sMapY, bMapZ );
+	DBGC(0,"[LRCORPSE] map name='%s'", zMapName);
 	
 	//Check to see if the file exists
 	if( !FileExists( zMapName ) )
 	{
+		DBGC(0,"[LRCORPSE] file not exists, ok");
 		//If the file doesnt exists, its no problem.
 		return( TRUE );
 	}
 
 	//Open the file for reading
+	DBGC(0,"[LRCORPSE] FileOpen...");
 	hFile = FileOpen( zMapName, FILE_ACCESS_READ | FILE_OPEN_EXISTING, FALSE );
+	DBGC(0,"[LRCORPSE] FileOpen hFile=%p", (void*)(uintptr_t)hFile);
 	if( hFile == 0 )
 	{
 		//Error opening map modification file,
+		DBGC(0,"[LRCORPSE] FileOpen failed");
 		return( FALSE );
 	}
 
 	// Load the number of Rotting corpses
 	FileRead( hFile, &uiNumberOfCorpses, sizeof( UINT32 ), &uiNumBytesRead );
+	DBGC(0,"[LRCORPSE] read count bytes=%u count=%u", (unsigned)uiNumBytesRead, (unsigned)uiNumberOfCorpses);
 	if( uiNumBytesRead != sizeof( UINT32 ) )
 	{
 		//Error Writing size of array to disk
+		DBGC(0,"[LRCORPSE] count read failed");
 		FileClose( hFile );
 		return( FALSE );
 	}
 	
 	// WANNE: If we get wrong data (very high value) from the temp file, we assume we have wrong value and therefore set corpses to 0 which will not crash the game!
 	if (uiNumberOfCorpses > 10000)
+	{
+		DBGC(0,"[LRCORPSE] count clamped from %u to 0", (unsigned)uiNumberOfCorpses);
 		uiNumberOfCorpses = 0;
+	}
 
 	// Get town ID for use later....
 	bTownId = GetTownIdForSector( gWorldSectorX, gWorldSectorY );
+	DBGC(0,"[LRCORPSE] townId=%d sizeof(def)=%u loading...", (int)bTownId, (unsigned)sizeof(ROTTING_CORPSE_DEFINITION));
 
 	for( cnt=0; cnt<uiNumberOfCorpses; ++cnt )
 	{
+		DBGC(0,"[LRCORPSE] corpse[%u/%u] reading...", (unsigned)cnt, (unsigned)uiNumberOfCorpses);
 		// Load the Rotting corpses info
 		FileRead( hFile, &def, sizeof( ROTTING_CORPSE_DEFINITION ), &uiNumBytesRead );
 		if( uiNumBytesRead != sizeof( ROTTING_CORPSE_DEFINITION ) )
 		{
+			DBGC(0,"[LRCORPSE] corpse[%u] read failed bytes=%u", (unsigned)cnt, (unsigned)uiNumBytesRead);
 			//Error Writing size of array to disk
 			FileClose( hFile );
 			return( FALSE );
 		}
+		DBGC(0,"[LRCORPSE] corpse[%u] read ok grid=%d flags=0x%X", (unsigned)cnt, (int)def.sGridNo, (unsigned)def.usFlags);
 		
 		//Check the flags to see if we have to find a gridno to place the rotting corpses at
 		if( def.usFlags & ROTTING_CORPSE_FIND_SWEETSPOT_FROM_GRIDNO )
 		{
+			DBGC(0,"[LRCORPSE] corpse[%u] FindNearestAvailableGridNoForCorpse(5)...", (unsigned)cnt);
 			def.sGridNo = FindNearestAvailableGridNoForCorpse( &def, 5 );
+			DBGC(0,"[LRCORPSE] corpse[%u] sweetspot1 grid=%d", (unsigned)cnt, (int)def.sGridNo);
 			
 			if (TileIsOutOfBounds(def.sGridNo))
 			{
+				DBGC(0,"[LRCORPSE] corpse[%u] sweetspot2...", (unsigned)cnt);
 				def.sGridNo = FindNearestAvailableGridNoForCorpse(&def, 15);
 				if (TileIsOutOfBounds(def.sGridNo))
 				{
+					DBGC(0,"[LRCORPSE] corpse[%u] skip invalid grid", (unsigned)cnt);
 					//shadooow: if we still have invalid gridno skip adding this corpse, it will crash otherwise
 					continue;
 				}
@@ -1870,6 +1985,7 @@ BOOLEAN LoadRottingCorpsesFromTempCorpseFile( INT16 sMapX, INT16 sMapY, INT8 bMa
 						// OK, finally, check TOC vs game time to see if at least some time has passed
 						if ( ( GetWorldTotalMin( ) - def.uiTimeOfDeath ) >= 30 )
 						{
+							DBGC(0,"[LRCORPSE] corpse[%u] skipped (town indoor old)", (unsigned)cnt);
 							continue;
 						}
 					}
@@ -1878,8 +1994,10 @@ BOOLEAN LoadRottingCorpsesFromTempCorpseFile( INT16 sMapX, INT16 sMapY, INT8 bMa
 		}
 
 		//add the rotting corpse info
+		DBGC(0,"[LRCORPSE] corpse[%u] AddRottingCorpse grid=%d...", (unsigned)cnt, (int)def.sGridNo);
 		if( AddRottingCorpse( &def ) == -1 )
 		{
+			DBGC(0,"[LRCORPSE] corpse[%u] AddRottingCorpse failed grid=%d", (unsigned)cnt, (int)def.sGridNo);
 			DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Failed to add a corpse to GridNo # %d", def.sGridNo ) );
 			/*
 			Assert( 0 );
@@ -1887,12 +2005,19 @@ BOOLEAN LoadRottingCorpsesFromTempCorpseFile( INT16 sMapX, INT16 sMapY, INT8 bMa
 			return( FALSE );
 			*/
 		}
+		else
+		{
+			DBGC(0,"[LRCORPSE] corpse[%u] AddRottingCorpse ok", (unsigned)cnt);
+		}
 	}
 
+	DBGC(0,"[LRCORPSE] FileClose...");
 	FileClose( hFile );
+	DBGC(0,"[LRCORPSE] HandleRottingCorpses...");
 
 	//Check to see if we have to start decomposing the corpses
 	HandleRottingCorpses( );
+	DBGC(0,"[LRCORPSE] done ok");
 
 	return( TRUE );
 }

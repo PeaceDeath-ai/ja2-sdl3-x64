@@ -68,6 +68,7 @@
 
 #include "history.h"
 #include <language.hpp>
+#include "DebugConsole.h"
 
 //forward declarations of common classes to eliminate includes
 class OBJECTTYPE;
@@ -1217,7 +1218,12 @@ void HandleDialogue( )
 		{
 			if ( QItem.bUIHandlerID == DIALOGUE_NPC_UI )
 			{
+				DBGC(0, "[DCTL] HandleDialogue: TRIGGER_NPC target=%u rec=%u show=%u approach=%u",
+					(unsigned)QItem.uiSpecialEventData, (unsigned)QItem.uiSpecialEventData2,
+					(unsigned)QItem.uiSpecialEventData3, (unsigned)QItem.uiSpecialEventData4);
+				DBG_HEAP("HandleDialogue_before_TriggerNPC");
 				HandleNPCTriggerNPC( (UINT8)QItem.uiSpecialEventData, (UINT8)QItem.uiSpecialEventData2, (BOOLEAN)QItem.uiSpecialEventData3, (UINT8)QItem.uiSpecialEventData4 );
+				DBG_HEAP("HandleDialogue_after_TriggerNPC");
 			}
 		}
 		else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_GOTO_GRIDNO )
@@ -1809,7 +1815,7 @@ void AdditionalTacticalCharacterDialogue_AllInSectorRadiusCall( UINT8 ausIgnoreP
 // NB;				The queued system is not yet implemented, but will be transpatent to the caller....
 
 
-BOOLEAN CharacterDialogueWithSpecialEvent( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2 )
+BOOLEAN CharacterDialogueWithSpecialEvent( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, uintptr_t uiData1, uintptr_t uiData2 )
 {
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.ubCharacterNum = ubCharacterNum;
@@ -1874,6 +1880,8 @@ BOOLEAN CharacterDialogueWithSpecialEventEx( UINT8 ubCharacterNum, UINT16 usQuot
 
 BOOLEAN CharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed )
 {
+	DBGC(0, "[DCTL] CharacterDialogue: char=%u quote=%u face=%d ui=%u fromSoldier=%d delayed=%d",
+		(unsigned)ubCharacterNum, (unsigned)usQuoteNum, (int)iFaceIndex, (unsigned)bUIHandlerID, (int)fFromSoldier, (int)fDelayed);
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.ubCharacterNum = ubCharacterNum;
 	QItem.usQuoteNum	 = usQuoteNum;
@@ -1955,6 +1963,9 @@ BOOLEAN SnitchCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 
 
 BOOLEAN SpecialCharacterDialogueEvent( UINT32 uiSpecialEventFlag, uintptr_t uiSpecialEventData1, uintptr_t uiSpecialEventData2, UINT32 uiSpecialEventData3, INT32 iFaceIndex, UINT8 bUIHandlerID )
 {
+	DBGC(0, "[DCTL] SpecialCharacterDialogueEvent: flag=%u d1=%u d2=%u d3=%u face=%d ui=%u",
+		(unsigned)uiSpecialEventFlag, (unsigned)uiSpecialEventData1, (unsigned)uiSpecialEventData2,
+		(unsigned)uiSpecialEventData3, (int)iFaceIndex, (unsigned)bUIHandlerID);
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.uiSpecialEventFlag	= uiSpecialEventFlag;
 	QItem.uiSpecialEventData	= uiSpecialEventData1;
@@ -2009,48 +2020,68 @@ extern SoldierID gusIDOfCivTrader;
 
 BOOLEAN ExecuteCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier )
 {
-	UINT32	uiSoundID;
+	DBGC(0, "[DCTL] ExecuteCharacterDialogue: char=%u quote=%u face=%d ui=%u fromSoldier=%d",
+		(unsigned)ubCharacterNum, (unsigned)usQuoteNum, (int)iFaceIndex, (unsigned)bUIHandlerID, (int)fFromSoldier);
+	DBG_HEAP("ExecCharDlg_enter");
+	UINT32	uiSoundID = NO_SAMPLE;
 	SOLDIERTYPE *pSoldier;
 
 	// Check if we are dead now or not....( if from a soldier... )
 
 	// Try to find soldier...
 	pSoldier = FindSoldierByProfileID( ubCharacterNum, TRUE );
+	DBGC(0, "[DCTL] ExecCharDlg: soldier=%p char=%u quote=%u", (void*)pSoldier, (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 
 	if ( pSoldier != NULL )
 	{
 		// Check vital stats
 		if (pSoldier->stats.bLife < CONSCIOUSNESS )
 		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail unconscious char=%u", (unsigned)ubCharacterNum);
 			return( FALSE );
 		}
 
 		if ( pSoldier->usSkillCooldown[SOLDIER_COOLDOWN_CRYO] )
+		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail cryo char=%u", (unsigned)ubCharacterNum);
 			return FALSE;
+		}
 
 		if ( pSoldier->flags.uiStatusFlags & SOLDIER_GASSED )
+		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail gassed char=%u", (unsigned)ubCharacterNum);
 			return( FALSE );
+		}
 
 		if ( (AM_A_ROBOT( pSoldier )) )
 		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail robot char=%u", (unsigned)ubCharacterNum);
 			return( FALSE );
 		}
 
 		if (pSoldier->stats.bLife < OKLIFE && usQuoteNum != QUOTE_SERIOUSLY_WOUNDED )
 		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail lowlife char=%u life=%d", (unsigned)ubCharacterNum, (int)pSoldier->stats.bLife);
 			return( FALSE );
 		}
 
 		if( pSoldier->bAssignment == ASSIGNMENT_POW )
 		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail POW char=%u", (unsigned)ubCharacterNum);
 			return( FALSE );
 		}
 
 		if( pSoldier->bAssignment == ASSIGNMENT_MINIEVENT )
+		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail minievent char=%u", (unsigned)ubCharacterNum);
 			return( FALSE );
+		}
 
 		if( pSoldier->bAssignment == ASSIGNMENT_REBELCOMMAND)
+		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail rebelcmd char=%u", (unsigned)ubCharacterNum);
 			return( FALSE );
+		}
 
 		// sleeping guys don't talk.. go to standby to talk
 		if( pSoldier->flags.fMercAsleep == TRUE )
@@ -2058,61 +2089,26 @@ BOOLEAN ExecuteCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32
 			// check if the soldier was compaining about lack of sleep and was alseep, if so, leave them alone
 			if( ( usQuoteNum == QUOTE_NEED_SLEEP ) || ( usQuoteNum == QUOTE_OUT_OF_BREATH ) )
 			{
+				DBGC(0, "[DCTL] ExecCharDlg: asleep-allow char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 				// leave them alone
 				return ( TRUE );
 			}
-
-			// may want to wake up any character that has VERY important dialogue to say
-			// MC to flesh out
-
 		}
-
-		// now being used in a different way...
-		/*
-		if ( ( (usQuoteNum == QUOTE_PERSONALITY_TRAIT &&
-					(gMercProfiles[ubCharacterNum].bDisability == FORGETFUL ||
-					gMercProfiles[ubCharacterNum].bDisability == CLAUSTROPHOBIC ||
-					gMercProfiles[ubCharacterNum].bDisability == NERVOUS ||
-					gMercProfiles[ubCharacterNum].bDisability == NONSWIMMER ||
-					gMercProfiles[ubCharacterNum].bDisability == FEAR_OF_INSECTS))
-					//usQuoteNum == QUOTE_STARTING_TO_WHINE ||
-#ifdef JA2BETAVERSION
-					|| usQuoteNum == QUOTE_WHINE_EQUIPMENT) && (guiCurrentScreen != QUEST_DEBUG_SCREEN) )
-#else
-			) )
-#endif
-
-		{
-			// This quote might spawn another quote from someone
-			iLoop = 0;
-			for ( pTeamSoldier = MercPtrs[ iLoop ]; iLoop <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; iLoop++,pTeamSoldier++ )
-			{
-				if ( (pTeamSoldier->ubProfile != ubCharacterNum) && (OK_INSECTOR_MERC( pTeamSoldier )) && (SpacesAway( pSoldier->sGridNo, pTeamSoldier->sGridNo ) < 5) )
-				{
-					// if this merc disliked the whining character sufficiently and hasn't already retorted
-					if ( gMercProfiles[ pTeamSoldier->ubProfile ].bMercOpinion[ ubCharacterNum ] < -2 && !( pTeamSoldier->usQuoteSaidFlags & SOLDIER_QUOTE_SAID_ANNOYING_MERC ) )
-					{
-						// make a comment!
-						TacticalCharacterDialogue( pTeamSoldier, QUOTE_ANNOYING_PC );
-						pTeamSoldier->usQuoteSaidFlags |= SOLDIER_QUOTE_SAID_ANNOYING_MERC;
-						break;
-					}
-				}
-			}
-		}
-		*/
 	}
 	else
 	{
 		// If from a soldier, and he does not exist anymore, donot play!
 		if ( fFromSoldier )
 		{
+			DBGC(0, "[DCTL] ExecCharDlg: bail no-soldier char=%u fromSoldier=1", (unsigned)ubCharacterNum);
 			return( FALSE );
 		}
 	}
+	DBGC(0, "[DCTL] ExecCharDlg: checks passed char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 
 	// anv: have to do it now for single sounds
 	subsequentsounds.ubMaxSndCounter = 0;
+	DBG_HEAP("ExecCharDlg_after_checks");
 
 	// Flugente: if this an NPC merchant we don't say anything normally. So instead we call lua so that modders can add dislogue of their own
 	if ( bUIHandlerID == DIALOGUE_SHOPKEEPER_UI
@@ -2121,46 +2117,63 @@ BOOLEAN ExecuteCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32
 		&& gusIDOfCivTrader != NOBODY )
 	{
 		SOLDIERTYPE* pShopkeeper = gusIDOfCivTrader;
-
+		DBGC(0, "[DCTL] ExecCharDlg: shopkeeper lua path quote=%u shop=%p", (unsigned)usQuoteNum, (void*)pShopkeeper);
 		if ( pShopkeeper )
 		{
 			LuaHandleNPCMerchantQuote( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, gbSelectedArmsDealerID, pShopkeeper->ubBodyType, usQuoteNum );
-
+			DBGC(0, "[DCTL] ExecCharDlg: shopkeeper lua done");
 			return TRUE;
 		}
 	}
 
 	// Check face index
+	DBGC(0, "[DCTL] ExecCharDlg: before CHECKF face=%d char=%u quote=%u", (int)iFaceIndex, (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 	CHECKF( iFaceIndex != -1 );
+	DBG_HEAP("ExecCharDlg_before_GetDialogue");
+	DBGC(0, "[DCTL] ExecCharDlg: calling GetDialogue char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 	
 	if ( !GetDialogue( ubCharacterNum, usQuoteNum, DIALOGUESIZE, gzQuoteStr, &uiSoundID, gzSoundString ) )
 	{
+		DBGC(0, "[DCTL] ExecCharDlg: GetDialogue failed char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 		return( FALSE );
 	}
+	DBGC(0, "[DCTL] ExecCharDlg: GetDialogue OK char=%u quote=%u sound='%s' sndId=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum, gzSoundString, (unsigned)uiSoundID);
+	DBG_HEAP("ExecCharDlg_after_GetDialogue");
 
 	// Flugente: hijack the quote for possible replacement by additional dialogue
 	// only do so if recruited (npc dialogue is already unique)
+	DBGC(0, "[DCTL] ExecCharDlg: before LuaHandleReplaceQuote char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 	if ( ( gMercProfiles[ubCharacterNum].Type != PROFILETYPE_RPC && gMercProfiles[ubCharacterNum].Type != PROFILETYPE_NPC )
 		|| ( gMercProfiles[ubCharacterNum].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) )
 		LuaHandleReplaceQuote( ubCharacterNum, usQuoteNum );
+	DBGC(0, "[DCTL] ExecCharDlg: after LuaHandleReplaceQuote char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
+	DBG_HEAP("ExecCharDlg_after_replacequote");
 
 	// sevenfm: stop high speed timer for any talking face
 	if (IsFastForwardMode())
 	{
+		DBGC(0, "[DCTL] ExecCharDlg: stopping fast forward");
 		SetFastForwardMode(FALSE);
 	}
 
 	// start "talking" system (portrait animation and start wav sample)
+	DBGC(0, "[DCTL] ExecCharDlg: before SetFaceTalking face=%d char=%u quote=%u", (int)iFaceIndex, (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 	SetFaceTalking( iFaceIndex, gzSoundString, gzQuoteStr, RATE_11025, 30, 1, MIDDLEPAN );
+	DBGC(0, "[DCTL] ExecCharDlg: after SetFaceTalking face=%d", (int)iFaceIndex);
+	DBG_HEAP("ExecCharDlg_after_SetFaceTalking");
 
 	// pSoldier can be null here... ( if NOT from an alive soldier )
+	DBGC(0, "[DCTL] ExecCharDlg: before CreateTalkingUI ui=%u face=%d char=%u", (unsigned)bUIHandlerID, (int)iFaceIndex, (unsigned)ubCharacterNum);
 	CreateTalkingUI( bUIHandlerID, iFaceIndex, ubCharacterNum, pSoldier, gzQuoteStr );
+	DBGC(0, "[DCTL] ExecCharDlg: after CreateTalkingUI char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
+	DBG_HEAP("ExecCharDlg_after_CreateTalkingUI");
 
 	// Set global handler ID value, used when face desides it's done...
 	gbUIHandlerID = bUIHandlerID;
 
 	guiScreenIDUsedWhenUICreated = guiCurrentScreen;
 
+	DBGC(0, "[DCTL] ExecCharDlg: exit OK char=%u quote=%u", (unsigned)ubCharacterNum, (unsigned)usQuoteNum);
 	return( TRUE );
 }
 

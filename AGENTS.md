@@ -204,3 +204,79 @@ You are permitted to make file changes, run shell commands, and utilize your ars
 4. **Визуальная верификация:**
    - Запуск сектора A9 (Омерта), проверка теней от разрушенных зданий и деревьев, фиксация скриншота через стример 45123.
 
+---
+
+### 7.4. Прогресс по графике (HDR/Bloom/Refraction) и 3D-разрушаемости (24 ноября 2026)
+
+1. **HDR-пайплайн, Bloom и переработанный шейдер эффектов (`sgp/GPURenderer.cpp`, `sgp/shaders/`):**
+   - Мир и эффекты переведены в линейный offscreen target `RGBA16F` (`g_hdrSceneTex`) с последующим half-res separable Gaussian Bloom (`bloom_ps.hlsl`, `g_bloomTexA/B`) и финальным ACES Filmic Tonemapping проходом (`tonemap_ps.hlsl`) на Swapchain (без затемнения плоского 2D UI).
+   - Из `world_ps.hlsl` и `world_direct_ps.hlsl` убрано преждевременное обрезание `ACESFilm`/`saturate` — динамические источники света теперь реально выходят в HDR (> 1.0) и дают Bloom.
+   - Полностью переписан `effect_ps.hlsl` (и обновлён `compile_shaders.bat` -> `gpu_shaders_world.h`):
+     - `Type 0`: Объёмный направленно-освещённый дым (Domain Warping 5-octave FBM + радиальная эрозия шумом без круглых краёв + расчёт 3D-нормали по градиенту плотности + оранжевая подсветка снизу от взрыва).
+     - `Type 1`: Многолепестковый огненный шар по физическому градиенту Blackbody (сажа -> багровый -> янтарь -> ослепительная HDR-плазма) с рваными языками пламени.
+     - `Type 2`: Реальная Screen-Space Refraction ударная волна с копированием `g_hdrSceneTex -> g_refractCopyTex` и хроматической дисперсией RGB + поднятой пылью.
+     - `Type 3`: Радиальные горячие HDR-искры с гравитацией.
+     - `Type 4`: Вращающиеся 3D-затенённые физические обломки (материалы: кирпич, дерево, шифер/крыша, металл).
+   - Нативный 1999 пиксельный спрайт взрыва (`ANITILE_EXPLOSION`) отключен на этапе рендера в `TileEngine/renderworld.cpp` (логика тайминга и урона сохранена).
+
+2. **Визуализация и жизненный цикл Jolt Physics (`sgp/PhysicsWorld.h/.cpp`, `TileEngine/Explosion Control.cpp`):**
+   - В `PhysicsWorld.cpp` добавлен кольцевой трекер активных обломков (`kMaxTrackedDebris = 256`) с авто-очисткой по времени жизни (`fMaxAge`) и материалами (`PHYSICS_MAT_BRICK/WOOD/ROOF/METAL`).
+   - В `ExplosionCollectGPUEffects()` добавлен запрос `PhysicsGetActiveDebris()`, проекция обломков в экранные координаты (с учётом высоты `fHeightM` и контактной тени на земле) и вывод через `WorldRenderBridgePushEffect`.
+
+3. **Разрушение и пробитие крыш, стен, дверей и интерьера (`TileEngine/Explosion Control.cpp`, `TileEngine/structure.cpp`):**
+   - **Крыши:** Введён пул прочности крыш `g_roofHP` в `DamageRoof()` (с защитой `if (gfBasement || gfCaves)` от обрушения пещер и подземелий). При взрыве на уровне крыши (`bLevel > 0`) с пробитием кровли ударная волна (65% энергии) теперь пробивает перекрытие вниз в `bLevel = 0`, поражая интерьер, двери и бойцов внутри.
+   - **Стрелковка по дверям, интерьеру и стенам:** В `structure.cpp:DamageStructure()` снято ограничение «только антиматериальные винтовки» для лёгких и деревянных конструкций (`ubBaseArmour < 50`: двери, заборы, окна, мебель `STRUCTURE_GENERIC`), а также добавлено постепенное выкрашивание кирпичных/каменных стен (`ubBaseArmour < 100`) очередями с пересчётом проходимости `RecompileLocalMovementCostsFromRadius` и выбросом щепок/кирпича Jolt.
+   - **Квадратичный спад взрыва и визуальные повреждения (`Explosion Control.cpp`, `renderworld.cpp`, `world_ps.hlsl`):**
+     - В `Explosion Control.cpp` введён квадратичный спад структурного урона по дистанции (`uiDist == 1` -> 55%, `uiDist >= 2` -> `1 / (1 + dist^2)`): дальние стены от взрыва не рушатся целиком, а получают прогрессивный урон и флаг `MAPELEMENT_STRUCTURE_DAMAGED`.
+     - В `WorldRenderBridgePush` / `world_vs.hlsl` / `world_ps.hlsl` / `world_direct_ps.hlsl` через старший байт `inShade` пробрасывается `ubDamageLevel` (`0` = целая, `1` = трещины и копоть, `2` = критические трещины и сквозные сколы при `HP <= 50%`).
+
+4. **Sun Grid светотень и суточный цикл (`TileEngine/lighting.cpp`, `sgp/GPURenderer.cpp`, `world_ps.hlsl`):**
+   - В `lighting.cpp:RebuildAndUploadSunGrid()` по живой сетке сектора `gpWorldLevelData` строится `160x160` (`R8_UNORM`) высотная карта окклюзии (`topZ`: крыши `+55`, закрытые стены/двери `+50`, деревья `+65`, заборы/машины/преграды `+22`) и передаётся на GPU через `WorldRenderBridgeUpdateSunGrid()`.
+   - При разрушении стен/крыш (`Explosion Control.cpp`, `structure.cpp`) вызывается `LightInvalidateSunGrid()` — тени от снесённых преград исчезают в реальном времени.
+   - В `LightCollectGPULights()` добавлен расчёт астрономического вектора Солнца/Луны и цветовой температуры, синхронизированный с графиком `environment.cpp` (`DAWN_START=06:47`, `DAY_START=07:05`, `DUSK_START=20:57`, `NIGHT_START=21:15`, плюс мягкий предрассвет `06:00–06:47`; в подземельях `gfBasement || gfCaves` направленный свет отключён).
+   - В `Explosion Control.cpp` пересчитан радиус и урон по структурам (динамит/TNT/C4/миномёты теперь пробивают 2–3 тайла на `dist <= 1` с `1.65x` уроном, а дальние стены на `dist >= 2` получают трещины/копоть вместо обнуления) и добавлено масштабирование объёма/радиуса пламени, дыма, искр и ударной волны от `ubRadius` конкретного боеприпаса (`fBlastScale`).
+   - В `world_vs.hlsl`, `world_ps.hlsl` и `world_direct_ps.hlsl` реализован 3-лучевой марш теней (`GridRayLit` / `ComputeSunVisibility`) по `sun_grid_tex` с мягкой полутенью и тонированием.
+
+   - **Динамический свет вспышек выстрелов и взрывов (`GPURenderer.cpp`, `Explosion Control.cpp`, `bullets.cpp`):**
+     - Добавлен `WorldRenderBridgeAddLight()` / `GPURendererAddLight()` для дозагрузки точечных источников света поверх `LightCollectGPULights()`.
+     - Каждый взрыв на первые `0.45с` порождает мощный тёпло-оранжевый `WorldLight` (`radius = 240 * bScale`, квадратичное затухание), освещающий стены, крыши и бойцов вокруг.
+     - Каждый выстрел из огнестрельного оружия (`bullets.cpp:CreateBullet`) запускает `ExplosionTriggerMuzzleFlash()` — `0.12с` HDR-вспышку у ствола + точечный `WorldLight` (`radius = 165`), подсвечивающий комнату/переулок при стрельбе.
+
+   - **Рикошеты, пыль от попаданий и вытянутые HDR-искры (`effect_ps.hlsl`, `Explosion Control.cpp`, `structure.cpp`):**
+     - Искры `Type 3` в `effect_ps.hlsl` переведены на вращение вдоль вектора полёта и сжатие по нормали (выглядят как острые раскалённые трассеры осколков, а не круглые точки); пламя взрыва разбито на 4 асимметричных языка.
+     - При попадании пули в стену/дверь/металл (`structure.cpp`) запускается `ExplosionTriggerImpactFlash()` — облачко пыли по материалу + вытянутые искры рикошета.
+
+   - **HDR-трассеры пуль и направленный свет выстрела (`Tactical/bullets.cpp`, `renderworld.cpp`, `Explosion Control.cpp`):**
+     - В `bullets.cpp` добавлен `BulletsCollectGPUTracers()` (вызывается из `renderworld.cpp`), который переводит летящие пули, трассеры (`BULLET_FLAG_TRACER`) и ракеты (`BULLET_FLAG_MISSILE`) в вытянутые HDR-росчерки вдоль вектора скорости (плюс дымовой след для ракет).
+     - `ExplosionTriggerMuzzleFlash` теперь учитывает `ubDirection` бойца и смещает точечный свет `muzzleLight` вперёд перед стволом оружия.
+
+   - **Локальные источники света, фонари, лампы в домах и калибровка трассеров (`lighting.cpp`, `effect_ps.hlsl`, `bullets.cpp`):**
+     - В `RebuildAndUploadSunGrid()` добавлен автоматический сканер `STRUCTURE_LIGHTSOURCE` (уличные фонари и настенные/настольные лампы) и центроидов целых комнат с крышей (`gusWorldRoomInfo`), чтобы дома без явных `.LHT`-файлов имели мягкий тёплый свет внутри ночью/в сумерках (при разрушении фонаря или крыши свет гаснет через `LightInvalidateSunGrid()`).
+     - В `LightCollectGPULights()` добавлен viewport-culling и дедупликация (резерв 4 слотов под вспышки взрывов и выстрелов), плюс мягкий HDR-ореол лампочек (`seed < -10.0f` в `effect_ps.hlsl`).
+     - Трассеры обычных пуль уменьшены до `fSizeX = 7.0f` и сжаты по нормали (`ruv.y^2 * 55.0`), чтобы не выглядели как артиллерийские снаряды.
+
+     - В `world_ps.hlsl` и `world_direct_ps.hlsl` точечный свет переведён на физический квадратичный спад по нейтральному альбедо (`DEFAULT_SHADE_LEVEL = 4`) и нейтрализован лиловый/фиолетовый ночной оттенок 1999 года в пользу чистого холодного лунного света.
+   - **Устранение квадратного тайлового света и GPU-тени от стен для точечного света (`renderworld.cpp`, `world_ps.hlsl`, `world_direct_ps.hlsl`):**
+     - В `renderworld.cpp` при вызове `WorldRenderBridgePush` вместо `pNode->ubShadeLevel` (который нёс квадратные патчи 40×20 от CPU-освещения `LightDraw` 1999 года) передаётся `max(pNode->ubNaturalShadeLevel, pNode->ubShadeLevel)`. Логика стелса и AI (`LightTrueLevel` / `ubShadeLevel`) не затронута.
+     - В `world_ps.hlsl` и `world_direct_ps.hlsl` вынесена функция `ScreenToGrid(float2 px)` и добавлен попиксельный raymarch `PointLightVisible(float2 pixelGrid, float2 lightScreenPos, float gridSize)` (3–12 шагов по `sun_grid_tex` с отступом `0.65` клетки по краям; блокировка при высоте препятствия `h >= 42.0f` с мягкой полутенью `0.18f` / `0.0f`), умножающий вклад каждого точечного источника на коэффициент видимости.
+   - **Облака выше камеры, трассировка солнечных лучей, день/ночь и живая погода (`GPURenderer.cpp`, `lighting.cpp`, `world_ps.hlsl`, `world_direct_ps.hlsl`, `effect_ps.hlsl`):**
+     - В `LightConstants` (`fPadding[3]` / `weather_params`) без изменения размера буфера (592 байта) передаются `timeSec`, `cloudCover` и `weatherKind + lightningFlash`, синхронизированные с `SectorInfo[...].usWeather` (`NORMAL`, `RAIN`, `THUNDERSHOWERS`, `SANDSTORM`).
+     - В `world_ps.hlsl` и `world_direct_ps.hlsl` добавлен процедурный 3-октавный слой облачности над камерой (`ComputeCloudTransmission`), отбрасывающий движущиеся тени в мировых координатах, и объёмная трассировка солнечных лучей (`ComputeSunShafts`) по `sun_grid_tex` и просветам облаков.
+     - Разделена атмосфера Дня и Ночи: днём — тёплый солнечный контраст (`1.18x`) и прохладные тени неба (`0.74, 0.84, 1.06`); ночью — глубокий холодный лунный color grading (контрастирующий с тёплыми окнами и фонарями).
+     - В `effect_ps.hlsl` (`Type 5`) и `lighting.cpp` добавлены атмосферные частицы погоды: диагональный дождь, песчаная буря с волнами пыли и вспышки молний в грозу (привязаны к мировому смещению камеры и жёстко обрезаны над UI).
+   - **Глобальная симуляция циклонов и облака на стратегической карте (`environment.h/.cpp`, `Map Screen Interface Map.cpp`, `lighting.cpp`):**
+     - Реализована непрерывная модель двух движущихся синоптических фронтов над Арулько `EvaluateGlobalCycloneAt(sectorX, sectorY, totalHours, ...)` и `UpdateGlobalCycloneWeather()` — с учётом игрового времени (`GetWorldTotalMin()` / `GetWorldTotalSec()`), пустынь (`IsSectorDesert`) и настроек `.ini`.
+     - Погода всех 256 секторов обновляется в реальном времени (включая живую тактику без выхода из сектора и перезагрузки: зашли под конец дождя → циклон уходит → дождь стихает, тучи расходятся, выглядывает солнце).
+     - На стратегической карте Арулько в `DrawMap()` добавлен слой `DrawGlobalWeatherCloudsOnMap()` (поверх карты и под иконками/названиями), рисующий полупрозрачные движущиеся облака и свинцовые/песчаные фронты циклонов.
+     - **Астрономическая дуга и высота Солнца/Луны (`lighting.cpp`, `world_ps.hlsl`, `world_direct_ps.hlsl`):**
+       - Солнце днём (06:47–21:15) и Луна ночью (21:15–06:47) движутся по изометрической дуге Восток→Юг→Запад с динамической высотой `sunTanElev` (`0.20..2.35` днём, `0.24..1.59` ночью), меняя длину и угол теней (`GridRayLit` расширен до ~15.2 тайлов) и сдвиг облачных теней.
+     - **Исправление рендера `TILES_OBSCURED`, ambient в `.3dgrid` и x64-стабильности (`26 ноября 2026`):**
+       - `TileEngine/renderworld.cpp`: разрешена отправка `TILES_OBSCURED` (`LEVELNODE_SHOW_THROUGH` — баррикады, мусор, кусты, мебель, заборы, камни) на GPU в `RenderTiles()`, вместо фолбэка на CPU `FRAME_BUFFER` (`ui_overlay_ps.hlsl`), обходившего `world_ps.hlsl` ночью и в облачных тенях.
+       - `TileEngine/Map3DGrid.cpp`: в `TryLoadWorldFrom3DSectorPackage()` для наземных секторов (`!gfBasement && !gfCaves`) восстановлен паритет с `LoadWorld()` — вычисление `ubAmbientLightLevel` через `GetTimeOfDayAmbientLightLevel()` вместо нулевого/запечённого значения `.3dgrid`.
+       - `Tactical/Dialogue Control.h/.cpp`: параметры `uiData1`/`uiData2` в `CharacterDialogueWithSpecialEvent()` переведены с `UINT32` на `uintptr_t` (устранён x64 crash `0xC0000005` из-за усечения `GROUP*` перед `InitPreBattleInterface`).
+       - `Utils/Text Utils.cpp`, `sgp/sgp.cpp`: `FormatMoney()` сделан потокобезопасным без гонки вокруг `std::locale` из таймерного потока; `CallGameLoop()` сбрасывает `gfProgramIsRunning = FALSE` при критической ошибке.
+
+5. **Следующие шаги для OpenCode:**
+   - Запустить игру в секторе A9 (Омерта), визуально откалибровать силу/контраст Sun Grid теней, HDR Bloom, рефракцию ударной волны, обломки Jolt и пробитие крыш/дверей.
+   - Подкрутить при необходимости баланс `gunChip` (урон от пуль по дверям/мебели) и масштаб `elevPx` / `fSizePx` для 3D-обломков.
+

@@ -28,6 +28,13 @@
 	#include "Rotting Corpses.h"
 	#include "PATHAI.H"
 	#include "WorldRenderBridge.h"
+	#include "Game Clock.h"
+	#include "strategicmap.h"
+	#include "Render Fun.h"
+	#include "environment.h"
+	#include <vector>
+	#include <algorithm>
+	#include <cmath>
 
 #define LVL1_L1_PER			(50)
 #define LVL1_L2_PER			(50)
@@ -3612,11 +3619,471 @@ UINT16 CreateTilePaletteTables(HVOBJECT pObj, UINT32 uiTileIndex, BOOLEAN fForce
 
 }
 
+struct SectorLampLight
+{
+	INT16 sGridX;
+	INT16 sGridY;
+	float fHeightPx;
+	float fRadius;
+	float fIntensity;
+	float fR, fG, fB;
+	bool  fHasBulbHalo;
+	bool  fIsIndoor;
+};
+
+static std::vector<SectorLampLight> s_sectorLamps;
+static bool s_sunGridDirty = true;
+static INT32 s_sunGridLastSectorX = -1;
+static INT32 s_sunGridLastSectorY = -1;
+static INT8  s_sunGridLastSectorZ = -1;
+
+void LightInvalidateSunGrid(void)
+{
+	s_sunGridDirty = true;
+}
+
+static void RebuildAndUploadSunGrid(void)
+{
+	if (!gpWorldLevelData || WORLD_COLS <= 0 || WORLD_ROWS <= 0)
+		return;
+
+	static std::vector<UINT8> sunHeights;
+	static std::vector<UINT8> wallHeights;
+	const UINT32 total = (UINT32)(WORLD_COLS * WORLD_ROWS);
+	sunHeights.resize(total);
+	wallHeights.resize(total);
+	s_sectorLamps.clear();
+
+	// Track intact roofed room centroids so indoor rooms without explicit .LHT files get warm interior lighting
+	struct RoomAccum { int sumX = 0, sumY = 0, count = 0; bool hasLamp = false; };
+	static RoomAccum roomAcc[256];
+	std::memset(roomAcc, 0, sizeof(roomAcc));
+
+	UINT32 nonZeroCells = 0;
+	for (UINT32 i = 0; i < total; ++i)
+	{
+		const INT16 gx = (INT16)(i % (UINT32)WORLD_COLS);
+		const INT16 gy = (INT16)(i / (UINT32)WORLD_COLS);
+		const UINT16 room = gusWorldRoomInfo ? gusWorldRoomInfo[i] : 0;
+		bool fHasRoof = false;
+
+		float topZ = (float)gpWorldLevelData[i].sHeight;
+		float wallZ = 0.0f;
+		STRUCTURE* pStruct = gpWorldLevelData[i].pStructureHead;
+		while (pStruct != NULL)
+		{
+			if (pStruct->fFlags & STRUCTURE_ROOF)
+			{
+				topZ = max(topZ, (float)gpWorldLevelData[i].sHeight + 55.0f);
+				fHasRoof = true;
+			}
+			else if ((pStruct->fFlags & (STRUCTURE_WALLSTUFF | STRUCTURE_WALL | STRUCTURE_WALLNWINDOW | STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR)) &&
+			         !(pStruct->fFlags & STRUCTURE_OPEN))
+			{
+				topZ = max(topZ, (float)gpWorldLevelData[i].sHeight + 50.0f);
+				wallZ = max(wallZ, 50.0f);
+			}
+			else if (pStruct->fFlags & STRUCTURE_TREE)
+			{
+				topZ = max(topZ, (float)gpWorldLevelData[i].sHeight + 65.0f);
+			}
+			else if (pStruct->fFlags & (STRUCTURE_FENCE | STRUCTURE_GENERIC | STRUCTURE_VEHICLE))
+			{
+				topZ = max(topZ, (float)gpWorldLevelData[i].sHeight + 22.0f);
+			}
+
+			if ((pStruct->fFlags & STRUCTURE_LIGHTSOURCE) && (pStruct->fFlags & STRUCTURE_BASE_TILE))
+			{
+				SectorLampLight lamp = {};
+				lamp.sGridX = gx;
+				lamp.sGridY = gy;
+				if (room == 0)
+				{
+					// Street lamp / outdoor lantern
+					lamp.fHeightPx    = 42.0f;
+					lamp.fRadius      = 195.0f;
+					lamp.fIntensity   = 0.78f;
+					lamp.fR = 1.0f; lamp.fG = 0.78f; lamp.fB = 0.44f;
+					lamp.fHasBulbHalo = true;
+					lamp.fIsIndoor    = false;
+				}
+				else
+				{
+					// Indoor wall/table lamp
+					lamp.fHeightPx    = 26.0f;
+					lamp.fRadius      = 155.0f;
+					lamp.fIntensity   = 0.65f;
+					lamp.fR = 1.0f; lamp.fG = 0.84f; lamp.fB = 0.54f;
+					lamp.fHasBulbHalo = true;
+					lamp.fIsIndoor    = true;
+					if (room < 256) roomAcc[room].hasLamp = true;
+				}
+				s_sectorLamps.push_back(lamp);
+			}
+			pStruct = pStruct->pNext;
+		}
+
+		if (room > 0 && room < 256 && fHasRoof)
+		{
+			roomAcc[room].sumX += gx;
+			roomAcc[room].sumY += gy;
+			roomAcc[room].count++;
+		}
+
+		int q = (int)(topZ + 0.5f);
+		if (q < 0) q = 0;
+		if (q > 255) q = 255;
+		if (q > 0) nonZeroCells++;
+		sunHeights[i] = (UINT8)q;
+		wallHeights[i] = (UINT8)((int)(wallZ + 0.5f));
+	}
+
+	// Add warm interior ceiling light for intact roofed rooms that have >= 4 tiles and no explicit lamp
+	for (int r = 1; r < 256; ++r)
+	{
+		if (roomAcc[r].count >= 4 && !roomAcc[r].hasLamp)
+		{
+			SectorLampLight rlamp = {};
+			rlamp.sGridX       = (INT16)(roomAcc[r].sumX / roomAcc[r].count);
+			rlamp.sGridY       = (INT16)(roomAcc[r].sumY / roomAcc[r].count);
+			rlamp.fHeightPx    = 28.0f;
+			rlamp.fRadius      = 155.0f;
+			rlamp.fIntensity   = 0.42f;
+			rlamp.fR = 1.0f; rlamp.fG = 0.80f; rlamp.fB = 0.48f;
+			rlamp.fHasBulbHalo = false;
+			rlamp.fIsIndoor    = true;
+			s_sectorLamps.push_back(rlamp);
+		}
+	}
+
+	// Supersample 160x160 -> 320x320 with bilinear + 3x3 Gaussian tent smoothing
+	// so tile corners and diagonal walls become continuous smooth curves instead of grid staircases.
+	const UINT32 cols2 = (UINT32)WORLD_COLS * 2u;
+	const UINT32 rows2 = (UINT32)WORLD_ROWS * 2u;
+	static std::vector<UINT8> sunHeights2x, sunHeightsSmooth;
+	static std::vector<UINT8> wallHeights2x, wallHeightsSmooth;
+	sunHeights2x.resize((size_t)cols2 * (size_t)rows2);
+	sunHeightsSmooth.resize((size_t)cols2 * (size_t)rows2);
+	wallHeights2x.resize((size_t)cols2 * (size_t)rows2);
+	wallHeightsSmooth.resize((size_t)cols2 * (size_t)rows2);
+
+	auto sampleRaw = [&](const std::vector<UINT8>& buf, int x, int y) -> float {
+		if (x < 0) x = 0; else if (x >= WORLD_COLS) x = WORLD_COLS - 1;
+		if (y < 0) y = 0; else if (y >= WORLD_ROWS) y = WORLD_ROWS - 1;
+		return (float)buf[(size_t)y * (size_t)WORLD_COLS + (size_t)x];
+	};
+
+	for (UINT32 y2 = 0; y2 < rows2; ++y2)
+	{
+		const float fy = ((float)y2 + 0.5f) * 0.5f - 0.5f;
+		const int y0 = (int)floorf(fy);
+		const float ty = fy - (float)y0;
+		for (UINT32 x2 = 0; x2 < cols2; ++x2)
+		{
+			const float fx = ((float)x2 + 0.5f) * 0.5f - 0.5f;
+			const int x0 = (int)floorf(fx);
+			const float tx = fx - (float)x0;
+			auto bilerp = [&](const std::vector<UINT8>& src) -> UINT8 {
+				const float h00 = sampleRaw(src, x0,     y0);
+				const float h10 = sampleRaw(src, x0 + 1, y0);
+				const float h01 = sampleRaw(src, x0,     y0 + 1);
+				const float h11 = sampleRaw(src, x0 + 1, y0 + 1);
+				const float hTop = h00 + (h10 - h00) * tx;
+				const float hBot = h01 + (h11 - h01) * tx;
+				int v = (int)(hTop + (hBot - hTop) * ty + 0.5f);
+				if (v < 0) v = 0; else if (v > 255) v = 255;
+				return (UINT8)v;
+			};
+			const size_t idx2 = (size_t)y2 * (size_t)cols2 + (size_t)x2;
+			sunHeights2x[idx2]  = bilerp(sunHeights);
+			wallHeights2x[idx2] = bilerp(wallHeights);
+		}
+	}
+
+	for (int y2 = 0; y2 < (int)rows2; ++y2)
+	{
+		for (int x2 = 0; x2 < (int)cols2; ++x2)
+		{
+			float accS = 0.0f, accW = 0.0f;
+			for (int dy = -1; dy <= 1; ++dy)
+			{
+				const int yy = __max(0, __min((int)rows2 - 1, y2 + dy));
+				const float wy = (dy == 0) ? 2.0f : 1.0f;
+				for (int dx = -1; dx <= 1; ++dx)
+				{
+					const int xx = __max(0, __min((int)cols2 - 1, x2 + dx));
+					const float w = wy * ((dx == 0) ? 2.0f : 1.0f);
+					const size_t srcIdx = (size_t)yy * (size_t)cols2 + (size_t)xx;
+					accS += (float)sunHeights2x[srcIdx] * w;
+					accW += (float)wallHeights2x[srcIdx] * w;
+				}
+			}
+			const size_t dstIdx = (size_t)y2 * (size_t)cols2 + (size_t)x2;
+			// Preserve interior wall/roof peak slightly while keeping perimeter softly beveled
+			const float blurredS = accS * (1.0f / 16.0f);
+			const float centerS = (float)sunHeights2x[dstIdx];
+			int finalS = (int)(blurredS * 0.72f + max(blurredS, centerS * 0.88f) * 0.28f + 0.5f);
+			if (finalS < 0) finalS = 0; else if (finalS > 255) finalS = 255;
+			sunHeightsSmooth[dstIdx] = (UINT8)finalS;
+
+			const float blurredW = accW * (1.0f / 16.0f);
+			const float centerW = (float)wallHeights2x[dstIdx];
+			int finalW = (int)(blurredW * 0.65f + max(blurredW, centerW * 0.90f) * 0.35f + 0.5f);
+			if (finalW < 0) finalW = 0; else if (finalW > 255) finalW = 255;
+			wallHeightsSmooth[dstIdx] = (UINT8)finalW;
+		}
+	}
+
+	WorldRenderBridgeUpdateSunGrid(sunHeightsSmooth.data(), cols2, rows2, wallHeightsSmooth.data());
+	if (nonZeroCells > 0)
+	{
+		s_sunGridDirty = false;
+	}
+}
+
 void LightCollectGPULights(void)
 {
-	WorldLight gpuLights[16];
+	static UINT32 s_sunGridRefreshTick = 0;
+	if ((++s_sunGridRefreshTick % 120u) == 0u)
+		s_sunGridDirty = true;
+
+	if (s_sunGridDirty ||
+	    s_sunGridLastSectorX != gWorldSectorX ||
+	    s_sunGridLastSectorY != gWorldSectorY ||
+	    s_sunGridLastSectorZ != gbWorldSectorZ)
+	{
+		s_sunGridLastSectorX = gWorldSectorX;
+		s_sunGridLastSectorY = gWorldSectorY;
+		s_sunGridLastSectorZ = gbWorldSectorZ;
+		RebuildAndUploadSunGrid();
+	}
+
+	// Compute directional Sun/Moon raymarch parameters & time-of-day tint + Weather
+	// Aligned with JA2 environment.cpp schedule: DAWN_START=06:47 (407m), DAY_START=07:05 (425m),
+	// DUSK_START=20:57 (1257m), NIGHT_START=21:15 (1275m).
+	float sunDirX = 0.707f, sunDirY = -0.707f, sunTanElev = 0.75f, sunStrength = 0.0f;
+	float sunR = 1.0f, sunG = 1.0f, sunB = 1.0f;
+	float cloudCover = 0.0f;
+	float weatherKind = 0.0f;
+	float lightningFlash = 0.0f;
+	const float timeSec = WorldRenderBridgeGetTimeSec();
+	bool isDaylight = false;
+
+	if (!gfBasement && !gfCaves && gpWorldLevelData != NULL)
+	{
+		const float mins = (float)GetWorldMinutesInDay();
+		const float dawnM  = 6.0f * 60.0f + 47.0f;   // 407
+		const float nightM = 21.0f * 60.0f + 15.0f;  // 1275
+		if (mins >= dawnM && mins < nightM)
+		{
+			isDaylight = true;
+			float t = (mins - dawnM) / (nightM - dawnM); // 0..1 across full daylight
+			// Isometric East (+1,-1) -> South (+1,+1) -> West (-1,+1)
+			float azim = -0.785398f + t * 3.14159265f;
+			sunDirX = cosf(azim);
+			sunDirY = sinf(azim);
+			float elevSin = sinf(t * 3.14159265f);
+			// Low sun (tan=0.22) at dawn/dusk -> long dramatic shadows; high noon (tan=1.14) -> crisp 2-tile shadows
+			sunTanElev = 0.22f + powf(elevSin, 1.25f) * 0.92f;
+			sunStrength = 1.22f; // crisp daytime sun vs sky shadow contrast
+			if (mins < 8.0f * 60.0f + 10.0f)       { sunR = 1.14f; sunG = 0.98f; sunB = 0.84f; } // Golden Dawn
+			else if (mins > 19.0f * 60.0f + 45.0f) { sunR = 1.18f; sunG = 0.88f; sunB = 0.72f; } // Warm Sunset
+			else                                   { sunR = 1.06f; sunG = 1.03f; sunB = 0.97f; } // Vivid Tropical Sun
+		}
+		else
+		{
+			// Night (21:15..06:47): lunar arc across the sky casting dynamic moon shadows in clear weather
+			const float nightSpan = 1440.0f - nightM + dawnM;
+			const float nightMins = (mins >= nightM) ? (mins - nightM) : (mins + 1440.0f - nightM);
+			const float nt = nightMins / nightSpan; // 0..1 across night
+			const float moonAzim = -0.60f + nt * 2.85f;
+			sunDirX = cosf(moonAzim);
+			sunDirY = sinf(moonAzim);
+			const float moonElevSin = sinf(nt * 3.14159265f);
+			sunTanElev = 0.22f + powf(moonElevSin, 1.15f) * 0.85f;
+			sunStrength = 0.58f;
+			if (mins >= 6.0f * 60.0f && mins < dawnM)
+			{
+				float preT = (mins - 360.0f) / (dawnM - 360.0f);
+				sunStrength = 0.50f + preT * 0.14f;
+				sunR = 0.56f + preT * 0.24f;
+				sunG = 0.64f + preT * 0.10f;
+				sunB = 0.94f - preT * 0.10f;
+			}
+			else
+			{
+				sunStrength = 0.50f;
+				sunR = 0.52f; sunG = 0.62f; sunB = 0.92f;
+			}
+		}
+
+		// Global Cyclone Weather Integration (read-only continuous evaluation; state updates happen in EnvironmentController)
+		const float totalHours = (float)GetWorldTotalSeconds() / 3600.0f;
+		float cycloneCloud = 0.38f;
+		EvaluateGlobalCycloneAt((float)gWorldSectorX, (float)gWorldSectorY, totalHours, &cycloneCloud, nullptr);
+
+		UINT16 usWeather = SectorInfo[SECTOR(gWorldSectorX, gWorldSectorY)].usWeather;
+		if (usWeather == WEATHER_FORECAST_RAIN)
+		{
+			cloudCover = (cycloneCloud > 0.66f) ? cycloneCloud : 0.66f;
+			weatherKind = 1.0f;
+			sunStrength *= 0.42f;
+			sunR *= 0.84f; sunG *= 0.92f; sunB *= 1.06f;
+		}
+		else if (usWeather == WEATHER_FORECAST_THUNDERSHOWERS)
+		{
+			cloudCover = (cycloneCloud > 0.78f) ? cycloneCloud : 0.78f;
+			weatherKind = 2.0f;
+			sunStrength *= 0.30f;
+			sunR *= 0.76f; sunG *= 0.86f; sunB *= 1.08f;
+			// Procedural dramatic lightning pulse every ~9.5s
+			float stormCycle = fmodf(timeSec * 0.37f + sinf(timeSec * 0.19f) * 0.4f, 3.5f);
+			if (stormCycle < 0.08f)
+				lightningFlash = 1.0f - (stormCycle / 0.08f);
+			else if (stormCycle > 0.14f && stormCycle < 0.20f)
+				lightningFlash = 0.65f * (1.0f - (stormCycle - 0.14f) / 0.06f);
+		}
+		else if (usWeather == WEATHER_FORECAST_SANDSTORM)
+		{
+			cloudCover = (cycloneCloud > 0.58f) ? cycloneCloud : 0.58f;
+			weatherKind = 3.0f;
+			sunStrength *= 0.55f;
+			sunR *= 1.16f; sunG *= 0.92f; sunB *= 0.60f;
+		}
+		else
+		{
+			// Normal weather: ensure cohesive fair-weather cumulus clouds so broad cloud shadows drift across the sector,
+			// while prolonged overcast (0.55..0.73) dims most of the sky without rain
+			cloudCover = (cycloneCloud > 0.40f) ? cycloneCloud : 0.40f;
+			weatherKind = 0.0f;
+			if (cycloneCloud > 0.58f)
+			{
+				// Overcast dry sky: soften direct sunlight
+				float ovT = (cycloneCloud - 0.58f) / 0.16f;
+				if (ovT > 1.0f) ovT = 1.0f;
+				sunStrength *= (1.0f - ovT * 0.35f);
+			}
+		}
+	}
+
+	const float camGridX = (float)gsRenderCenterX * 0.1f;
+	const float camGridY = (float)gsRenderCenterY * 0.1f;
+	const float viewOffX = (float)((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2 - gsRenderWorldOffsetX);
+	const float viewOffY = (float)((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2 - gsRenderWorldOffsetY);
+	WorldRenderBridgeSetSunParams(sunDirX, sunDirY, sunTanElev, sunStrength,
+	                              camGridX, camGridY, viewOffX, viewOffY,
+	                              sunR, sunG, sunB, (float)WORLD_COLS);
+	WorldRenderBridgeSetWeather(cloudCover, weatherKind, lightningFlash);
+
+	WorldLight gpuLights[48];
 	uint32_t count = 0;
 
+	const float viewW = (float)(gsVIEWPORT_END_X - gsVIEWPORT_START_X);
+	const float viewH = (float)(gsVIEWPORT_END_Y - gsVIEWPORT_START_Y);
+	const float viewCX = viewW * 0.5f;
+	const float viewCY = viewH * 0.5f;
+
+	auto isOnScreen = [&](float sx, float sy, float margin) -> bool {
+		return (sx >= -margin && sx <= viewW + margin && sy >= -margin && sy <= viewH + margin);
+	};
+
+	// 1. Collect active LightSprites with viewport culling (reserve 6 slots for dynamic flashes)
+	for (UINT32 uiCount = 0; uiCount < MAX_LIGHT_SPRITES && count < 42; ++uiCount)
+	{
+		if ((LightSprites[uiCount].uiFlags & (LIGHT_SPR_ACTIVE | LIGHT_SPR_ON)) == (LIGHT_SPR_ACTIVE | LIGHT_SPR_ON))
+		{
+			INT16 sDistX = LightSprites[uiCount].iX * CELL_X_SIZE - gsRenderCenterX;
+			INT16 sDistY = LightSprites[uiCount].iY * CELL_Y_SIZE - gsRenderCenterY;
+			INT16 sScreenX, sScreenY;
+			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+
+			float sx = (float)sScreenX + viewCX - (float)gsRenderWorldOffsetX;
+			float sy = (float)sScreenY + viewCY - (float)gsRenderWorldOffsetY;
+			float fRadius = (LightSprites[uiCount].uiFlags & MERC_LIGHT) ? 140.0f : 185.0f;
+			if (!isOnScreen(sx, sy, fRadius + 48.0f)) continue;
+
+			const INT32 lTile = (INT32)LightSprites[uiCount].iY * WORLD_COLS + (INT32)LightSprites[uiCount].iX;
+			const bool lIndoor = (gusWorldRoomInfo && lTile >= 0 && lTile < WORLD_MAX && gusWorldRoomInfo[lTile] > 0);
+			gpuLights[count].fPosX = sx;
+			gpuLights[count].fPosY = sy;
+			gpuLights[count].fRadius = fRadius;
+			gpuLights[count].fIntensity = 0.82f;
+			gpuLights[count].fColor[0] = 1.0f;
+			gpuLights[count].fColor[1] = 0.96f;
+			gpuLights[count].fColor[2] = 0.88f;
+			gpuLights[count].fColor[3] = lIndoor ? 0.5f : 1.0f;
+			count++;
+		}
+	}
+
+	// 2. Collect street lamps (STRUCTURE_LIGHTSOURCE) and indoor room lights at dusk/night/underground.
+	//    Always active regardless of merc position; up to 42 slots prevent panning pop-in/out.
+	const float minsNow = (float)GetWorldMinutesInDay();
+	const bool fLampsActive = gfBasement || gfCaves || minsNow < 405.0f || minsNow >= 1200.0f;
+	if (fLampsActive && !s_sectorLamps.empty())
+	{
+		struct LampCand { size_t idx; float sx, sy, dist2; };
+		std::vector<LampCand> cands;
+		cands.reserve(s_sectorLamps.size());
+		for (size_t li = 0; li < s_sectorLamps.size(); ++li)
+		{
+			const SectorLampLight& lamp = s_sectorLamps[li];
+			INT16 sDistX = lamp.sGridX * CELL_X_SIZE - gsRenderCenterX;
+			INT16 sDistY = lamp.sGridY * CELL_Y_SIZE - gsRenderCenterY;
+			INT16 sScreenX, sScreenY;
+			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+
+			float sx = (float)sScreenX + viewCX - (float)gsRenderWorldOffsetX;
+			float sy = (float)sScreenY + viewCY - (float)gsRenderWorldOffsetY;
+			if (!isOnScreen(sx, sy, lamp.fRadius + 48.0f)) continue;
+			float dxC = sx - viewCX, dyC = sy - viewCY;
+			cands.push_back({ li, sx, sy, dxC * dxC + dyC * dyC });
+		}
+		std::sort(cands.begin(), cands.end(), [](const LampCand& a, const LampCand& b) { return a.dist2 < b.dist2; });
+
+		for (size_t ci = 0; ci < cands.size() && count < 42; ++ci)
+		{
+			const SectorLampLight& lamp = s_sectorLamps[cands[ci].idx];
+			float sx = cands[ci].sx;
+			float sy = cands[ci].sy;
+
+			bool dup = false;
+			for (uint32_t k = 0; k < count; ++k)
+			{
+				float dx = gpuLights[k].fPosX - sx;
+				float dy = gpuLights[k].fPosY - sy;
+				if (dx * dx + dy * dy < 35.0f * 35.0f) { dup = true; break; }
+			}
+			if (dup) continue;
+
+			gpuLights[count].fPosX = sx;
+			gpuLights[count].fPosY = sy;
+			gpuLights[count].fRadius = lamp.fRadius;
+			gpuLights[count].fIntensity = lamp.fIntensity;
+			gpuLights[count].fColor[0] = lamp.fR;
+			gpuLights[count].fColor[1] = lamp.fG;
+			gpuLights[count].fColor[2] = lamp.fB;
+			gpuLights[count].fColor[3] = lamp.fIsIndoor ? 0.5f : 1.0f;
+			count++;
+
+			if (lamp.fHasBulbHalo)
+			{
+				WorldEffect halo = {};
+				halo.fPosX = sx;
+				halo.fPosY = sy - lamp.fHeightPx;
+				halo.fSizeX = 14.0f;
+				halo.fSizeY = 14.0f;
+				halo.fColor[0] = lamp.fR; halo.fColor[1] = lamp.fG; halo.fColor[2] = lamp.fB; halo.fColor[3] = 0.72f;
+				halo.fParams[0] = 0.0f;
+				halo.fParams[1] = 3.0f;
+				halo.fParams[2] = 1.15f;
+				halo.fParams[3] = -20.0f;
+				WorldRenderBridgePushEffect(halo);
+			}
+		}
+	}
+
+	if (false)
 	for (UINT32 uiCount = 0; uiCount < MAX_LIGHT_SPRITES && count < 16; ++uiCount)
 	{
 		if ((LightSprites[uiCount].uiFlags & (LIGHT_SPR_ACTIVE | LIGHT_SPR_ON)) == (LIGHT_SPR_ACTIVE | LIGHT_SPR_ON))
@@ -3653,6 +4120,66 @@ void LightCollectGPULights(void)
 			gpuLights[count].fColor[3] = 1.0f;
 
 			count++;
+		}
+	}
+
+	// 3. Atmospheric Weather Particles (Rain streaks & Sandstorm grains anchored to world space, clipped to viewport)
+	if (!gfBasement && !gfCaves && gpWorldLevelData != NULL)
+	{
+		// Convert camera world center to approximate screen drift offset so weather stays world-anchored
+		INT16 camScrX = 0, camScrY = 0;
+		FromCellToScreenCoordinates(gsRenderCenterX, gsRenderCenterY, &camScrX, &camScrY);
+		const float worldShiftX = (float)camScrX - (float)gsRenderWorldOffsetX;
+		const float worldShiftY = (float)camScrY - (float)gsRenderWorldOffsetY;
+		auto wrapPos = [](float val, float span) -> float {
+			float m = fmodf(val, span);
+			return (m < 0.0f) ? (m + span) : m;
+		};
+
+		if (weatherKind >= 0.5f && weatherKind < 2.5f)
+		{
+			// Rain / Thundershowers: sleek diagonal raindrops clipped strictly above UI bar
+			const int numDrops = (weatherKind > 1.5f) ? 55 : 36;
+			for (int i = 0; i < numDrops; ++i)
+			{
+				float seed = (float)i * 1.731f;
+				float rx = wrapPos(seed * 239.1f + timeSec * 195.0f - worldShiftX, viewW);
+				float ry = wrapPos(seed * 417.3f + timeSec * 780.0f - worldShiftY, viewH);
+				if (ry < 8.0f || ry > viewH - 12.0f) continue;
+				WorldEffect drop = {};
+				drop.fPosX = rx;
+				drop.fPosY = ry;
+				drop.fSizeX = 18.0f;
+				drop.fSizeY = 18.0f;
+				drop.fColor[0] = 0.72f; drop.fColor[1] = 0.82f; drop.fColor[2] = 0.96f; drop.fColor[3] = 0.28f;
+				drop.fParams[0] = 0.0f;
+				drop.fParams[1] = 5.0f;
+				drop.fParams[2] = 2.0f; // > 1.5 = rain streak
+				drop.fParams[3] = 1.32f; // ~75 deg diagonal slant
+				WorldRenderBridgePushEffect(drop);
+			}
+		}
+		else if (weatherKind >= 2.5f)
+		{
+			// Sandstorm: fast horizontal drifting ochre grains clipped strictly above UI bar
+			for (int i = 0; i < 32; ++i)
+			{
+				float seed = (float)i * 2.13f;
+				float rx = wrapPos(seed * 311.7f + timeSec * 460.0f - worldShiftX, viewW);
+				float ry = wrapPos(seed * 193.4f + timeSec * 85.0f + sinf(timeSec * 2.0f + seed) * 18.0f - worldShiftY, viewH);
+				if (ry < 6.0f || ry > viewH - 10.0f) continue;
+				WorldEffect grain = {};
+				grain.fPosX = rx;
+				grain.fPosY = ry;
+				grain.fSizeX = 6.0f;
+				grain.fSizeY = 6.0f;
+				grain.fColor[0] = 0.92f; grain.fColor[1] = 0.74f; grain.fColor[2] = 0.45f; grain.fColor[3] = 0.24f;
+				grain.fParams[0] = 0.0f;
+				grain.fParams[1] = 5.0f;
+				grain.fParams[2] = 0.6f;
+				grain.fParams[3] = 0.15f;
+				WorldRenderBridgePushEffect(grain);
+			}
 		}
 	}
 

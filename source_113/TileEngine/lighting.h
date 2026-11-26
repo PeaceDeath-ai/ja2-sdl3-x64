@@ -209,5 +209,6 @@ extern SGPPaletteEntry	gpLightColors[3];
 
 // Collects active dynamic light sprites and syncs them to the GPU world pass
 void LightCollectGPULights(void);
+void LightInvalidateSunGrid(void);
 
 #endif

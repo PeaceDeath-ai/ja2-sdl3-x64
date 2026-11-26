@@ -1,11 +1,13 @@
 	#include "MercTextBox.h"
 	#include "WCheck.h"
+	#include "MemMan.h"
 	#include "renderworld.h"
 	#include "Font Control.h"
 	#include "Utilities.h"
 	#include "WordWrap.h"
 	#include "vobject_blitters.h"
 	#include "message.h"
+	#include "DebugConsole.h"
 
 
 #define		TEXT_POPUP_WINDOW_TEXT_OFFSET_X		8
@@ -167,15 +169,29 @@ BOOLEAN LoadTextMercPopupImages( UINT8 ubBackgroundIndex, UINT8 ubBorderIndex)
 
 	// this function will load the graphics associated with the background and border index values
 
+	// Popup image loader: cheap guard-allocator checkpoint around it. Unlike the
+	// CRT full heap walk this costs microseconds and is safe in this
+	// multithreaded build, while still naming any block whose canary got
+	// smashed by the code that owns it (JA2_GUARD_ALLOC=1).
+	MemGuardScan("LoadTextMercPopupImages/before");
+
 	// the background
 	vs_desc.fCreateFlags = VSURFACE_CREATE_FROMFILE | VSURFACE_SYSTEM_MEM_USAGE;
 	strcpy(vs_desc.ImageFile,	zMercBackgroundPopupFilenames [ ubBackgroundIndex ]);
-	CHECKF(AddVideoSurface(&vs_desc, &gPopUpTextBox->uiMercTextPopUpBackground));
+	if( !AddVideoSurface(&vs_desc, &gPopUpTextBox->uiMercTextPopUpBackground) )
+	{
+		return( FALSE );
+	}
 
 	// border
 	VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
 	FilenameForBPP( zMercBorderPopupFilenames[ ubBorderIndex ], VObjectDesc.ImageFile );
-	CHECKF( AddVideoObject( &VObjectDesc, &gPopUpTextBox->uiMercTextPopUpBorder ) );
+	if( !AddVideoObject( &VObjectDesc, &gPopUpTextBox->uiMercTextPopUpBorder ) )
+	{
+		return( FALSE );
+	}
+
+	MemGuardScan("LoadTextMercPopupImages/after");
 
 	gPopUpTextBox->fMercTextPopupInitialized = TRUE;
 

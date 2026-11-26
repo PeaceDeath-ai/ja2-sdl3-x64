@@ -13,6 +13,7 @@
 	#include "Compression.h"
 	#include "vobject.h"
 	#include "vobject_blitters.h"
+	#include "DebugConsole.h"
 
 #include <vfs/Core/vfs.h>
 
@@ -238,6 +239,7 @@ BOOLEAN LoadImageData( HIMAGE hImage, UINT16 fContents )
 	BOOLEAN fReturnVal = FALSE;
 
 	Assert( hImage != NULL );
+	DBGC(0, "[IMG] LoadImageData: file='%s' loader=%d contents=0x%X", hImage->ImageFile, (int)hImage->iFileLoader, (unsigned)fContents);
 
 	// Switch on file loader
 	switch( hImage->iFileLoader )
@@ -272,7 +274,12 @@ BOOLEAN LoadImageData( HIMAGE hImage, UINT16 fContents )
 
 	if ( !fReturnVal )
 	{
+		DBGC(0, "[IMG] LoadImageData FAILED: file='%s' loader=%d", hImage->ImageFile, (int)hImage->iFileLoader);
 		DbgMessage( TOPIC_HIMAGE, DBG_LEVEL_2, "Error occured while reading image data." );
+	}
+	else
+	{
+		DBGC(0, "[IMG] LoadImageData OK: file='%s'", hImage->ImageFile);
 	}
 
 	return( fReturnVal );

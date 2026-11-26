@@ -793,7 +793,8 @@ void UpdateClock()
 
 	if( gfGamePaused || gfTimeInterruptPause || ( gubClockResolution == 0 ) || !guiGameSecondsPerRealSecond || ARE_IN_FADE_IN( ) || gfFadeOut )
 	{
-		DBGC(0, "[CLOCK] UpdateClock paused: gfGamePaused=%d gfTimeInterruptPause=%d res=%d gsprs=%d fadeIn=%d fadeOut=%d", (int)gfGamePaused, (int)gfTimeInterruptPause, (int)gubClockResolution, (int)guiGameSecondsPerRealSecond, (int)ARE_IN_FADE_IN(), (int)gfFadeOut);
+		// Per-frame marker: only at level 2 (a paused game hits this every frame).
+		DBGC(2, "[CLOCK] UpdateClock paused: gfGamePaused=%d gfTimeInterruptPause=%d res=%d gsprs=%d fadeIn=%d fadeOut=%d", (int)gfGamePaused, (int)gfTimeInterruptPause, (int)gubClockResolution, (int)guiGameSecondsPerRealSecond, (int)ARE_IN_FADE_IN(), (int)gfFadeOut);
 		uiLastSecondTime = GetJA2Clock( );
 		gfTimeInterruptPause = FALSE;
 		return;

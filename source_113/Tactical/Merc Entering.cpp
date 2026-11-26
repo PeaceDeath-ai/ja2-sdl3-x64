@@ -34,6 +34,8 @@
 	#include "Tactical Save.h"
 	// HEADROCK HAM 3.5: Need this to see if enemies present at starting sector
 	#include "Overhead.h"
+
+extern void InternalLocateGridNo( INT32 sGridNo, BOOLEAN fForce );
 	#include "Map Information.h"	// added by Flugente
 
 #ifdef JA2UB
@@ -932,6 +934,9 @@ void HandleHeliDrop( BOOLEAN fPlayer )
 						DeleteAniTile( gpHeli );
 						gpHeli = NULL;
 						gfIgnoreScrolling = FALSE;
+
+						// Center camera on drop point before/with first merc selection.
+						InternalLocateGridNo( gsGridNoSweetSpot, TRUE );
 
 						// Select our first guy
 						SelectSoldier( gusHeliSeats[ 0 ], FALSE, TRUE );

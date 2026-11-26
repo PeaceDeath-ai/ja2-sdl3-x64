@@ -22,6 +22,7 @@
 #include "Text Input.h"
 #include "Cursor Control.h"//dnl ch78 271113
 #include "lighting.h"//dnl ch79 301113
+#include "Map3DGrid.h"
 
 #define MINIMAP_X_SIZE	88//RADAR_WINDOW_WIDTH
 #define MINIMAP_Y_SIZE	44//RADAR_WINDOW_HEIGHT
@@ -51,6 +52,38 @@ void GenerateAllMapsInit(void)
 {
 	GETFILESTRUCT FileInfo;
 	TrashFDlgList(FileList);
+
+	// Targeted batch mode: -CONVERT3DMAPS:A9.DAT,A10.DAT,A10_B1.DAT
+	const char* convertPrefix = "-CONVERT3DMAPS";
+	if(_strnicmp(gzCommandLine, convertPrefix, (int)strlen(convertPrefix)) == 0 && gzCommandLine[strlen(convertPrefix)] == ':')
+	{
+		const char* list = gzCommandLine + strlen(convertPrefix) + 1;
+		char buf[256];
+		strncpy(buf, list, sizeof(buf) - 1);
+		buf[sizeof(buf) - 1] = '\0';
+		for(char* tok = strtok(buf, ",; "); tok; tok = strtok(NULL, ",; "))
+		{
+			char path[260];
+			const char* fname = tok;
+			const char* slash = strrchr(tok, '\\');
+			const char* slash2 = strrchr(tok, '/');
+			if(slash2 && (!slash || slash2 > slash)) slash = slash2;
+			if(slash) fname = slash + 1;
+			sprintf(path, "MAPS\\%s", fname);
+			if(GetFileFirst(path, &FileInfo))
+			{
+				FileList = AddToFDlgList(FileList, &FileInfo);
+				GetFileClose(&FileInfo);
+			}
+			else
+			{
+				DBGC(0, "GenerateAllMapsInit: CONVERT3DMAPS file not found in VFS: %s", path);
+			}
+		}
+		FListNode = FileList;
+		return;
+	}
+
 	if(GetFileFirst("MAPS\\*.dat", &FileInfo))
 	{
 		FileList = AddToFDlgList(FileList, &FileInfo);
@@ -174,7 +207,25 @@ UINT32 MapUtilScreenHandle(void)
 		sprintf(zFilename, "%s", FListNode->FileInfo.zFileName);
 		// OK, load maps and do overhead shrinkage of them... //dnl ch79 301113
 		if(!LoadWorld(zFilename, &dMajorMapVersion, &ubMinorMapVersion))
+		{
+			DBGC(0, "MapUtility: LoadWorld failed for %s", zFilename);
 			return(ERROR_SCREEN);
+		}
+		if(_strnicmp(gzCommandLine, "-CONVERT3DMAPS", 14) == 0)
+		{
+			char zDatPath[512];
+			sprintf(zDatPath, "MAPS\\%s", zFilename);
+			DBGC(0, "MapUtility: CONVERT3DMAPS converting %s", zDatPath);
+			if(!ConvertDatMapTo3DSectorPackage(zDatPath, zFilename))
+			{
+				DBGC(0, "MapUtility: ConvertDatMapTo3DSectorPackage FAILED for %s", zFilename);
+				return(ERROR_SCREEN);
+			}
+			DBGC(0, "MapUtility: CONVERT3DMAPS OK %s", zFilename);
+			TrashWorld();
+			FListNode = FListNode->pNext;
+			return(MAPUTILITY_SCREEN);
+		}
 		if(strcmp(gzCommandLine, "-DOMAPSCNV") == 0)
 			if(!(dMajorMapVersion == MAJOR_MAP_VERSION && ubMinorMapVersion == MINOR_MAP_VERSION && gMapInformation.ubMapVersion == MINOR_MAP_VERSION))
 				if(!SaveWorld(zFilename))

@@ -47,6 +47,38 @@ int DebugConsole_Level(void);
 // Core logging: printf-style, no trailing newline needed (added internally).
 void DebugConsole_Log(int level, const char* fmt, ...);
 
+// Push buffered log lines out to disk. Called by crash/termination handlers so
+// an abort never eats the last few KB that explain it.
+void DebugConsole_Flush(void);
+
+// Heap integrity probe (debug CRT only). Returns 1 = OK, 0 = corrupted,
+// -1 = not available (release). THIS IS EXPENSIVE: it walks the whole heap.
+// Never call it from a per-frame path without the throttle below.
+int DebugConsole_HeapCheck(void);
+
+// TRUE when heap checkpoints are enabled from the ini (DEBUG_HEAP_CHECK=TRUE)
+// or a strict window is currently open. DBG_HEAP is a no-op otherwise.
+int DebugConsole_HeapCheckEnabled(void);
+
+// Strict CRT heap validation for a narrow window of code:
+//   _CRTDBG_CHECK_ALWAYS_DF makes the debug CRT verify the heap on EVERY
+//   allocation/free, so an out-of-bounds write is reported on the next heap
+//   operation instead of hundreds of frames later. Reports (with the owning
+//   file:line of the damaged block) land in gamedir/heap_report.log and a
+//   short marker is mirrored into debug_console.log.
+//
+//   DISABLED BY DEFAULT AND MUST STAY THAT WAY FOR NORMAL RUNS:
+//     - it is O(heap) per allocation, so an ETRLE image load takes tens of
+//       seconds and the game appears to freeze while the audio thread keeps
+//       playing (the clock then catches up in a burst);
+//     - this application is MULTITHREADED (SDL_GPU/D3D12, audio). The CRT
+//       walk sees the heap mid-mutation from another thread, trips over an
+//       "inconsistent" structure and aborts WITHOUT a report, which produces
+//       random death sites that look like data corruption.
+//   Enable it only for a single-threaded repro via DEBUG_HEAP_STRICT = TRUE.
+void DebugConsole_HeapStrictBegin(const char* tag);
+void DebugConsole_HeapStrictEnd(const char* tag);
+
 #ifdef __cplusplus
 }
 #endif
@@ -56,6 +88,15 @@ void DebugConsole_Log(int level, const char* fmt, ...);
 	do {                                                              \
 		if (DebugConsole_Enabled() && (level) <= DebugConsole_Level()) \
 			DebugConsole_Log((level), __VA_ARGS__);                   \
+	} while (0)
+
+// Heap integrity checkpoint: logs "heap tag = OK/BAD". Only active when
+// DEBUG_HEAP_CHECK is on or a strict window is open - it is far too expensive
+// to run unconditionally (full heap walk).
+#define DBG_HEAP(tag)                                                 \
+	do {                                                              \
+		if (DebugConsole_Enabled() && DebugConsole_HeapCheckEnabled()) \
+			DebugConsole_Log(0, "[HEAP] %s = %d", (tag), DebugConsole_HeapCheck()); \
 	} while (0)
 
 #endif // SGP_DEBUGCONSOLE_H

@@ -1,6 +1,7 @@
 #include "lua_state.h"
 #include <DEBUG.H>
 #include "sgp_logger.h"
+#include "DebugConsole.h"
 
 #include <vfs/Core/vfs_string.h>
 
@@ -42,6 +43,8 @@ void LuaState::close()
 #include <vfs/Core/vfs_file_raii.h>
 bool LuaState::EvalFile(const char* filename)
 {
+	DBGC(0, "[LUA] EvalFile: %s", filename ? filename : "<null>");
+	DBG_HEAP("LuaEvalFile_entry");
 	try
 	{
 		vfs::COpenReadFile rfile(filename);
@@ -49,12 +52,18 @@ bool LuaState::EvalFile(const char* filename)
 		std::vector<vfs::Byte> buffer(size+1);
 		rfile.file().read(&buffer[0], size);
 		buffer[size] = 0;
-		return this->EvalString((char*)&buffer[0], size, filename);
+		DBG_HEAP("LuaEvalFile_after_read");
+		DBGC(0, "[LUA] EvalFile read OK: %s (%u bytes)", filename ? filename : "<null>", (unsigned)size);
+		bool result = this->EvalString((char*)&buffer[0], size, filename);
+		DBG_HEAP("LuaEvalFile_after_eval");
+		return result;
 	}
 	catch(std::exception &ex)
 	{
+		DBGC(0, "[LUA] EvalFile FAILED: %s (%s)", filename ? filename : "<null>", ex.what());
 		SGP_ERROR(ex.what());
 	}
+	DBG_HEAP("LuaEvalFile_fail");
 	return false;
 }
 
@@ -96,8 +105,23 @@ bool LuaState::EvalString(const char *lua_str, size_t length, const char* id_str
 	{
 		length = strlen(lua_str);
 	}
-	error = luaL_loadbuffer(_L, lua_str, length, id_str) || 
-		lua_pcall(_L, 0, 0, 0);
+	DBG_HEAP("LuaEval_begin");
+	DBGC(0, "[LUA] EvalString begin: id=%s len=%u", id_str ? id_str : "<null>", (unsigned)length);
+	int loadErr = luaL_loadbuffer(_L, lua_str, length, id_str);
+	DBG_HEAP("LuaEval_after_loadbuffer");
+	DBGC(0, "[LUA] EvalString loadbuffer: id=%s err=%d", id_str ? id_str : "<null>", loadErr);
+	if (!loadErr)
+	{
+		error = lua_pcall(_L, 0, 0, 0);
+		DBG_HEAP("LuaEval_after_pcall");
+		DBGC(0, "[LUA] EvalString pcall: id=%s err=%d", id_str ? id_str : "<null>", error);
+	}
+	else
+	{
+		error = loadErr;
+	}
+	DBGC(0, "[LUA] EvalString end: id=%s error=%d", id_str ? id_str : "<null>", error);
+	DBG_HEAP("LuaEval_end");
 
 	if (error)
 	{

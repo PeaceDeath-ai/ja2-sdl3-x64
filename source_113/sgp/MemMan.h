@@ -95,6 +95,11 @@ extern void		ShutdownMemoryManager( void );
 extern PTR		MemAllocLocked( UINT32 size );
 extern void		MemFreeLocked( PTR, UINT32 size );
 
+// Guard-allocator checkpoint (opt-in via JA2_GUARD_ALLOC=1): walks only our own
+// live blocks and verifies their canaries. Names the owning file:line when an
+// out-of-bounds write is found. No-op when the guard is disabled.
+extern void		MemGuardScan( const char* pcTag );
+
 // get total free on the system at this moment
 extern UINT32	MemGetFree( void );
 

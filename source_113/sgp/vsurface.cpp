@@ -157,7 +157,7 @@ namespace SurfaceData
 		std::map<tID,tSurface>::iterator sit = SurfaceData::_surfaceID.begin();
 		for(;sit != SurfaceData::_surfaceID.end(); ++sit)
 		{
-			if(sit->second = surface)
+			if(sit->second == surface)
 			{
 				SurfaceData::_surfaceData[sit->second] = data;
 				SurfaceData::_surfaceOfData[data] = sit->first;

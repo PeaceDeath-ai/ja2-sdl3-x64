@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 extern BOOLEAN		gfProgramIsRunning; // Turn this to FALSE to exit program
-extern CHAR8			gzCommandLine[100];	// Command line given
+extern CHAR8			gzCommandLine[1024];	// Command line given
 extern BOOLEAN		gfDontUseDDBlits;		// GLOBAL FOR USE OF DD BLITTING
 
 

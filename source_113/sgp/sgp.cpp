@@ -2,6 +2,7 @@
 //its test what doeas it do?
 #include "types.h"
 #include <windows.h>
+#include <dbghelp.h>
 #include <string.h>
 #include "sgp.h"
 #include "vobject.h"
@@ -29,6 +30,10 @@
 #include "ImportStrings.h"
 #include "PhysicsWorld.h"
 #include <excpt.h>
+#include <exception>
+#include <csignal>
+#include <cstdlib>
+#include <crtdbg.h>
 #include "INIReader.h"
 #include "connect.h"
 #include "wine.h"
@@ -151,8 +156,8 @@ BOOLEAN				gfGameInitialized = FALSE;
 BOOLEAN				gfDontUseDDBlits	= TRUE;
 
 // There were TWO of them??!?! -- DB
-//CHAR8				gzCommandLine[ 100 ];
-CHAR8				gzCommandLine[100];		// Command line given
+//CHAR8				gzCommandLine[ 1024 ];
+CHAR8				gzCommandLine[1024];		// Command line given
 
 CHAR8				gzErrorMsg[2048]="";
 BOOLEAN				gfIgnoreMessages=FALSE;
@@ -728,6 +733,44 @@ static LONG CALLBACK VectoredCrashHandler(EXCEPTION_POINTERS* pExceptInfo)
 	return EXCEPTION_CONTINUE_SEARCH; // never handle; let normal SEH run
 }
 
+static void SGP_LogCrashStack( void ); // forward for termination handlers
+
+static void SGP_LogSilentTermination(const char* reason)
+{
+	DBGC(0, "[TERM] silent termination: %s", reason ? reason : "?");
+	SGP_LogCrashStack();
+	DebugConsole_Shutdown(); // flush log before hard exit
+	TerminateProcess(GetCurrentProcess(), 0xDEAD0001);
+}
+
+static void __cdecl SGP_TerminateHandler(void)
+{
+	SGP_LogSilentTermination("std::terminate");
+}
+
+static void __cdecl SGP_PurecallHandler(void)
+{
+	SGP_LogSilentTermination("pure virtual call");
+}
+
+static void SGP_InvalidParameterHandler(const wchar_t* expression, const wchar_t* function,
+	const wchar_t* file, unsigned int line, uintptr_t /*pReserved*/)
+{
+	char szExpr[256] = "?", szFunc[256] = "?", szFile[256] = "?";
+	if (expression) WideCharToMultiByte(CP_UTF8, 0, expression, -1, szExpr, sizeof(szExpr), NULL, NULL);
+	if (function)   WideCharToMultiByte(CP_UTF8, 0, function,   -1, szFunc, sizeof(szFunc), NULL, NULL);
+	if (file)       WideCharToMultiByte(CP_UTF8, 0, file,       -1, szFile, sizeof(szFile), NULL, NULL);
+	DBGC(0, "[TERM] invalid parameter: expr='%s' func='%s' file='%s' line=%u", szExpr, szFunc, szFile, line);
+	SGP_LogCrashStack();
+	DebugConsole_Shutdown();
+	TerminateProcess(GetCurrentProcess(), 0xDEAD0002);
+}
+
+static void __cdecl SGP_AbortSignalHandler(int /*sig*/)
+{
+	SGP_LogSilentTermination("SIGABRT");
+}
+
 int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandLine, int sCommandShow)
 {
 	// SDL3-migration diagnostics: attach an OS console (AllocConsole) and start
@@ -757,6 +800,11 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 	}
 
 	AddVectoredExceptionHandler(1, VectoredCrashHandler); // 1 = call first
+	_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+	std::set_terminate(SGP_TerminateHandler);
+	_set_purecall_handler(SGP_PurecallHandler);
+	_set_invalid_parameter_handler(SGP_InvalidParameterHandler);
+	signal(SIGABRT, SGP_AbortSignalHandler);
 	sgp::setCrashBuildId(czVersionString); // packaged: the commit SHA whose PDB we kept
 
 #ifdef _DEBUG
@@ -839,6 +887,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 	// Use this one ONLY if you're having memory corruption issues that can be repeated in a short time
 	// Otherwise it will just run out of memory.
 	//_CrtSetDbgFlag( _CRTDBG_ALLOC_MEM_DF | _CRTDBG_DELAY_FREE_MEM_DF | _CRTDBG_LEAK_CHECK_DF | _CRTDBG_CHECK_ALWAYS_DF);
+	_CrtSetDbgFlag( _CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 	
 	/****************************************************************************************************/
 	/*                                                                                                  */
@@ -854,8 +903,8 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 	ghInstance = hInstance;
 
 	// Copy commandline!
-	strncpy( gzCommandLine, pCommandLine, 100);
-	gzCommandLine[99]='\0';
+	strncpy( gzCommandLine, pCommandLine, sizeof(gzCommandLine)-1);
+	gzCommandLine[sizeof(gzCommandLine)-1]='\0';
 
 	//Process the command line BEFORE initialization
 	ProcessJa2CommandLineBeforeInitialization( pCommandLine );
@@ -1427,13 +1476,115 @@ static void PopulateSectionFromCommandLine(vfs::PropertyContainer &oProps, vfs::
 	}
 }
 
+static void SGP_LogCrashStack( void )
+{
+	// Symbolize the faulting call stack against the PDB sitting next to the exe.
+	// First hit is expensive (PDB is ~1.2 GB), but this only runs on a crash.
+	// Heap corruption can make dbghelp fail to initialize; always fall back to
+	// module+offset so the addresses are still actionable offline.
+	static BOOLEAN fSymbolsReady = FALSE;
+	static BOOLEAN fSymbolsTried = FALSE;
+	const HANDLE hProcess = GetCurrentProcess();
+
+	if ( !fSymbolsTried )
+	{
+		fSymbolsTried = TRUE;
+		__try
+		{
+			SymSetOptions( SYMOPT_LOAD_LINES | SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS );
+			fSymbolsReady = SymInitialize( hProcess, NULL, TRUE ) ? TRUE : FALSE;
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			fSymbolsReady = FALSE;
+		}
+	}
+
+	void *aFrames[64];
+	const USHORT usFrames = CaptureStackBackTrace( 1, 64, aFrames, NULL );
+
+	for ( USHORT us = 0; us < usFrames; ++us )
+	{
+		const DWORD64 uiAddr = (DWORD64)aFrames[us];
+		char szModule[MAX_PATH] = "?";
+		DWORD_PTR uiModuleBase = 0;
+		HMODULE hModule = NULL;
+		if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+			(LPCSTR)uiAddr, &hModule) && hModule != NULL)
+		{
+			GetModuleFileNameA(hModule, szModule, sizeof(szModule));
+			uiModuleBase = (DWORD_PTR)hModule;
+		}
+
+		if ( fSymbolsReady )
+		{
+			BYTE aStorage[sizeof(SYMBOL_INFO) + 256];
+			SYMBOL_INFO *pSym = (SYMBOL_INFO*)aStorage;
+			pSym->SizeOfStruct = sizeof(SYMBOL_INFO);
+			pSym->MaxNameLen = 255;
+
+			DWORD64 uiDisplacement = 0;
+			DWORD uiLineDisplacement = 0;
+			IMAGEHLP_LINE64 LineInfo;
+			ZeroMemory( &LineInfo, sizeof(LineInfo) );
+			LineInfo.SizeOfStruct = sizeof(LineInfo);
+
+			if ( SymFromAddr( hProcess, uiAddr, &uiDisplacement, pSym ) )
+			{
+				if ( SymGetLineFromAddr64( hProcess, uiAddr, &uiLineDisplacement, &LineInfo ) )
+				{
+					DBGC(0, "[EXC]   #%02u %s+0x%llX (%s:%u) [%s+0x%llX]",
+						(unsigned)us, pSym->Name, (unsigned long long)uiDisplacement,
+						LineInfo.FileName ? LineInfo.FileName : "?", (unsigned)LineInfo.LineNumber,
+						szModule, (unsigned long long)(uiAddr - uiModuleBase));
+				}
+				else
+				{
+					DBGC(0, "[EXC]   #%02u %s+0x%llX [%s+0x%llX]",
+						(unsigned)us, pSym->Name, (unsigned long long)uiDisplacement,
+						szModule, (unsigned long long)(uiAddr - uiModuleBase));
+				}
+				continue;
+			}
+		}
+
+		DBGC(0, "[EXC]   #%02u 0x%p [%s+0x%llX]", (unsigned)us, (void*)uiAddr,
+			szModule, (unsigned long long)(uiAddr - uiModuleBase));
+	}
+}
+
 static LONG __stdcall SGPExceptionFilter(int exceptionCount, EXCEPTION_POINTERS* pExceptInfo)
 {
 	if (pExceptInfo != NULL && pExceptInfo->ExceptionRecord != NULL)
 	{
-		DBGC(0, "[EXC] SGPExceptionFilter count=%d code=0x%08X addr=0x%p", exceptionCount,
-			(unsigned int)pExceptInfo->ExceptionRecord->ExceptionCode,
-			pExceptInfo->ExceptionRecord->ExceptionAddress);
+		const EXCEPTION_RECORD *pRec = pExceptInfo->ExceptionRecord;
+		const DWORD_PTR uiAddr = (DWORD_PTR)pRec->ExceptionAddress;
+		const DWORD_PTR uiAccess = (pRec->NumberParameters > 1) ? (DWORD_PTR)pRec->ExceptionInformation[1] : 0;
+
+		char szModule[MAX_PATH] = "?";
+		HMODULE hModule = NULL;
+		if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+			(LPCSTR)uiAddr, &hModule) && hModule != NULL)
+		{
+			GetModuleFileNameA(hModule, szModule, sizeof(szModule));
+		}
+
+		DBGC(0, "[EXC] SGPExceptionFilter count=%d code=0x%08X addr=0x%p module='%s' access=0x%p params=%d",
+			exceptionCount,
+			(unsigned int)pRec->ExceptionCode,
+			(void*)uiAddr,
+			szModule,
+			(void*)uiAccess,
+			(int)pRec->NumberParameters);
+
+		if ( pRec->ExceptionCode == EXCEPTION_ACCESS_VIOLATION ||
+			 pRec->ExceptionCode == EXCEPTION_ILLEGAL_INSTRUCTION ||
+			 pRec->ExceptionCode == EXCEPTION_PRIV_INSTRUCTION ||
+			 pRec->ExceptionCode == EXCEPTION_STACK_OVERFLOW ||
+			 pRec->ExceptionCode == 0x80000003 /* debug assert / breakpoint */ )
+		{
+			SGP_LogCrashStack();
+		}
 	}
 	return EXCEPTION_EXECUTE_HANDLER;
 }
@@ -1504,7 +1655,10 @@ static bool CallGameLoop(bool wait)
 
 	// Give it several attempts to recover from random exceptions and to display error screen
 	if (numUnsuccessfulTries > 5)
+	{
+		gfProgramIsRunning = FALSE;
 		ShutdownWithErrorBox("Unhandled exception. Unable to recover.");
+	}
 
 	return true;
 }

@@ -13,6 +13,7 @@
 	#include "Soldier Profile.h"
 	#include "Sound Control.h"
 	#include "TeamTurns.h"
+	#include "DebugConsole.h"
 	#include "Soldier macros.h"
 	#include "Dialogue Control.h"
 	#include "Font Control.h"
@@ -184,6 +185,18 @@ INT32	InternalInitFace( UINT8 usMercProfileID, SoldierID ubSoldierID, UINT32 uiI
 	ETRLEObject				ETRLEObject;
 	HVOBJECT					hVObject;
 	UINT32						uiCount;
+
+	// Diagnostic: RPC slots (Ira 59 etc.) sometimes arrive with IMP Type/ubFaceIndex
+	// corrupted at runtime, which makes the team panel show a male IMP creation portrait.
+	// Log only - do NOT repair (root cause must be found).
+	if ( usMercProfileID >= FIRST_RPC && usMercProfileID < FIRST_NPC &&
+	     gMercProfiles[ usMercProfileID ].Type == PROFILETYPE_IMP )
+	{
+		DBGC(0, "[FACE-CORRUPT] profile %u has Type=IMP ubFaceIndex=%u (expected RPC). fileId=%d flags=0x%X",
+			(unsigned)usMercProfileID,
+			(unsigned)gMercProfiles[ usMercProfileID ].ubFaceIndex,
+			(int)iFaceFileID, (unsigned)uiInitFlags);
+	}
 
 	if( ( iFaceIndex = GetFreeFace() )==(-1) )
 		return(-1);
@@ -405,8 +418,11 @@ INT32	InternalInitFace( UINT8 usMercProfileID, SoldierID ubSoldierID, UINT32 uiI
 	}
 
 	// Load
+	DBGC(0, "[FACE] InternalInitFace: prof=%u soldier=%d faceFileId=%d flags=0x%X file='%s'",
+		(unsigned)usMercProfileID, (int)ubSoldierID, (int)iFaceFileID, (unsigned)uiInitFlags, VObjectDesc.ImageFile);
 	if( AddVideoObject( &VObjectDesc, &uiVideoObject ) == FALSE )
 	{
+		DBGC(0, "[FACE] AddVideoObject FAILED for '%s' (prof=%u)", VObjectDesc.ImageFile, (unsigned)usMercProfileID);
 		// If we are a big face, use placeholder...
 		if ( uiInitFlags & FACE_BIGFACE )
 		{
@@ -414,6 +430,7 @@ INT32	InternalInitFace( UINT8 usMercProfileID, SoldierID ubSoldierID, UINT32 uiI
 
 			if( AddVideoObject( &VObjectDesc, &uiVideoObject ) == FALSE )
 			{
+				DBGC(0, "[FACE] placeholder FAILED for prof=%u", (unsigned)usMercProfileID);
 				return( -1 );
 			}
 		}
@@ -422,6 +439,7 @@ INT32	InternalInitFace( UINT8 usMercProfileID, SoldierID ubSoldierID, UINT32 uiI
 			return( -1 );
 		}
 	}
+	DBGC(0, "[FACE] AddVideoObject OK: uiVideoObject=%u file='%s'", (unsigned)uiVideoObject, VObjectDesc.ImageFile);
 
 	memset(&gFacesData[ iFaceIndex ], 0, sizeof( FACETYPE ) );
 

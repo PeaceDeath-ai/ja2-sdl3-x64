@@ -27,6 +27,7 @@
 #include "lighting.h"
 #include "SmokeEffects.h"
 #include "Explosion Control.h"
+#include "Bullets.h"
 
 
 UINT32 guiShieldGraphic = 0;
@@ -1265,16 +1266,7 @@ static void WorldLayerLogAndReset(void)
 	if (uiTotal == 0)
 		return;
 
-	DBGC(0, "[GPU/World] layer pushes (depth=%s):", gWorldDepthIsLive ? "ON" : "off");
-	for (UINT32 i = 0; i < 17; ++i)
-	{
-		if (gWorldLayerPushCount[i])
-		{
-			DBGC(0, "[GPU/World]   %-14s %6u", kWorldLayerName[i], gWorldLayerPushCount[i]);
-		}
-	}
-	DBGC(0, "[GPU/World]   %-14s %6u", "TOTAL", uiTotal);
-
+	DBGC(0, "[GPU/World] layer pushes (depth=%s): TOTAL=%u", gWorldDepthIsLive ? "ON" : "off", uiTotal);
 	memset(gWorldLayerPushCount, 0, sizeof(gWorldLayerPushCount));
 }
 
@@ -1494,6 +1486,26 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 						while (pNode != NULL)
 						{
+							// A LEVELNODE list head or link was overwritten with a non-pointer
+							// (the 1.13 basement map hands us one), and dereferencing it tore
+							// the whole frame down. Report it once per occurrence, skip the tile.
+							if ((uintptr_t)pNode < 0x10000 || ((uintptr_t)pNode & 7) != 0)
+							{
+								DBGC(0, "[RENDER] bogus LEVELNODE=%p tile=%d level=%d(slot=%d id=%d) heads=%p %p %p %p %p %p %p %p %p",
+									(void*)pNode, (int)uiTileIndex, (int)cnt, (int)ubLevelNodeStartIndex[cnt],
+									(int)psLevelIDs[cnt],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[0],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[1],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[2],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[3],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[4],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[5],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[6],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[7],
+									(void*)gpWorldLevelData[uiTileIndex].pLevelNodes[8]);
+								pNode = NULL;
+								break;
+							}
 
 							RenderingFX = RenderFXList[cnt];
 
@@ -1708,6 +1720,17 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 									if ((uiLevelNodeFlags & LEVELNODE_CACHEDANITILE))
 									{
+										// Native 1999 explosion sprites are replaced by the HDR GPU procedural
+										// explosion/smoke/refraction/debris pipeline in ExplosionCollectGPUEffects().
+										if (pNode->pAniTile && (pNode->pAniTile->uiFlags & ANITILE_EXPLOSION))
+										{
+											if (!fLinkedListDirection)
+												pNode = pNode->pPrevNode;
+											else
+												pNode = pNode->pNext;
+											continue;
+										}
+
 										hVObject = gpTileCache[pNode->pAniTile->sCachedTileID].pImagery->vo;
 										usImageIndex = pNode->pAniTile->sCurrentFrame;
 										uiAniTileFlags = pNode->pAniTile->uiFlags;
@@ -1757,6 +1780,20 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									{
 										hVObject = TileElem->hTileSurface;
 										usImageIndex = TileElem->usRegionIndex;
+
+										// Converted 1.13 maps reference tile slots that never got a
+										// surface loaded; the old code walked straight into
+										// hVObject->pShades and died. Skip the node instead.
+										if (hVObject == NULL)
+										{
+											DBGC(0, "[RENDER] tile %u has no surface (tile=%d level=%d) - skipped",
+												(unsigned)pNode->usIndex, (int)uiTileIndex, (int)cnt);
+											if (!fLinkedListDirection)
+												pNode = pNode->pPrevNode;
+											else
+												pNode = pNode->pNext;
+											continue;
+										}
 
 										// ADJUST FOR WORLD MAPELEM HIEGHT
 										sYPos -= TileElem->sOffsetHeight;
@@ -1824,9 +1861,28 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									{
 										pItemPool = pNode->pItemPool;
 									}
-									else
+									else if (pItemPool != NULL && (uintptr_t)pItemPool >= 0x10000)
 									{
 										pItemPool = pItemPool->pNext;
+									}
+									else
+									{
+										pItemPool = NULL;
+									}
+
+									// Broken map data leaves either a bogus pool pointer or an
+									// index outside the world item vector. Bail out of this node
+									// instead of walking into gWorldItems with it.
+									if (pItemPool == NULL || (uintptr_t)pItemPool < 0x10000 ||
+										pItemPool->iItemIndex < 0 || pItemPool->iItemIndex >= (INT32)gWorldItems.size())
+									{
+										DBGC(0, "[RENDER] bad item pool %p on tile %d - skipped",
+											(void*)pItemPool, (int)uiTileIndex);
+										if (!fLinkedListDirection)
+											pNode = pNode->pPrevNode;
+										else
+											pNode = pNode->pNext;
+										continue;
 									}
 
 									if (bItemCount < MAX_RENDERED_ITEMS)
@@ -2358,7 +2414,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									Zero8BPPDataTo16BPPBufferTransparent((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
 									//Zero8BPPDataTo16BPPBufferTransparent( (UINT16*)gpZBuffer, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex );
 								}
-								else if ((uiLevelNodeFlags  & LEVELNODE_ITEM) && !(uiFlags&TILES_DIRTY))
+								else if ((uiLevelNodeFlags & LEVELNODE_ITEM) && !(uiFlags&TILES_DIRTY))
 								{
 									BOOLEAN fZBlit = FALSE;
 
@@ -2523,16 +2579,21 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								// The secondary passes (obscured, marked, dirty) re-draw the same
 								// tiles for a different purpose, so they must never be pushed or
 								// the sprite would appear twice.
+								const BOOLEAN fGpuExitGrid =
+									(uiRowFlags == TILES_STATIC_SHADOWS && (uiLevelNodeFlags & LEVELNODE_EXITGRID) && fIntensityBlitter);
 								const BOOLEAN fPlainBlit =
-									(fMultiZBlitter ? !fZBlitter
-									                : (!fZBlitter && !fShadowBlitter && !fIntensityBlitter && !fMultiTransShadowZBlitter && !fPixelate));
+									fGpuExitGrid
+									? TRUE
+									: (fMultiZBlitter ? !fZBlitter
+									                  : (!fZBlitter && !fShadowBlitter && !fIntensityBlitter && !fMultiTransShadowZBlitter && !fPixelate));
 								const BOOLEAN fLayerAllowed =
 									(uiRowFlags == TILES_STATIC_LAND || uiRowFlags == TILES_STATIC_OBJECTS ||
 									 uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF ||
 									 uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_STATIC_TOPMOST ||
 									 uiRowFlags == TILES_DYNAMIC_LAND || uiRowFlags == TILES_DYNAMIC_OBJECTS ||
 									 uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
-									 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST);
+									 uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST ||
+									 fGpuExitGrid);
 
 								// Z-blitting layers require hardware depth (gWorldDepthIsLive) to sort correctly.
 								// Plain non-Z layers (like static land) require fPlainBlit.
@@ -2542,7 +2603,10 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								// copy, in which case the CPU blitters below must be skipped.
 								BOOLEAN fGpuOwnsThisBlit = FALSE;
 
-								if ((uiFlags & (TILES_OBSCURED | TILES_MARKED | TILES_DIRTY)) == 0 &&
+								// Allow TILES_OBSCURED (LEVELNODE_SHOW_THROUGH structures/onroof) to render on the GPU
+								// pass when hardware depth/world owns blits; otherwise obstacles fallback to CPU
+								// FRAME_BUFFER blits and bypass world_ps.hlsl night/cloud/light shading.
+								if ((uiFlags & (TILES_MARKED | TILES_DIRTY)) == 0 &&
 									fCanPushToGpu && fLayerAllowed)
 								{
 									WorldLayerCountPush(uiRowFlags);
@@ -2552,7 +2616,59 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									// the atlas, second page in the same pass, instance buffer full,
 									// 16bpp with the direct path off). If it said no, the CPU MUST
 									// still draw, or the sprite vanishes from the frame entirely.
-									if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pNode->ubShadeLevel))
+									// Compute procedural GPU damage level (cracks/soot) for damaged walls and roofs
+									UINT8 ubGpuDmg = 0;
+									if ((gpWorldLevelData[uiTileIndex].uiFlags & MAPELEMENT_STRUCTURE_DAMAGED) &&
+										(uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_STATIC_ROOF || uiRowFlags == TILES_STATIC_ONROOF))
+									{
+										ubGpuDmg = 1;
+										if (pNode->pStructureData && pNode->pStructureData->pDBStructureRef && pNode->pStructureData->pDBStructureRef->pDBStructure)
+										{
+											STRUCTURE* pBaseDmg = FindBaseStructure(pNode->pStructureData);
+											UINT8 maxHP = pNode->pStructureData->pDBStructureRef->pDBStructure->ubHitPoints;
+											if (pBaseDmg && maxHP > 0 && pBaseDmg->ubHitPoints * 2 <= maxHP)
+											{
+												ubGpuDmg = 2;
+											}
+										}
+									}
+
+									// Strip 1999 CPU lighting on GPU pass outdoors: force exact neutral albedo (DEFAULT_SHADE_LEVEL = 4)
+									// so neither night dark tables (>4) nor 1999 glow/brighten tables (<4) corrupt shader lighting.
+									UINT8 ubGpuShade = (pNode->ubNaturalShadeLevel > pNode->ubShadeLevel)
+										? pNode->ubNaturalShadeLevel
+										: pNode->ubShadeLevel;
+									if (!gfBasement && !gfCaves && !fGpuExitGrid)
+									{
+										ubGpuShade = DEFAULT_SHADE_LEVEL;
+									}
+									else if (fGpuExitGrid)
+									{
+										ubGpuShade = 1;
+									}
+
+									UINT8 ubGpuElev = (UINT8)__min(250, __max(0, (int)sTileHeight));
+									if (uiRowFlags == TILES_STATIC_ROOF || uiRowFlags == TILES_DYNAMIC_ROOF ||
+										uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_DYNAMIC_ONROOF)
+									{
+										ubGpuElev = (UINT8)__min(250, __max(1, (int)WALL_HEIGHT + (int)sTileHeight));
+									}
+									else if (fWallTile ||
+									         ((uiRowFlags == TILES_STATIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_STRUCTURES) &&
+									          pNode->pStructureData != NULL &&
+									          (pNode->pStructureData->fFlags & (STRUCTURE_WALLSTUFF | STRUCTURE_WALL | STRUCTURE_WALLNWINDOW | STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR | STRUCTURE_TREE))))
+									{
+										ubGpuElev = 255;
+									}
+
+									if (fMerc)
+									{
+										if (!fPixelate && pShadeTable != NULL && WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
+										{
+											fGpuOwnsThisBlit = gWorldOwnsBlits;
+										}
+									}
+									else if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubGpuShade, ubGpuDmg, ubGpuElev))
 									{
 										fGpuOwnsThisBlit = gWorldOwnsBlits;
 									}
@@ -2634,6 +2750,20 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									}
 									else
 									{
+										BOOLEAN fGpuOwnsMerc = FALSE;
+										if (!fPixelate && fMerc)
+										{
+											// Phase 4: Push merc/corpse sprite to GPU world pass with active shade table (both clipped and unclipped).
+											if (pShadeTable != NULL && WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
+											{
+												fGpuOwnsMerc = gWorldOwnsBlits;
+											}
+											if (hVObjectAlpha != NULL && pShadeTable != NULL)
+											{
+												WorldRenderBridgePushMerc(hVObjectAlpha, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
+											}
+										}
+
 										bBlitClipVal = BltIsClippedOrOffScreen(hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
 
 										if (bBlitClipVal == TRUE)
@@ -2657,17 +2787,6 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											}
 											else if (fMerc)
 											{
-												// Phase 4: Push merc sprite to GPU world pass with active shade table.
-												BOOLEAN fGpuOwnsMerc = FALSE;
-												if (WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
-												{
-													fGpuOwnsMerc = gWorldOwnsBlits;
-												}
-												if (hVObjectAlpha != NULL)
-												{
-													WorldRenderBridgePushMerc(hVObjectAlpha, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
-												}
-
 												if (fZBlitter && !fGpuOwnsMerc)
 												{
 													if (fZWrite)
@@ -2780,7 +2899,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 													}
 
 												}
-												else
+												else if (!fGpuOwnsMerc)
 												{
 													if (hVObjectAlpha != NULL)
 													{
@@ -2807,16 +2926,19 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											}
 											else if (fShadowBlitter)
 											{
-												if (fZBlitter)
+												if (!gWorldOwnsBlits)
 												{
-													if (fZWrite)
-														Blt8BPPDataTo16BPPBufferShadowZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+													if (fZBlitter)
+													{
+														if (fZWrite)
+															Blt8BPPDataTo16BPPBufferShadowZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+														else
+															Blt8BPPDataTo16BPPBufferShadowZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+													}
 													else
-														Blt8BPPDataTo16BPPBufferShadowZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-												}
-												else
-												{
-													Blt8BPPDataTo16BPPBufferShadowClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+													{
+														Blt8BPPDataTo16BPPBufferShadowClip((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+													}
 												}
 											}
 											else if (fIntensityBlitter)
@@ -2835,32 +2957,34 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											}
 											else if (fZBlitter)
 											{
-												if (fZWrite)
+												if (!fGpuOwnsThisBlit)
 												{
-													if (fObscuredBlitter)
+													if (fZWrite)
 													{
-														Blt8BPPDataTo16BPPBufferTransZClipPixelateObscured((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+														if (fObscuredBlitter)
+														{
+															Blt8BPPDataTo16BPPBufferTransZClipPixelateObscured((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+														}
+														else
+														{
+															Blt8BPPDataTo16BPPBufferTransZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+														}
 													}
 													else
 													{
-														Blt8BPPDataTo16BPPBufferTransZClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+														Blt8BPPDataTo16BPPBufferTransZNBClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+													}
+
+													if ((uiLevelNodeFlags & LEVELNODE_UPDATESAVEBUFFERONCE))
+													{
+														pSaveBuf = LockVideoSurface(guiSAVEBUFFER, &uiSaveBufferPitchBYTES);
+
+														// BLIT HERE
+														Blt8BPPDataTo16BPPBufferTransZClip((UINT16*)pSaveBuf, uiSaveBufferPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
+
+														UnLockVideoSurface(guiSAVEBUFFER);
 													}
 												}
-												else
-												{
-													Blt8BPPDataTo16BPPBufferTransZNBClip((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-												}
-
-												if ((uiLevelNodeFlags & LEVELNODE_UPDATESAVEBUFFERONCE))
-												{
-													pSaveBuf = LockVideoSurface(guiSAVEBUFFER, &uiSaveBufferPitchBYTES);
-
-													// BLIT HERE
-													Blt8BPPDataTo16BPPBufferTransZClip((UINT16*)pSaveBuf, uiSaveBufferPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex, &gClippingRect);
-
-													UnLockVideoSurface(guiSAVEBUFFER);
-												}
-
 											}
 										else
 										{
@@ -2905,7 +3029,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 													ShowRiotShield( pSoldier, (UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel );
 												}
 
-												if (fZBlitter)
+												if (fZBlitter && !fGpuOwnsMerc)
 												{
 													if (fZWrite)
 													{
@@ -3005,7 +3129,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 													}
 
 												}
-												else
+												else if (!fGpuOwnsMerc)
 												{
 													if (hVObjectAlpha != NULL)
 													{
@@ -3044,66 +3168,77 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											}
 											else if (fShadowBlitter)
 											{
-												if (fZBlitter)
+												if (!gWorldOwnsBlits)
 												{
-													if (fZWrite)
-														Blt8BPPDataTo16BPPBufferShadowZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+													if (fZBlitter)
+													{
+														if (fZWrite)
+															Blt8BPPDataTo16BPPBufferShadowZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+														else
+															Blt8BPPDataTo16BPPBufferShadowZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+													}
 													else
-														Blt8BPPDataTo16BPPBufferShadowZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
-												}
-												else
-												{
-													Blt8BPPDataTo16BPPBufferShadow((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+													{
+														Blt8BPPDataTo16BPPBufferShadow((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+													}
 												}
 											}
 											else if (fIntensityBlitter)
 											{
-												if (fZBlitter)
+												if (!fGpuOwnsThisBlit)
 												{
-													if (fZWrite)
-														Blt8BPPDataTo16BPPBufferIntensityZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+													if (fZBlitter)
+													{
+														if (fZWrite)
+															Blt8BPPDataTo16BPPBufferIntensityZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+														else
+															Blt8BPPDataTo16BPPBufferIntensityZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+													}
 													else
-														Blt8BPPDataTo16BPPBufferIntensityZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
-												}
-												else
-												{
-													Blt8BPPDataTo16BPPBufferIntensity((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+													{
+														Blt8BPPDataTo16BPPBufferIntensity((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+													}
 												}
 											}
 											else if (fZBlitter)
 											{
-												if (fZWrite)
+												if (!fGpuOwnsThisBlit)
 												{
-													// TEST
-													//Blt8BPPDataTo16BPPBufferTransZPixelate( (UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
-
-													if (fObscuredBlitter)
+													if (fZWrite)
 													{
-														Blt8BPPDataTo16BPPBufferTransZPixelateObscured((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+														// TEST
+														//Blt8BPPDataTo16BPPBufferTransZPixelate( (UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+
+														if (fObscuredBlitter)
+														{
+															Blt8BPPDataTo16BPPBufferTransZPixelateObscured((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+														}
+														else
+														{
+															Blt8BPPDataTo16BPPBufferTransZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+														}
 													}
 													else
+														Blt8BPPDataTo16BPPBufferTransZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+
+
+													if ((uiLevelNodeFlags & LEVELNODE_UPDATESAVEBUFFERONCE))
 													{
-														Blt8BPPDataTo16BPPBufferTransZ((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+														pSaveBuf = LockVideoSurface(guiSAVEBUFFER, &uiSaveBufferPitchBYTES);
+
+														// BLIT HERE
+														Blt8BPPDataTo16BPPBufferTransZ((UINT16*)pSaveBuf, uiSaveBufferPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
+
+														UnLockVideoSurface(guiSAVEBUFFER);
 													}
 												}
-												else
-													Blt8BPPDataTo16BPPBufferTransZNB((UINT16*)pDestBuf, uiDestPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
-
-
-												if ((uiLevelNodeFlags & LEVELNODE_UPDATESAVEBUFFERONCE))
-												{
-													pSaveBuf = LockVideoSurface(guiSAVEBUFFER, &uiSaveBufferPitchBYTES);
-
-													// BLIT HERE
-													Blt8BPPDataTo16BPPBufferTransZ((UINT16*)pSaveBuf, uiSaveBufferPitchBYTES, gpZBuffer, sZLevel, hVObject, sXPos, sYPos, usImageIndex);
-
-													UnLockVideoSurface(guiSAVEBUFFER);
-												}
-
 											}
 											else
 											{
-												Blt8BPPDataTo16BPPBufferTransparent((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+												if (!fGpuOwnsThisBlit)
+												{
+													Blt8BPPDataTo16BPPBufferTransparent((UINT16*)pDestBuf, uiDestPitchBYTES, hVObject, sXPos, sYPos, usImageIndex);
+												}
 											}
 										}
 									}
@@ -3337,12 +3472,27 @@ UINT32 cnt = 0;
 	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
 	// frame decides against the same answer.
 	WorldRenderBridgeBeginFrame();
+	WorldRenderBridgeSetViewportClip(gsVIEWPORT_WINDOW_START_Y, gsVIEWPORT_WINDOW_END_Y);
 	LightCollectGPULights();
 	SmokeCollectGPUEffects();
 	ExplosionCollectGPUEffects();
+	BulletsCollectGPUTracers();
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
 	gWorldOwnsBlits   = WorldRenderBridgeOwnsBlits();
 	WorldLayerLogAndReset();
+
+	// Keep the full world scene streaming to GPU world_ps.hlsl every frame so drifting clouds,
+	// directional sun/moon shadows, and dynamic lights update continuously even when camera is still.
+	if (gWorldOwnsBlits)
+	{
+		// Fill tactical viewport on CPU FRAME_BUFFER with sentinel 0x0021 so only post-world
+		// UI overlays (cursor, merc labels, modal dialogs, fallback sprites) composite over GPU world.
+		if (gsVIEWPORT_WINDOW_END_Y > gsVIEWPORT_WINDOW_START_Y)
+		{
+			ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, gsVIEWPORT_WINDOW_START_Y, SCREEN_WIDTH, gsVIEWPORT_WINDOW_END_Y, 0x0021);
+		}
+		SetRenderFlags(RENDER_FLAG_FULL);
+	}
 
 	// If we are testing renderer, set background to pink!
 	if ( gTacticalStatus.uiFlags & DEBUGCLIFFS )
@@ -3911,9 +4061,38 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 	sTempRenderCenterX = sTempRenderCenterY = 0;
 
 	// This checking sequence just validates the values!
+	// NOTE: ApplyScrolling snaps render center to CELL_X/Y_SIZE grid. For screen-axis-aligned
+	// moves the cell delta must stay grid-aligned and preserve the screen axis (horizontal: sum
+	// delta == 0 => (d,-d); vertical: diff delta == 0 => (d,d)), otherwise snapping introduces
+	// diagonal drift (e.g. left/right gained a downward screen component at some speeds).
+	auto snapAxisDelta = [](INT16& dx, INT16& dy, BOOLEAN fHorizontalScreen)
+	{
+		if ( fHorizontalScreen )
+		{
+			// Pure horizontal screen move: keep (d, -d), quantize d to CELL_X_SIZE.
+			INT32 d = ((INT32)dx - (INT32)dy) / 2; // equals dx when dy == -dx
+			INT32 ad = (d >= 0) ? d : -d;
+			INT32 q = (ad + (CELL_X_SIZE / 2)) / CELL_X_SIZE;
+			INT32 sd = (d >= 0) ? (q * CELL_X_SIZE) : -(q * CELL_X_SIZE);
+			dx = (INT16)sd;
+			dy = (INT16)-sd;
+		}
+		else
+		{
+			// Pure vertical screen move: keep (d, d), quantize d to CELL_Y_SIZE.
+			INT32 d = ((INT32)dx + (INT32)dy) / 2; // equals dx when dy == dx
+			INT32 ad = (d >= 0) ? d : -d;
+			INT32 q = (ad + (CELL_Y_SIZE / 2)) / CELL_Y_SIZE;
+			INT32 sd = (d >= 0) ? (q * CELL_Y_SIZE) : -(q * CELL_Y_SIZE);
+			dx = (INT16)sd;
+			dy = (INT16)sd;
+		}
+	};
+
 	if ( ScrollFlags & SCROLL_LEFT )
 	{
 		FromScreenToCellCoordinates( (INT16)-sScrollXStep, 0, &sTempX_W, &sTempY_W );
+		snapAxisDelta(sTempX_W, sTempY_W, TRUE);
 		sTempRenderCenterX = gsRenderCenterX + sTempX_W;
 		sTempRenderCenterY = gsRenderCenterY + sTempY_W;
 
@@ -3935,6 +4114,7 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 	if ( ScrollFlags & SCROLL_RIGHT )
 	{
 			FromScreenToCellCoordinates( sScrollXStep, 0, &sTempX_W, &sTempY_W );
+			snapAxisDelta(sTempX_W, sTempY_W, TRUE);
 			sTempRenderCenterX = gsRenderCenterX + sTempX_W;
 			sTempRenderCenterY = gsRenderCenterY + sTempY_W;
 		fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
@@ -3952,6 +4132,7 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 	if ( ScrollFlags & SCROLL_UP )
 	{
 			FromScreenToCellCoordinates( 0, (INT16)-sScrollYStep, &sTempX_W, &sTempY_W );
+			snapAxisDelta(sTempX_W, sTempY_W, FALSE);
 			sTempRenderCenterX = gsRenderCenterX + sTempX_W;
 			sTempRenderCenterY = gsRenderCenterY + sTempY_W;
 		fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
@@ -3969,6 +4150,7 @@ static BOOLEAN HandleScrollDirections( UINT32 ScrollFlags, INT16 sScrollXStep, I
 	if ( ScrollFlags & SCROLL_DOWN )
 	{
 			FromScreenToCellCoordinates( 0, sScrollYStep, &sTempX_W, &sTempY_W );
+			snapAxisDelta(sTempX_W, sTempY_W, FALSE);
 			sTempRenderCenterX = gsRenderCenterX + sTempX_W;
 			sTempRenderCenterY = gsRenderCenterY + sTempY_W;
 			fMovedPos=ApplyScrolling( sTempRenderCenterX, sTempRenderCenterY, FALSE, fCheckOnly );
@@ -4843,9 +5025,34 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 
 	const INT32 sMinCX = (INT32)gsTLX + (INT32)sX_S;
 	const INT32 sMaxCX = (INT32)gsTRX - (INT32)sX_S;
-	const INT32 sMinCY = (INT32)gsTLY + (INT32)sY_S;
-	const INT32 sMaxCY = (INT32)gsBLY - (INT32)sY_S;
 
+	// Vertical bounds are deliberately ASYMMETRIC. The tactical interface panel is
+	// drawn OVER the lower part of the screen, so with a symmetric bound
+	// (sMaxCY = gsBLY - H/2) the southern edge of a sector lands exactly on
+	// y = SCREEN_HEIGHT at full downward scroll - i.e. permanently underneath the
+	// panel, and any soldier standing in the southern corner is unreachable.
+	// The top keeps the old symmetric bound (no empty strip above the map); the
+	// bottom allows scrolling further down until the map's southern edge reaches
+	// the TOP of the panel (gsVIEWPORT_WINDOW_END_Y).
+	const INT32 sVisibleBottom = ( (INT32)gsVIEWPORT_WINDOW_END_Y > (INT32)gsVIEWPORT_START_Y )
+		? (INT32)gsVIEWPORT_WINDOW_END_Y
+		: (INT32)gsVIEWPORT_END_Y;
+	const INT32 sY_S_bottom = sVisibleBottom - (INT32)sY_S;
+
+	const INT32 sMinCY = (INT32)gsTLY + (INT32)sY_S;
+	const INT32 sMaxCY = (INT32)gsBLY - sY_S_bottom;
+
+	// Log once per change so a 60 fps scroll does not flood the log.
+	{
+		static INT32 sLoggedMinCY = INT32_MAX, sLoggedMaxCY = INT32_MAX, sLoggedCurCY = INT32_MAX;
+		if ( sLoggedMinCY != sMinCY || sLoggedMaxCY != sMaxCY || sLoggedCurCY != (INT32)gsRenderCenterY )
+		{
+			sLoggedMinCY = sMinCY; sLoggedMaxCY = sMaxCY; sLoggedCurCY = (INT32)gsRenderCenterY;
+			DBGC(2, "[SCROLL] Y bounds: viewH=%d panelTop=%d sY_S=%d sY_S_bot=%d minCY=%d maxCY=%d curCY=%d",
+				(int)((INT32)gsVIEWPORT_END_Y - (INT32)gsVIEWPORT_START_Y), (int)sVisibleBottom,
+				(int)sY_S, (int)sY_S_bottom, (int)sMinCY, (int)sMaxCY, (int)gsRenderCenterY);
+		}
+	}
 	// dx bounds, rounded outward so the clamp can never land outside.
 	const INT32 sMinDX = ( ( sMinCX - sKx ) >= 0 ) ? ( ( sMinCX - sKx + 1 ) / 2 ) : ( ( sMinCX - sKx ) / 2 );
 	const INT32 sMaxDX = ( ( sMaxCX - sKx ) >= 0 ) ? ( ( sMaxCX - sKx ) / 2 ) : -(( sKx - sMaxCX + 1 ) / 2 );
@@ -4899,11 +5106,6 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	// Parked against a map edge? This is what drives the "click here to leave the
 	// sector" affordances, so it has to survive the clamp instead of being derived
 	// from a candidate we are about to throw away.
-	const BOOLEAN fPinnedLeft   = (sCurrentCX <= sMinCX);
-	const BOOLEAN fPinnedRight  = (sCurrentCX >= sMaxCX);
-	const BOOLEAN fPinnedTop    = (sCurrentCY <= sMinCY);
-	const BOOLEAN fPinnedBottom = (sCurrentCY >= sMaxCY);
-
 	// "May the camera move?" is: does the clamped position differ from where the
 	// camera ALREADY is?
 	//
@@ -4918,6 +5120,11 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	// slides to the bottom and then sticks there forever. Comparing against the
 	// CURRENT centre answers the real question in both cases.
 	BOOLEAN fMoveAllowed = ((sClampedCellX != (INT32)gsRenderCenterX) || (sClampedCellY != (INT32)gsRenderCenterY));
+
+	const BOOLEAN fPinnedLeft   = (sCurrentCX <= sMinCX);
+	const BOOLEAN fPinnedRight  = (sCurrentCX >= sMaxCX);
+	const BOOLEAN fPinnedTop    = (sCurrentCY <= sMinCY);
+	const BOOLEAN fPinnedBottom = (sCurrentCY >= sMaxCY);
 
 	// ── Why a legal centre REFUSES an illegal move, instead of clamping to it ──
 	// Clamping is only correct as a RECOVERY, i.e. when the camera is already
@@ -4946,6 +5153,18 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 		sTempRenderCenterY = gsRenderCenterY;
 	}
 
+	// Re-evaluate "pinned to edge" after refusal. On an isometric diamond the
+	// camera can be blocked by the combined dx/sum constraint before either axis
+	// reaches its own max/min (curCX 28 short of maxCX, but every step toward the
+	// edge is out of bounds). In that case the user IS at the sector boundary for
+	// all practical purposes; refusing to show the exit arrow traps them.
+	// If the clamp wanted to push us past the current position toward an edge and
+	// the move was refused, treat that edge as pinned.
+	const BOOLEAN fPinnedLeftFinal   = fPinnedLeft   || ( fClampMoved && sClampedCX < sCurrentCX && !fMoveAllowed );
+	const BOOLEAN fPinnedRightFinal  = fPinnedRight  || ( fClampMoved && sClampedCX > sCurrentCX && !fMoveAllowed );
+	const BOOLEAN fPinnedTopFinal    = fPinnedTop    || ( fClampMoved && sClampedCY < sCurrentCY && !fMoveAllowed );
+	const BOOLEAN fPinnedBottomFinal = fPinnedBottom || ( fClampMoved && sClampedCY > sCurrentCY && !fMoveAllowed );
+
 	if ( fMoveAllowed || fForceAdjust )
 	{
 		sTempRenderCenterX = (INT16)sClampedCellX;
@@ -4958,36 +5177,36 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 		fMoveAllowed = TRUE;
 	}
 
-	// Reset some UI flags
-	gfUIShowExitEast								= FALSE;
-	gfUIShowExitWest								= FALSE;
-	gfUIShowExitNorth								= FALSE;
-	gfUIShowExitSouth								= FALSE;
-
 	// The "leave the sector here" affordances are driven by the PINNED state, not
 	// by the candidate we just discarded: the camera is only actually against a
 	// map edge if the clamp had to stop it there.
-	if ( !fForceAdjust )
+	//
+	// Deterministic assignment (not reset+conditional set): ScrollWorld runs
+	// AFTER HandleTacticalUI in the frame, so an unconditional reset here used to
+	// wipe flags before the next frame's UI could read them. Assigning the final
+	// value keeps the flags correct for the whole inter-frame window.
 	{
-		if ( fPinnedRight  && gusMouseXPos >= SCREEN_WIDTH - 1 )
+		if ( fForceAdjust && !fClampMoved )
 		{
-			gfUIShowExitEast = TRUE;
+			// Camera didn't move; diagonal-pinch pinF cannot be detected from a
+			// no-op forceAdjust. Preserve flags set by a real scroll attempt in
+			// the same frame, but clear if the mouse left the edge.
+			const INT16 sExitEdgeMargin = 8;
+			if ( gusMouseXPos < SCREEN_WIDTH - sExitEdgeMargin ) gfUIShowExitEast  = FALSE;
+			if ( gusMouseXPos > sExitEdgeMargin - 1 )            gfUIShowExitWest  = FALSE;
+			if ( gusMouseYPos > sExitEdgeMargin - 1 )            gfUIShowExitNorth = FALSE;
+			if ( gusMouseYPos < SCREEN_HEIGHT - sExitEdgeMargin ) gfUIShowExitSouth = FALSE;
+		}
+		else
+		{
+			// 8px margin: 1px was pixel-perfect and painful to hit.
+			const INT16 sExitEdgeMargin = 8;
+			gfUIShowExitEast  = (fPinnedRightFinal  && gusMouseXPos >= SCREEN_WIDTH - sExitEdgeMargin);
+			gfUIShowExitWest  = (fPinnedLeftFinal   && gusMouseXPos <= sExitEdgeMargin - 1);
+			gfUIShowExitNorth = (fPinnedTopFinal    && gusMouseYPos <= sExitEdgeMargin - 1);
+			gfUIShowExitSouth = (fPinnedBottomFinal && gusMouseYPos >= SCREEN_HEIGHT - sExitEdgeMargin);
 		}
 
-		if ( fPinnedLeft   && gusMouseXPos == 0 )
-		{
-			gfUIShowExitWest = TRUE;
-		}
-
-		if ( fPinnedTop    && gusMouseYPos == 0 )
-		{
-			gfUIShowExitNorth = TRUE;
-		}
-
-		if ( fPinnedBottom && gusMouseYPos >= SCREEN_HEIGHT - 1 )
-		{
-			gfUIShowExitSouth = TRUE;
-		}
 	}
 
 

@@ -22,6 +22,8 @@
 #include "Editor Undo.h"	//for access to AddToUndoList( iMapIndex )
 #endif
 #include "Explosion Control.h"
+#include "PhysicsWorld.h"
+#include "lighting.h"
 #include "Sound Control.h"
 #include "Buildings.h"
 #include "random.h"
@@ -1917,6 +1919,63 @@ INT8 DamageStructure( STRUCTURE * pStructure, UINT8 ubDamage, UINT8 ubReason, IN
 
 				// if we've destroyed a structure, reveal the things inside, as destroying a structure doesn't necessarily destroy the contents inside
 				RevealAllUnburiedItems( tmpgridno, 0 );
+			}
+		}
+		else if ( ubReason == STRUCTURE_DAMAGE_GUNFIRE && ubBaseArmour > 0 && ubBaseArmour < 100 )
+		{
+			// Allow gunfire to chip and breach doors, fences, windows, interior furniture,
+			// and progressively crack/chip brick & stone walls under sustained fire.
+			STRUCTURE* pBaseGun = FindBaseStructure( pStructure );
+			if ( pBaseGun )
+			{
+				const BOOLEAN fLightStruct = (ubBaseArmour < 50) &&
+					(pStructure->fFlags & (STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR | STRUCTURE_FENCE | STRUCTURE_GENERIC | STRUCTURE_OPENABLE | STRUCTURE_WALLNWINDOW));
+				UINT8 gunChip = 0;
+				if ( fLightStruct )
+				{
+					gunChip = (UINT8)max( 4, min( 25, (sAntiMaterialImpact > 0 ? sAntiMaterialImpact : 12) / max(1, (int)ubBaseArmour / 8) ) );
+				}
+				else if ( pStructure->fFlags & (STRUCTURE_WALLSTUFF | STRUCTURE_WALL | STRUCTURE_WALLNWINDOW) )
+				{
+					gunChip = (UINT8)max( 1, min( 5, (sAntiMaterialImpact > 0 ? sAntiMaterialImpact : 10) / max(1, (int)ubBaseArmour / 4) ) );
+				}
+
+				if ( gunChip > 0 )
+				{
+					UINT8 debrisMat = PHYSICS_MAT_BRICK;
+					if (pStructure->fFlags & (STRUCTURE_DOOR | STRUCTURE_SLIDINGDOOR | STRUCTURE_FENCE | STRUCTURE_TREE | STRUCTURE_GENERIC | STRUCTURE_OPENABLE))
+						debrisMat = PHYSICS_MAT_WOOD;
+					else if (pStructure->fFlags & (STRUCTURE_VEHICLE | STRUCTURE_WIREFENCE))
+						debrisMat = PHYSICS_MAT_METAL;
+
+					if ( pBaseGun->ubHitPoints <= gunChip )
+					{
+						INT32 tmpgridno = pStructure->sGridNo;
+						BOOLEAN recompile = FALSE;
+						PhysicsSpawnMaterialDebris( tmpgridno, tmpgridno, 8, debrisMat, 0.7f );
+						ExplosionTriggerImpactFlash( sX, sY, debrisMat );
+						ExplosiveDamageGridNo( tmpgridno, (INT16)(ubBaseArmour + 30), 10, &recompile, FALSE, -1, FALSE, ubOwner, 0, ubReason );
+						gpWorldLevelData[ tmpgridno ].uiFlags |= MAPELEMENT_STRUCTURE_DAMAGED;
+						if ( recompile )
+						{
+							if ( fWallHere )
+							{
+								HandleRoofDestruction( tmpgridno, 60.0f );
+							}
+							LightInvalidateSunGrid();
+							RecompileLocalMovementCostsFromRadius( tmpgridno, 2 );
+							RevealAllUnburiedItems( tmpgridno, 0 );
+						}
+					}
+					else
+					{
+						pBaseGun->ubHitPoints -= gunChip;
+						gpWorldLevelData[ pStructure->sGridNo ].uiFlags |= MAPELEMENT_STRUCTURE_DAMAGED;
+						SetRenderFlags( RENDER_FLAG_FULL );
+						PhysicsSpawnMaterialDebris( pStructure->sGridNo, pStructure->sGridNo, fLightStruct ? 2 : 1, debrisMat, 0.7f );
+						ExplosionTriggerImpactFlash( sX, sY, debrisMat );
+					}
+				}
 			}
 		}
 

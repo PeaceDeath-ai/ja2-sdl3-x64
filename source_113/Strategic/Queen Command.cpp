@@ -807,6 +807,33 @@ BOOLEAN PrepareEnemyForSectorBattle()
 
 	totalCountOfStationaryEnemies = ubTotalAdmins + ubTotalTroops + ubTotalElites + ubTotalRobots + ubTotalTanks + ubTotalJeeps;
 
+	// Sector has no enemy placement slots on the map (e.g. civilian start sectors like A9), but the strategic
+	// garrison data claims enemies are here. There is nowhere to spawn them -> creating a "phantom battle"
+	// (hostiles reported, none visible, sector unenterable). Drop the unplaceable garrison instead.
+	if ( mapMaximumNumberOfEnemies == 0 && totalCountOfStationaryEnemies > 0 )
+	{
+		DBGC(0, "[ENEMY-PREP] sector=(%d,%d,%d) dropped unplaceable stationary garrison (mapMaxEnemies=0): admins=%u troops=%u elites=%u robots=%u tanks=%u jeeps=%u -> sector totals now admins=0 troops=0 elites=0 robots=0 tanks=0 jeeps=0",
+			(int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ,
+			(unsigned)pSector->ubNumAdmins, (unsigned)pSector->ubNumTroops, (unsigned)pSector->ubNumElites,
+			(unsigned)pSector->ubNumRobots, (unsigned)pSector->ubNumTanks, (unsigned)pSector->ubNumJeeps);
+
+		pSector->ubNumAdmins = 0;
+		pSector->ubNumTroops = 0;
+		pSector->ubNumElites = 0;
+		pSector->ubNumRobots = 0;
+		pSector->ubNumTanks = 0;
+		pSector->ubNumJeeps = 0;
+		pSector->ubAdminsInBattle = 0;
+		pSector->ubTroopsInBattle = 0;
+		pSector->ubElitesInBattle = 0;
+		pSector->ubRobotsInBattle = 0;
+		pSector->ubTanksInBattle = 0;
+		pSector->ubJeepsInBattle = 0;
+		SetEnemyEncounterCode( NO_ENCOUNTER_CODE );
+		gfPendingNonPlayerTeam[ENEMY_TEAM] = FALSE;
+		return FALSE;
+	}
+
 	if( totalCountOfStationaryEnemies > mapMaximumNumberOfEnemies )
 	{
 		/*

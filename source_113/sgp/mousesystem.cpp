@@ -18,6 +18,8 @@
 	#include "DEBUG.H"
 	#include "input.h"
 	#include "MemMan.h"
+#include "DebugConsole.h"
+#include <crtdbg.h>
 	#include "line.h"
 		#include "video.h"
 		#define BASE_REGION_FLAGS		(MSYS_REGION_ENABLED | MSYS_SET_CURSOR)
@@ -1179,15 +1181,14 @@ void MSYS_ChangeRegionPriority(MOUSE_REGION *region,INT8 priority)
 //
 void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,uintptr_t userdata)
 {
+	if(region == NULL)
+		return;
+
 	if(index < 0 || index > 3)
 	{
-		CHAR8 str[80];
-		#ifdef MOUSESYSTEM_DEBUGGING
-		if( gfIgnoreShutdownAssertions )
-		#endif
-			return;
-		sprintf( str, "Attempting MSYS_SetRegionUserData() with out of range index %d.", index );
-		AssertMsg( 0, str );
+		DBGC(0, "[MSYS] SetRegionUserData OOB index=%d region=%p - ignored", (int)index, (void*)region);
+		AssertMsg( 0, String("Attempting MSYS_SetRegionUserData() with out of range index %d.", index) );
+		return;
 	}
 	region->UserData[index]=userdata;
 }
@@ -1201,15 +1202,14 @@ void MSYS_SetRegionUserData(MOUSE_REGION *region,INT32 index,uintptr_t userdata)
 //
 uintptr_t MSYS_GetRegionUserData(MOUSE_REGION *region,INT32 index)
 {
+	if(region == NULL)
+		return 0;
+
 	if(index < 0 || index > 3)
 	{
-		CHAR8 str[80];
-		#ifdef MOUSESYSTEM_DEBUGGING
-		if( gfIgnoreShutdownAssertions )
-		#endif
-			return 0;
-		sprintf( str, "Attempting MSYS_GetRegionUserData() with out of range index %d", index );
-		AssertMsg( 0, str );
+		DBGC(0, "[MSYS] GetRegionUserData OOB index=%d region=%p - ignored", (int)index, (void*)region);
+		AssertMsg( 0, String("Attempting MSYS_GetRegionUserData() with out of range index %d", index) );
+		return 0;
 	}
 	return(region->UserData[index]);
 }
@@ -1320,6 +1320,20 @@ void RefreshMouseRegions( )
 void SetRegionFastHelpText( MOUSE_REGION *region, const STR16 szText )
 {
 	Assert( region );
+
+#ifdef _DEBUG
+	// A live fast-help string always comes from MemAlloc. Anything else means the
+	// MOUSE_REGION got overwritten, and freeing it would abort the debug heap.
+	if ( region->FastHelpText && !_CrtIsValidHeapPointer( region->FastHelpText ) )
+	{
+		DBGC(0, "[MSYS] corrupt region %p: FastHelpText=%p flags=0x%X rect=(%d,%d)-(%d,%d) user0=%p user1=%p",
+			(void*)region, (void*)region->FastHelpText, (unsigned)region->uiFlags,
+			(int)region->RegionTopLeftX, (int)region->RegionTopLeftY,
+			(int)region->RegionBottomRightX, (int)region->RegionBottomRightY,
+			(void*)region->UserData[0], (void*)region->UserData[1]);
+		region->FastHelpText = NULL;
+	}
+#endif
 
 	if( region->FastHelpText )
 		MemFree( region->FastHelpText );

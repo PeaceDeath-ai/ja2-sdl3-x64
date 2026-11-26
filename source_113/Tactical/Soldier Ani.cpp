@@ -1,5 +1,6 @@
 #include "stdlib.h"
 #include "DEBUG.H"
+#include "DebugConsole.h"
 #include "MemMan.h"
 #include "Overhead Types.h"
 #include "Soldier Control.h" // I need this here - SANDRO
@@ -596,8 +597,9 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 						SoundStop( pSoldier->aiData.uiPendingActionData1 );
 					}
 
-
+					DBGC(0, "[DEATH] callsite440 pre id=%u anim=%u", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState);
 					CheckForAndHandleSoldierDeath( pSoldier, &fMadeCorpse );
+					DBGC(0, "[DEATH] callsite440 post id=%u corpse=%d anim=%u", (unsigned)pSoldier->ubID, (int)fMadeCorpse, (unsigned)pSoldier->usAnimState);
 
 					if ( fMadeCorpse )
 					{
@@ -2300,7 +2302,9 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 					{
 						BOOLEAN fMadeCorpse;
 
+						DBGC(0, "[DEATH] callsite2304 pre id=%u anim=%u", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState);
 						CheckForAndHandleSoldierDeath( pSoldier, &fMadeCorpse );
+						DBGC(0, "[DEATH] callsite2304 post id=%u corpse=%d anim=%u", (unsigned)pSoldier->ubID, (int)fMadeCorpse, (unsigned)pSoldier->usAnimState);
 
 						// ATE: Needs to be FALSE!
 						return( FALSE );
@@ -3909,6 +3913,10 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 
 	if ( pSoldier->stats.bLife == 0 && !( pSoldier->flags.uiStatusFlags & SOLDIER_DEAD )	)
 	{
+		DBGC(0, "[DEATH] HandleSoldierDeath start: id=%u team=%d profile=%u body=%u grid=%d attacker=%u prevAttacker=%u",
+			(unsigned)pSoldier->ubID, (int)pSoldier->bTeam, (unsigned)pSoldier->ubProfile,
+			(unsigned)pSoldier->ubBodyType, (int)pSoldier->sGridNo,
+			(unsigned)(UINT16)pSoldier->ubAttackerID, (unsigned)(UINT16)pSoldier->ubPreviousAttackerID);
 		// Haydent/send death info
 		if (is_networked)
 		{			
@@ -3944,6 +3952,7 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 				PossiblyStartEnemyTaunt( pKillerSoldier, TAUNT_KILL, pSoldier->ubID );
 		}
 
+		DBGC(0, "[DEATH] step: cancel services id=%u", (unsigned)pSoldier->ubID);
 		// Cancel services here...
 		pSoldier->ReceivingSoldierCancelServices( );
 		pSoldier->GivingSoldierCancelServices( );
@@ -4045,7 +4054,8 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 				}
 			
 				// Handle NPC Dead
-				HandleNPCTeamMemberDeath( pSoldier );				
+				HandleNPCTeamMemberDeath( pSoldier );
+				DBGC(0, "[DEATH] step: post HandleNPCTeamMemberDeath id=%u", (unsigned)pSoldier->ubID);
 				
 				// if a friendly with a profile, increment kills
 				// militia also now track kills...
@@ -4056,74 +4066,69 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 						// increment kills
 						/////////////////////////////////////////////////////////////////////////////////////
 						// SANDRO - experimental - more specific statistics of mercs
-						switch(pSoldier->ubSoldierClass)
+						const BOOLEAN fAttackerHasProfile = ( ubAttacker->ubProfile != NO_PROFILE && ubAttacker->ubProfile < NUM_PROFILES );
+						if ( fAttackerHasProfile )
 						{
-							case SOLDIER_CLASS_ROBOT:
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsOthers++;
-								break;
-							case SOLDIER_CLASS_ELITE :
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsElites++;
-								break;
-							case SOLDIER_CLASS_ARMY :
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsRegulars++;
-								break;
-							case SOLDIER_CLASS_ADMINISTRATOR :
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsAdmins++;
-								break;
-							case SOLDIER_CLASS_CREATURE :
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsCreatures++;
-								break;
-							case SOLDIER_CLASS_ZOMBIE :
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsZombies++;
-								break;
-							case SOLDIER_CLASS_BANDIT:
-								gMercProfiles[ ubAttacker->ubProfile ].records.usKillsOthers++;
-								break;
-							default :
-								if ( CREATURE_OR_BLOODCAT( pSoldier ) )
-									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsCreatures++;
-								else if ( ARMED_VEHICLE( pSoldier ) )
-									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsTanks++;
-								else if ( pSoldier->bTeam == CIV_TEAM && !pSoldier->aiData.bNeutral && pSoldier->bSide != gbPlayerNum )
-									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsHostiles++;
-								else
-								{
+							switch(pSoldier->ubSoldierClass)
+							{
+								case SOLDIER_CLASS_ROBOT:
 									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsOthers++;
-
-									// Flugente: dynamic opinions: if this guy is not hostile towards us, then some mercs will complain about killing civilians
-									if (gGameExternalOptions.fDynamicOpinions && pSoldier->bTeam != OUR_TEAM && (pSoldier->aiData.bNeutral || pSoldier->bSide == ubAttacker->bSide) )
-									{
-										// not for killing animals though...
-										if ( pSoldier->ubBodyType != CROW && pSoldier->ubBodyType != COW )
-											HandleDynamicOpinionChange( ubAttacker, OPINIONEVENT_CIVKILLER, TRUE, TRUE );
-									}
-								}
-								break;
+									break;
+								case SOLDIER_CLASS_ELITE :
+									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsElites++;
+									break;
+								case SOLDIER_CLASS_ARMY :
+									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsRegulars++;
+									break;
+								case SOLDIER_CLASS_ADMINISTRATOR :
+									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsAdmins++;
+									break;
+								case SOLDIER_CLASS_CREATURE :
+									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsCreatures++;
+									break;
+								case SOLDIER_CLASS_ZOMBIE :
+									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsZombies++;
+									break;
+								case SOLDIER_CLASS_BANDIT:
+									gMercProfiles[ ubAttacker->ubProfile ].records.usKillsOthers++;
+									break;
+								default :
+									if ( CREATURE_OR_BLOODCAT( pSoldier ) )
+										gMercProfiles[ ubAttacker->ubProfile ].records.usKillsCreatures++;
+									else if ( ARMED_VEHICLE( pSoldier ) )
+										gMercProfiles[ ubAttacker->ubProfile ].records.usKillsTanks++;
+									else if ( pSoldier->bTeam == CIV_TEAM && !pSoldier->aiData.bNeutral && pSoldier->bSide != gbPlayerNum )
+										gMercProfiles[ ubAttacker->ubProfile ].records.usKillsHostiles++;
+									else
+										gMercProfiles[ ubAttacker->ubProfile ].records.usKillsOthers++;
+									break;
+							}
 						}
 						//gMercProfiles[ pSoldier->ubAttackerID->ubProfile ].usKills++;
 						/////////////////////////////////////////////////////////////////////////////////////
 						gStrategicStatus.usPlayerKills++;
 
-						// Flugente: dynamic opinions: if this guy is not hostile towards us, then some mercs will complain about killing civilians
-						if (gGameExternalOptions.fDynamicOpinions)
+						// Flugente: dynamic opinions (profile-based events)
+						if ( gGameExternalOptions.fDynamicOpinions && fAttackerHasProfile )
 						{
-							if (pSoldier->bTeam != OUR_TEAM && (pSoldier->aiData.bNeutral || pSoldier->bSide == ubAttacker->bSide))
+							const BOOLEAN fVictimNeutralOrFriendly = ( pSoldier->bTeam != OUR_TEAM && (pSoldier->aiData.bNeutral || pSoldier->bSide == ubAttacker->bSide) );
+							if ( fVictimNeutralOrFriendly )
 							{
 								// not for killing animals though...
-								if (pSoldier->ubBodyType != CROW && pSoldier->ubBodyType != COW)
-									HandleDynamicOpinionChange(ubAttacker, OPINIONEVENT_CIVKILLER, TRUE, TRUE);
+								if ( pSoldier->ubBodyType != CROW && pSoldier->ubBodyType != COW )
+									HandleDynamicOpinionChange( ubAttacker, OPINIONEVENT_CIVKILLER, TRUE, TRUE );
 							}
 							else
 							{
 								// if this enemy was attacking a freshly wounded merc, it is likely they posed a real threat - the merc will be thankful for saving their life
-								if (pSoldier->ubTargetID != NOBODY && pSoldier->ubTargetID->bBleeding > 10)
+								if ( pSoldier->ubTargetID != NOBODY && pSoldier->ubTargetID->bBleeding > 10 && pSoldier->ubTargetID->ubProfile != NO_PROFILE )
 								{
-									AddOpinionEvent(pSoldier->ubTargetID->ubProfile, ubAttacker->ubProfile, OPINIONEVENT_BATTLE_SAVIOUR);
+									AddOpinionEvent( pSoldier->ubTargetID->ubProfile, ubAttacker->ubProfile, OPINIONEVENT_BATTLE_SAVIOUR );
 								}
 								else
 								{
 									// complain about a fragthief, or thank for assistance - correct event is chosen internally
-									HandleDynamicOpinionChange(ubAttacker, OPINIONEVENT_FRAGTHIEF, TRUE, TRUE);
+									HandleDynamicOpinionChange( ubAttacker, OPINIONEVENT_FRAGTHIEF, TRUE, TRUE );
 								}
 							}
 						}
@@ -4142,18 +4147,21 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 					{
 						/////////////////////////////////////////////////////////////////////////////////////
 						// SANDRO - new mercs' records
-						if( ubAttacker != NOBODY )
+						if ( ubAssister->ubProfile != NO_PROFILE && ubAssister->ubProfile < NUM_PROFILES )
 						{
-							if( ubAttacker->bTeam == gbPlayerNum )
-								gMercProfiles[ ubAssister->ubProfile ].records.usAssistsMercs++;
-							else if ( ubAttacker->bTeam == MILITIA_TEAM )
-								gMercProfiles[ ubAssister->ubProfile ].records.usAssistsMilitia++;
+							if( ubAttacker != NOBODY )
+							{
+								if( ubAttacker->bTeam == gbPlayerNum )
+									gMercProfiles[ ubAssister->ubProfile ].records.usAssistsMercs++;
+								else if ( ubAttacker->bTeam == MILITIA_TEAM )
+									gMercProfiles[ ubAssister->ubProfile ].records.usAssistsMilitia++;
+								else
+									gMercProfiles[ ubAssister->ubProfile ].records.usAssistsOthers++;
+							}
 							else
+							{
 								gMercProfiles[ ubAssister->ubProfile ].records.usAssistsOthers++;
-						}
-						else
-						{
-							gMercProfiles[ ubAssister->ubProfile ].records.usAssistsOthers++;
+							}
 						}
 						//gMercProfiles[ ubAssister->ubProfile ].usAssists++;
 						/////////////////////////////////////////////////////////////////////////////////////
@@ -4183,6 +4191,7 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 			}
 		}
 
+		DBGC(0, "[DEATH] step: pre bounty/campaign id=%u", (unsigned)pSoldier->ubID);
 		// rftr: soldier bounty payout
 		RebelCommand::ApplySoldierBounty(pSoldier);
 
@@ -4216,12 +4225,15 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 
 			UpdateMilitia(militia);
 		}
+		DBGC(0, "[DEATH] step: pre TurnSoldierIntoCorpse id=%u", (unsigned)pSoldier->ubID);
 		
 		if ( TurnSoldierIntoCorpse( pSoldier, TRUE, TRUE ) )
 		{
 			*pfMadeCorpse = TRUE;
 		}
+		DBGC(0, "[DEATH] step: post corpse id=%u", (unsigned)pSoldier->ubID);
 
+		DBGC(0, "[DEATH] step: post VIP/turncoat id=%u", (unsigned)pSoldier->ubID);
 		// Flugente: VIPs
 		if ( pSoldier->usSoldierFlagMask & SOLDIER_VIP )
 		{
@@ -4232,6 +4244,7 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 		if ( pSoldier->usSoldierFlagMask2 & SOLDIER_TURNCOAT )
 			RemoveOneTurncoat( pSoldier->sSectorX, pSoldier->sSectorY, pSoldier->ubSoldierClass, FALSE );
 
+		DBGC(0, "[DEATH] step: pre additional dialogue id=%u", (unsigned)pSoldier->ubID);
 		// Flugente: additional dialogue
 		if ( pSoldier->ubProfile != NO_PROFILE )
 		{
@@ -4239,11 +4252,14 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 				pSoldier->ubProfile, pKillerSoldier ? pKillerSoldier->ubProfile : NO_PROFILE, pSoldier->ubBodyType );
 		}
 
+		DBGC(0, "[DEATH] step: pre RemoveManAsTarget id=%u", (unsigned)pSoldier->ubID);
 		// Remove mad as target, one he has died!
 		RemoveManAsTarget( pSoldier );
 
+		DBGC(0, "[DEATH] step: pre BetweenTurnsVisibilityAdjustments id=%u", (unsigned)pSoldier->ubID);
 		// Re-evaluate visiblitiy for the team!
 		BetweenTurnsVisibilityAdjustments();
+		DBGC(0, "[DEATH] step: post BetweenTurnsVisibilityAdjustments id=%u", (unsigned)pSoldier->ubID);
 
 		// 0verhaul: This is now handled in the death state transitions
 		// if ( pSoldier->bTeam != gbPlayerNum )
@@ -4261,6 +4277,8 @@ BOOLEAN HandleSoldierDeath( SOLDIERTYPE *pSoldier , BOOLEAN *pfMadeCorpse )
 			fBuddyJustDead = TRUE;
 		}
 
+		DBGC(0, "[DEATH] HandleSoldierDeath done: id=%u corpse=%d buddyJustDead=%d",
+			(unsigned)pSoldier->ubID, (int)(*pfMadeCorpse), (int)fBuddyJustDead);
 	}
 
 	if ( pSoldier->stats.bLife > 0 )
@@ -4296,6 +4314,7 @@ BOOLEAN CheckForAndHandleSoldierDeath( SOLDIERTYPE *pSoldier, BOOLEAN *pfMadeCor
 
 	if ( HandleSoldierDeath( pSoldier, pfMadeCorpse ) )
 	{
+		DBGC(0, "[DEATH] CheckForAndHandleSoldierDeath: post-handler id=%u anim=%u corpse=%d", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState, (int)(pfMadeCorpse ? *pfMadeCorpse : 0));
 		// Select approriate death
 		switch( pSoldier->usAnimState )
 		{
@@ -4348,9 +4367,11 @@ BOOLEAN CheckForAndHandleSoldierDeath( SOLDIERTYPE *pSoldier, BOOLEAN *pfMadeCor
 			// IF we are here - something is wrong - we should have an animation stop here
 			DebugMsg( TOPIC_JA2, DBG_LEVEL_3, "Soldier Ani: CODE 440 Error, Death STOP not handled" );
 		}
+		DBGC(0, "[DEATH] CheckForAndHandleSoldierDeath: post-state id=%u anim=%u", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState);
 
 		return( TRUE );
 	}
+	DBGC(0, "[DEATH] CheckForAndHandleSoldierDeath: handler-false id=%u anim=%u corpse=%d", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState, (int)(pfMadeCorpse ? *pfMadeCorpse : 0));
 
 	return( FALSE );
 }
@@ -4663,7 +4684,9 @@ BOOLEAN CheckForAndHandleSoldierDyingNotFromHit( SOLDIERTYPE *pSoldier )
 				DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Soldier Control: Death state %d has no death hit", pSoldier->usAnimState ) );
 				{
 					BOOLEAN fMadeCorpse;
+					DBGC(0, "[DEATH] callsite4683 pre id=%u anim=%u", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState);
 					CheckForAndHandleSoldierDeath( pSoldier, &fMadeCorpse );
+					DBGC(0, "[DEATH] callsite4683 post id=%u corpse=%d anim=%u", (unsigned)pSoldier->ubID, (int)fMadeCorpse, (unsigned)pSoldier->usAnimState);
 				}
 				break;
 
@@ -4673,7 +4696,9 @@ BOOLEAN CheckForAndHandleSoldierDyingNotFromHit( SOLDIERTYPE *pSoldier )
 		{
 			BOOLEAN fMadeCorpse;
 
+			DBGC(0, "[DEATH] callsite4693 pre id=%u anim=%u", (unsigned)pSoldier->ubID, (unsigned)pSoldier->usAnimState);
 			CheckForAndHandleSoldierDeath( pSoldier, &fMadeCorpse );
+			DBGC(0, "[DEATH] callsite4693 post id=%u corpse=%d anim=%u", (unsigned)pSoldier->ubID, (int)fMadeCorpse, (unsigned)pSoldier->usAnimState);
 		}
 		return( TRUE );
 	}
