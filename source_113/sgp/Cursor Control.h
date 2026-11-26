@@ -12,6 +12,10 @@
 extern "C" {
 #endif
 
+#define HD_CURSOR_SCALE 2
+extern UINT32 g_MouseRGBABuffer[(MAX_CURSOR_WIDTH * HD_CURSOR_SCALE) * (MAX_CURSOR_HEIGHT * HD_CURSOR_SCALE)];
+extern BOOLEAN g_MouseRGBAActive;
+
 
 extern UINT32		GetCursorHandle(UINT32 uiCursorIndex);
 extern void	 UnloadCursorData(UINT32 uiCursorIndex);

@@ -2709,6 +2709,12 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 									UINT8 ubGpuShade = DEFAULT_SHADE_LEVEL, ubGpuElev = 0;
 									ComputeGpuTileShadeAndElev(pNode, uiRowFlags, sTileHeight, fWallTile, fGpuExitGrid, &ubGpuShade, &ubGpuElev);
+									const bool fIsTilePointer = (uiRowFlags == TILES_STATIC_TOPMOST || uiRowFlags == TILES_DYNAMIC_TOPMOST);
+									if (fIsTilePointer)
+									{
+										ubGpuShade = DEFAULT_SHADE_LEVEL;
+									}
+									const UINT32 uiLayerOutline = fIsTilePointer ? 0x20000u : 0u;
 
 									if (fMerc)
 									{
@@ -2717,7 +2723,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											fGpuOwnsThisBlit = gWorldOwnsBlits;
 										}
 									}
-									else if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubGpuShade, ubGpuDmg, ubGpuElev))
+									else if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubGpuShade, ubGpuDmg, ubGpuElev, uiLayerOutline))
 									{
 										fGpuOwnsThisBlit = gWorldOwnsBlits;
 									}

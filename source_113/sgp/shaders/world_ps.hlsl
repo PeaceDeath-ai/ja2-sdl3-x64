@@ -296,6 +296,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
     float4 baseColor = shade_tex.Sample(shade_smp, shadeUV);
 
+    // Brighten TOPMOST tile pointers/rings (FIRSTPOINTERS) and bypass night/cloud darkening
+    if ((input.outline & 0x20000u) != 0u) {
+        return float4(baseColor.rgb * 1.30f, baseColor.a);
+    }
+
     // Procedural structural damage: cracks, chipped holes & blast soot on damaged walls/roofs
     if (dmgLevel > 0u) {
         float2 dp = input.localUV * 10.0f;

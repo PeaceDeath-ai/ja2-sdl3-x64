@@ -233,6 +233,9 @@ float3 ACESFilm(float3 x) {
 
 float4 ps_main(PS_INPUT input) : SV_Target {
     float4 baseColor = direct_tex.Sample(direct_smp, input.uv);
+    if ((input.outline & 0x20000u) != 0u) {
+        return float4(baseColor.rgb * 1.30f, baseColor.a);
+    }
     uint dmgLevel = (input.shade >> 8u) & 0xFFu;
     if (dmgLevel > 0u) {
         float2 dp = input.localUV * 10.0f;

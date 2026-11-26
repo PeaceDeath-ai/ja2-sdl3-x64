@@ -6416,7 +6416,7 @@ UINT32 CalcNewChanceToHitGun(SOLDIERTYPE *pSoldier, INT32 sGridNo, INT16 ubAimTi
 
 	// Calculate how easy it is to handle the weapon
 	FLOAT fGunDifficulty = (FLOAT)(( ubModifiedHandling * (100 - GetPercentReadyTimeAPReduction(pInHand) )) / 100);
-	fGunDifficulty *= (FLOAT)(100 / APBPConstants[AP_MAXIMUM]); // Adjust for 100AP/25AP
+	fGunDifficulty *= (100.0f / (FLOAT)APBPConstants[AP_MAXIMUM]); // Adjust for 100AP/50AP/25AP
 	FLOAT fGunBaseDifficulty = fGunDifficulty;
 	FLOAT fGunAimDifficulty = fGunDifficulty;
 	

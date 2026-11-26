@@ -1091,7 +1091,7 @@ void KeyUp(UINT32 usParam, UINT32 uiParam)
 				{
 					// DB this used to be keyed to SCRL_LOCK
 					// which I believe Luis gave the wrong value
-					if (_KeyDown(CTRL))
+					if (_KeyDown(CTRL) && _KeyDown(SHIFT))
 						VideoCaptureToggle();
 					else
 						PrintScreen();

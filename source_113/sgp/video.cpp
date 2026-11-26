@@ -16,6 +16,7 @@
 #include "DebugConsole.h"
 #include "SDL3/SDL.h"
 #include "GPURenderer.h"
+#include "Cursor Control.h"
 
 #include "resource.h"
 #include <vfs/Core/vfs.h>
@@ -341,63 +342,104 @@ static void SDL3BridgeUpdateHardwareCursor(void)
 	SDL3BridgeGetViewport(&iOffX, &iOffY, &iViewW, &iViewH);
 	float fScale = (SCREEN_HEIGHT > 0 && iViewH > 0) ? ((float)iViewH / (float)SCREEN_HEIGHT) : 1.0f;
 	if (fScale < 1.0f) fScale = 1.0f;
+	const float fCursorScale = (fScale > 1.35f) ? (fScale * 0.72f) : fScale;
 
 	const int srcW = gusMouseCursorWidth;
 	const int srcH = gusMouseCursorHeight;
-	const int dstW = (int)(srcW * fScale + 0.5f);
-	const int dstH = (int)(srcH * fScale + 0.5f);
+	const int dstW = (int)(srcW * fCursorScale + 0.5f);
+	const int dstH = (int)(srcH * fCursorScale + 0.5f);
 
 	if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0)
 		return;
 
-	SDL_Surface *pSrcSurface = SDL_CreateSurface(srcW, srcH, SDL_PIXELFORMAT_RGBA32);
-	if (!pSrcSurface)
-		return;
-
-	const UINT16 *pSrcPixels = (const UINT16*)gpMouseCursorOriginal->pbPixels;
-	const int srcPitchWords = gpMouseCursorOriginal->iPitch / 2;
-	UINT32 *pDstPixels = (UINT32*)pSrcSurface->pixels;
-	const int dstPitchWords = pSrcSurface->pitch / 4;
-
-	for (int y = 0; y < srcH; ++y)
+	SDL_Surface *pCursorSurface = NULL;
+	if (g_MouseRGBAActive)
 	{
-		const UINT16 *pSrcRow = pSrcPixels + y * srcPitchWords;
-		UINT32 *pDstRow = pDstPixels + y * dstPitchWords;
-		for (int x = 0; x < srcW; ++x)
+		int hdW = srcW * HD_CURSOR_SCALE;
+		int hdH = srcH * HD_CURSOR_SCALE;
+		const int maxHDW = MAX_CURSOR_WIDTH * HD_CURSOR_SCALE;
+		const int maxHDH = MAX_CURSOR_HEIGHT * HD_CURSOR_SCALE;
+		if (hdW > maxHDW) hdW = maxHDW;
+		if (hdH > maxHDH) hdH = maxHDH;
+
+		SDL_Surface *pHDSurf = SDL_CreateSurface(hdW, hdH, SDL_PIXELFORMAT_RGBA32);
+		if (!pHDSurf)
+			return;
+		UINT32 *pDstPixels = (UINT32*)pHDSurf->pixels;
+		const int dstPitchWords = pHDSurf->pitch / 4;
+		for (int y = 0; y < hdH; ++y)
 		{
-			UINT16 color565 = pSrcRow[x];
-			if (color565 == 0)
+			memcpy(pDstPixels + (size_t)y * dstPitchWords,
+			       g_MouseRGBABuffer + (size_t)y * maxHDW,
+			       (size_t)hdW * sizeof(UINT32));
+		}
+		if (dstW == hdW && dstH == hdH)
+		{
+			pCursorSurface = pHDSurf;
+		}
+		else
+		{
+			pCursorSurface = SDL_CreateSurface(dstW, dstH, SDL_PIXELFORMAT_RGBA32);
+			if (!pCursorSurface)
 			{
-				pDstRow[x] = 0x00000000; // Transparent
+				SDL_DestroySurface(pHDSurf);
+				return;
 			}
-			else
-			{
-				// Unpack RGB565 to RGBA32
-				UINT8 r = (UINT8)(((color565 >> 11) & 0x1F) * 255 / 31);
-				UINT8 g = (UINT8)(((color565 >> 5)  & 0x3F) * 255 / 63);
-				UINT8 b = (UINT8)(((color565)       & 0x1F) * 255 / 31);
-				pDstRow[x] = (0xFF << 24) | (b << 16) | (g << 8) | r;
-			}
+			SDL_BlitSurfaceScaled(pHDSurf, NULL, pCursorSurface, NULL, SDL_SCALEMODE_LINEAR);
+			SDL_DestroySurface(pHDSurf);
 		}
 	}
-
-	SDL_Surface *pScaledSurface = SDL_CreateSurface(dstW, dstH, SDL_PIXELFORMAT_RGBA32);
-	if (!pScaledSurface)
+	else
 	{
+		SDL_Surface *pSrcSurface = SDL_CreateSurface(srcW, srcH, SDL_PIXELFORMAT_RGBA32);
+		if (!pSrcSurface)
+			return;
+
+		const UINT16 *pSrcPixels = (const UINT16*)gpMouseCursorOriginal->pbPixels;
+		const int srcPitchWords = gpMouseCursorOriginal->iPitch / 2;
+		UINT32 *pDstPixels = (UINT32*)pSrcSurface->pixels;
+		const int dstPitchWords = pSrcSurface->pitch / 4;
+
+		for (int y = 0; y < srcH; ++y)
+		{
+			const UINT16 *pSrcRow = pSrcPixels + y * srcPitchWords;
+			UINT32 *pDstRow = pDstPixels + y * dstPitchWords;
+			for (int x = 0; x < srcW; ++x)
+			{
+				UINT16 color565 = pSrcRow[x];
+				if (color565 == 0)
+				{
+					pDstRow[x] = 0x00000000; // Transparent
+				}
+				else
+				{
+					// Unpack RGB565 to RGBA32
+					UINT8 r = (UINT8)(((color565 >> 11) & 0x1F) * 255 / 31);
+					UINT8 g = (UINT8)(((color565 >> 5)  & 0x3F) * 255 / 63);
+					UINT8 b = (UINT8)(((color565)       & 0x1F) * 255 / 31);
+					pDstRow[x] = (0xFF << 24) | (b << 16) | (g << 8) | r;
+				}
+			}
+		}
+
+		pCursorSurface = SDL_CreateSurface(dstW, dstH, SDL_PIXELFORMAT_RGBA32);
+		if (!pCursorSurface)
+		{
+			SDL_DestroySurface(pSrcSurface);
+			return;
+		}
+
+		SDL_BlitSurfaceScaled(pSrcSurface, NULL, pCursorSurface, NULL, SDL_SCALEMODE_NEAREST);
 		SDL_DestroySurface(pSrcSurface);
-		return;
 	}
 
-	SDL_BlitSurfaceScaled(pSrcSurface, NULL, pScaledSurface, NULL, SDL_SCALEMODE_NEAREST);
-	SDL_DestroySurface(pSrcSurface);
-
-	int hotX = (int)(gsMouseCursorXOffset * fScale + 0.5f);
-	int hotY = (int)(gsMouseCursorYOffset * fScale + 0.5f);
+	int hotX = (int)(gsMouseCursorXOffset * fCursorScale + 0.5f);
+	int hotY = (int)(gsMouseCursorYOffset * fCursorScale + 0.5f);
 	if (hotX < 0) hotX = 0; else if (hotX >= dstW) hotX = dstW - 1;
 	if (hotY < 0) hotY = 0; else if (hotY >= dstH) hotY = dstH - 1;
 
-	SDL_Cursor *pNewCursor = SDL_CreateColorCursor(pScaledSurface, hotX, hotY);
-	SDL_DestroySurface(pScaledSurface);
+	SDL_Cursor *pNewCursor = SDL_CreateColorCursor(pCursorSurface, hotX, hotY);
+	SDL_DestroySurface(pCursorSurface);
 
 	if (pNewCursor)
 	{
@@ -3277,7 +3319,7 @@ void VideoMovieCapture( BOOLEAN fEnable )
 void RefreshMovieCache( )
 {
 	TARGA_HEADER Header;
-	INT32 iCountX, iCountY;
+	INT32 iCountY;
 	CHAR8 cFilename[_MAX_PATH];
 	static UINT32 uiPicNum=0;
 	UINT16 *pDest;
@@ -3300,11 +3342,7 @@ void RefreshMovieCache( )
 
 		for(iCountY=SCREEN_HEIGHT-1; iCountY >=0 ; iCountY-=1)
 		{
-			for(iCountX=0; iCountX < SCREEN_WIDTH; iCountX ++ )
-			{
-				SGP_TRYCATCH_RETHROW(wfile->write( (vfs::Byte*)( pDest + ( iCountY * SCREEN_WIDTH ) + iCountX ), sizeof(UINT16)), L"");
-			}
-
+			SGP_TRYCATCH_RETHROW(wfile->write( (vfs::Byte*)( pDest + ( iCountY * SCREEN_WIDTH ) ), (vfs::size_t)SCREEN_WIDTH * sizeof(UINT16)), L"");
 		}
 	}
 
@@ -3314,6 +3352,7 @@ void RefreshMovieCache( )
 	}
 	catch(std::exception& ex)
 	{
+		PauseTime( FALSE );
 		SGP_ERROR(ex.what());
 	}
 }
