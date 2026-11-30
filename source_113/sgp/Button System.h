@@ -65,6 +65,12 @@
 #define BUTTON_FORCE_UNDIRTY						0x00004000 // no matter what happens this buttons does NOT get marked dirty
 #define BUTTON_IGNORE_CLICKS						0x00008000 // Ignore any clicks on this button
 #define BUTTON_16BPPCOLOURTEXT						0x00010000 // Use 16 bit colours for the text of this button
+#define BUTTON_OLED_GLASS							0x00020000 // Render button/checkbox using Dark OLED Glass style
+#define BUTTON_OLED_LEFT_ARROW						0x00040000 // Draw vector left arrow glyph inside OLED button
+#define BUTTON_OLED_RIGHT_ARROW						0x00080000 // Draw vector right arrow glyph inside OLED button
+#define BUTTON_OLED_ICON_FRAME						0x00100000 // Keep STI icon, reskin legacy metal background & border to Dark OLED
+#define BUTTON_OLED_UP_ARROW						0x00200000 // Draw vector up arrow glyph inside OLED button
+#define BUTTON_OLED_DOWN_ARROW						0x00400000 // Draw vector down arrow glyph inside OLED button
 #define BUTTON_DISABLED_CALLBACK				0x80000000
 
 #define BUTTON_SOUND_NONE										0x00
@@ -353,6 +359,11 @@ void BtnGenericMouseMoveButtonCallback(GUI_BUTTON *btn,INT32 reason);
 void DrawCheckBoxButtonOn( INT32 iButtonID );
 
 void DrawCheckBoxButtonOff( INT32 iButtonID );
+
+void SetButtonOLEDStyle( INT32 iButtonID, BOOLEAN fEnable );
+void SetButtonOLEDArrowStyle( INT32 iButtonID, BOOLEAN fRightArrow );
+void SetButtonOLEDVerticalArrowStyle( INT32 iButtonID, BOOLEAN fDownArrow );
+void SetButtonOLEDIconFrame( INT32 iButtonID, BOOLEAN fEnable );
 
 extern UINT16 GetWidthOfButtonPic( UINT16 usButtonPicID, INT32 iSlot );
 extern UINT16 GetHeightOfButtonPic( UINT16 usButtonPicID, INT32 iSlot );

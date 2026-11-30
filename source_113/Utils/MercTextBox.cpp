@@ -253,6 +253,21 @@ BOOLEAN RenderMercPopupBox(INT16 sDestX, INT16 sDestY, UINT32 uiBuffer )
 		BltVideoSurface( uiBuffer, gPopUpTextBox->uiSourceBufferIndex, 0, sDestX, sDestY, VS_BLT_FAST | VS_BLT_USECOLORKEY, NULL );
 	else
 		BltVideoSurface( uiBuffer, gPopUpTextBox->uiSourceBufferIndex, 0, sDestX, sDestY, VS_BLT_FAST, NULL );
+
+	// Style screen dialog & popup boxes in Dark OLED Glass
+	if ( gPopUpTextBox->sWidth >= 120 && gPopUpTextBox->sHeight >= 48 )
+	{
+		extern UINT32 guiSAVEBUFFER;
+		if ( uiBuffer == FRAME_BUFFER || uiBuffer == guiSAVEBUFFER )
+		{
+			extern void ApplyDarkOLEDTintToSurfaceRect( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh, BOOLEAN fPunchBlack );
+			ApplyDarkOLEDTintToSurfaceRect( uiBuffer, sDestX, sDestY, gPopUpTextBox->sWidth, gPopUpTextBox->sHeight, FALSE );
+			UINT16 rim = Get16BPPColor( FROMRGB( 46, 200, 235 ) );
+			if ( rim == 0x0021 ) rim = 0x0020;
+			ColorFillVideoSurfaceArea( uiBuffer, sDestX, sDestY, sDestX + gPopUpTextBox->sWidth, sDestY + 1, rim );
+			ColorFillVideoSurfaceArea( uiBuffer, sDestX, sDestY + gPopUpTextBox->sHeight - 1, sDestX + gPopUpTextBox->sWidth, sDestY + gPopUpTextBox->sHeight, rim );
+		}
+	}
 	
 	// blt, and grab return value
 //	fReturnValue = Blt16BPPTo16BPP(pDestBuf, uiDestPitchBYTES, pSrcBuf, uiSrcPitchBYTES, sDestX, sDestY, 0, 0, gPopUpTextBox->sWidth, gPopUpTextBox->sHeight);

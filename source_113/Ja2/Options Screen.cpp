@@ -1,5 +1,7 @@
+#include "UIRenderBridge.h"
 	#include	"types.h"
 	#include	"Options Screen.h"
+	#include	"Cursor Control.h"
 	#include	"video.h"
 	#include	"Font Control.h"
 	#include	"Game Clock.h"
@@ -183,8 +185,351 @@ void			HandleSliderBarMovementSounds();
 void			HandleOptionToggle( UINT8 Button_UserData_0, UINT8 Button_UserData_1, BOOLEAN fState, BOOLEAN fDown, BOOLEAN fPlaySound );
 void			HandleHighLightedText( BOOLEAN fHighLight );
 
+struct CursorThemeUiInfo
+{
+	const CHAR16* name;
+	const CHAR16* desc;
+	float r, g, b;
+	UINT8 rgbR, rgbG, rgbB;
+};
+
+static const CursorThemeUiInfo kCursorThemeUiList[ NUM_CURSOR_THEMES ] =
+{
+	{ L"\u041a\u043b\u0430\u0441\u0441\u0438\u043a\u0430 HD",      L"\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u043d\u044b\u0439 \u043d\u0430\u0431\u043e\u0440 2x",   0.78f, 0.69f, 0.47f, 200, 176, 120 },
+	{ L"OLED \u0412\u0438\u0437\u043e\u0440",                       L"\u041f\u043e\u043b\u044b\u0439 \u043a\u043b\u0438\u043d\u043e\u043a + \u043e\u043a\u0442\u0430\u0433\u043e\u043d",       0.18f, 0.89f, 1.00f,  46, 226, 255 },
+	{ L"\u0421\u043d\u0430\u0439\u043f\u0435\u0440 \u041f\u041d\u0412", L"\u0422\u043e\u043d\u043a\u0430\u044f \u0441\u0442\u0440\u0435\u043b\u0430 + Mil-Dot", 0.23f, 1.00f, 0.48f,  58, 255, 122 },
+	{ L"\u0428\u0442\u0443\u0440\u043c \u0427\u0412\u041a",         L"\u0428\u0435\u0432\u0440\u043e\u043d + EOTech", 1.00f, 0.72f, 0.18f, 255, 184,  46 },
+	{ L"\u041a\u043e\u0433\u043e\u0442\u044c \u0413\u0430\u0434\u044e\u043a\u0438", L"\u041a\u0438\u043d\u0436\u0430\u043b + X-\u043f\u0440\u0438\u0446\u0435\u043b", 1.00f, 0.23f, 0.36f, 255,  58,  92 },
+	{ L"\u0420\u0435\u0442\u0440\u043e 1999",                       L"\u041f\u0438\u043a\u0441\u0435\u043b\u044c 16-\u0431\u0438\u0442 STI", 0.61f, 0.66f, 0.72f, 156, 168, 184 },
+};
+
+static MOUSE_REGION gCursorThemeCardRegions[ NUM_CURSOR_THEMES ];
+static MOUSE_REGION gCursorThemeCompactRegion;
+static BOOLEAN gfCursorThemeSideRegionsActive = FALSE;
+static BOOLEAN gfCursorThemeCompactRegionActive = FALSE;
+static INT8 gbHoveredCursorTheme = -1;
+static BOOLEAN gfRedrawCursorThemePanelOnly = FALSE;
+
+static bool UseSideCursorThemePanel( void )
+{
+	return ( (INT32)SCREEN_WIDTH >= (INT32)iScreenWidthOffset + 654 + 272 + 8 );
+}
+
+static void ApplySelectedCursorTheme( UINT8 ubNewTheme )
+{
+	if ( ubNewTheme >= NUM_CURSOR_THEMES )
+	{
+		ubNewTheme = CURSOR_THEME_CLASSIC_HD;
+	}
+	if ( gGameSettings.ubCursorTheme != ubNewTheme )
+	{
+		gGameSettings.ubCursorTheme = ubNewTheme;
+		SetCursorTheme( ubNewTheme );
+		PlayJA2Sample( BIG_SWITCH3_OUT, RATE_11025, BTNVOLUME, 1, MIDDLEPAN );
+		gfRedrawOptionsScreen = TRUE;
+		gfRedrawCursorThemePanelOnly = TRUE;
+	}
+}
+
+static void CursorThemeCardCallback( MOUSE_REGION* pRegion, INT32 iReason )
+{
+	const INT32 idx = (INT32)MSYS_GetRegionUserData( pRegion, 0 );
+	if ( idx < 0 || idx >= NUM_CURSOR_THEMES )
+		return;
+
+	if ( iReason & MSYS_CALLBACK_REASON_LBUTTON_UP )
+	{
+		ApplySelectedCursorTheme( (UINT8)idx );
+	}
+	else if ( iReason & MSYS_CALLBACK_REASON_WHEEL_UP )
+	{
+		UINT8 prev = (gGameSettings.ubCursorTheme == 0) ? (NUM_CURSOR_THEMES - 1) : (gGameSettings.ubCursorTheme - 1);
+		ApplySelectedCursorTheme( prev );
+	}
+	else if ( iReason & MSYS_CALLBACK_REASON_WHEEL_DOWN )
+	{
+		UINT8 next = (UINT8)((gGameSettings.ubCursorTheme + 1) % NUM_CURSOR_THEMES);
+		ApplySelectedCursorTheme( next );
+	}
+}
+
+static void CursorThemeCardMoveCallback( MOUSE_REGION* pRegion, INT32 iReason )
+{
+	const INT32 idx = (INT32)MSYS_GetRegionUserData( pRegion, 0 );
+	if ( iReason & MSYS_CALLBACK_REASON_GAIN_MOUSE )
+	{
+		gbHoveredCursorTheme = (INT8)idx;
+	}
+	else if ( iReason & MSYS_CALLBACK_REASON_LOST_MOUSE )
+	{
+		if ( gbHoveredCursorTheme == (INT8)idx )
+		{
+			gbHoveredCursorTheme = -1;
+		}
+	}
+}
+
+static void CursorThemeCompactCallback( MOUSE_REGION* pRegion, INT32 iReason )
+{
+	if ( (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP) || (iReason & MSYS_CALLBACK_REASON_WHEEL_DOWN) )
+	{
+		UINT8 next = (UINT8)((gGameSettings.ubCursorTheme + 1) % NUM_CURSOR_THEMES);
+		ApplySelectedCursorTheme( next );
+	}
+	else if ( (iReason & MSYS_CALLBACK_REASON_RBUTTON_UP) || (iReason & MSYS_CALLBACK_REASON_WHEEL_UP) )
+	{
+		UINT8 prev = (gGameSettings.ubCursorTheme == 0) ? (NUM_CURSOR_THEMES - 1) : (gGameSettings.ubCursorTheme - 1);
+		ApplySelectedCursorTheme( prev );
+	}
+}
+
+static void CreateCursorThemeSelectorRegions( void )
+{
+	gbHoveredCursorTheme = -1;
+	if ( UseSideCursorThemePanel() )
+	{
+		const INT32 panelX = iScreenWidthOffset + 654;
+		const INT32 panelY = iScreenHeightOffset - 4;
+		const INT32 cardX = panelX + 12;
+		const INT32 cardW = 248;
+		const INT32 cardH = 62;
+		for ( INT32 i = 0; i < NUM_CURSOR_THEMES; ++i )
+		{
+			const INT32 cy = panelY + 56 + i * 68;
+			MSYS_DefineRegion( &gCursorThemeCardRegions[ i ],
+			                   (UINT16)cardX, (UINT16)cy, (UINT16)(cardX + cardW), (UINT16)(cy + cardH),
+			                   MSYS_PRIORITY_HIGH, CURSOR_NORMAL,
+			                   CursorThemeCardMoveCallback, CursorThemeCardCallback );
+			MSYS_SetRegionUserData( &gCursorThemeCardRegions[ i ], 0, i );
+			MSYS_AddRegion( &gCursorThemeCardRegions[ i ] );
+		}
+		gfCursorThemeSideRegionsActive = TRUE;
+	}
+	else
+	{
+		const INT32 cx = iScreenWidthOffset + 20;
+		const INT32 cy = iScreenHeightOffset + 382;
+		MSYS_DefineRegion( &gCursorThemeCompactRegion,
+		                   (UINT16)cx, (UINT16)cy, (UINT16)(cx + 200), (UINT16)(cy + 36),
+		                   MSYS_PRIORITY_HIGH, CURSOR_NORMAL,
+		                   MSYS_NO_CALLBACK, CursorThemeCompactCallback );
+		MSYS_AddRegion( &gCursorThemeCompactRegion );
+		gfCursorThemeCompactRegionActive = TRUE;
+	}
+}
+
+static void DestroyCursorThemeSelectorRegions( void )
+{
+	if ( gfCursorThemeSideRegionsActive )
+	{
+		for ( INT32 i = 0; i < NUM_CURSOR_THEMES; ++i )
+		{
+			MSYS_RemoveRegion( &gCursorThemeCardRegions[ i ] );
+		}
+		gfCursorThemeSideRegionsActive = FALSE;
+	}
+	if ( gfCursorThemeCompactRegionActive )
+	{
+		MSYS_RemoveRegion( &gCursorThemeCompactRegion );
+		gfCursorThemeCompactRegionActive = FALSE;
+	}
+	gbHoveredCursorTheme = -1;
+}
+
+static void PushCursorThemeSelectorGlass( void )
+{
+	if ( !UseSideCursorThemePanel() )
+		return;
+
+	const INT32 panelX = iScreenWidthOffset + 654;
+	const INT32 panelY = iScreenHeightOffset - 4;
+	const INT32 panelW = 272;
+	const INT32 panelH = 488;
+
+	UIPanelDesc outer = {};
+	outer.x = (float)panelX;
+	outer.y = (float)panelY;
+	outer.w = (float)panelW;
+	outer.h = (float)panelH;
+	outer.cornerRadius = 12.0f;
+	outer.alpha = 0.72f;
+	outer.borderR = 0.24f; outer.borderG = 0.62f; outer.borderB = 0.85f; outer.borderA = 0.50f;
+	outer.accentR = 0.14f; outer.accentG = 0.45f; outer.accentB = 0.70f; outer.accentA = 0.18f;
+	outer.progress = 0.0f;
+	outer.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( outer );
+
+	const INT32 cardX = panelX + 12;
+	const INT32 cardW = 248;
+	const INT32 cardH = 62;
+	for ( INT32 i = 0; i < NUM_CURSOR_THEMES; ++i )
+	{
+		const CursorThemeUiInfo& info = kCursorThemeUiList[ i ];
+		const INT32 cy = panelY + 56 + i * 68;
+		const bool isSelected = (gGameSettings.ubCursorTheme == (UINT8)i);
+		const bool isHovered  = (gbHoveredCursorTheme == (INT8)i);
+
+		UIPanelDesc card = {};
+		card.x = (float)cardX;
+		card.y = (float)cy;
+		card.w = (float)cardW;
+		card.h = (float)cardH;
+		card.cornerRadius = 8.0f;
+		card.alpha = isSelected ? 0.86f : (isHovered ? 0.78f : 0.64f);
+		card.borderR = info.r;
+		card.borderG = info.g;
+		card.borderB = info.b;
+		card.borderA = isSelected ? 0.95f : (isHovered ? 0.72f : 0.24f);
+		card.accentR = info.r;
+		card.accentG = info.g;
+		card.accentB = info.b;
+		card.accentA = isSelected ? 0.24f : (isHovered ? 0.14f : 0.06f);
+		card.progress = isSelected ? 1.0f : (isHovered ? 0.65f : 0.0f);
+		card.style = (float)( (isSelected || isHovered) ? UI_STYLE_OLED_ACTIVE : UI_STYLE_OLED_GLASS );
+		UIRenderBridgePushPanel( card );
+	}
+}
+
+static void RenderCursorThemeSelector( void )
+{
+	SetFontShadow( DEFAULT_SHADOW );
+	if ( UseSideCursorThemePanel() )
+	{
+		const INT32 panelX = iScreenWidthOffset + 654;
+		const INT32 panelY = iScreenHeightOffset - 4;
+		const INT32 panelW = 272;
+		const INT32 panelH = 488;
+
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, panelX, panelY, panelX + panelW, panelY + panelH, 0x0021 );
+
+		SetFontDestBuffer( FRAME_BUFFER, panelX, panelY, panelX + panelW, panelY + panelH, FALSE );
+		SetFont( FONT12ARIAL );
+		SetFontForeground( FONT_MCOLOR_WHITE );
+		SetFontBackground( FONT_MCOLOR_BLACK );
+		mprintf( panelX + 16, panelY + 14, L"\u0422\u0415\u041c\u0410 \u0423\u041a\u0410\u0417\u0410\u0422\u0415\u041b\u042f" );
+
+		SetFont( FONT10ARIAL );
+		SetFontForeground( FONT_MCOLOR_LTGRAY );
+		mprintf( panelX + 16, panelY + 32, L"\u0421\u0442\u0438\u043b\u044c HD-\u043a\u0443\u0440\u0441\u043e\u0440\u043e\u0432" );
+
+		const INT32 cardX = panelX + 12;
+		const INT32 cardW = 248;
+		for ( INT32 i = 0; i < NUM_CURSOR_THEMES; ++i )
+		{
+			const CursorThemeUiInfo& info = kCursorThemeUiList[ i ];
+			const INT32 cy = panelY + 56 + i * 68;
+			const bool isSelected = (gGameSettings.ubCursorTheme == (UINT8)i);
+
+			UINT16 barColor = Get16BPPColor( FROMRGB( info.rgbR, info.rgbG, info.rgbB ) );
+			if ( barColor == 0x0021 ) barColor = 0x0020;
+			ColorFillVideoSurfaceArea( FRAME_BUFFER, cardX + 8, cy + 10, cardX + 12, cy + 52, barColor );
+
+			SetFont( FONT12ARIAL );
+			SetFontForeground( isSelected ? FONT_MCOLOR_WHITE : FONT_MCOLOR_LTGRAY );
+			mprintf( cardX + 20, cy + 12, L"%s", info.name );
+
+			SetFont( FONT10ARIAL );
+			SetFontForeground( isSelected ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_DKWHITE );
+			mprintf( cardX + 20, cy + 31, L"%s", info.desc );
+
+			BlitCursorThemePreviewToBuffer( FRAME_BUFFER, (UINT8)i, cardX + cardW - 68, cy + 16 );
+		}
+
+		SetFont( FONT10ARIAL );
+		SetFontForeground( FONT_MCOLOR_DKWHITE );
+		mprintf( panelX + 16, panelY + 468, L"\u041a\u043b\u0438\u043a / \u041a\u043e\u043b\u0435\u0441\u043e \u043c\u044b\u0448\u0438" );
+		SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+
+		InvalidateRegion( panelX, panelY, panelX + panelW, panelY + panelH );
+	}
+	else
+	{
+		const INT32 cx = iScreenWidthOffset + 20;
+		const INT32 cy = iScreenHeightOffset + 382;
+		const UINT8 cur = (gGameSettings.ubCursorTheme < NUM_CURSOR_THEMES) ? gGameSettings.ubCursorTheme : 0;
+		const CursorThemeUiInfo& info = kCursorThemeUiList[ cur ];
+		UINT16 bgCol = Get16BPPColor( FROMRGB( 14, 20, 32 ) );
+		if ( bgCol == 0x0021 ) bgCol = 0x0020;
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, cx, cy, cx + 200, cy + 36, bgCol );
+		UINT16 edgeCol = Get16BPPColor( FROMRGB( info.rgbR, info.rgbG, info.rgbB ) );
+		if ( edgeCol == 0x0021 ) edgeCol = 0x0020;
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, cx, cy, cx + 4, cy + 36, edgeCol );
+
+		SetFontDestBuffer( FRAME_BUFFER, cx, cy, cx + 200, cy + 36, FALSE );
+		SetFont( FONT10ARIAL );
+		SetFontForeground( FONT_MCOLOR_LTGRAY );
+		mprintf( cx + 8, cy + 5, L"\u0423\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u044c:" );
+		SetFont( FONT10ARIAL );
+		SetFontForeground( FONT_MCOLOR_WHITE );
+		mprintf( cx + 8, cy + 19, L"< %s >", info.name );
+		SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+
+		BlitCursorThemePreviewToBuffer( FRAME_BUFFER, cur, cx + 136, cy + 3 );
+		InvalidateRegion( cx, cy, cx + 200, cy + 36 );
+	}
+}
+
 extern	BOOLEAN CheckIfGameCdromIsInCDromDrive();
 extern	void ToggleItemGlow( BOOLEAN fOn );
+
+static void PushOptionsScreenOledPanels( void )
+{
+	// Top Hero Header Glass Card
+	{
+		UIPanelDesc hdr = {};
+		hdr.x = (float)(iScreenWidthOffset - 4);
+		hdr.y = (float)(iScreenHeightOffset - 4);
+		hdr.w = 648.0f;
+		hdr.h = 44.0f;
+		hdr.cornerRadius = 10.0f;
+		hdr.alpha = 0.80f;
+		hdr.borderR = 0.24f; hdr.borderG = 0.72f; hdr.borderB = 0.94f; hdr.borderA = 0.62f;
+		hdr.accentR = 0.20f; hdr.accentG = 0.64f; hdr.accentB = 0.88f; hdr.accentA = 0.16f;
+		hdr.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( hdr );
+	}
+	// Left Audio Sliders Card
+	{
+		UIPanelDesc audio = {};
+		audio.x = (float)(iScreenWidthOffset + 12);
+		audio.y = (float)(iScreenHeightOffset + 52);
+		audio.w = 216.0f;
+		audio.h = 374.0f;
+		audio.cornerRadius = 10.0f;
+		audio.alpha = 0.74f;
+		audio.borderR = 0.86f; audio.borderG = 0.68f; audio.borderB = 0.24f; audio.borderA = 0.50f;
+		audio.accentR = 0.86f; audio.accentG = 0.62f; audio.accentB = 0.20f; audio.accentA = 0.12f;
+		audio.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( audio );
+	}
+	// Right 2-Column Toggles Card
+	{
+		UIPanelDesc toggles = {};
+		toggles.x = (float)(iScreenWidthOffset + 236);
+		toggles.y = (float)(iScreenHeightOffset + 52);
+		toggles.w = 408.0f;
+		toggles.h = 374.0f;
+		toggles.cornerRadius = 10.0f;
+		toggles.alpha = 0.72f;
+		toggles.borderR = 0.22f; toggles.borderG = 0.72f; toggles.borderB = 0.94f; toggles.borderA = 0.48f;
+		toggles.accentR = 0.20f; toggles.accentG = 0.62f; toggles.accentB = 0.86f; toggles.accentA = 0.10f;
+		toggles.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( toggles );
+	}
+	// Bottom Action Dock
+	{
+		UIPanelDesc dock = {};
+		dock.x = (float)(iScreenWidthOffset - 4);
+		dock.y = (float)(iScreenHeightOffset + 434);
+		dock.w = 648.0f;
+		dock.h = 46.0f;
+		dock.cornerRadius = 9.0f;
+		dock.alpha = 0.78f;
+		dock.borderR = 0.34f; dock.borderG = 0.48f; dock.borderB = 0.64f; dock.borderA = 0.50f;
+		dock.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( dock );
+	}
+}
 
 /////////////////////////////////
 //
@@ -236,8 +581,32 @@ UINT32	OptionsScreenHandle()
 		RenderOptionsScreen();
 		RenderButtons();
 
+		if ( gfRedrawCursorThemePanelOnly )
+		{
+			if ( UseSideCursorThemePanel() )
+			{
+				const INT32 panelX = iScreenWidthOffset + 654;
+				const INT32 panelY = iScreenHeightOffset - 4;
+				BlitBufferToBuffer( guiRENDERBUFFER, guiSAVEBUFFER, panelX, panelY, 272, 488 );
+			}
+			else
+			{
+				BlitBufferToBuffer( guiRENDERBUFFER, guiSAVEBUFFER, iScreenWidthOffset + 20, iScreenHeightOffset + 382, 200, 36 );
+			}
+			gfRedrawCursorThemePanelOnly = FALSE;
+		}
+
 		gfRedrawOptionsScreen = FALSE;
 	}
+
+	if ( !gfWorldLoaded )
+		UIRenderBridgeSetThemedBackdrop( "bg_command_ops", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT );
+	else
+		UIRenderBridgeClearBaseScene();
+
+	UIRenderBridgePushModalBackdrop((float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, 0.0f, 0.0f, 0.0f);
+	PushOptionsScreenOledPanels();
+	PushCursorThemeSelectorGlass();
 
 	//Render the active slider bars
 	RenderAllSliderBars();
@@ -494,6 +863,9 @@ void Create_Toggle_Buttons(void)
 															"INTERFACE\\OptionsCheckBoxes_12x12.sti", 
 															MSYS_PRIORITY_HIGH+10,
 															BtnOptionsTogglesCallback );
+		SetButtonOLEDStyle( guiOptionsToggles[ counter1 ], TRUE );
+		SetButtonPosition(  guiOptionsToggles[ counter1 ], usBoxPosX, (INT16)(usPosY + 1) );
+		ResizeButton(       guiOptionsToggles[ counter1 ], 15, 15 );
 
 		//set the toggle box's UserData[0] to the toggle_box index (which toggle box it is)
 		//set the toggle box's UserData[1] to the option's index (which option the toggle box represents)
@@ -703,7 +1075,16 @@ BOOLEAN EnterOptionsScreen()
 													DEFAULT_MOVE_CALLBACK, BtnDoneCallback);
 //	SpecifyDisabledButtonStyle( guiBobbyRAcceptOrder, DISABLED_STYLE_SHADED );
 
+	SetButtonOLEDStyle( guiOptGotoSaveGameBtn, TRUE ); ResizeButton( guiOptGotoSaveGameBtn,  70, 26 );
+	SetButtonOLEDStyle( guiOptGotoLoadGameBtn, TRUE ); ResizeButton( guiOptGotoLoadGameBtn,  70, 26 );
+	SetButtonOLEDStyle( guiQuitButton,         TRUE ); ResizeButton( guiQuitButton,          70, 26 );
+	SetButtonOLEDStyle( gui113FeaturesButton,  TRUE ); ResizeButton( gui113FeaturesButton,   94, 26 );
+	SetButtonOLEDStyle( guiOptPrevButton,      TRUE ); ResizeButton( guiOptPrevButton,       48, 26 );
+	SetButtonOLEDStyle( guiOptNextButton,      TRUE ); ResizeButton( guiOptNextButton,       48, 26 );
+	SetButtonOLEDStyle( guiDoneButton,         TRUE ); ResizeButton( guiDoneButton,         112, 26 );
+
 	Create_Toggle_Buttons(); // ary-05/05/2009 : moved block out of func
+	CreateCursorThemeSelectorRegions();
 
 	//Create a mouse region so when the user leaves a togglebox text region we can detect it then unselect the region
 	MSYS_DefineRegion( &gSelectedToggleBoxAreaRegion, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, MSYS_PRIORITY_NORMAL,
@@ -782,7 +1163,8 @@ void ExitOptionsScreen()
 	GetOptionsScreenToggleBoxes();	//currently empty, used to interpret button states to determine gGameSettings.fOptions[]
 									//its still remains in case of future dev where any final interpertations may be needed
 	//The save the current settings to disk
-	SaveGameSettings(); 
+	SaveGameSettings();
+	UIRenderBridgeClearBaseScene();
 
 	//Create the clock mouse region
 //	CreateMouseRegionForPauseOfClock( CLOCK_REGION_START_X, CLOCK_REGION_START_Y );
@@ -819,6 +1201,7 @@ void ExitOptionsScreen()
 
 
 	Destroy_Toggle_Buttons(); // ary-05/05/2009 : moved block out of func
+	DestroyCursorThemeSelectorRegions();
 
 
 	//REmove the slider bars
@@ -874,20 +1257,28 @@ void HandleOptionsScreen()
 
 void RenderOptionsScreen()
 {
-	HVOBJECT hPixHandle;
-	UINT16	usPosY, usPosX;
+	UINT16	usPosY = 0, usPosX;
 	UINT16	usWidth=0;
 	UINT8	count;
 	CHAR16	sPage[60];
 
-	//Get and display the background image
-	GetVideoObject(&hPixHandle, guiOptionBackGroundImage);
-	BltVideoObject(FRAME_BUFFER, hPixHandle, 0, iScreenWidthOffset, iScreenHeightOffset, VO_BLT_SRCTRANSPARENCY,NULL);
+	ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
 
-	//Get and display the titla image
-	GetVideoObject(&hPixHandle, guiOptionsAddOnImages);
-	BltVideoObject(FRAME_BUFFER, hPixHandle, 0, iScreenWidthOffset, iScreenHeightOffset, VO_BLT_SRCTRANSPARENCY,NULL);
-	BltVideoObject(FRAME_BUFFER, hPixHandle, 1, iScreenWidthOffset, iScreenHeightOffset + 434, VO_BLT_SRCTRANSPARENCY,NULL);
+	// Dark OLED Glass Header + Section Subheaders (no legacy OptionScreenBase.sti)
+	SetFontShadow( DEFAULT_SHADOW );
+	DrawTextToScreen( L"\u041d\u0410\u0421\u0422\u0420\u041e\u0419\u041a\u0418 \u0418\u0413\u0420\u042b",
+		(UINT16)iScreenWidthOffset, (UINT16)(iScreenHeightOffset + 4),
+		640, FONT14ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	DrawTextToScreen( L"\u0410\u0443\u0434\u0438\u043e  //  \u0413\u0435\u0439\u043c\u043f\u043b\u0435\u0439  //  \u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441",
+		(UINT16)iScreenWidthOffset, (UINT16)(iScreenHeightOffset + 22),
+		640, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+	UINT16 barAudio = Get16BPPColor( FROMRGB( 255, 174, 52 ) );  if ( barAudio == 0x0021 ) barAudio = 0x0020;
+	UINT16 barOpts  = Get16BPPColor( FROMRGB(  46, 224, 255 ) ); if ( barOpts  == 0x0021 ) barOpts  = 0x0020;
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 22,  iScreenHeightOffset + 74, iScreenWidthOffset + 218, iScreenHeightOffset + 75, barAudio );
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 248, iScreenHeightOffset + 74, iScreenWidthOffset + 632, iScreenHeightOffset + 75, barOpts );
+	DrawTextToScreen( L"\u0417\u0412\u0423\u041a \u0418 \u041c\u0423\u0417\u042b\u041a\u0410", (UINT16)(iScreenWidthOffset + 20), (UINT16)(iScreenHeightOffset + 60), 200, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	DrawTextToScreen( L"\u041f\u0410\u0420\u0410\u041c\u0415\u0422\u0420\u042b \u0421\u0418\u0421\u0422\u0415\u041c\u042b", (UINT16)(iScreenWidthOffset + 246), (UINT16)(iScreenHeightOffset + 60), 388, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
 	//
 	// Text for the toggle boxes
@@ -945,8 +1336,10 @@ void RenderOptionsScreen()
 
 	//Display the option page numbers
 	swprintf( sPage, L"%d / %d", OptionsList_Column_Offset + 1, Max_Number_Of_Pages - 1 );
-	DisplayWrappedString(	OPT_PAGE_X, OPT_PAGE_Y, OPT_SLIDER_TEXT_WIDTH, 2, OPT_BUTTON_FONT2, OPT_MAIN_COLOR, 
-							sPage, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED );
+	DisplayWrappedString(	OPT_PAGE_X, OPT_PAGE_Y, 48, 2, OPT_BUTTON_FONT2, FONT_MCOLOR_WHITE, 
+							sPage, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+	RenderCursorThemeSelector();
 
 	InvalidateRegion( OPTIONS__TOP_LEFT_X, OPTIONS__TOP_LEFT_Y, OPTIONS__BOTTOM_RIGHT_X, OPTIONS__BOTTOM_RIGHT_Y);
 

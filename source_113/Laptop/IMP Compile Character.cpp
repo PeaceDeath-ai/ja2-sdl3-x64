@@ -665,7 +665,7 @@ void HandleMercStatsForChangesInFace( )
 
 	if (gGameOptions.fNewTraitSystem)
 	{
-		for ( UINT8 ubCnt = 0; ubCnt < gSkillTraitValues.ubMaxNumberOfTraitsForIMP; ubCnt++ )
+		for ( UINT8 ubCnt = 0; ubCnt < GetIMPMaxTotalTraits(); ubCnt++ )
 		{
 			gMercProfiles[ LaptopSaveInfo.iIMPIndex ].bSkillTraits[ ubCnt ] = ( INT8 )SkillsList[ ubCnt ];
 		}

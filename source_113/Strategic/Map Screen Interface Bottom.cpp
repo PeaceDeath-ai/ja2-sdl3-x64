@@ -93,8 +93,8 @@ UINT16 MAP_BOTTOM_LAPTOP_Y;
 //#define MESSAGE_SCROLL_AREA_END_X				(SCREEN_WIDTH - 522)	//344
 #define MESSAGE_SCROLL_AREA_WIDTH				( MESSAGE_SCROLL_AREA_END_X - MESSAGE_SCROLL_AREA_START_X + 1 )
 
-#define MESSAGE_SCROLL_AREA_START_Y				(SCREEN_HEIGHT - 90)	//390
-#define MESSAGE_SCROLL_AREA_END_Y				(SCREEN_HEIGHT - 32)		//448
+#define MESSAGE_SCROLL_AREA_START_Y				( isWidescreenUI() ? ((INT32)UI_BOTTOM_Y + 34) : ((INT32)UI_BOTTOM_Y + 31) )	//390
+#define MESSAGE_SCROLL_AREA_END_Y				( isWidescreenUI() ? ((INT32)UI_BOTTOM_Y + 92) : ((INT32)UI_BOTTOM_Y + 89) )		//448
 #define MESSAGE_SCROLL_AREA_HEIGHT				( MESSAGE_SCROLL_AREA_END_Y - MESSAGE_SCROLL_AREA_START_Y + 1 )
 
 // CHRISL: Use these if we want scroll bar based on left edge of screen
@@ -341,10 +341,51 @@ void RenderMapScreenInterfaceBottom( BOOLEAN fForceMapscreenFullRender )
 	//if (fMapScreenBottomDirty || ((!fShowInventoryFlag || iResolution > _1024x600) && fForceMapscreenFullRender))
 	if ( (!fShowInventoryFlag || iResolution > _1024x600) && (fMapScreenBottomDirty || fForceMapscreenFullRender))
 	{
-		// get and blt panel
-		GetVideoObject(&hHandle, guiMAPBOTTOMPANEL );
+		if ( isWidescreenUI() )
+		{
+			// Modular Dark OLED Glass: punch bottom-right widget region cleanly instead of blitting legacy bottom steel bar
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, UI_BOTTOM.Region.x, UI_BOTTOM.Region.y,
+			                           UI_BOTTOM.Region.x + UI_BOTTOM.Region.width, UI_BOTTOM.Region.y + UI_BOTTOM.Region.height, 0x0021 );
+			SetFontDestBuffer( guiSAVEBUFFER, UI_BOTTOM.Region.x, UI_BOTTOM.Region.y,
+			                   UI_BOTTOM.Region.x + UI_BOTTOM.Region.width, UI_BOTTOM.Region.y + UI_BOTTOM.Region.height, FALSE );
+			SetFont( FONT10ARIAL );
+			SetFontForeground( FONT_LTBLUE );
+			SetFontBackground( FONT_BLACK );
+			mprintf( UI_BOTTOM.Region.x + 266, UI_BOTTOM.Region.y + 24, L"\u0420\u0410\u0414\u0410\u0420" );
+			SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+		}
+		else
+		{
+			// Clean Dark OLED vector bottom command bar (4 structured cards, no 1998 rivets or 0x0021 holes)
+			const INT32 bx = UI_BOTTOM.Region.x;
+			const INT32 by = UI_BOTTOM.Region.y;
+			const INT32 bw = UI_BOTTOM.Region.width;
+			const INT32 bh = UI_BOTTOM.Region.height;
 
-		BltVideoObject( guiSAVEBUFFER , hHandle, 0, UI_BOTTOM.Region.x, UI_BOTTOM.Region.y, VO_BLT_SRCTRANSPARENCY,NULL );
+			const UINT16 bgCol     = SafeStrategicOLED565( 9, 14, 23 );
+			const UINT16 cardCol   = SafeStrategicOLED565( 13, 21, 34 );
+			const UINT16 borderCol = SafeStrategicOLED565( 44, 92, 142 );
+			const UINT16 divCol    = SafeStrategicOLED565( 25, 47, 74 );
+
+			DrawOLEDVectorBox( guiSAVEBUFFER, bx, by, bw, bh, bgCol, borderCol, 0 );
+			// 1) Message log card + scrollbar track
+			DrawOLEDVectorBox( guiSAVEBUFFER, bx + 6, by + 6, bw - 294, bh - 12, cardCol, divCol, 0 );
+			DrawOLEDVectorBox( guiSAVEBUFFER, MESSAGE_SCROLL_AREA_START_X - 1, MESSAGE_SCROLL_AREA_START_Y - 1,
+			                   14, MESSAGE_SCROLL_AREA_HEIGHT + 2, bgCol, borderCol, 0 );
+			// 2) Finances card
+			DrawOLEDVectorBox( guiSAVEBUFFER, bx + bw - 284, by + 6, 90, bh - 12, cardCol, divCol, 0 );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx + bw - 280, by + 42, bx + bw - 198, by + 43, divCol );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx + bw - 280, by + 79, bx + bw - 198, by + 80, divCol );
+			// 3) Controls & Time Compression card
+			DrawOLEDVectorBox( guiSAVEBUFFER, bx + bw - 190, by + 6, 90, bh - 12, cardCol, divCol, 0 );
+			DrawOLEDVectorBox( guiSAVEBUFFER, UI_BOTTOM.Text.CompressTime.x - 2, UI_BOTTOM.Text.CompressTime.y - 2,
+			                   UI_BOTTOM.Text.CompressTime.width + 4, UI_BOTTOM.Text.CompressTime.height + 4, bgCol, borderCol, 0 );
+			// 4) Radar & Sector card
+			DrawOLEDVectorBox( guiSAVEBUFFER, bx + bw - 98, by + 6, 92, bh - 12, cardCol, divCol, 0 );
+			DrawOLEDVectorBox( guiSAVEBUFFER, bx + bw - 97, by + 13, 90, 46, bgCol, borderCol, 0 );
+			DrawOLEDVectorBox( guiSAVEBUFFER, UI_BOTTOM.Text.LoadedSector.x - 2, UI_BOTTOM.Text.LoadedSector.y - 1,
+			                   UI_BOTTOM.Text.LoadedSector.width + 4, UI_BOTTOM.Text.LoadedSector.height + 2, bgCol, divCol, 0 );
+		}
 	
 		// WANNE - MP: Radarmap image should be displayed on every sector in multiplayer game
 		if( GetSectorFlagStatus( sSelMapX, sSelMapY, ( UINT8 )iCurrentMapSectorZ, SF_ALREADY_VISITED ) == TRUE 
@@ -360,8 +401,11 @@ void RenderMapScreenInterfaceBottom( BOOLEAN fForceMapscreenFullRender )
 
 		fInterfacePanelDirty = DIRTYLEVEL2;
 
-		// display title
-		DisplayCurrentBalanceTitleForMapBottom( );
+		if ( !isWidescreenUI() )
+		{
+			// display title
+			DisplayCurrentBalanceTitleForMapBottom( );
+		}
 
 		// dirty buttons
 		MarkButtonsDirty( );
@@ -375,25 +419,21 @@ void RenderMapScreenInterfaceBottom( BOOLEAN fForceMapscreenFullRender )
 		fMapScreenBottomDirty = FALSE;
 		fMapBottomDirtied = TRUE;
 
-		// Headrock: Moved this next line from the above marker ^
-		fMapScreenBottomDirty = FALSE;
-
-		// CHRISL: Don't display messagelist if inventory panel is open
-		// CHRISL: Only run this condition if we're drawing the message list on the left
 		// display messages that can be scrolled through
-		// HEADROCK HAM 3.6: Hmmmm, why not draw them? LEt's just move this whole segment here, shall we?
-		//if(!fShowInventoryFlag)
 		DisplayStringsInMapScreenMessageList( );
 	}
 
 	DisplayCompressMode( );
 
-	DisplayCurrentBalanceForMapBottom( );
-	DisplayProjectedDailyMineIncome( );
-	DisplayProjectedDailyExpenses( );
+	if ( !isWidescreenUI() )
+	{
+		DisplayCurrentBalanceForMapBottom( );
+		DisplayProjectedDailyMineIncome( );
+		DisplayProjectedDailyExpenses( );
 
-	// draw the name of the loaded sector
-	DrawNameOfLoadedSector( );
+		// draw the name of the loaded sector
+		DrawNameOfLoadedSector( );
+	}
 
 	// display slider on the scroll bar
 	DisplayScrollBarSlider( );
@@ -482,6 +522,38 @@ BOOLEAN CreateButtonsForMapScreenInterfaceBottom( void )
 	SetButtonFastHelpText( guiMapMessageScrollButtons[ 1 ], pMapScreenBottomFastHelp[ 6 ] );
 	SetButtonCursor(guiMapMessageScrollButtons[ 0 ], MSYS_NO_CURSOR );
 	SetButtonCursor(guiMapMessageScrollButtons[ 1 ], MSYS_NO_CURSOR );
+
+	// Reskin all 7 bottom command buttons into crisp Dark OLED Glass controls in exact original positions
+	SetButtonOLEDStyle( guiMapBottomExitButtons[ MAP_EXIT_TO_LAPTOP ], TRUE );
+	ResizeButton( guiMapBottomExitButtons[ MAP_EXIT_TO_LAPTOP ], 36, 28 );
+	SpecifyButtonText( guiMapBottomExitButtons[ MAP_EXIT_TO_LAPTOP ], const_cast<STR16>( L"\u041d\u043e\u0443\u0442" ) );
+	SpecifyButtonFont( guiMapBottomExitButtons[ MAP_EXIT_TO_LAPTOP ], TINYFONT1 );
+	SpecifyButtonUpTextColors( guiMapBottomExitButtons[ MAP_EXIT_TO_LAPTOP ], FONT_WHITE, FONT_BLACK );
+	SpecifyButtonDownTextColors( guiMapBottomExitButtons[ MAP_EXIT_TO_LAPTOP ], FONT_YELLOW, FONT_BLACK );
+
+	SetButtonOLEDStyle( guiMapBottomExitButtons[ MAP_EXIT_TO_TACTICAL ], TRUE );
+	ResizeButton( guiMapBottomExitButtons[ MAP_EXIT_TO_TACTICAL ], 36, 28 );
+	SpecifyButtonText( guiMapBottomExitButtons[ MAP_EXIT_TO_TACTICAL ], const_cast<STR16>( L"\u0422\u0430\u043a\u0442." ) );
+	SpecifyButtonFont( guiMapBottomExitButtons[ MAP_EXIT_TO_TACTICAL ], TINYFONT1 );
+	SpecifyButtonUpTextColors( guiMapBottomExitButtons[ MAP_EXIT_TO_TACTICAL ], FONT_WHITE, FONT_BLACK );
+	SpecifyButtonDownTextColors( guiMapBottomExitButtons[ MAP_EXIT_TO_TACTICAL ], FONT_YELLOW, FONT_BLACK );
+
+	SetButtonOLEDStyle( guiMapBottomExitButtons[ MAP_EXIT_TO_OPTIONS ], TRUE );
+	ResizeButton( guiMapBottomExitButtons[ MAP_EXIT_TO_OPTIONS ], 74, 24 );
+	SpecifyButtonText( guiMapBottomExitButtons[ MAP_EXIT_TO_OPTIONS ], const_cast<STR16>( L"\u041e\u043f\u0446\u0438\u0438" ) );
+	SpecifyButtonFont( guiMapBottomExitButtons[ MAP_EXIT_TO_OPTIONS ], FONT10ARIAL );
+	SpecifyButtonUpTextColors( guiMapBottomExitButtons[ MAP_EXIT_TO_OPTIONS ], FONT_WHITE, FONT_BLACK );
+	SpecifyButtonDownTextColors( guiMapBottomExitButtons[ MAP_EXIT_TO_OPTIONS ], FONT_YELLOW, FONT_BLACK );
+
+	SetButtonOLEDArrowStyle( guiMapBottomTimeButtons[ MAP_TIME_COMPRESS_LESS ], FALSE );
+	ResizeButton( guiMapBottomTimeButtons[ MAP_TIME_COMPRESS_LESS ], 17, 15 );
+	SetButtonOLEDArrowStyle( guiMapBottomTimeButtons[ MAP_TIME_COMPRESS_MORE ], TRUE );
+	ResizeButton( guiMapBottomTimeButtons[ MAP_TIME_COMPRESS_MORE ], 16, 15 );
+
+	SetButtonOLEDVerticalArrowStyle( guiMapMessageScrollButtons[ MAP_SCROLL_MESSAGE_UP ], FALSE );
+	ResizeButton( guiMapMessageScrollButtons[ MAP_SCROLL_MESSAGE_UP ], 14, 14 );
+	SetButtonOLEDVerticalArrowStyle( guiMapMessageScrollButtons[ MAP_SCROLL_MESSAGE_DOWN ], TRUE );
+	ResizeButton( guiMapMessageScrollButtons[ MAP_SCROLL_MESSAGE_DOWN ], 14, 14 );
 
 	return( TRUE );
 }
@@ -1014,8 +1086,9 @@ void EnableDisableMessageScrollButtonsAndRegions( void )
 void DisplayCompressMode( void )
 {
 	INT16 sX, sY;
-	CHAR16 sString[ 128 ];
-	static UINT8 usColor = FONT_LTGREEN;
+	CHAR16 sString[ 128 ] = { 0 };
+	static CHAR16 sPrevString[ 128 ] = { 0 };
+	static UINT8 ubPrevColor = 0;
 
 	// get compress speed
 	if( giTimeCompressMode != NOT_USING_TIME_COMPRESSION )
@@ -1030,34 +1103,34 @@ void DisplayCompressMode( void )
 		}
 	}
 
-	// ABCDEFG
-	RestoreExternBackgroundRect(UI_BOTTOM.Text.CompressTime);
-	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
-	SetFont( COMPFONT );
-
-	if( GetJA2Clock() - guiCompressionStringBaseTime >= PAUSE_GAME_TIMER )
+	UINT8 usColor = FONT_WHITE;
+	if ( GamePaused( ) )
 	{
-		if( usColor == FONT_LTGREEN )
-		{
-			usColor = FONT_WHITE;
-		}
-		else
-		{
-			usColor = FONT_LTGREEN;
-		}
-
-		guiCompressionStringBaseTime = GetJA2Clock();
+		usColor = FONT_ORANGE;
 	}
-
-	if( ( giTimeCompressMode != 0 ) && ( GamePaused( ) == FALSE ) )
+	else if ( giTimeCompressMode != 0 )
 	{
 		usColor = FONT_LTGREEN;
 	}
 
+	if ( !fMapBottomDirtied && ubPrevColor == usColor && wcscmp( sPrevString, sString ) == 0 )
+	{
+		return;
+	}
+
+	wcscpy( sPrevString, sString );
+	ubPrevColor = usColor;
+
+	RestoreExternBackgroundRect(UI_BOTTOM.Text.CompressTime);
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+	SetFont( COMPFONT );
+
 	SetFontForeground( usColor );
 	SetFontBackground( FONT_BLACK );
 
-	FindFontCenterCoordinates(UI_BOTTOM.Text.CompressTime.x, UI_BOTTOM.Text.CompressTime.y, 33, 13, sString, COMPFONT, &sX, &sY );
+	FindFontCenterCoordinates(UI_BOTTOM.Text.CompressTime.x, UI_BOTTOM.Text.CompressTime.y,
+	                          UI_BOTTOM.Text.CompressTime.width, UI_BOTTOM.Text.CompressTime.height,
+	                          sString, COMPFONT, &sX, &sY );
 		
 	mprintf( sX, sY, sString );
 
@@ -1208,8 +1281,10 @@ void DisplayScrollBarSlider( )
 		// calculate where slider should be positioned
 		ubSliderOffset = ( SLIDER_BAR_RANGE * gubFirstMapscreenMessageIndex ) / ( ubNumMessages - MAX_MESSAGES_ON_MAP_BOTTOM );
 
-		GetVideoObject( &hHandle, guiSliderBar );
-		BltVideoObject( FRAME_BUFFER, hHandle, 8, MESSAGE_SCROLL_AREA_START_X + 2, MESSAGE_SCROLL_AREA_START_Y + ubSliderOffset, VO_BLT_SRCTRANSPARENCY, NULL );
+		const INT32 sx = MESSAGE_SCROLL_AREA_START_X + 1;
+		const INT32 sy = MESSAGE_SCROLL_AREA_START_Y + ubSliderOffset;
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, sx, sy, sx + 10, sy + 10, SafeStrategicOLED565( 56, 174, 236 ) );
+		(void)hHandle;
 	}
 }
 
@@ -2165,41 +2240,48 @@ void InitMapScreenInterfaceBottomCoords( void )
 {
 	if (isWidescreenUI())
 	{
-		UI_BOTTOM.Region = { 0, (SCREEN_HEIGHT - 116), 1280, 116 };
-		const auto x = UI_BOTTOM.Region.x;
-		const auto y = UI_BOTTOM.Region.y;
-		const auto width = UI_BOTTOM.Region.width;
-		const auto height = UI_BOTTOM.Region.height;
-		UI_BOTTOM.Text.CompressTime = { x + 1129,  y + 94, 34, 13 };
-		UI_BOTTOM.Text.BalanceTitle = { x + 1002, y + 5, 78, 10 };
-		UI_BOTTOM.Text.IncomeTitle = { x + 1002, y + 42, 78, 10 };
-		UI_BOTTOM.Text.ExpensesTitle = { x + 1002, y + 79, 78, 10 };
-		UI_BOTTOM.Text.CurrentBalance= { x + 1002, y + 22, 78, 10 };
-		UI_BOTTOM.Text.CurrentIncome= { x + 1002, y + 59, 78, 10 };
-		UI_BOTTOM.Text.CurrentExpenses= { x + 1002, y + 96, 78, 10 };
-		UI_BOTTOM.Text.LoadedSector = { x + (width - 92), y + (height - 55), 80, 16, };
+		// Bottom-right floating dock: Scrollable Campaign Log + Mini-Radar
+		const INT32 bx = (INT32)SCREEN_WIDTH - 352;
+		const INT32 by = (INT32)SCREEN_HEIGHT - 144;
+		const INT32 bw = 340;
+		const INT32 bh = 132;
+		UI_BOTTOM.Region = { bx, by, bw, bh };
 
-		UI_BOTTOM.Button.CompressTime = { x + 1168, y + 94 };
-		UI_BOTTOM.Button.CompressLess = { x + 1106, y + 94 };
-		UI_BOTTOM.Button.Laptop = { x + 1096, y + 48 };
-		UI_BOTTOM.Button.Options = { x + 1098, y + 10 };
-		UI_BOTTOM.Button.Tactical = { x + 1136, y + 48 };
-		UI_BOTTOM.Button.ScrollUp = { x + 718, y + 9 };
-		UI_BOTTOM.Button.ScrollDown = { x + 718, y + 90 };
+		// Top-right Command Dock anchor (Time, OLED Controls, Finances, Campaign, Z-level)
+		const INT32 tx = (INT32)SCREEN_WIDTH - 352;
+		const INT32 ty = 12;
+		const INT32 off = 30000;
+
+		UI_BOTTOM.Text.CompressTime    = { tx + 214, ty + 8, 114, 18 };
+		UI_BOTTOM.Text.BalanceTitle    = { off, off, 78, 10 };
+		UI_BOTTOM.Text.IncomeTitle     = { off, off, 78, 10 };
+		UI_BOTTOM.Text.ExpensesTitle   = { off, off, 78, 10 };
+		UI_BOTTOM.Text.CurrentBalance  = { off, off, 78, 10 };
+		UI_BOTTOM.Text.CurrentIncome   = { off, off, 78, 10 };
+		UI_BOTTOM.Text.CurrentExpenses = { off, off, 78, 10 };
+		UI_BOTTOM.Text.LoadedSector    = { off, off, 80, 16 };
+
+		UI_BOTTOM.Button.CompressLess = { tx + 12,  ty + 34 };
+		UI_BOTTOM.Button.CompressTime = { tx + 44,  ty + 34 };
+		UI_BOTTOM.Button.Laptop       = { tx + 82,  ty + 34 };
+		UI_BOTTOM.Button.Tactical     = { tx + 166, ty + 34 };
+		UI_BOTTOM.Button.Options      = { tx + 250, ty + 34 };
+
+		UI_BOTTOM.Button.ScrollUp     = { bx + 214, by + 10 };
+		UI_BOTTOM.Button.ScrollDown   = { bx + 214, by + 104 };
 
 		// For external use
-		UI_BOTTOM_X = x;
-		UI_BOTTOM_Y = y;
-		MAP_BOTTOM_LAPTOP_X = UI_BOTTOM.Button.Laptop.iX;
-		MAP_BOTTOM_LAPTOP_Y = UI_BOTTOM.Button.Laptop.iY;
+		UI_BOTTOM_X = (UINT16)bx;
+		UI_BOTTOM_Y = (UINT16)by;
+		MAP_BOTTOM_LAPTOP_X = (UINT16)UI_BOTTOM.Button.Laptop.iX;
+		MAP_BOTTOM_LAPTOP_Y = (UINT16)UI_BOTTOM.Button.Laptop.iY;
 
-		// HEADROCK HAM 3.6: Message window is now as wide as possible.
-		MESSAGE_SCROLL_AREA_START_X = x + 718;
-		MESSAGE_SCROLL_AREA_END_X = x + 732;
+		MESSAGE_SCROLL_AREA_START_X = (UINT16)(bx + 217);
+		MESSAGE_SCROLL_AREA_END_X   = (UINT16)(bx + 229);
 	}
 	else
 	{
-		UI_BOTTOM.Region = { xResOffset, (SCREEN_HEIGHT - 121), xResSize, 121 };
+		UI_BOTTOM.Region = { xResOffset, (yResOffset + yResSize - 121), xResSize, 121 };
 		const auto x = UI_BOTTOM.Region.x;
 		const auto y = UI_BOTTOM.Region.y;
 		const auto width = UI_BOTTOM.Region.width;

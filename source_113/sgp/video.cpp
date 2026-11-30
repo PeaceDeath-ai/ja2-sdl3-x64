@@ -16,6 +16,7 @@
 #include "DebugConsole.h"
 #include "SDL3/SDL.h"
 #include "GPURenderer.h"
+#include "UIRenderBridge.h"
 #include "Cursor Control.h"
 
 #include "resource.h"
@@ -273,17 +274,40 @@ void SDL3BridgeGetViewport(INT32 *piOffX, INT32 *piOffY, INT32 *piViewW, INT32 *
 		return;
 	}
 
-	// Aspect-fit: scale by the smaller ratio; the leftover width/height becomes
-	// the centered letterbox bar, exactly what SDL3BridgePresent draws.
+	// Aspect-fit: either zoom a focused sub-rect (e.g. 640x480 Laptop on ultrawide/QHD)
+	// or scale the full SCREEN_WIDTH x SCREEN_HEIGHT canvas cleanly.
 	{
-		float fScaleX = (float)iWinW / (float)SCREEN_WIDTH;
-		float fScaleY = (float)iWinH / (float)SCREEN_HEIGHT;
-		float fScale  = (fScaleX < fScaleY) ? fScaleX : fScaleY;
+		int fx = 0, fy = 0, fw = 0, fh = 0;
+		UIRenderBridgeGetCanvasFocus(&fx, &fy, &fw, &fh);
+		if (fw > 0 && fh > 0 && fw < SCREEN_WIDTH && fh <= SCREEN_HEIGHT)
+		{
+			float fTargetW = (float)iWinW * 0.94f;
+			float fTargetH = (float)iWinH * 0.94f;
+			float fScaleX  = fTargetW / (float)fw;
+			float fScaleY  = fTargetH / (float)fh;
+			float fScale   = (fScaleX < fScaleY) ? fScaleX : fScaleY;
 
-		*piViewW = (INT32)(SCREEN_WIDTH  * fScale);
-		*piViewH = (INT32)(SCREEN_HEIGHT * fScale);
-		*piOffX  = (iWinW - *piViewW) / 2;
-		*piOffY  = (iWinH - *piViewH) / 2;
+			INT32 iFocusW = (INT32)((float)fw * fScale);
+			INT32 iFocusH = (INT32)((float)fh * fScale);
+			INT32 iFocusX = (iWinW - iFocusW) / 2;
+			INT32 iFocusY = (iWinH - iFocusH) / 2;
+
+			*piViewW = (INT32)((float)SCREEN_WIDTH  * fScale);
+			*piViewH = (INT32)((float)SCREEN_HEIGHT * fScale);
+			*piOffX  = iFocusX - (INT32)((float)fx * fScale);
+			*piOffY  = iFocusY - (INT32)((float)fy * fScale);
+		}
+		else
+		{
+			float fScaleX = (float)iWinW / (float)SCREEN_WIDTH;
+			float fScaleY = (float)iWinH / (float)SCREEN_HEIGHT;
+			float fScale  = (fScaleX < fScaleY) ? fScaleX : fScaleY;
+
+			*piViewW = (INT32)(SCREEN_WIDTH  * fScale);
+			*piViewH = (INT32)(SCREEN_HEIGHT * fScale);
+			*piOffX  = (iWinW - *piViewW) / 2;
+			*piOffY  = (iWinH - *piViewH) / 2;
+		}
 	}
 }
 
@@ -656,44 +680,12 @@ extern void SDL3BridgeGetWheelDelta( INT32 *piSteps )
 
 static void SDL3BridgeLoadBackdrop(void)
 {
-	if (g_iSDL3BridgeMonitorW <= 0 || g_iSDL3BridgeMonitorH <= 0)
-		return;
-
-	SDL_Surface *pSurface = SDL_LoadBMP("BACKDROP.bmp");
-	if (pSurface == NULL)
+	// Legacy BACKDROP.bmp and side gradient bars removed: all screens fill native aspect cleanly.
+	if (g_pSDL3BridgeBackdropSrf != NULL)
 	{
-		pSurface = SDL_CreateSurface(g_iSDL3BridgeMonitorW, g_iSDL3BridgeMonitorH, SDL_PIXELFORMAT_ARGB8888);
-		if (pSurface == NULL)
-		{
-			DBGC(0, "[SDL] bridge backdrop fallback surface failed: %s", SDL_GetError());
-			return;
-		}
-		// Dark vertical gradient (top slightly bluish -> bottom near-black), subtle and
-		// calm behind menus. Replace by dropping a BACKDROP.bmp next to the exe.
-		UINT32 *pPix = (UINT32 *)pSurface->pixels;
-		for (INT32 y = 0; y < pSurface->h; ++y)
-		{
-			const FLOAT fT = (FLOAT)y / (FLOAT)(pSurface->h - 1);
-			const UINT32 ubR = (UINT32)(24.0f + (0.0f - 24.0f) * fT);
-			const UINT32 ubG = (UINT32)(26.0f + (2.0f - 26.0f) * fT);
-			const UINT32 ubB = (UINT32)(34.0f + (6.0f - 34.0f) * fT);
-			const UINT32 ubVal = (ubR << 16) | (ubG << 8) | (ubB << 0);
-			for (INT32 x = 0; x < pSurface->w; ++x)
-				pPix[x] = ubVal;
-			pPix += pSurface->pitch / sizeof(UINT32);
-		}
-		DBGC(0, "[SDL] bridge backdrop: generated gradient %dx%d (no BACKDROP.bmp found)",
-			pSurface->w, pSurface->h);
+		SDL_DestroySurface(g_pSDL3BridgeBackdropSrf);
+		g_pSDL3BridgeBackdropSrf = NULL;
 	}
-	else
-	{
-		DBGC(0, "[SDL] bridge backdrop: loaded BACKDROP.bmp %dx%d", pSurface->w, pSurface->h);
-	}
-
-	// Keep the raw ARGB surface around: SDL3BridgeBackdropToFrameBuffer() blits it into the
-	// game frame buffer to cover screens that would otherwise paint a flat black background.
-	// The GPU path uploads the frame buffer as a whole, so no SDL_Renderer texture is needed.
-	g_pSDL3BridgeBackdropSrf = pSurface;
 }
 
 static BOOLEAN SDL3BridgeInit(void)
@@ -725,10 +717,43 @@ static BOOLEAN SDL3BridgeInit(void)
 
 	if (iScreenMode == 1)
 	{
-		// Windowed mode: comfortable testing size centered on desktop (e.g. 1920x1080)
-		g_iSDL3BridgeMonitorW = SCREEN_WIDTH;
-		g_iSDL3BridgeMonitorH = SCREEN_HEIGHT;
-		SDL_SetWindowSize(g_pSDL3BridgeWindow, SCREEN_WIDTH, SCREEN_HEIGHT);
+		// Unified 1:1 Windowed mode: window client area equals SCREEN_WIDTH x SCREEN_HEIGHT.
+		// Shrink (preserving aspect ratio) ONLY if the resolution exceeds usable monitor bounds.
+		SDL_DisplayID DisplayID = SDL_GetDisplayForWindow(g_pSDL3BridgeWindow);
+		SDL_Rect usable = { 0, 0, 1920, 1080 };
+		if (!SDL_GetDisplayUsableBounds(DisplayID, &usable) || usable.w <= 0 || usable.h <= 0)
+		{
+			const SDL_DisplayMode *pDM = SDL_GetCurrentDisplayMode(DisplayID);
+			if (pDM != NULL && pDM->w > 0 && pDM->h > 0)
+			{
+				usable.w = pDM->w;
+				usable.h = pDM->h;
+			}
+		}
+		INT32 maxW = (usable.w > 16) ? (usable.w - 16) : usable.w;
+		INT32 maxH = (usable.h > 40) ? (usable.h - 40) : usable.h;
+		INT32 winW = SCREEN_WIDTH;
+		INT32 winH = SCREEN_HEIGHT;
+		if (winW > maxW || winH > maxH)
+		{
+			float sx = (SCREEN_WIDTH  > 0) ? ((float)maxW / (float)SCREEN_WIDTH)  : 1.0f;
+			float sy = (SCREEN_HEIGHT > 0) ? ((float)maxH / (float)SCREEN_HEIGHT) : 1.0f;
+			float sc = (sx < sy) ? sx : sy;
+			if (sc <= 0.0f) sc = 1.0f;
+			winW = (INT32)((float)SCREEN_WIDTH  * sc + 0.5f);
+			winH = (INT32)((float)SCREEN_HEIGHT * sc + 0.5f);
+		}
+		if (winW < 640) winW = SCREEN_WIDTH;
+		if (winH < 480) winH = SCREEN_HEIGHT;
+
+		g_iSDL3BridgeMonitorW = winW;
+		g_iSDL3BridgeMonitorH = winH;
+		SDL_SetWindowSize(g_pSDL3BridgeWindow, winW, winH);
+		if (SCREEN_WIDTH > 0 && SCREEN_HEIGHT > 0)
+		{
+			float aspect = (float)SCREEN_WIDTH / (float)SCREEN_HEIGHT;
+			SDL_SetWindowAspectRatio(g_pSDL3BridgeWindow, aspect, aspect);
+		}
 		// Optional explicit window position via environment variable JA2_WINDOW_POS="X,Y"
 		// (used to place the window on a secondary monitor). Falls back to centered.
 		{

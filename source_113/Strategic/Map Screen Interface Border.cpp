@@ -171,12 +171,72 @@ void RenderMapBorder( void )
 		return;
 	}
 
-	// get and blt border
-	GetVideoObject(&hHandle, guiMapBorder );
-	
-	BltVideoObject( guiSAVEBUFFER, hHandle, 0, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, VO_BLT_SRCTRANSPARENCY, NULL );
+	if ( isWidescreenUI() )
+	{
+		// Skip the bulky legacy steel map border frame; OLED glass + dynamic map zoom/pan own the canvas.
+		DisplayCurrentLevelMarker( );
+		return;
+	}
 
-	RestoreExternBackgroundRect(UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, UI_MAP.BorderRegion.width, UI_MAP.BorderRegion.height);
+	// Clean Dark OLED 4-strip map border frame around the live map viewport (never overwrite the map interior!)
+	(void)hHandle;
+	{
+		const INT32 bx = UI_MAP.BorderRegion.x;
+		const INT32 by = UI_MAP.BorderRegion.y;
+		const INT32 bw = UI_MAP.BorderRegion.width;
+		const INT32 bh = UI_MAP.BorderRegion.height;
+
+		// Inner map viewport cutout matching MapScreenRect (16x16 Arulco sectors)
+		const INT32 mx0 = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX - 2;
+		const INT32 my0 = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY - 1;
+		const INT32 mx1 = mx0 + 16 * UI_MAP.GridSize.iX + 4;
+		const INT32 my1 = my0 + 16 * UI_MAP.GridSize.iY + 4;
+
+		const UINT16 bgCol     = SafeStrategicOLED565( 9, 14, 23 );
+		const UINT16 cardCol   = SafeStrategicOLED565( 13, 21, 34 );
+		const UINT16 hdrCol    = SafeStrategicOLED565( 15, 25, 40 );
+		const UINT16 borderCol = SafeStrategicOLED565( 44, 92, 142 );
+		const UINT16 divCol    = SafeStrategicOLED565( 25, 47, 74 );
+		const UINT16 accentCol = SafeStrategicOLED565( 52, 182, 242 );
+		const UINT16 mapRimCol = SafeStrategicOLED565( 50, 110, 168 );
+
+		// 1) Top strip (column numbers 1..16 drawn by DrawMapIndexBigMap)
+		const INT32 topH = max( 1, my0 - by );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx, by, bx + bw, by + topH, bgCol );
+		DrawOLEDVectorBox( guiSAVEBUFFER, bx + 2, by + 2, bw - 4, topH - 4, cardCol, divCol, accentCol );
+
+		// 2) Left strip (row letters A..P drawn by DrawMapIndexBigMap)
+		const INT32 leftW = max( 1, mx0 - bx );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx, my0, mx0, my1, bgCol );
+		DrawOLEDVectorBox( guiSAVEBUFFER, bx + 2, my0, leftW - 4, my1 - my0, cardCol, divCol, 0 );
+
+		// 3) Right slim strip
+		if ( bx + bw > mx1 )
+		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, mx1, my0, bx + bw, my1, bgCol );
+		}
+
+		// 4) Bottom toolbar strip under the map (layer buttons & level selector)
+		const INT32 botH = max( 1, (by + bh) - my1 );
+		DrawOLEDVectorBox( guiSAVEBUFFER, bx, my1, bw, botH, hdrCol, borderCol, divCol );
+
+		// Outer border edges around the 4 strips
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx, by, bx + bw, by + 1, borderCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx, by + bh - 1, bx + bw, by + bh, borderCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx, by, bx + 1, by + bh, borderCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, bx + bw - 1, by, bx + bw, by + bh, borderCol );
+
+		// Crisp 1px perimeter around the map interior without touching map pixels inside
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, mx0 - 1, my0 - 1, mx1 + 1, my0, mapRimCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, mx0 - 1, my1, mx1 + 1, my1 + 1, mapRimCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, mx0 - 1, my0, mx0, my1, mapRimCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, mx1, my0, mx1 + 1, my1, mapRimCol );
+
+		RestoreExternBackgroundRect( bx, by, bw, topH );
+		RestoreExternBackgroundRect( bx, my0, leftW, my1 - my0 );
+		if ( bx + bw > mx1 ) RestoreExternBackgroundRect( mx1, my0, (bx + bw) - mx1, my1 - my0 );
+		RestoreExternBackgroundRect( bx, my1, bw, botH );
+	}
 
 	// show the level marker
 	DisplayCurrentLevelMarker( );
@@ -422,6 +482,30 @@ BOOLEAN CreateButtonsForMapBorder( void )
 #endif
 
 	InitializeMapBorderButtonStates( );
+
+	const CHAR16* borderLabels[ NUM_MAP_BORDER_BTNS ] = {
+		L"\u0413\u043e\u0440.",    // Гор.
+		L"\u0428\u0430\u0445\u0442", // Шахт
+		L"\u041e\u0442\u0440.",    // Отр.
+		L"\u041f\u0412\u041e",     // ПВО
+		L"\u0412\u0435\u0449\u0438", // Вещи
+		L"\u041e\u043f\u043e\u043b", // Опол
+		L"\u0411\u043e\u043b.",    // Бол.
+		L"\u041f\u043e\u0433.",    // Пог.
+		L"\u0420\u0430\u0437\u0432"  // Разв
+	};
+	for ( int i = 0; i < NUM_MAP_BORDER_BTNS; ++i )
+	{
+		if ( giMapBorderButtons[ i ] != -1 )
+		{
+			SetButtonOLEDStyle( giMapBorderButtons[ i ], TRUE );
+			ResizeButton( giMapBorderButtons[ i ], 40, 26 );
+			SpecifyButtonText( giMapBorderButtons[ i ], const_cast<STR16>( borderLabels[ i ] ) );
+			SpecifyButtonFont( giMapBorderButtons[ i ], TINYFONT1 );
+			SpecifyButtonUpTextColors( giMapBorderButtons[ i ], FONT_MCOLOR_LTGRAY, FONT_BLACK );
+			SpecifyButtonDownTextColors( giMapBorderButtons[ i ], FONT_YELLOW, FONT_BLACK );
+		}
+	}
 
 	return( TRUE );
 }
@@ -845,15 +929,46 @@ void ToggleIntelFilter()
 
 void DisplayCurrentLevelMarker( void )
 {
-	// display the current level marker on the map border
-	HVOBJECT hHandle;
+	if ( isWidescreenUI() )
+	{
+		// Level indicator & selector live inside the Top-Right OLED Command Bar
+		return;
+	}
+	const INT32 lx = UI_MAP.LevelMarkerArea.x;
+	const INT32 ly = UI_MAP.LevelMarkerArea.y;
+	const INT32 lw = UI_MAP.LevelMarkerArea.width;
+	const INT32 lh = UI_MAP.LevelMarkerArea.height; // 8px per level row, 4 levels
 
+	const UINT16 cardCol   = SafeStrategicOLED565( 13, 21, 34 );
+	const UINT16 actCol    = SafeStrategicOLED565( 28, 78, 124 );
+	const UINT16 borderCol = SafeStrategicOLED565( 44, 92, 142 );
+	const UINT16 actRim    = SafeStrategicOLED565( 245, 166, 46 );
 
-	// it's actually a white rectangle, not a green arrow!
-	GetVideoObject(&hHandle, guiLEVELMARKER );
-	BltVideoObject( guiSAVEBUFFER , hHandle, 0, UI_MAP.LevelMarkerArea.x + 1, UI_MAP.LevelMarkerArea.y + (UI_MAP.LevelMarkerArea.height * ( INT16 )iCurrentMapSectorZ ), VO_BLT_SRCTRANSPARENCY,NULL );
+	DrawOLEDVectorBox( guiSAVEBUFFER, lx, ly - 1, lw, lh * 4 + 2, cardCol, borderCol, 0 );
 
-	RestoreExternBackgroundRect(UI_MAP.LevelMarkerArea.x + 1, UI_MAP.LevelMarkerArea.y + (UI_MAP.LevelMarkerArea.height * ( INT16 )iCurrentMapSectorZ ), 55, 9);
+	SetFontDestBuffer( guiSAVEBUFFER, lx, ly - 1, lx + lw, ly + lh * 4 + 1, FALSE );
+	SetFont( TINYFONT1 );
+	SetFontBackground( FONT_BLACK );
+	SetFontShadow( NO_SHADOW );
+
+	const CHAR16* zNames[ 4 ] = { L"\u041f\u041e\u0412", L" -1", L" -2", L" -3" };
+	for ( INT32 z = 0; z < 4; ++z )
+	{
+		const INT32 ry = ly + z * lh;
+		const bool active = (iCurrentMapSectorZ == z);
+		if ( active )
+		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, lx + 1, ry, lx + lw - 1, ry + lh, actCol );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, lx + 1, ry, lx + 3, ry + lh, actRim );
+		}
+		SetFontForeground( active ? FONT_YELLOW : FONT_MCOLOR_LTGRAY );
+		const INT32 tw = StringPixLength( zNames[ z ], TINYFONT1 );
+		mprintf( lx + (lw - tw) / 2, ry + 1, L"%s", zNames[ z ] );
+	}
+	SetFontShadow( DEFAULT_SHADOW );
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+
+	RestoreExternBackgroundRect( lx, ly - 1, lw, lh * 4 + 2 );
 }
 
 void CreateMouseRegionsForLevelMarkers( void )
@@ -1439,27 +1554,18 @@ void InitMapBorderButtonCoordinates()
 {
 	if (isWidescreenUI())
 	{
-		// Map border buttons are located in the map bottom ui bar for widescreen UI
-		const UINT16 firstColumn = UI_BOTTOM_X + 746;
-		const UINT16 secondColumn = UI_BOTTOM_X + 788;
-		const UINT16 thirdColumn = UI_BOTTOM_X + 831;
-		const UINT16 fourthColumn = UI_BOTTOM_X + 874;
-		const UINT16 fifthColumn = UI_BOTTOM_X + 917;
-		const UINT16 sixthColumn = UI_BOTTOM_X + 960;
-		const UINT16 firstRow = UI_BOTTOM_Y + 1; //SCREEN_HEIGHT - 115;
-		const UINT16 SecondRow = UI_BOTTOM_Y + 38; //SCREEN_HEIGHT - 78;
-		
-		
-		UI_MAP.Button.Town = { firstColumn, firstRow };
-		UI_MAP.Button.Mine = { secondColumn, firstRow };
-		UI_MAP.Button.Teams = { fifthColumn, firstRow };
-		UI_MAP.Button.Militia = { sixthColumn, firstRow };
-		UI_MAP.Button.Airspace = { firstColumn, SecondRow};
-		UI_MAP.Button.Inventory = { secondColumn, SecondRow };
-		UI_MAP.Button.Disease = { thirdColumn, SecondRow };
-		UI_MAP.Button.Weather_Y = SecondRow;
-		UI_MAP.Button.Intel_Y = SecondRow;
-		UI_MAP.LevelMarkerArea = { UI_BOTTOM_X + 840, UI_BOTTOM_Y, 55, 8 };
+		// Legacy border buttons moved offscreen; controlled by Bottom-Left OLED Radial Menu
+		const UINT16 off = 30000;
+		UI_MAP.Button.Town = { off, off };
+		UI_MAP.Button.Mine = { off, off };
+		UI_MAP.Button.Teams = { off, off };
+		UI_MAP.Button.Militia = { off, off };
+		UI_MAP.Button.Airspace = { off, off };
+		UI_MAP.Button.Inventory = { off, off };
+		UI_MAP.Button.Disease = { off, off };
+		UI_MAP.Button.Weather_Y = off;
+		UI_MAP.Button.Intel_Y = off;
+		UI_MAP.LevelMarkerArea = { off, off, 55, 8 };
 	}
 	else if (iResolution < _800x600)
 	{

@@ -63,6 +63,47 @@ extern BOOLEAN bBigBody;
 #define	IMP_GEAR__FONT						FONT12ARIAL
 #define	IMP_GEAR__COLOR						FONT_MCOLOR_WHITE
 
+#define	IMP_GEAR__EXTRA_BUDGET_CAP			2000
+#define	IMP_GEAR__MAX_GUNS					2
+#define	IMP_GEAR__MAX_TWO_HANDED_GUNS		1
+#define	IMP_GEAR__MAX_EXPLOSIVES			4
+
+struct IMPGearLimitStats
+{
+	INT32 totalCost;
+	INT32 maxBudget;
+	INT32 gunCount;
+	INT32 twoHandedGunCount;
+	INT32 explosiveCount;
+	BOOLEAN withinLimits;
+};
+
+static BOOLEAN IsIMPDisallowedStarterWeapon( UINT16 usItem )
+{
+	return ( ( Item[usItem].usItemClass & IC_LAUNCHER ) != 0
+		|| ItemIsRocketLauncher( usItem )
+		|| ItemIsSingleShotRocketLauncher( usItem )
+		|| ItemIsGrenadeLauncher( usItem )
+		|| ItemIsMortar( usItem ) );
+}
+
+static BOOLEAN IsIMPLaunchableMunition( UINT16 usItem )
+{
+	UINT16 iLoop = 0;
+	while ( Launchable[iLoop][0] != 0 )
+	{
+		if ( Launchable[iLoop][0] == usItem )
+		{
+			return TRUE;
+		}
+		++iLoop;
+	}
+	return FALSE;
+}
+
+static IMPGearLimitStats EvaluateIMPGearLimits( void );
+static void UpdateIMPGearFinishButtonState( const IMPGearLimitStats& stats );
+
 #define	IMP_GEAR__TITLE_X					LAPTOP_SCREEN_UL_X - 111
 
 #define IMP_GEAR_ITEMDISPLAY_WIDTH			60
@@ -204,6 +245,7 @@ void EnterIMPGear( void )
 	// determine all possible items
 	CalculatePossibleItems();
 	DistributePossibleItemsToVectors();
+	UpdateIMPGearFinishButtonState( EvaluateIMPGearLimits() );
 }
 
 
@@ -430,7 +472,9 @@ void IMPGearDisplay( )
 
 
 
-	gIMPGearCost = 0;
+	const IMPGearLimitStats stats = EvaluateIMPGearLimits();
+	gIMPGearCost = stats.totalCost;
+
 	// Draw selected gear and silhouettes for empty pockets
 	for (const auto& kv : gIMPPocketSelectedItems) {
 		UINT16 x = 0;
@@ -454,7 +498,6 @@ void IMPGearDisplay( )
 		if (sItem > 0)
 		{
 			DisplayGear((UINT16)sItem, x, y, FALSE, amount, FALSE);
-			gIMPGearCost += amount * Item[sItem].usPrice;
 		}
 		else // Render silhouette if no item
 		{
@@ -504,12 +547,26 @@ void IMPGearDisplay( )
 		}
 	}
 
-	// Display extra cost
-	if ( gIMPGearCost > gGameExternalOptions.iIMPProfileCost )
+	UpdateIMPGearFinishButtonState( stats );
+
+	// Display extra cost and starter loadout limits
+	if ( stats.totalCost > gGameExternalOptions.iIMPProfileCost )
 	{
-		CHAR16 wTemp[50];
+		CHAR16 wTemp[128];
 		swprintf( wTemp, szIMPGearWebSiteText[6], GetIMPGearCost(), gGameExternalOptions.iIMPProfileCost );
-		DrawTextToScreen( wTemp, LAPTOP_SCREEN_UL_X + 100, LAPTOP_SCREEN_WEB_UL_Y + 360, LAPTOP_TEXT_WIDTH, FONT12ARIAL, IMP_GEAR__COLOR, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+		UINT8 ubCostColor = (stats.totalCost > stats.maxBudget) ? FONT_MCOLOR_RED : IMP_GEAR__COLOR;
+		DrawTextToScreen( wTemp, LAPTOP_SCREEN_UL_X + 100, LAPTOP_SCREEN_WEB_UL_Y + 344, LAPTOP_TEXT_WIDTH, FONT12ARIAL, ubCostColor, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+	}
+
+	{
+		CHAR16 wLimitStr[128];
+		swprintf( wLimitStr, L"Limit: $%d/$%d | Guns: %d/%d (2H:%d/%d) | Gren: %d/%d",
+			stats.totalCost, stats.maxBudget,
+			stats.gunCount, IMP_GEAR__MAX_GUNS,
+			stats.twoHandedGunCount, IMP_GEAR__MAX_TWO_HANDED_GUNS,
+			stats.explosiveCount, IMP_GEAR__MAX_EXPLOSIVES );
+		UINT8 ubLimitColor = stats.withinLimits ? FONT_MCOLOR_LTGREEN : FONT_MCOLOR_RED;
+		DrawTextToScreen( wLimitStr, LAPTOP_SCREEN_UL_X + 100, LAPTOP_SCREEN_WEB_UL_Y + 360, LAPTOP_TEXT_WIDTH, FONT10ARIAL, ubLimitColor, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
 	}
 }
 
@@ -566,6 +623,57 @@ void DisplayGear( UINT16 usItem, UINT16 usPosX, UINT16 usPosY, BOOLEAN fWithBack
 }
 
 
+static IMPGearLimitStats EvaluateIMPGearLimits( void )
+{
+	IMPGearLimitStats stats = {};
+	stats.maxBudget = max( 0, gGameExternalOptions.iIMPProfileCost + IMP_GEAR__EXTRA_BUDGET_CAP );
+
+	for ( const auto& kv : gIMPPocketSelectedItems )
+	{
+		INT16 sItem = kv.second.first;
+		UINT8 amount = kv.second.second;
+		if ( sItem <= 0 || amount == 0 )
+		{
+			continue;
+		}
+
+		stats.totalCost += amount * Item[sItem].usPrice;
+
+		if ( Item[sItem].usItemClass & IC_GUN )
+		{
+			stats.gunCount += amount;
+			if ( ItemIsTwoHanded( (UINT16)sItem ) )
+			{
+				stats.twoHandedGunCount += amount;
+			}
+		}
+		else if ( Item[sItem].usItemClass & ( IC_GRENADE | IC_BOMB ) )
+		{
+			stats.explosiveCount += amount;
+		}
+	}
+
+	stats.withinLimits = ( stats.totalCost <= stats.maxBudget )
+		&& ( stats.gunCount <= IMP_GEAR__MAX_GUNS )
+		&& ( stats.twoHandedGunCount <= IMP_GEAR__MAX_TWO_HANDED_GUNS )
+		&& ( stats.explosiveCount <= IMP_GEAR__MAX_EXPLOSIVES );
+
+	gIMPGearCost = stats.totalCost;
+	return stats;
+}
+
+static void UpdateIMPGearFinishButtonState( const IMPGearLimitStats& stats )
+{
+	if ( stats.withinLimits )
+	{
+		EnableButton( giIMPGearFinishButton );
+	}
+	else
+	{
+		DisableButton( giIMPGearFinishButton );
+	}
+}
+
 void BtnIMPGearFinishCallback( GUI_BUTTON *btn, INT32 reason )
 {
 	// btn callback for IMP personality quiz answer button
@@ -574,6 +682,12 @@ void BtnIMPGearFinishCallback( GUI_BUTTON *btn, INT32 reason )
 
 	if ( reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
 	{
+		if ( !EvaluateIMPGearLimits().withinLimits )
+		{
+			UpdateIMPGearFinishButtonState( EvaluateIMPGearLimits() );
+			return;
+		}
+
 		btn->uiFlags |= (BUTTON_CLICKED_ON);
 
 		iCurrentImpPage = IMP_FINISH;
@@ -616,6 +730,25 @@ void CalculatePossibleItems()
 
 	// always add sidearms
 	AddItemCategoryToPossibleGear(IMP_SIDEARM);
+
+	// Expand baseline arsenal with 1 entry-level weapon per firearm class (no launchers/RPGs)
+	static const UINT16 aStarterWeaponPool[] =
+	{
+		689,  // PM (entry 9x18 pistol)
+		720,  // Skorpion (entry machine pistol)
+		1179, // SIG MP41/44 (entry SMG)
+		679,  // Ithaca 37 (entry shotgun)
+		747,  // 94 Trapper (entry rifle)
+		14,   // AKS-74U (entry assault rifle)
+		693,  // Mosin-Nagant (entry bolt-action / sniper)
+	};
+	for ( UINT16 usWeapon : aStarterWeaponPool )
+	{
+		if ( ItemIsLegal( usWeapon ) && !IsIMPDisallowedStarterWeapon( usWeapon ) )
+		{
+			gIMPGearPossibleItems.insert( usWeapon );
+		}
+	}
 
 	//loop through all the buttons and reset them
 	for ( UINT8 uiCnt = 0; uiCnt< (gGameOptions.fNewTraitSystem ? IMP_SKILL_TRAITS_NEW_MAJOR_NONE : IMP_SKILL_TRAITS__NONE); ++uiCnt )
@@ -740,6 +873,20 @@ void CalculatePossibleItems()
 					break;
 				}
 			}
+		}
+	}
+
+	// Enforce starter firearm restriction: strip all grenade launchers, RPGs, mortars, and their munitions
+	for ( auto it = gIMPGearPossibleItems.begin(); it != gIMPGearPossibleItems.end(); )
+	{
+		UINT16 usItem = *it;
+		if ( IsIMPDisallowedStarterWeapon( usItem ) || IsIMPLaunchableMunition( usItem ) )
+		{
+			it = gIMPGearPossibleItems.erase( it );
+		}
+		else
+		{
+			++it;
 		}
 	}
 }

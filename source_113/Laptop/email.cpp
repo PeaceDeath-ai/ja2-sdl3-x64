@@ -618,9 +618,8 @@ void RenderEmail( void )
 
 	BltVideoObject( FRAME_BUFFER, hHandle, 0,LAPTOP_SCREEN_UL_X, LAPTOP_SCREEN_UL_Y + 22, VO_BLT_SRCTRANSPARENCY,NULL);
 	
-	// get and blt the email title bar
-	GetVideoObject( &hHandle, guiEmailTitle );
-	BltVideoObject( FRAME_BUFFER, hHandle, 0,LAPTOP_SCREEN_UL_X, LAPTOP_SCREEN_UL_Y - 2, VO_BLT_SRCTRANSPARENCY,NULL );
+	// Punch Dark OLED titlebar strip (replaces legacy programtitlebar.sti)
+	PunchLaptopOLEDAppTitleBar( );
 
 	// show text on titlebar
 	DisplayTextOnTitleBar( );
@@ -640,10 +639,8 @@ void RenderEmail( void )
 	// draw headers for buttons
 	DisplayEmailHeaders();
 
-	// display border
-	GetVideoObject(&hHandle, guiLaptopBACKGROUND);
-
-	BltVideoObject(FRAME_BUFFER, hHandle, 0, iScreenWidthOffset + 108, iScreenHeightOffset + 23, VO_BLT_SRCTRANSPARENCY,NULL);
+	// Keep Dark OLED chassis & bezel clean instead of blitting grey guiLaptopBACKGROUND
+	RenderLapTopImage( );
 	
 	ReDisplayBoxes( );
 

@@ -9771,25 +9771,25 @@ BOOLEAN FillRect16BPP(UINT16 *pBuffer, UINT32 uiDestPitchBYTES, INT32 x1, INT32 
 		return FALSE;
 	}
 
-	INT32 maxWidth = (INT32)(uiDestPitchBYTES / 2) - 1;
-	INT32 maxHeight = (SCREEN_HEIGHT > 0) ? (INT32)(SCREEN_HEIGHT - 1) : 4096;
+	// Coordinates are half-open [x1, x2) x [y1, y2) matching Win32 RECT / VideoSurface_FillColor.
+	INT32 pitchPixels = (INT32)(uiDestPitchBYTES / 2);
+	INT32 maxHeight = (SCREEN_HEIGHT > 0) ? (INT32)SCREEN_HEIGHT : 4096;
 
 	INT32 x1real = __max(0, x1);
-	INT32 x2real = __min(maxWidth, x2);
+	INT32 x2real = __min(pitchPixels, x2);
 	INT32 y1real = __max(0, y1);
 	INT32 y2real = __min(maxHeight, y2);
 
-	if (x1real > x2real || y1real > y2real)
+	if (x1real >= x2real || y1real >= y2real)
 	{
 		return TRUE;
 	}
 
-	UINT32 linelength = (UINT32)(x2real - x1real + 1);
-	UINT32 pitchPixels = uiDestPitchBYTES / 2;
+	UINT32 linelength = (UINT32)(x2real - x1real);
 
-	for (INT32 y = y1real; y <= y2real; y++)
+	for (INT32 y = y1real; y < y2real; y++)
 	{
-		UINT16 *row = pBuffer + (y * pitchPixels) + x1real;
+		UINT16 *row = pBuffer + (y * (UINT32)pitchPixels) + x1real;
 		std::fill_n(row, linelength, color);
 	}
 

@@ -507,10 +507,15 @@ void RemoveInventoryPoolGraphic( void )
 void BlitInventoryPoolGraphic( void )
 {
 	HVOBJECT hHandle;
+	extern void ApplyDarkOLEDTintToSurfaceRect( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh, BOOLEAN fPunchBlack );
 
 	// blit inventory pool graphic to the screen
 	GetVideoObject(&hHandle, guiMapInventoryPoolBackground);
 	BltVideoObject( guiSAVEBUFFER , hHandle, 0, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, VO_BLT_SRCTRANSPARENCY,NULL );
+	if ( isWidescreenUI() )
+	{
+		ApplyDarkOLEDTintToSurfaceRect( guiSAVEBUFFER, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, UI_MAP.BorderRegion.width, UI_MAP.BorderRegion.height, FALSE );
+	}
 
 	// HEADROCK HAM 5: Draw inventory slots
 	BlitInventoryPoolSlotGraphics();
@@ -562,7 +567,22 @@ void BlitInventoryPoolSlotGraphics( void )
 		sX = ( INT16 )( MAP_INVENTORY_POOL_SLOT_OFFSET_X + MAP_INVENTORY_POOL_SLOT_START_X + ( ( MAP_INVEN_SPACE_BTWN_SLOTS ) * ( iCounter / MAP_INV_SLOT_COLS ) ) );
 		sY = ( INT16 )( MAP_INVENTORY_POOL_SLOT_START_Y + ( ( MAP_INVEN_SLOT_HEIGHT ) * ( iCounter % ( MAP_INV_SLOT_COLS ) ) ) );
 
-		BltVideoObject( guiSAVEBUFFER , hHandle, fMapInventoryZoom, sX, sY , VO_BLT_SRCTRANSPARENCY,NULL );
+		if ( isWidescreenUI() )
+		{
+			const INT32 sw = max( 16, MAP_INVEN_SPACE_BTWN_SLOTS - 2 );
+			const INT32 sh = max( 14, MAP_INVEN_SLOT_HEIGHT - 2 );
+			UINT16 slotBg  = Get16BPPColor( FROMRGB( 12, 18, 28 ) ); if ( slotBg == 0x0021 ) slotBg = 0x0020;
+			UINT16 slotRim = Get16BPPColor( FROMRGB( 42, 66, 92 ) ); if ( slotRim == 0x0021 ) slotRim = 0x0020;
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + sw, sY + sh, slotBg );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + sw, sY + 1, slotRim );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY + sh - 1, sX + sw, sY + sh, slotRim );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + 1, sY + sh, slotRim );
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX + sw - 1, sY, sX + sw, sY + sh, slotRim );
+		}
+		else
+		{
+			BltVideoObject( guiSAVEBUFFER , hHandle, fMapInventoryZoom, sX, sY , VO_BLT_SRCTRANSPARENCY,NULL );
+		}
 	}
 	
 	return;

@@ -1,3 +1,4 @@
+#include "UIRenderBridge.h"
 #include "sgp.h"
 #include "DebugConsole.h"
 #include "screenids.h"
@@ -148,6 +149,81 @@ UINT32	MainMenuScreenHandle( )
 		RenderMainMenu();
 
 		fInitialRender = FALSE;
+	}
+
+	{
+		const bool hasMenuArt = UIRenderBridgeSetThemedBackdrop("bg_main_menu", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT);
+		if (!hasMenuArt)
+		{
+			UIPanelDesc bg = {};
+			bg.x = 0.0f; bg.y = 0.0f;
+			bg.w = (float)SCREEN_WIDTH; bg.h = (float)SCREEN_HEIGHT;
+			bg.style = (float)UI_STYLE_OLED_BACKDROP;
+			bg.segments = 0.0f; // Theme 0: Tactical Radar Sweep + Topographic Contours + Embers
+			bg.alpha = 1.0f;
+			UIRenderBridgePushPanel(bg);
+		}
+
+		// Top Hero Header Glass Card
+		const float heroW = min(560.0f, (float)SCREEN_WIDTH - 40.0f);
+		UIPanelDesc hero = {};
+		hero.x = ((float)SCREEN_WIDTH - heroW) * 0.5f;
+		hero.y = max(32.0f, (float)MAINMENU_Y - 122.0f);
+		hero.w = heroW;
+		hero.h = 84.0f;
+		hero.cornerRadius = 12.0f;
+		hero.alpha = 0.78f;
+		hero.style = (float)UI_STYLE_OLED_GLASS;
+		hero.borderR = 0.24f; hero.borderG = 0.62f; hero.borderB = 0.88f; hero.borderA = 0.88f;
+		hero.accentR = 0.20f; hero.accentG = 0.58f; hero.accentB = 0.86f; hero.accentA = 0.45f;
+		UIRenderBridgePushPanel(hero);
+
+		UIPanelDesc card = {};
+		card.x = (float)MAINMENU_X - 170.0f;
+		card.y = (float)MAINMENU_Y - 18.0f;
+		card.w = 340.0f;
+		card.h = (float)(NUM_MENU_ITEMS * MAINMENU_Y_SPACE) + 24.0f;
+		card.cornerRadius = 12.0f;
+		card.alpha = 0.82f;
+		card.style = (float)UI_STYLE_OLED_GLASS;
+		card.borderR = 0.30f; card.borderG = 0.56f; card.borderB = 0.80f; card.borderA = 0.88f;
+		card.accentR = 0.94f; card.accentG = 0.62f; card.accentB = 0.22f; card.accentA = 0.52f;
+		UIRenderBridgePushPanel(card);
+
+		// Subtle Footer Glass Pill
+		const float footW = min(580.0f, (float)SCREEN_WIDTH - 40.0f);
+		UIPanelDesc foot = {};
+		foot.x = ((float)SCREEN_WIDTH - footW) * 0.5f;
+		foot.y = (float)SCREEN_HEIGHT - 34.0f;
+		foot.w = footW;
+		foot.h = 26.0f;
+		foot.cornerRadius = 7.0f;
+		foot.alpha = 0.70f;
+		foot.style = (float)UI_STYLE_OLED_GLASS;
+		foot.borderR = 0.22f; foot.borderG = 0.40f; foot.borderB = 0.58f; foot.borderA = 0.70f;
+		UIRenderBridgePushPanel(foot);
+
+		for (cnt = 0; cnt < NUM_MENU_ITEMS; ++cnt)
+		{
+			if (iMenuButtons[cnt] != -1 && ButtonList[iMenuButtons[cnt]])
+			{
+				const GUI_BUTTON* b = ButtonList[iMenuButtons[cnt]];
+				if ((b->uiFlags & BUTTON_ENABLED) && ((b->Area.uiFlags & MSYS_MOUSE_IN_AREA) || (b->uiFlags & BUTTON_CLICKED_ON)))
+				{
+					UIPanelDesc hi = {};
+					hi.x = (float)MAINMENU_X - 148.0f;
+					hi.y = (float)(MAINMENU_Y + (cnt * MAINMENU_Y_SPACE) - 4);
+					hi.w = 296.0f;
+					hi.h = 30.0f;
+					hi.cornerRadius = 7.0f;
+					hi.alpha = 0.66f;
+					hi.style = (float)UI_STYLE_OLED_ACTIVE;
+					hi.borderR = 0.96f; hi.borderG = 0.72f; hi.borderB = 0.24f; hi.borderA = 0.92f;
+					hi.accentR = 0.96f; hi.accentG = 0.72f; hi.accentB = 0.24f; hi.accentA = 0.65f;
+					UIRenderBridgePushPanel(hi);
+				}
+			}
+		}
 	}
 
 	RestoreButtonBackGrounds();
@@ -328,6 +404,7 @@ void ExitMainMenu( )
 
 	CreateDestroyBackGroundMouseMask( FALSE );
 	CreateDestroyMainMenuButtons( FALSE );
+	UIRenderBridgeClearBaseScene();
 
 	for( iCounter2 = 1; iCounter2 < MAX_ELEMENT; iCounter2++ )
 	{			
@@ -547,10 +624,10 @@ void ClearMainMenu()
 	UINT32										uiDestPitchBYTES;
 	UINT8											*pDestBuf;
 
-	// CLEAR THE FRAME BUFFER
-	pDestBuf = LockVideoSurface( FRAME_BUFFER, &uiDestPitchBYTES );
-	memset(pDestBuf, 0, SCREEN_HEIGHT * uiDestPitchBYTES );
-	UnLockVideoSurface( FRAME_BUFFER );
+	// Fill FRAME_BUFFER & guiSAVEBUFFER with GPU sentinel 0x0021 for fullscreen OLED backdrop
+	ColorFillVideoSurfaceArea( FRAME_BUFFER,  0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+	ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+	(void)pDestBuf; (void)uiDestPitchBYTES;
 	InvalidateScreen( );
 }
 
@@ -621,8 +698,8 @@ BOOLEAN CreateDestroyMainMenuButtons( BOOLEAN fCreate )
 		gMainMenulayout[0].MAINMENU_Y = 272;
 		gMainMenulayout[0].MAINMENU_Y_SPACE = 37;
 	}
-	MAINMENU_X = (gMainMenulayout[0].MAINMENU_X > 0) ? (SCREEN_WIDTH * gMainMenulayout[0].MAINMENU_X / 640) : (SCREEN_WIDTH / 2);
-	MAINMENU_Y = (gMainMenulayout[0].MAINMENU_Y > 0) ? (SCREEN_HEIGHT * gMainMenulayout[0].MAINMENU_Y / 480) : (SCREEN_HEIGHT * 272 / 480);
+	MAINMENU_X = SCREEN_WIDTH / 2;
+	MAINMENU_Y = (SCREEN_HEIGHT * 54) / 100;
 	MAINMENU_Y_SPACE = (gMainMenulayout[0].MAINMENU_Y_SPACE > 0) ? gMainMenulayout[0].MAINMENU_Y_SPACE : 37;
 
 	//if (iResolution >= _640x480 && iResolution < _800x600)
@@ -726,11 +803,15 @@ void RenderMainMenu()
 	HVSURFACE hVSurface;	
 	UINT32 iCounter2;
 		
-	//Get and display the background image
+	// Render only floating overlays (logo/title); skip legacy full-screen backdrop so OLED shader renders cleanly
 	for( iCounter2 = 1; iCounter2 < MAX_ELEMENT; iCounter2++ )
 	{	
 		if (gMainMenulayout[iCounter2].Visible == 1)
 		{
+			if (gMainMenulayout[iCounter2].FitToScreen == 1 || iCounter2 == 1)
+			{
+				continue;
+			}
 			SGPRect SrcRect, DstRect;
 			INT32 iPosX = 0, iPosY = 0;
 
@@ -837,10 +918,17 @@ void RenderMainMenu()
 	DrawTextToScreen( L"BLOCKFONTNARROW: ����������������������������������������"/*gzCopyrightText[ 0 ]*/, 0, 445, 640, BLOCKFONTNARROW, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
 	DrawTextToScreen( L"FONT14HUMANIST: ����������������������������������������"/*gzCopyrightText[ 0 ]*/, 0, 465, 640, FONT14HUMANIST, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
 #else
+	const INT32 heroY = max(32, (INT32)MAINMENU_Y - 122);
+	DrawTextToScreen( L"JAGGED ALLIANCE 2  //  DARK TACTICAL COMMAND", 0, (UINT16)(heroY + 18), SCREEN_WIDTH, FONT14ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	CHAR16 subline[160];
+	swprintf( subline, L"SDL3 x64  |  %ux%u  |  %s  |  %s",
+	          (UINT32)SCREEN_WIDTH, (UINT32)SCREEN_HEIGHT, zProductLabel, zBuildInformation );
+	DrawTextToScreen( subline, 0, (UINT16)(heroY + 46), SCREEN_WIDTH, FONT10ARIAL, FONT_LTBLUE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
 	CHAR16 text[128];
-	swprintf(text, L"%s: %s %S %s", pMessageStrings[ MSG_VERSION ], zProductLabel, czVersionString, zBuildInformation );
-	DrawTextToScreen( text, 10, 10, SCREEN_WIDTH, TINYFONT1, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
-	DrawTextToScreen( gzCopyrightText[ 0 ], 0, SCREEN_HEIGHT - 20, SCREEN_WIDTH, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	swprintf(text, L"%s: %s %S", pMessageStrings[ MSG_VERSION ], zProductLabel, czVersionString );
+	DrawTextToScreen( text, 14, 10, SCREEN_WIDTH, TINYFONT1, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+	DrawTextToScreen( gzCopyrightText[ 0 ], 0, SCREEN_HEIGHT - 25, SCREEN_WIDTH, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 #endif
 
 	InvalidateRegion( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
@@ -858,8 +946,8 @@ void RestoreButtonBackGrounds()
 		gMainMenulayout[0].MAINMENU_Y = 272;
 		gMainMenulayout[0].MAINMENU_Y_SPACE = 37;
 	}
-	MAINMENU_X = (gMainMenulayout[0].MAINMENU_X > 0) ? (SCREEN_WIDTH * gMainMenulayout[0].MAINMENU_X / 640) : (SCREEN_WIDTH / 2);
-	MAINMENU_Y = (gMainMenulayout[0].MAINMENU_Y > 0) ? (SCREEN_HEIGHT * gMainMenulayout[0].MAINMENU_Y / 480) : (SCREEN_HEIGHT * 272 / 480);
+	MAINMENU_X = SCREEN_WIDTH / 2;
+	MAINMENU_Y = (SCREEN_HEIGHT * 54) / 100;
 	MAINMENU_Y_SPACE = (gMainMenulayout[0].MAINMENU_Y_SPACE > 0) ? gMainMenulayout[0].MAINMENU_Y_SPACE : 37;
 
 	//if (iResolution >= _640x480 && iResolution < _800x600)

@@ -1,6 +1,7 @@
 	#include "Screens.h"
 
 int iResolution;		// INI file
+int giUIProfile = 0;	// UI_PROFILE_STANDARD (0) or UI_PROFILE_ULTRAWIDE (1)
 int iPlayIntro;
 int iDisableMouseScrolling = 0;
 int iUseWinFonts;

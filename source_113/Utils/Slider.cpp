@@ -297,6 +297,28 @@ void RenderSelectedSliderBar( SLIDER *pSlider )
 
 	if( pSlider->uiFlags & SLIDER_VERTICAL )
 	{
+		// Draw clean Dark OLED vertical track + glowing progress bar underneath the thumb
+		const INT32 trackX = (INT32)pSlider->usPosX;
+		const INT32 trackTop = (INT32)pSlider->usPosY;
+		const INT32 trackBot = trackTop + (INT32)pSlider->usHeight;
+		UINT16 bgCol   = Get16BPPColor( FROMRGB( 12, 19, 30 ) );  if ( bgCol   == 0x0021 ) bgCol   = 0x0020;
+		UINT16 edgeCol = Get16BPPColor( FROMRGB( 46, 74, 104 ) ); if ( edgeCol == 0x0021 ) edgeCol = 0x0020;
+		UINT16 glowCol = Get16BPPColor( FROMRGB( 46, 224, 255 ) ); if ( glowCol == 0x0021 ) glowCol = 0x0020;
+
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, trackX - 4, trackTop, trackX + 4, trackBot, bgCol );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, trackX - 4, trackTop, trackX - 3, trackBot, edgeCol );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, trackX + 3, trackTop, trackX + 4, trackBot, edgeCol );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, trackX - 4, trackTop, trackX + 4, trackTop + 1, edgeCol );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, trackX - 4, trackBot - 1, trackX + 4, trackBot, edgeCol );
+
+		INT32 fillTop = (INT32)pSlider->usCurrentSliderBoxPosition;
+		if ( fillTop < trackTop + 1 ) fillTop = trackTop + 1;
+		if ( fillTop > trackBot - 1 ) fillTop = trackBot - 1;
+		if ( fillTop < trackBot - 1 )
+		{
+			ColorFillVideoSurfaceArea( FRAME_BUFFER, trackX - 2, fillTop, trackX + 2, trackBot - 1, glowCol );
+		}
+		InvalidateRegion( trackX - 6, trackTop - 2, trackX + 6, trackBot + 2 );
 	}
 	else
 	{
@@ -377,9 +399,22 @@ void RenderSliderBox( SLIDER *pSlider )
 
 	if( pSlider->uiFlags & SLIDER_VERTICAL )
 	{
-		//display the slider box
-		GetVideoObject(&hPixHandle, guiSliderBoxImage );
-		BltVideoObject(FRAME_BUFFER, hPixHandle, 0, pSlider->LastRect.iLeft, pSlider->LastRect.iTop, VO_BLT_SRCTRANSPARENCY,NULL);
+		// Draw clean Dark OLED Glass slider thumb instead of legacy steel knob
+		const INT32 lx = pSlider->LastRect.iLeft + 6;
+		const INT32 rx = pSlider->LastRect.iRight - 6;
+		const INT32 ty = pSlider->LastRect.iTop + 4;
+		const INT32 by = pSlider->LastRect.iBottom - 4;
+		UINT16 thumbFill = Get16BPPColor( FROMRGB( 18, 32, 48 ) );   if ( thumbFill == 0x0021 ) thumbFill = 0x0020;
+		UINT16 thumbRim  = Get16BPPColor( FROMRGB( 80, 230, 255 ) );  if ( thumbRim  == 0x0021 ) thumbRim  = 0x0020;
+		UINT16 thumbLine = Get16BPPColor( FROMRGB( 255, 186, 62 ) );  if ( thumbLine == 0x0021 ) thumbLine = 0x0020;
+
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, lx, ty, rx, by, thumbFill );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, lx, ty, rx, ty + 1, thumbRim );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, lx, by - 1, rx, by, thumbRim );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, lx, ty, lx + 1, by, thumbRim );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, rx - 1, ty, rx, by, thumbRim );
+		const INT32 midY = (ty + by) / 2;
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, lx + 4, midY - 1, rx - 4, midY + 1, thumbLine );
 
 		//invalidate the area
 		InvalidateRegion( pSlider->LastRect.iLeft, pSlider->LastRect.iTop, pSlider->LastRect.iRight, pSlider->LastRect.iBottom );

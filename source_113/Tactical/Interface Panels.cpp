@@ -58,6 +58,7 @@
 	#include "LaptopSave.h"
 	#include "MessageBoxScreen.h"
 	#include "WordWrap.h"
+	#include "UIRenderBridge.h"
 	#include "Boxing.h"
 	#include "personnel.h"
 	// HEADROCK HAM 3.6: This is required for Stat Progress Bars
@@ -1533,7 +1534,7 @@ BOOLEAN InitializeSMPanelCoordsOld()
 //dnl	INTERFACE_CLOCK_Y		= ( 119	+ INV_INTERFACE_START_Y );
 	if (isWidescreenUI())
 	{
-		INTERFACE_CLOCK_X = SCREEN_WIDTH - 86;
+		INTERFACE_CLOCK_X = SCREEN_WIDTH - 92;
 	}
 	else
 	{
@@ -1900,7 +1901,7 @@ BOOLEAN InitializeSMPanelCoordsNew()
 //dnl	INTERFACE_CLOCK_Y		= ( 119	+ INV_INTERFACE_START_Y );
 	if (isWidescreenUI())
 	{
-		INTERFACE_CLOCK_X = SCREEN_WIDTH - 86;
+		INTERFACE_CLOCK_X = SCREEN_WIDTH - 92;
 	}
 	else
 	{
@@ -2056,7 +2057,7 @@ BOOLEAN InitializeSMPanel(	)
 
 	// Set viewports
 	// Define region for panel
-	MSYS_DefineRegion( &gSMPanelRegion, 0, INV_INTERFACE_START_Y ,SCREEN_WIDTH, SCREEN_HEIGHT, MSYS_PRIORITY_NORMAL,
+	MSYS_DefineRegion( &gSMPanelRegion, (INT16)INTERFACE_START_X, (INT16)INV_INTERFACE_START_Y, (INT16)(INTERFACE_START_X + INTERFACE_WIDTH), SCREEN_HEIGHT, MSYS_PRIORITY_NORMAL,
 						CURSOR_NORMAL, MSYS_NO_CALLBACK, InvPanelButtonClickCallback );
 	// Add region
 	MSYS_AddRegion( &gSMPanelRegion);
@@ -2515,24 +2516,21 @@ void RenderSMPanel( BOOLEAN *pfDirty )
 
 		if ( InItemDescriptionBox( ) )
 		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+			RestoreExternBackgroundRect( 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT - INV_INTERFACE_START_Y );
 			// CHRISL: Changed 3rd parameter so we can display graphic based on inventory system used
 			BltVideoObjectFromIndex( guiSAVEBUFFER, guiSMPanel, UsingNewInventorySystem(), INTERFACE_START_X, INV_INTERFACE_START_Y, VO_BLT_SRCTRANSPARENCY, NULL );
+			if ( isWidescreenUI() )
+			{
+				extern void ApplyDarkOLEDTintToSurfaceRect( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh, BOOLEAN fPunchBlack );
+				ApplyDarkOLEDTintToSurfaceRect( guiSAVEBUFFER, INTERFACE_START_X, INV_INTERFACE_START_Y, INTERFACE_WIDTH, INV_INTERFACE_HEIGHT, TRUE );
+			}
 			RenderSoldierFace( gpSMCurrentMerc, SM_SELMERC_FACE_X, SM_SELMERC_FACE_Y, TRUE );
 
-
-			// ATE: Need these lines here to fix flash bug with face selection box
 			if ( gfSMDisableForItems )
 			{
 				BltVideoObjectFromIndex( guiSAVEBUFFER, guiSMObjects2, 0, SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, VO_BLT_SRCTRANSPARENCY, NULL );
 				RestoreExternBackgroundRect( SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, SM_SELMERC_PLATE_WIDTH , SM_SELMERC_PLATE_HEIGHT );
-			}
-			else
-			{
-				if ( gusSelectedSoldier == gpSMCurrentMerc->ubID && gTacticalStatus.ubCurrentTeam == OUR_TEAM && OK_INTERRUPT_MERC(	gpSMCurrentMerc ) )
-				{
-					BltVideoObjectFromIndex( guiSAVEBUFFER, guiSMObjects, 0, SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, VO_BLT_SRCTRANSPARENCY, NULL );
-					RestoreExternBackgroundRect( SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, SM_SELMERC_PLATE_WIDTH , SM_SELMERC_PLATE_HEIGHT );
-				}
 			}
 
 			// HEADROCK HAM 5: Test for active Transform Popup
@@ -2547,8 +2545,15 @@ void RenderSMPanel( BOOLEAN *pfDirty )
 		}
 		else
 		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+			RestoreExternBackgroundRect( 0, INV_INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT - INV_INTERFACE_START_Y );
 			// CHRISL: Changed 3rd parameter so we can display graphic based on inventory system used
 			BltVideoObjectFromIndex( guiSAVEBUFFER, guiSMPanel, UsingNewInventorySystem(), INTERFACE_START_X, INV_INTERFACE_START_Y, VO_BLT_SRCTRANSPARENCY, NULL );
+			if ( isWidescreenUI() )
+			{
+				extern void ApplyDarkOLEDTintToSurfaceRect( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh, BOOLEAN fPunchBlack );
+				ApplyDarkOLEDTintToSurfaceRect( guiSAVEBUFFER, INTERFACE_START_X, INV_INTERFACE_START_Y, INTERFACE_WIDTH, INV_INTERFACE_HEIGHT, TRUE );
+			}
 
 			RenderInvBodyPanel( gpSMCurrentMerc, SM_BODYINV_X, SM_BODYINV_Y );
 
@@ -3111,14 +3116,7 @@ void RenderSMPanel( BOOLEAN *pfDirty )
 				mprintf( sFontX, SM_SELMERC_AP_Y, L"%d", GetUIApsToDisplay( gpSMCurrentMerc ) );
 			}
 
-			// Display bars
-			DrawLifeUIBarEx( gpSMCurrentMerc, SM_SELMERC_HEALTH_X, SM_SELMERC_HEALTH_Y, SM_SELMERC_HEALTH_WIDTH, SM_SELMERC_HEALTH_HEIGHT, TRUE , FRAME_BUFFER );
-
-		if ( !(gpSMCurrentMerc->flags.uiStatusFlags & SOLDIER_ROBOT ) )
-		{
-			DrawBreathUIBarEx( gpSMCurrentMerc, SM_SELMERC_BREATH_X, SM_SELMERC_BREATH_Y, SM_SELMERC_HEALTH_WIDTH, SM_SELMERC_HEALTH_HEIGHT, TRUE, FRAME_BUFFER );
-			DrawMoraleUIBarEx( gpSMCurrentMerc, SM_SELMERC_MORALE_X, SM_SELMERC_MORALE_Y, SM_SELMERC_MORALE_WIDTH, SM_SELMERC_MORALE_HEIGHT, TRUE, FRAME_BUFFER );
-		}
+			// Vitals bars on SM_PANEL rendered by GPU OLED neon bars in RenderTacticalOLEDGlass()
 		}
 
 	}
@@ -5011,21 +5009,67 @@ void BtnPositionShowCallback(GUI_BUTTON *btn,INT32 reason)
 
 }
 
+static void ApplyTacticalTeamDockCoords(void)
+{
+	const bool wideTactical = (SCREEN_WIDTH > 1024);
+	if ( wideTactical )
+	{
+		if ( gGameSettings.fOptions[ TOPTION_RADAR_TOP_RIGHT ] )
+		{
+			// Minimap docked top-right; command buttons stay compact bottom-right
+			TM_ENDTURN_X         = (INT32)SCREEN_WIDTH - 48;
+			TM_ROSTERMODE_X      = TM_ENDTURN_X;
+			TM_DISK_X            = TM_ENDTURN_X;
+			LOCATION_NAME_TM_X   = (INT32)SCREEN_WIDTH - 194;
+			LOCATION_NAME_TM_Y   = 104;
+			INTERFACE_CLOCK_TM_X = (INT32)SCREEN_WIDTH - 100;
+			INTERFACE_CLOCK_TM_Y = 104;
+		}
+		else
+		{
+			// Default wide layout: enlarged 176x88 minimap + controls docked bottom-right
+			TM_ENDTURN_X         = (INT32)SCREEN_WIDTH - 234;
+			TM_ROSTERMODE_X      = TM_ENDTURN_X;
+			TM_DISK_X            = TM_ENDTURN_X;
+			LOCATION_NAME_TM_X   = (INT32)SCREEN_WIDTH - 194;
+			LOCATION_NAME_TM_Y   = (INT32)INTERFACE_START_Y + 98;
+			INTERFACE_CLOCK_TM_X = (INT32)SCREEN_WIDTH - 100;
+			INTERFACE_CLOCK_TM_Y = (INT32)INTERFACE_START_Y + 98;
+		}
+	}
+	else if ( isWidescreenUI() )
+	{
+		TM_ENDTURN_X         = (INT32)SCREEN_WIDTH - 136;
+		TM_ROSTERMODE_X      = (INT32)SCREEN_WIDTH - 136;
+		TM_DISK_X            = (INT32)SCREEN_WIDTH - 136;
+		INTERFACE_CLOCK_TM_X = (INT32)SCREEN_WIDTH - 91;
+		LOCATION_NAME_TM_X   = (INT32)SCREEN_WIDTH - 97;
+		INTERFACE_CLOCK_TM_Y = (INT32)INTERFACE_START_Y + 95;
+		LOCATION_NAME_TM_Y   = (INT32)INTERFACE_START_Y + 65;
+	}
+	else
+	{
+		TM_ENDTURN_X         = xResOffset + (xResSize - 131);
+		TM_ROSTERMODE_X      = xResOffset + (xResSize - 131);
+		TM_DISK_X            = xResOffset + (xResSize - 131);
+		INTERFACE_CLOCK_TM_X = xResOffset + (xResSize - 86 );
+		LOCATION_NAME_TM_X   = xResOffset + (xResSize - 92 );
+		INTERFACE_CLOCK_TM_Y = (INT32)INTERFACE_START_Y + 95;
+		LOCATION_NAME_TM_Y   = (INT32)INTERFACE_START_Y + 65;
+	}
+}
+
 BOOLEAN InitializeTEAMPanelCoords( )
 {
+	const bool wideTactical = (SCREEN_WIDTH > 1024);
+	const INT32 teamBaseX   = wideTactical ? 8 : INTERFACE_START_X;
+
 	TM_FACE_WIDTH		= 48;
 	TM_FACE_HEIGHT		= 43;
 	TM_APPANEL_HEIGHT	= 56;
 	TM_APPANEL_WIDTH	= 16;
 
-	TM_ENDTURN_X				=	xResOffset + (xResSize - 131);
-	TM_ROSTERMODE_X				=	xResOffset + (xResSize - 131);
-	TM_DISK_X					=	xResOffset + (xResSize - 131);
-	// CHRISL: New definitions for the team panel clock and location coordinates
-	INTERFACE_CLOCK_TM_X	= xResOffset + (xResSize - 86 );
-	INTERFACE_CLOCK_TM_Y	= ( 96	+ INTERFACE_START_Y );
-	LOCATION_NAME_TM_X		= xResOffset + (xResSize - 92 );
-	LOCATION_NAME_TM_Y		= ( 65	+ INTERFACE_START_Y	);
+	ApplyTacticalTeamDockCoords();
 		
 	TM_ENDTURN_Y		= ( 9 + INTERFACE_START_Y );
 	TM_ROSTERMODE_Y	= ( 45 + INTERFACE_START_Y );
@@ -5042,9 +5086,9 @@ BOOLEAN InitializeTEAMPanelCoords( )
 
 	TM_INV_WIDTH		= 58;
 	TM_INV_HEIGHT		= 23;
-	TM_INV_HAND1STARTX = ( 8 + INTERFACE_START_X );
+	TM_INV_HAND1STARTX = ( 8 + teamBaseX );
 	TM_INV_HAND1STARTY = ( 67 + INTERFACE_START_Y );
-	TM_INV_HAND2STARTX = ( 8 + INTERFACE_START_X );
+	TM_INV_HAND2STARTX = ( 8 + teamBaseX );
 	TM_INV_HAND2STARTY = ( 93 + INTERFACE_START_Y );
 	TM_INV_HAND_SEP	= 83;
 	TM_INV_HAND_SEPY	= 24;
@@ -5060,15 +5104,15 @@ BOOLEAN InitializeTEAMPanelCoords( )
 		Assert(evenIdx < TeamInterfaceMax);
 		const int oddIdx = idx*2+1;
 		Assert(oddIdx < TeamInterfaceMax);
-		sTEAMAPPanelXY[evenIdx] = ( 69+idx*83	+ INTERFACE_START_X );		sTEAMAPPanelXY[oddIdx] = ( 6 + INTERFACE_START_Y );
-		sTEAMFacesXY[evenIdx] = ( 13+idx*83+(idx>0) + INTERFACE_START_X );	sTEAMFacesXY[oddIdx] = ( 6 + INTERFACE_START_Y );
-		sTEAMNamesXY[evenIdx] = ( 7+idx*83 + INTERFACE_START_X );			sTEAMNamesXY[oddIdx] = ( 55 + INTERFACE_START_Y );
-		sTEAMFaceHighlXY[evenIdx] = ( 4+idx*83 + INTERFACE_START_X );		sTEAMFaceHighlXY[oddIdx] = ( 2 + INTERFACE_START_Y );
-		sTEAMLifeXY[evenIdx] = ( 69+idx*83 + INTERFACE_START_X );			sTEAMLifeXY[oddIdx] = ( ( 5 + INTERFACE_START_Y ) + TM_LIFEBAR_HEIGHT );
-		sTEAMBreathXY[evenIdx] = ( 75+idx*83 + INTERFACE_START_X );			sTEAMBreathXY[oddIdx] = ( ( 5 + INTERFACE_START_Y ) + TM_LIFEBAR_HEIGHT );
-		sTEAMMoraleXY[evenIdx] = ( 81+idx*83 + INTERFACE_START_X );			sTEAMMoraleXY[oddIdx] = ( ( 5 + INTERFACE_START_Y ) + TM_LIFEBAR_HEIGHT );
-		sTEAMApXY[evenIdx] = ( 68+idx*83 + INTERFACE_START_X );				sTEAMApXY[oddIdx] = ( 52 + INTERFACE_START_Y );
-		sTEAMBarsXY[evenIdx] = ( 61+idx*83+(idx>0) + INTERFACE_START_X );	sTEAMBarsXY[oddIdx] = ( 3 + INTERFACE_START_Y );
+		sTEAMAPPanelXY[evenIdx] = ( 69+idx*83	+ teamBaseX );			sTEAMAPPanelXY[oddIdx] = ( 6 + INTERFACE_START_Y );
+		sTEAMFacesXY[evenIdx] = ( 13+idx*83+(idx>0) + teamBaseX );		sTEAMFacesXY[oddIdx] = ( 6 + INTERFACE_START_Y );
+		sTEAMNamesXY[evenIdx] = ( 7+idx*83 + teamBaseX );				sTEAMNamesXY[oddIdx] = ( 55 + INTERFACE_START_Y );
+		sTEAMFaceHighlXY[evenIdx] = ( 4+idx*83 + teamBaseX );			sTEAMFaceHighlXY[oddIdx] = ( 2 + INTERFACE_START_Y );
+		sTEAMLifeXY[evenIdx] = ( 69+idx*83 + teamBaseX );				sTEAMLifeXY[oddIdx] = ( ( 5 + INTERFACE_START_Y ) + TM_LIFEBAR_HEIGHT );
+		sTEAMBreathXY[evenIdx] = ( 75+idx*83 + teamBaseX );				sTEAMBreathXY[oddIdx] = ( ( 5 + INTERFACE_START_Y ) + TM_LIFEBAR_HEIGHT );
+		sTEAMMoraleXY[evenIdx] = ( 81+idx*83 + teamBaseX );				sTEAMMoraleXY[oddIdx] = ( ( 5 + INTERFACE_START_Y ) + TM_LIFEBAR_HEIGHT );
+		sTEAMApXY[evenIdx] = ( 68+idx*83 + teamBaseX );					sTEAMApXY[oddIdx] = ( 52 + INTERFACE_START_Y );
+		sTEAMBarsXY[evenIdx] = ( 61+idx*83+(idx>0) + teamBaseX );		sTEAMBarsXY[oddIdx] = ( 3 + INTERFACE_START_Y );
 		sTEAMHandInvXY[evenIdx] = ( TM_INV_HAND1STARTX + ( idx * TM_INV_HAND_SEP ));	sTEAMHandInvXY[oddIdx] = TM_INV_HAND1STARTY;
 	}
 
@@ -5159,8 +5203,7 @@ BOOLEAN InitializeTEAMPanel(	)
 	context sensitive cursor when closing the inventory panel*/
 	fDisplayOverheadMap = TRUE;
 
-	// WANNE: Make a black background color for the whole screen
-	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Get16BPPColor( FROMRGB( 0, 0, 0 ) ) );
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
 
 
 /*	OK i need to initialize coords here
@@ -5226,23 +5269,22 @@ BOOLEAN InitializeTEAMPanel(	)
 	memset( gfTEAM_HandInvDispText, 0, sizeof( gfTEAM_HandInvDispText ) );
 
 
-	// Offset button coordinates to correct positions if squadsize is 10
-	if (iResolution == _1280x720)
-	{
-		UINT16 offset = 223;
-		TM_ENDTURN_X = xResOffset + (xResSize - 131) + offset;
-		TM_ROSTERMODE_X = xResOffset + (xResSize - 131) + offset;
-		TM_DISK_X = xResOffset + (xResSize - 131) + offset;
-		INTERFACE_CLOCK_TM_X = xResOffset + (xResSize - 86) + offset;
-		LOCATION_NAME_TM_X = xResOffset + (xResSize - 92) + offset;
-	}
+	// Refresh TEAM panel coordinates for current widescreen dock & minimap option
+	InitializeTEAMPanelCoords();
+
 	// Create buttons
 	CHECKF( CreateTEAMPanelButtons( ) );
 
 	// Set viewports
 	// Define region for panel
-	MSYS_DefineRegion( &gTEAM_PanelRegion, 0, gsVIEWPORT_END_Y ,SCREEN_WIDTH, SCREEN_HEIGHT, MSYS_PRIORITY_NORMAL,
-						CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
+	{
+		const bool wideDock = (isWidescreenUI() || SCREEN_WIDTH > 1024);
+		INT16 tmLeft  = wideDock ? 0 : (INT16)INTERFACE_START_X;
+		INT16 tmRight = wideDock ? (INT16)SCREEN_WIDTH : (INT16)(INTERFACE_START_X + INTERFACE_WIDTH);
+		if (tmRight > SCREEN_WIDTH) tmRight = (INT16)SCREEN_WIDTH;
+		MSYS_DefineRegion( &gTEAM_PanelRegion, tmLeft, gsVIEWPORT_END_Y, tmRight, SCREEN_HEIGHT, MSYS_PRIORITY_NORMAL,
+							CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
+	}
 	// Add region
 	MSYS_AddRegion( &gTEAM_PanelRegion);
 
@@ -5344,6 +5386,14 @@ BOOLEAN ShutdownTEAMPanel( )
 	// Remove buttons
 	RemoveTEAMPanelButtons( );
 
+	// Clear any top-right minimap / clock residue from save buffer on panel exit
+	if ( SCREEN_WIDTH > 1024 )
+	{
+		INT32 clrX = (INT32)SCREEN_WIDTH - 210;
+		if ( clrX < 0 ) clrX = 0;
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, clrX, 0, SCREEN_WIDTH, 130, 0x0021 );
+	}
+
 	// turn off the display of the squad list
 	if( fRenderRadarScreen == FALSE )
 	{
@@ -5371,32 +5421,24 @@ void RenderTEAMPanel( BOOLEAN fDirty )
 		MarkAButtonDirty( iTEAMPanelButtons[ CHANGE_SQUAD_BUTTON ] );
 
 
-		// Blit video surface
-		BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMPanel, 0, INTERFACE_START_X, INTERFACE_START_Y, VO_BLT_SRCTRANSPARENCY, NULL );
-		RestoreExternBackgroundRect( INTERFACE_START_X, INTERFACE_START_Y, SCREEN_WIDTH - INTERFACE_START_X , INTERFACE_HEIGHT );
+		// Keep tactical bottom panel transparent (sentinel 0x0021) so GPU OLED cards float over live map
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+		if ( SCREEN_WIDTH > 1024 )
+		{
+			INT32 clrX = (INT32)SCREEN_WIDTH - 210;
+			if ( clrX < 0 ) clrX = 0;
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, clrX, 0, SCREEN_WIDTH, 130, 0x0021 );
+			RestoreExternBackgroundRect( clrX, 0, SCREEN_WIDTH - clrX, 130 );
+		}
+		RestoreExternBackgroundRect( 0, INTERFACE_START_Y, SCREEN_WIDTH, SCREEN_HEIGHT - INTERFACE_START_Y );
 
 		// LOOP THROUGH ALL MERCS ON TEAM PANEL
 		for ( cnt = 0, posIndex = 0; cnt < gGameOptions.ubSquadSize; cnt++, posIndex+= 2 )
 		{
-			// GET SOLDIER
+			// Empty squad slots stay completely transparent (clean RPG-style squad row)
 			if ( !gTeamPanel[ cnt ].fOccupied )
 			{
-				//BLIT CLOSE PANEL
-				BltVideoObjectFromIndex( guiSAVEBUFFER, guiCLOSE, 5, sTEAMFacesXY[ posIndex ], sTEAMFacesXY[ posIndex + 1 ],	VO_BLT_SRCTRANSPARENCY, NULL );
-				RestoreExternBackgroundRect( sTEAMFacesXY[ posIndex ], sTEAMFacesXY[ posIndex + 1 ], TM_FACE_WIDTH, TM_FACE_HEIGHT );
-
-				// BLIT AP CLOSE PANEL
-				//BltVideoObjectFromIndex( FRAME_BUFFER, guiTEAMObjects, 3, sTEAMAPPanelXY[ posIndex ], sTEAMAPPanelXY[ posIndex + 1 ], VO_BLT_SRCTRANSPARENCY, NULL );
-				//RestoreExternBackgroundRect( (INT16)(sTEAMAPPanelXY[ posIndex ]), (INT16)(sTEAMAPPanelXY[ posIndex + 1 ]), TM_APPANEL_WIDTH, TM_APPANEL_HEIGHT );
-				//InvalidateRegion( (INT16)(sTEAMAPPanelXY[ posIndex ]), (INT16)(sTEAMAPPanelXY[ posIndex + 1 ]), (INT16)(sTEAMAPPanelXY[ posIndex ] + TM_APPANEL_WIDTH), (INT16)(sTEAMAPPanelXY[ posIndex + 1 ] + TM_APPANEL_HEIGHT ) );
-
-				if ( gTacticalStatus.ubCurrentTeam != OUR_TEAM || INTERRUPT_QUEUED )
-				{
-					// Hatch out...
-					BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMObjects, 1, sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], VO_BLT_SRCTRANSPARENCY, NULL );
-					RestoreExternBackgroundRect( sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], TM_FACEHIGHTL_WIDTH, TM_FACEHIGHTL_HEIGHT );
-				}
-
+				// No legacy closed metal plate
 			}
 			else
 			{
@@ -5437,33 +5479,7 @@ void RenderTEAMPanel( BOOLEAN fDirty )
 					SetRegionFastHelpText( &(gTEAM_SecondHandInv[ cnt ]), pStr );
 				}
 
-				// Render Selected guy if selected
-				if ( gusSelectedSoldier == pSoldier->ubID && gTacticalStatus.ubCurrentTeam == OUR_TEAM && OK_INTERRUPT_MERC( pSoldier ) )
-				{
-					//if(gbPixelDepth==16)
-					//{
-						BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMObjects, 0, sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], VO_BLT_SRCTRANSPARENCY, NULL );
-						RestoreExternBackgroundRect( sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], TM_FACEHIGHTL_WIDTH, TM_FACEHIGHTL_HEIGHT );
-
-						// Render faceplate
-						//BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMObjects, 1, sTEAMFacesXY[ posIndex ] + TM_FACEPLATE_OFFSET_X, sTEAMFacesXY[ posIndex + 1 ] + TM_FACEPLATE_OFFSET_Y, VO_BLT_SRCTRANSPARENCY, NULL );
-						//RestoreExternBackgroundRect( (INT16)(sTEAMFacesXY[ posIndex ] + TM_FACEPLATE_OFFSET_X), (INT16)(sTEAMFacesXY[ posIndex + 1 ] + TM_FACEPLATE_OFFSET_Y ), TM_FACEPLATE_WIDTH, TM_FACEPLATE_HEIGHT );
-					//}
-				}
-				else if ( gTacticalStatus.ubCurrentTeam != OUR_TEAM || !OK_INTERRUPT_MERC( pSoldier ) )
-				{
-					BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMObjects, 1, sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], VO_BLT_SRCTRANSPARENCY, NULL );
-					RestoreExternBackgroundRect( sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], TM_FACEHIGHTL_WIDTH, TM_FACEHIGHTL_HEIGHT );
-						// Render non-selection
-						//BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMObjects, 4, sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], VO_BLT_SRCTRANSPARENCY, NULL );
-						//RestoreExternBackgroundRect( sTEAMFaceHighlXY[ posIndex ], sTEAMFaceHighlXY[ posIndex + 1 ], TM_FACEHIGHTL_WIDTH, TM_FACEHIGHTL_HEIGHT );
-
-						// Render faceplate
-						//BltVideoObjectFromIndex( guiSAVEBUFFER, guiTEAMObjects, 1, sTEAMFacesXY[ posIndex ] + TM_FACEPLATE_OFFSET_X, sTEAMFacesXY[ posIndex + 1 ] + TM_FACEPLATE_OFFSET_Y, VO_BLT_SRCTRANSPARENCY, NULL );
-						//RestoreExternBackgroundRect( (INT16)(sTEAMFacesXY[ posIndex ] + TM_FACEPLATE_OFFSET_X), (INT16)(sTEAMFacesXY[ posIndex + 1 ] + TM_FACEPLATE_OFFSET_Y ), TM_FACEPLATE_WIDTH, TM_FACEPLATE_HEIGHT );
-
-
-				}
+				// Selection & turn-lock glow is rendered by GPU OLED card border in RenderTacticalOLEDGlass()
 
 				CheckForFacePanelStartAnims( pSoldier, sTEAMFacesXY[ posIndex ], sTEAMFacesXY[ posIndex + 1 ] );
 
@@ -5645,13 +5661,7 @@ void RenderTEAMPanel( BOOLEAN fDirty )
 
 				if ( !( pSoldier->flags.uiStatusFlags & SOLDIER_DEAD ) )
 				{
-					DrawLifeUIBarEx( pSoldier, sTEAMLifeXY[ posIndex ], sTEAMLifeXY[ posIndex + 1 ], TM_LIFEBAR_WIDTH, TM_LIFEBAR_HEIGHT, TRUE, FRAME_BUFFER );
-
-					if ( !( pSoldier->flags.uiStatusFlags & SOLDIER_ROBOT ) )
-					{
-							DrawBreathUIBarEx( pSoldier, sTEAMBreathXY[ posIndex ], sTEAMBreathXY[ posIndex + 1 ], TM_LIFEBAR_WIDTH, TM_LIFEBAR_HEIGHT, TRUE, FRAME_BUFFER );
-							DrawMoraleUIBarEx( pSoldier, sTEAMMoraleXY[ posIndex ], sTEAMMoraleXY[ posIndex + 1 ], TM_LIFEBAR_WIDTH, TM_LIFEBAR_HEIGHT, TRUE, FRAME_BUFFER );
-					}
+					// Vitals bars on TEAM_PANEL rendered by GPU OLED neon bars in RenderTacticalOLEDGlass()
 
 					if ( gTacticalStatus.uiFlags & TURNBASED && pSoldier->stats.bLife >= OKLIFE )
 					{
@@ -7019,13 +7029,15 @@ void RenderTownIDString( INT16 sX, INT16 sY )
 	if (sY+GetFontHeight(COMPFONT) >= SCREEN_HEIGHT) return;
 
 	// Render town, position
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
 	SetFont( COMPFONT );
 	SetFontForeground( 183 );
 	SetFontBackground( FONT_BLACK );
 
 	GetSectorIDString( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, zTownIDString, TRUE );
-	ReduceStringLength( zTownIDString, 80, COMPFONT );
-	VarFindFontCenterCoordinates( sX , sY, 80, 16, COMPFONT, &sFontX, &sFontY, zTownIDString );
+	ReduceStringLength( zTownIDString, 82, COMPFONT );
+	RestoreExternBackgroundRect( sX, sY, 84, 16 );
+	VarFindFontCenterCoordinates( sX , sY, 84, 16, COMPFONT, &sFontX, &sFontY, zTownIDString );
 	mprintf( sFontX, sFontY, L"%s", zTownIDString );
 }
 
@@ -7969,9 +7981,241 @@ BOOLEAN HandleKlerykPistolet( SOLDIERTYPE *pSoldier, UINT32 uiHandPos, UINT16 us
 }*/
 
 
+void RenderTacticalOLEDGlass( void )
+{
+	UIRenderBridgeBeginFrame();
 
+	if ( (guiTacticalInterfaceFlags & INTERFACE_MAPSCREEN) || (guiTacticalInterfaceFlags & INTERFACE_SHOPKEEP_INTERFACE) )
+		return;
 
+	if ( gsCurInterfacePanel == TEAM_PANEL )
+	{
+		for ( UINT32 cnt = 0, posIndex = 0; cnt < gGameOptions.ubSquadSize; cnt++, posIndex += 2 )
+		{
+			if ( !gTeamPanel[ cnt ].fOccupied )
+				continue;
 
+			SOLDIERTYPE* pSoldier = gTeamPanel[ cnt ].ubID;
+			if ( !pSoldier )
+				continue;
 
+			const bool isSelected = ( gusSelectedSoldier == pSoldier->ubID && gTacticalStatus.ubCurrentTeam == OUR_TEAM && OK_INTERRUPT_MERC( pSoldier ) );
+			const bool isWounded  = ( pSoldier->stats.bLife > 0 && pSoldier->stats.bLife < OKLIFE );
+			const bool isDead     = ( (pSoldier->flags.uiStatusFlags & SOLDIER_DEAD) != 0 || pSoldier->stats.bLife <= 0 );
 
+			UIPanelDesc card = {};
+			card.x = (float)sTEAMFaceHighlXY[ posIndex ] + 2.0f;
+			card.y = (float)sTEAMFaceHighlXY[ posIndex + 1 ] + 1.0f;
+			card.w = 79.0f;
+			card.h = 113.0f;
+			card.cornerRadius = 7.0f;
+			card.alpha = 0.80f;
 
+			if ( isSelected )
+			{
+				card.style   = (float)UI_STYLE_OLED_ACTIVE;
+				card.borderR = 0.96f; card.borderG = 0.78f; card.borderB = 0.28f; card.borderA = 0.95f;
+				card.accentR = 0.96f; card.accentG = 0.76f; card.accentB = 0.28f; card.accentA = 0.85f;
+			}
+			else if ( isWounded )
+			{
+				card.style   = (float)UI_STYLE_OLED_ACTIVE;
+				card.borderR = 0.96f; card.borderG = 0.24f; card.borderB = 0.22f; card.borderA = 0.95f;
+				card.accentR = 0.92f; card.accentG = 0.20f; card.accentB = 0.20f; card.accentA = 0.65f;
+			}
+			else if ( isDead )
+			{
+				card.style   = (float)UI_STYLE_OLED_GLASS;
+				card.borderR = 0.32f; card.borderG = 0.16f; card.borderB = 0.16f; card.borderA = 0.70f;
+				card.alpha   = 0.65f;
+			}
+			else
+			{
+				card.style   = (float)UI_STYLE_OLED_GLASS;
+				card.borderR = 0.28f; card.borderG = 0.36f; card.borderB = 0.48f; card.borderA = 0.78f;
+				card.accentR = 0.22f; card.accentG = 0.46f; card.accentB = 0.64f; card.accentA = 0.40f;
+			}
+			UIRenderBridgePushPanel( card );
+
+			if ( !isDead )
+			{
+				const float hpFrac = (pSoldier->stats.bLifeMax > 0) ? ((float)pSoldier->stats.bLife / (float)pSoldier->stats.bLifeMax) : 0.0f;
+				const float brFrac = (pSoldier->bBreathMax > 0)     ? ((float)pSoldier->bBreath     / (float)pSoldier->bBreathMax)     : 0.0f;
+				const float moFrac = (float)pSoldier->aiData.bMorale / 100.0f;
+
+				UIPanelDesc bar = {};
+				bar.style = (float)UI_STYLE_OLED_BAR;
+				bar.cornerRadius = 1.5f;
+				bar.alpha = 0.94f;
+				bar.borderR = 0.18f; bar.borderG = 0.22f; bar.borderB = 0.30f; bar.borderA = 0.8f;
+
+				// Vertical HP bar
+				bar.x = (float)sTEAMLifeXY[ posIndex ];
+				bar.y = (float)(sTEAMLifeXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
+				bar.w = (float)TM_LIFEBAR_WIDTH + 0.5f;
+				bar.h = (float)TM_LIFEBAR_HEIGHT;
+				bar.progress = (hpFrac < 0.0f) ? 0.0f : ((hpFrac > 1.0f) ? 1.0f : hpFrac);
+				if ( hpFrac > 0.60f )      { bar.accentR = 0.22f; bar.accentG = 0.96f; bar.accentB = 0.42f; }
+				else if ( hpFrac > 0.30f ) { bar.accentR = 0.98f; bar.accentG = 0.74f; bar.accentB = 0.18f; }
+				else                       { bar.accentR = 1.05f; bar.accentG = 0.20f; bar.accentB = 0.20f; }
+				bar.accentA = 1.0f;
+				UIRenderBridgePushPanel( bar );
+
+				if ( !( pSoldier->flags.uiStatusFlags & SOLDIER_ROBOT ) )
+				{
+					bar.x = (float)sTEAMBreathXY[ posIndex ];
+					bar.y = (float)(sTEAMBreathXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
+					bar.progress = (brFrac < 0.0f) ? 0.0f : ((brFrac > 1.0f) ? 1.0f : brFrac);
+					bar.accentR = 0.20f; bar.accentG = 0.78f; bar.accentB = 1.08f;
+					UIRenderBridgePushPanel( bar );
+
+					bar.x = (float)sTEAMMoraleXY[ posIndex ];
+					bar.y = (float)(sTEAMMoraleXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
+					bar.progress = (moFrac < 0.0f) ? 0.0f : ((moFrac > 1.0f) ? 1.0f : moFrac);
+					bar.accentR = 0.46f; bar.accentG = 0.90f; bar.accentB = 0.36f;
+					UIRenderBridgePushPanel( bar );
+				}
+
+				// Horizontal 50-AP segmented neon meter under portrait
+				const float maxAP = (APBPConstants[AP_MAXIMUM] > 0) ? (float)APBPConstants[AP_MAXIMUM] : 50.0f;
+				const float curAP = (float)GetUIApsToDisplay( pSoldier );
+				UIPanelDesc apBar = {};
+				apBar.style = (float)UI_STYLE_OLED_BAR;
+				apBar.x = (float)sTEAMFacesXY[ posIndex ];
+				apBar.y = (float)(sTEAMFacesXY[ posIndex + 1 ] + TM_FACE_HEIGHT + 1);
+				apBar.w = (float)TM_FACE_WIDTH;
+				apBar.h = 3.5f;
+				apBar.cornerRadius = 1.5f;
+				apBar.alpha = 0.94f;
+				apBar.segments = 10.0f;
+				apBar.progress = (curAP < 0.0f) ? 0.0f : ((curAP > maxAP) ? 1.0f : (curAP / maxAP));
+				apBar.borderR = 0.16f; apBar.borderG = 0.22f; apBar.borderB = 0.30f; apBar.borderA = 0.8f;
+				if ( pSoldier->bStealthMode ) { apBar.accentR = 0.98f; apBar.accentG = 0.84f; apBar.accentB = 0.22f; }
+				else                          { apBar.accentR = 0.28f; apBar.accentG = 0.92f; apBar.accentB = 0.62f; }
+				apBar.accentA = 1.0f;
+				UIRenderBridgePushPanel( apBar );
+			}
+		}
+
+		// Right floating tactical command & radar island(s)
+		const bool wideTopRadar = ( SCREEN_WIDTH > 1024 && gGameSettings.fOptions[ TOPTION_RADAR_TOP_RIGHT ] );
+		float rLeft  = (float)(TM_ENDTURN_X - 8);
+		float rRight = wideTopRadar
+			? (float)(TM_ENDTURN_X + 44)
+			: (float)(RADAR_WINDOW_TM_X + RADAR_WINDOW_WIDTH + 8);
+		if ( rRight > rLeft )
+		{
+			UIPanelDesc ctrl = {};
+			ctrl.x = rLeft;
+			ctrl.y = (float)INTERFACE_START_Y + 2.0f;
+			ctrl.w = rRight - rLeft;
+			ctrl.h = (float)INTERFACE_HEIGHT - 4.0f;
+			ctrl.cornerRadius = 8.0f;
+			ctrl.alpha = 0.82f;
+			ctrl.style = (float)UI_STYLE_OLED_GLASS;
+			ctrl.borderR = 0.28f; ctrl.borderG = 0.38f; ctrl.borderB = 0.50f; ctrl.borderA = 0.82f;
+			ctrl.accentR = 0.20f; ctrl.accentG = 0.44f; ctrl.accentB = 0.58f; ctrl.accentA = 0.45f;
+			UIRenderBridgePushPanel( ctrl );
+		}
+
+		if ( wideTopRadar )
+		{
+			UIPanelDesc topDock = {};
+			topDock.x = (float)RADAR_WINDOW_TM_X - 8.0f;
+			topDock.y = (float)RADAR_WINDOW_TM_Y - 6.0f;
+			topDock.w = (float)RADAR_WINDOW_WIDTH + 16.0f;
+			topDock.h = (float)RADAR_WINDOW_HEIGHT + 30.0f;
+			topDock.cornerRadius = 8.0f;
+			topDock.alpha = 0.82f;
+			topDock.style = (float)UI_STYLE_OLED_GLASS;
+			topDock.borderR = 0.28f; topDock.borderG = 0.38f; topDock.borderB = 0.50f; topDock.borderA = 0.82f;
+			topDock.accentR = 0.20f; topDock.accentG = 0.44f; topDock.accentB = 0.58f; topDock.accentA = 0.45f;
+			UIRenderBridgePushPanel( topDock );
+		}
+
+		if ( fRenderRadarScreen )
+		{
+			UIPanelDesc rad = {};
+			rad.x = (float)RADAR_WINDOW_TM_X - 2.0f;
+			rad.y = (float)RADAR_WINDOW_TM_Y - 2.0f;
+			rad.w = (float)RADAR_WINDOW_WIDTH + 4.0f;
+			rad.h = (float)RADAR_WINDOW_HEIGHT + 4.0f;
+			rad.cornerRadius = 4.0f;
+			rad.alpha = 0.25f;
+			rad.style = (float)UI_STYLE_OLED_GLASS;
+			rad.borderR = 0.26f; rad.borderG = 0.68f; rad.borderB = 0.52f; rad.borderA = 0.88f;
+			UIRenderBridgePushPanel( rad );
+		}
+	}
+	else if ( gsCurInterfacePanel == SM_PANEL )
+	{
+		// Floating dark frosted OLED inventory chassis
+		UIPanelDesc chassis = {};
+		chassis.x = (float)INTERFACE_START_X + 2.0f;
+		chassis.y = (float)INV_INTERFACE_START_Y + 2.0f;
+		chassis.w = (float)INTERFACE_WIDTH - 4.0f;
+		chassis.h = (float)INV_INTERFACE_HEIGHT - 4.0f;
+		chassis.cornerRadius = 9.0f;
+		chassis.alpha = 0.86f;
+		chassis.style = (float)UI_STYLE_OLED_GLASS;
+		chassis.borderR = 0.30f; chassis.borderG = 0.40f; chassis.borderB = 0.52f; chassis.borderA = 0.85f;
+		chassis.accentR = 0.24f; chassis.accentG = 0.48f; chassis.accentB = 0.64f; chassis.accentA = 0.45f;
+		UIRenderBridgePushPanel( chassis );
+
+		if ( gpSMCurrentMerc != NULL )
+		{
+			const bool isSel = ( gusSelectedSoldier == gpSMCurrentMerc->ubID && gTacticalStatus.ubCurrentTeam == OUR_TEAM && OK_INTERRUPT_MERC( gpSMCurrentMerc ) );
+			UIPanelDesc pbox = {};
+			pbox.x = (float)SM_SELMERC_FACE_X - 3.0f;
+			pbox.y = (float)SM_SELMERC_FACE_Y - 3.0f;
+			pbox.w = (float)SM_SELMERC_FACE_WIDTH + 6.0f;
+			pbox.h = (float)SM_SELMERC_FACE_HEIGHT + 6.0f;
+			pbox.cornerRadius = 5.0f;
+			pbox.alpha = 0.55f;
+			pbox.style = (float)(isSel ? UI_STYLE_OLED_ACTIVE : UI_STYLE_OLED_GLASS);
+			pbox.borderR = isSel ? 0.96f : 0.32f; pbox.borderG = isSel ? 0.78f : 0.40f; pbox.borderB = isSel ? 0.28f : 0.50f; pbox.borderA = 0.92f;
+			UIRenderBridgePushPanel( pbox );
+
+			if ( gpSMCurrentMerc->stats.bLife > 0 )
+			{
+				const float hpFrac = (gpSMCurrentMerc->stats.bLifeMax > 0) ? ((float)gpSMCurrentMerc->stats.bLife / (float)gpSMCurrentMerc->stats.bLifeMax) : 0.0f;
+				const float brFrac = (gpSMCurrentMerc->bBreathMax > 0)     ? ((float)gpSMCurrentMerc->bBreath     / (float)gpSMCurrentMerc->bBreathMax)     : 0.0f;
+				const float moFrac = (float)gpSMCurrentMerc->aiData.bMorale / 100.0f;
+
+				UIPanelDesc bar = {};
+				bar.style = (float)UI_STYLE_OLED_BAR;
+				bar.cornerRadius = 1.5f;
+				bar.alpha = 0.94f;
+				bar.borderR = 0.18f; bar.borderG = 0.22f; bar.borderB = 0.30f; bar.borderA = 0.8f;
+
+				bar.x = (float)SM_SELMERC_HEALTH_X;
+				bar.y = (float)(SM_SELMERC_HEALTH_Y - SM_SELMERC_HEALTH_HEIGHT);
+				bar.w = (float)SM_SELMERC_HEALTH_WIDTH + 0.5f;
+				bar.h = (float)SM_SELMERC_HEALTH_HEIGHT;
+				bar.progress = (hpFrac < 0.0f) ? 0.0f : ((hpFrac > 1.0f) ? 1.0f : hpFrac);
+				if ( hpFrac > 0.60f )      { bar.accentR = 0.22f; bar.accentG = 0.96f; bar.accentB = 0.42f; }
+				else if ( hpFrac > 0.30f ) { bar.accentR = 0.98f; bar.accentG = 0.74f; bar.accentB = 0.18f; }
+				else                       { bar.accentR = 1.05f; bar.accentG = 0.20f; bar.accentB = 0.20f; }
+				bar.accentA = 1.0f;
+				UIRenderBridgePushPanel( bar );
+
+				if ( !(gpSMCurrentMerc->flags.uiStatusFlags & SOLDIER_ROBOT) )
+				{
+					bar.x = (float)SM_SELMERC_BREATH_X;
+					bar.y = (float)(SM_SELMERC_BREATH_Y - SM_SELMERC_HEALTH_HEIGHT);
+					bar.progress = (brFrac < 0.0f) ? 0.0f : ((brFrac > 1.0f) ? 1.0f : brFrac);
+					bar.accentR = 0.20f; bar.accentG = 0.78f; bar.accentB = 1.08f;
+					UIRenderBridgePushPanel( bar );
+
+					bar.x = (float)SM_SELMERC_MORALE_X;
+					bar.y = (float)(SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT);
+					bar.w = (float)SM_SELMERC_MORALE_WIDTH + 0.5f;
+					bar.h = (float)SM_SELMERC_MORALE_HEIGHT;
+					bar.progress = (moFrac < 0.0f) ? 0.0f : ((moFrac > 1.0f) ? 1.0f : moFrac);
+					bar.accentR = 0.46f; bar.accentG = 0.90f; bar.accentB = 0.36f;
+					UIRenderBridgePushPanel( bar );
+				}
+			}
+		}
+	}
+}

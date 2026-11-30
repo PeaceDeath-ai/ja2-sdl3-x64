@@ -1128,20 +1128,18 @@ void DisplayStringsInMapScreenMessageList( void )
 	UINT8	ubLinesPrinted;
 	INT16 sY;
 	UINT16 usSpacing;
-	UINT16 MessageStartX = (SCREEN_WIDTH - INTERFACE_WIDTH) / 2;
+	extern UINT16 UI_BOTTOM_X;
+	extern UINT16 UI_BOTTOM_Y;
+	UINT16 MessageStartX = UI_BOTTOM_X;
 	UINT16 MessageEndX = MessageStartX + (INTERFACE_WIDTH - 330);
+	INT16  MessageTopY = (INT16)UI_BOTTOM_Y + 7;
 	if (isWidescreenUI())
 	{
-		MessageStartX = 0;
-		MessageEndX = 705;
+		MessageStartX = UI_BOTTOM_X;
+		MessageEndX = (UINT16)(UI_BOTTOM_X + 208);
+		MessageTopY = (INT16)UI_BOTTOM_Y + 4;
 	}
-	//SetFontDestBuffer( FRAME_BUFFER, 17, 360 + 6, 407, 360 + 101, FALSE );
-
-	// CHRISL: Change both X paramters so they dynamically generate from right edge of screen
-	//SetFontDestBuffer( FRAME_BUFFER, (SCREEN_WIDTH - 509), (SCREEN_HEIGHT - 114), (SCREEN_WIDTH - 233), (SCREEN_HEIGHT - 114) + 101, FALSE );
-	// CHRISL: Use this setup if we want message box on the left side
-	// HEADROCK HAM 3.6: Message window now as wide as possible. The money screen has been moved to the right side.
-	SetFontDestBuffer( FRAME_BUFFER, MessageStartX + 17, (SCREEN_HEIGHT - 114), MessageEndX, (SCREEN_HEIGHT - 114) + 101, FALSE );
+	SetFontDestBuffer( FRAME_BUFFER, MessageStartX + 12, MessageTopY, MessageEndX, MessageTopY + 112, FALSE );
 
 	SetFont( MAP_SCREEN_MESSAGE_FONT );		// no longer supports variable fonts
 	SetFontBackground( FONT_BLACK );
@@ -1149,8 +1147,7 @@ void DisplayStringsInMapScreenMessageList( void )
 
 	ubCurrentStringIndex = gubCurrentMapMessageString;
 
-	//sY = 377;
-	sY = (SCREEN_HEIGHT - 103);
+	sY = isWidescreenUI() ? (MessageTopY + 8) : (MessageTopY + 11);
 
 	usSpacing = GetFontHeight( MAP_SCREEN_MESSAGE_FONT );
 
@@ -1184,6 +1181,37 @@ void DisplayStringsInMapScreenMessageList( void )
 	}
 
 	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+}
+
+
+BOOLEAN GetMapScreenRecentMessage( UINT32 uiAgeIndex, STR16* ppStr, UINT16* pusColor )
+{
+	if ( !ppStr || !pusColor ) return FALSE;
+	*ppStr = NULL;
+	*pusColor = FONT_MCOLOR_WHITE;
+
+	UINT32 found = 0;
+	UINT32 idx = gubEndOfMapScreenMessageList;
+	for ( UINT32 step = 0; step < 256; ++step )
+	{
+		idx = ( idx == 0 ) ? 255 : ( idx - 1 );
+		if ( gMapScreenMessageList[ idx ] != NULL && gMapScreenMessageList[ idx ]->pString16 != NULL &&
+		     gMapScreenMessageList[ idx ]->pString16[ 0 ] != L'\0' )
+		{
+			if ( found == uiAgeIndex )
+			{
+				*ppStr = gMapScreenMessageList[ idx ]->pString16;
+				*pusColor = gMapScreenMessageList[ idx ]->usColor;
+				return TRUE;
+			}
+			++found;
+		}
+		if ( idx == gubStartOfMapScreenMessageList )
+		{
+			break;
+		}
+	}
+	return FALSE;
 }
 
 

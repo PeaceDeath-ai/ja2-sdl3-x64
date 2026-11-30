@@ -5482,8 +5482,8 @@ void DisplaySoldierUpdateBox( )
 
 	iUpdatePanelHeight = ( iNumberHigh + 1 ) * TACT_HEIGHT_OF_UPDATE_PANEL_BLOCKS;
 
-	iX = (MAP_BORDER_X + ((SCREEN_WIDTH - MAP_BORDER_X) / 2)) - (iUpdatePanelWidth / 2);
-	iY = (MAP_BORDER_Y + ((SCREEN_HEIGHT - 121) / 2)) - (iUpdatePanelHeight / 2);
+	iX = (MAP_BORDER_X + (((xResOffset + xResSize) - MAP_BORDER_X) / 2)) - (iUpdatePanelWidth / 2);
+	iY = (MAP_BORDER_Y + ((yResSize - 121) / 2)) - (iUpdatePanelHeight / 2);
 
 	GetVideoObject( &hBackGroundHandle, guiUpdatePanelTactical );
 

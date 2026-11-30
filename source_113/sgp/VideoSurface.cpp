@@ -120,9 +120,17 @@ extern "C" void VideoSurface_ReleaseDC(VideoSurface *s, HDC hdc)
 	}
 }
 
+static void ClampRectToSurface(const VideoSurface *s, INT32 &x1, INT32 &y1, INT32 &x2, INT32 &y2)
+{
+	if (x1 < 0) x1 = 0;
+	if (y1 < 0) y1 = 0;
+	if (x2 > s->iWidth) x2 = s->iWidth;
+	if (y2 > s->iHeight) y2 = s->iHeight;
+}
+
 extern "C" void VideoSurface_FillColor(VideoSurface *s, const RECT *pRect, UINT16 usColor)
 {
-	if (s == NULL || s->pbPixels == NULL) return;
+	if (s == NULL || s->pbPixels == NULL || s->iWidth <= 0 || s->iHeight <= 0) return;
 	if (pRect == NULL)
 	{
 		// NULL rect = заливка всей поверхности (семантика DirectDraw DDBLT_COLORFILL)
@@ -130,8 +138,14 @@ extern "C" void VideoSurface_FillColor(VideoSurface *s, const RECT *pRect, UINT1
 			0, 0, s->iWidth, s->iHeight, usColor);
 		return;
 	}
+	INT32 x1 = pRect->left;
+	INT32 y1 = pRect->top;
+	INT32 x2 = pRect->right;
+	INT32 y2 = pRect->bottom;
+	ClampRectToSurface(s, x1, y1, x2, y2);
+	if (x2 <= x1 || y2 <= y1) return;
 	FillRect16BPP((UINT16*)s->pbPixels, (UINT32)s->iPitch,
-		pRect->left, pRect->top, pRect->right, pRect->bottom, usColor);
+		x1, y1, x2, y2, usColor);
 }
 
 extern "C" void VideoSurface_Blit(VideoSurface *pDest, const RECT *pDestRect, const VideoSurface *pSrc, const RECT *pSrcRect, UINT32 uiFlags, UINT16 usFillColor)
@@ -144,8 +158,16 @@ extern "C" void VideoSurface_Blit(VideoSurface *pDest, const RECT *pDestRect, co
 	if (uiFlags & VS_BLT_COLORFILL)
 	{
 		if (pDestRect != NULL)
-			FillRect16BPP((UINT16*)pDestBuf, uiDestPitch,
-				pDestRect->left, pDestRect->top, pDestRect->right, pDestRect->bottom, usFillColor);
+		{
+			INT32 x1 = pDestRect->left;
+			INT32 y1 = pDestRect->top;
+			INT32 x2 = pDestRect->right;
+			INT32 y2 = pDestRect->bottom;
+			ClampRectToSurface(pDest, x1, y1, x2, y2);
+			if (x2 > x1 && y2 > y1)
+				FillRect16BPP((UINT16*)pDestBuf, uiDestPitch,
+					x1, y1, x2, y2, usFillColor);
+		}
 		return;
 	}
 

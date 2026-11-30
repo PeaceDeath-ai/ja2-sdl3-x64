@@ -99,6 +99,8 @@ void UnHideMessagesDuringNPCDialogue( void );
 void DisableScrollMessages( void );
 void EnableScrollMessages( void );
 
+BOOLEAN GetMapScreenRecentMessage( UINT32 uiAgeIndex, STR16* ppStr, UINT16* pusColor );
+
 
 /* unused functions, written by Mr. Carter, so don't expect these to work...
 UINT8 GetTheRelativePositionOfCurrentMessage( void );

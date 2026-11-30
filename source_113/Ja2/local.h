@@ -69,7 +69,18 @@ typedef enum
 	_2560x1440	= 23,
 	_2560x1600	= 24,
 	_CustomRes	= 25,
+	_3440x1440	= 26,
+	_2560x1080	= 27,
 } SCREEN_RESOLUTION;
+
+typedef enum
+{
+	UI_PROFILE_STANDARD  = 0, // 16:9 / 16:10 (1920x1080, 1440x900, 1280x720)
+	UI_PROFILE_ULTRAWIDE = 1, // 21:9+ Ultrawide (3440x1440, 2560x1080)
+} UI_LAYOUT_PROFILE;
+
+extern int giUIProfile;
+static inline BOOLEAN IsUltrawideUIProfile(void) { return (giUIProfile == UI_PROFILE_ULTRAWIDE); }
 
 extern BOOLEAN fDisplayOverheadMap;
 

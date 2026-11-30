@@ -589,7 +589,7 @@ INT8 NumAvailableMinorTraits()
 	//Count the number of skills selected
 	bNumMajorTraits = CountNumSkillTraitsSelected( FALSE );
 
-	bNumMinorTraits = gSkillTraitValues.ubMaxNumberOfTraitsForIMP - bNumMajorTraits;
+	bNumMinorTraits = GetIMPMaxTotalTraits() - bNumMajorTraits;
 
 	bNumMinorTraits = max( 0, bNumMinorTraits );
 

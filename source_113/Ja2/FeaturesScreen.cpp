@@ -1,4 +1,5 @@
 #include "types.h"
+#include "UIRenderBridge.h"
 #include "FeaturesScreen.h"
 #include "video.h"
 #include "Font Control.h"
@@ -24,6 +25,7 @@
 #include "mainmenuscreen.h"
 
 extern UINT32	guiDoneButton; // symbol already declared globally in AimArchives.cpp (jonathanl)
+extern BOOLEAN	gfWorldLoaded;
 
 namespace FeaturesScreen
 {
@@ -152,6 +154,65 @@ void			HandleOptionToggle(UINT8 Button_UserData_0, UINT8 Button_UserData_1, BOOL
 void			HandleHighLightedText(BOOLEAN fHighLight);
 void			DrawLeftPanel();
 
+static void PushFeaturesDarkOledPanels( void )
+{
+	// Top Hero Header Glass Card
+	{
+		UIPanelDesc hdr = {};
+		hdr.x = (float)(iScreenWidthOffset - 4);
+		hdr.y = (float)(iScreenHeightOffset - 4);
+		hdr.w = 648.0f;
+		hdr.h = 44.0f;
+		hdr.cornerRadius = 10.0f;
+		hdr.alpha = 0.80f;
+		hdr.borderR = 0.86f; hdr.borderG = 0.68f; hdr.borderB = 0.24f; hdr.borderA = 0.62f;
+		hdr.accentR = 0.86f; hdr.accentG = 0.62f; hdr.accentB = 0.20f; hdr.accentA = 0.16f;
+		hdr.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( hdr );
+	}
+	// Left Description Glass Card
+	{
+		UIPanelDesc info = {};
+		info.x = (float)(iScreenWidthOffset + 12);
+		info.y = (float)(iScreenHeightOffset + 52);
+		info.w = 216.0f;
+		info.h = 374.0f;
+		info.cornerRadius = 10.0f;
+		info.alpha = 0.74f;
+		info.borderR = 0.86f; info.borderG = 0.68f; info.borderB = 0.24f; info.borderA = 0.50f;
+		info.accentR = 0.86f; info.accentG = 0.62f; info.accentB = 0.20f; info.accentA = 0.12f;
+		info.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( info );
+	}
+	// Right 2-Column Features Toggles Card
+	{
+		UIPanelDesc toggles = {};
+		toggles.x = (float)(iScreenWidthOffset + 236);
+		toggles.y = (float)(iScreenHeightOffset + 52);
+		toggles.w = 408.0f;
+		toggles.h = 374.0f;
+		toggles.cornerRadius = 10.0f;
+		toggles.alpha = 0.72f;
+		toggles.borderR = 0.22f; toggles.borderG = 0.72f; toggles.borderB = 0.94f; toggles.borderA = 0.48f;
+		toggles.accentR = 0.20f; toggles.accentG = 0.62f; toggles.accentB = 0.86f; toggles.accentA = 0.10f;
+		toggles.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( toggles );
+	}
+	// Bottom Action Dock
+	{
+		UIPanelDesc dock = {};
+		dock.x = (float)(iScreenWidthOffset - 4);
+		dock.y = (float)(iScreenHeightOffset + 434);
+		dock.w = 648.0f;
+		dock.h = 46.0f;
+		dock.cornerRadius = 9.0f;
+		dock.alpha = 0.78f;
+		dock.borderR = 0.34f; dock.borderG = 0.48f; dock.borderB = 0.64f; dock.borderA = 0.50f;
+		dock.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( dock );
+	}
+}
+
 /////////////////////////////////
 //
 //	Code
@@ -203,6 +264,13 @@ UINT32	Handle()
 	}
 
 	// render buttons marked dirty
+	if (!gfWorldLoaded)
+		UIRenderBridgeSetThemedBackdrop("bg_command_ops", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT);
+	else
+		UIRenderBridgeClearBaseScene();
+	UIRenderBridgePushModalBackdrop((float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, 0.0f, 0.0f, 0.0f);
+	PushFeaturesDarkOledPanels();
+
 	MarkButtonsDirty();
 	RenderButtons();
 
@@ -405,6 +473,9 @@ void Create_Toggle_Buttons(void)
 			"INTERFACE\\OptionsCheckBoxes_12x12.sti",
 			MSYS_PRIORITY_HIGH + 10,
 			BtnOptionsTogglesCallback);
+		SetButtonOLEDStyle(guiFeaturesToggles[counter1], TRUE);
+		SetButtonPosition(guiFeaturesToggles[counter1], usBoxPosX, (INT16)(usPosY + 1));
+		ResizeButton(guiFeaturesToggles[counter1], 15, 15);
 
 		//set the toggle box's UserData[0] to the toggle_box index (which toggle box it is)
 		//set the toggle box's UserData[1] to the option's index (which option the toggle box represents)
@@ -601,6 +672,14 @@ BOOLEAN EnterScreen()
 		OPT_DONE_BTN_X, OPT_DONE_BTN_Y, BUTTON_TOGGLE, MSYS_PRIORITY_HIGH,
 		DEFAULT_MOVE_CALLBACK, BtnDoneCallback);
 
+	SetButtonOLEDStyle(guiOptGotoSaveGameBtn, TRUE); ResizeButton(guiOptGotoSaveGameBtn,  70, 26);
+	SetButtonOLEDStyle(guiOptGotoLoadGameBtn, TRUE); ResizeButton(guiOptGotoLoadGameBtn,  70, 26);
+	SetButtonOLEDStyle(guiQuitButton,         TRUE); ResizeButton(guiQuitButton,          70, 26);
+	SetButtonOLEDStyle(guiOptionsButton,      TRUE); ResizeButton(guiOptionsButton,       94, 26);
+	SetButtonOLEDStyle(guiOptPrevButton,      TRUE); ResizeButton(guiOptPrevButton,       48, 26);
+	SetButtonOLEDStyle(guiOptNextButton,      TRUE); ResizeButton(guiOptNextButton,       48, 26);
+	SetButtonOLEDStyle(guiDoneButton,         TRUE); ResizeButton(guiDoneButton,         112, 26);
+
 	Create_Toggle_Buttons(); // ary-05/05/2009 : moved block out of func
 
 	//Create a mouse region so when the user leaves a togglebox text region we can detect it then unselect the region
@@ -639,6 +718,7 @@ void ExitScreen()
 
 	//The save the current settings to disk
 	SaveFeatureFlags();
+	UIRenderBridgeClearBaseScene();
 
 	if (guiFeaturesScreen == GAME_SCREEN)
 	{
@@ -689,22 +769,27 @@ void HandleScreen()
 
 void RenderScreen()
 {
-	HVOBJECT hPixHandle;
 	UINT16	usPosY = 0, usPosX;
 	UINT16	usWidth = 0;
 	UINT8	count;
 	CHAR16	sPage[60];
 
-	//Get and display the background image
-	if (GetVideoObject(&hPixHandle, guiFeaturesBackGroundImage))
-		BltVideoObject(FRAME_BUFFER, hPixHandle, 0, iScreenWidthOffset, iScreenHeightOffset, VO_BLT_SRCTRANSPARENCY, NULL);
+	ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
+	SetFontShadow(DEFAULT_SHADOW);
 
-	//Get and display the titla image
-	if (GetVideoObject(&hPixHandle, guiFeaturesAddOnImages))
-	{
-		BltVideoObject(FRAME_BUFFER, hPixHandle, 0, iScreenWidthOffset, iScreenHeightOffset, VO_BLT_SRCTRANSPARENCY, NULL);
-		BltVideoObject(FRAME_BUFFER, hPixHandle, 1, iScreenWidthOffset, iScreenHeightOffset + 434, VO_BLT_SRCTRANSPARENCY, NULL);
-	}
+	// Dark OLED Header & Column Banner
+	DrawTextToScreen(L"\u041d\u0410\u0421\u0422\u0420\u041e\u0419\u041a\u0418 1.13",
+		(UINT16)iScreenWidthOffset, (UINT16)(iScreenHeightOffset + 4),
+		640, FONT14ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
+	DrawTextToScreen(L"\u041c\u043e\u0434\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u044b \u0433\u0435\u0439\u043c\u043f\u043b\u0435\u044f  //  JA2 1.13",
+		(UINT16)iScreenWidthOffset, (UINT16)(iScreenHeightOffset + 22),
+		640, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
+
+	UINT16 barInfo = Get16BPPColor(FROMRGB(255, 174, 52)); if (barInfo == 0x0021) barInfo = 0x0020;
+	UINT16 barFeat = Get16BPPColor(FROMRGB( 46, 224, 255)); if (barFeat == 0x0021) barFeat = 0x0020;
+	ColorFillVideoSurfaceArea(FRAME_BUFFER, iScreenWidthOffset + 22,  iScreenHeightOffset + 74, iScreenWidthOffset + 218, iScreenHeightOffset + 75, barInfo);
+	ColorFillVideoSurfaceArea(FRAME_BUFFER, iScreenWidthOffset + 248, iScreenHeightOffset + 74, iScreenWidthOffset + 632, iScreenHeightOffset + 75, barFeat);
+	DrawTextToScreen(L"\u0424\u0423\u041d\u041a\u0426\u0418\u0418 1.13", (UINT16)(iScreenWidthOffset + 246), (UINT16)(iScreenHeightOffset + 60), 388, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
 
 	DrawLeftPanel();
 
@@ -754,8 +839,8 @@ void RenderScreen()
 
 	//Display the option page numbers
 	swprintf(sPage, L"%d / %d", OptionsList_Column_Offset + 1, max(1, Max_Number_Of_Pages - 1));
-	DisplayWrappedString(OPT_PAGE_X, OPT_PAGE_Y, OPT_SLIDER_TEXT_WIDTH, 2, OPT_BUTTON_FONT2, OPT_MAIN_COLOR,
-		sPage, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
+	DisplayWrappedString(OPT_PAGE_X, OPT_PAGE_Y, 48, 2, OPT_BUTTON_FONT2, FONT_MCOLOR_WHITE,
+		sPage, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
 
 	//Set the screen toggle boxes
 	SetToggleBoxes();
@@ -1548,21 +1633,14 @@ void SelectedToggleBoxAreaRegionMovementCallBack(MOUSE_REGION* pRegion, INT32 re
 
 void DrawLeftPanel()
 {
-	UINT16 uiPosX, uiPosY;
-
-	// need to cover a 180x327 pixel background
-	uiPosX = OPT_SOUND_FX_TEXT_X - 4;
-	uiPosY = OPT_SOUND_FX_TEXT_Y - 10;
-	ColorFillVideoSurfaceArea(FRAME_BUFFER, uiPosX, uiPosY, uiPosX + 180, uiPosY + 327, Get16BPPColor(FROMRGB(0, 0, 0)));
-
-	// draw the text
-	SetFontShadow(FONT_MCOLOR_BLACK);
-	DisplayWrappedString( iScreenWidthOffset + 36, iScreenHeightOffset + 80, 176, 0, FONT14ARIAL, FONT_MCOLOR_WHITE, z113FeaturesScreenText[ FST_TITLE ], FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
-	DisplayWrappedString( iScreenWidthOffset + 36, iScreenHeightOffset + 95, 176, 0, FONT10ARIAL, FONT_MCOLOR_LTGRAY, z113FeaturesScreenText[ FST_DESCRIPTION ], FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+	// Text renders cleanly inside the GPU Left Description Glass Card (x = iScreenWidthOffset + 12, w = 216)
+	SetFontShadow(DEFAULT_SHADOW);
+	DisplayWrappedString( iScreenWidthOffset + 22, iScreenHeightOffset + 60, 196, 2, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, z113FeaturesScreenText[ FST_TITLE ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	DisplayWrappedString( iScreenWidthOffset + 22, iScreenHeightOffset + 82, 196, 2, FONT10ARIAL, FONT_MCOLOR_LTGRAY, z113FeaturesScreenText[ FST_DESCRIPTION ], FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
 
 	CHAR16 text[1000];
 	swprintf(text, L"%s", gbHighLightedOptionText != -1 ? z113FeaturesPanelText[toggle_box_array[gbHighLightedOptionText]] : z113FeaturesScreenText[FST_HOVER_FOR_MORE_INFO]);
-	DisplayWrappedString( iScreenWidthOffset + 36, iScreenHeightOffset + 125, 176, 0, FONT12ARIAL, FONT_MCOLOR_WHITE, text, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+	DisplayWrappedString( iScreenWidthOffset + 22, iScreenHeightOffset + 128, 196, 2, FONT10ARIAL, FONT_MCOLOR_WHITE, text, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
 
 	SetFontShadow(DEFAULT_SHADOW);
 }

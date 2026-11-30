@@ -15,6 +15,7 @@
 #include "UndergroundInit.h"
 #include <string>
 #include "strategicmap.h"
+#include "UIRenderBridge.h"
 
 extern HVSURFACE ghFrameBuffer;
 extern BOOLEAN gfSchedulesHosed;
@@ -400,6 +401,74 @@ static std::string FindBestFittingLoadscreenFilename(const std::string& baseName
 	return baseName + ".sti";
 }
 
+static const char* PickThemedLoadscreenArt( UINT8 ubLoadScreenID )
+{
+	if ( DidGameJustStart() || ubLoadScreenID == LOADINGSCREEN_HELI ||
+	     (gGameExternalOptions.gfUseExternalLoadscreens && ubLoadScreenID == HELI) )
+	{
+		return "ls_heli_drop";
+	}
+
+	if ( gbWorldSectorZ != 0 ||
+	     ubLoadScreenID == LOADINGSCREEN_BASEMENT ||
+	     ubLoadScreenID == LOADINGSCREEN_MINE ||
+	     ubLoadScreenID == LOADINGSCREEN_CAVE ||
+	     (gGameExternalOptions.gfUseExternalLoadscreens && ubLoadScreenID == UNDERGROUND) )
+	{
+		return "ls_underground";
+	}
+
+	const UINT8 ubSectorID = SECTOR( gWorldSectorX, gWorldSectorY );
+	const bool isMilitaryOrSamOrPalace =
+		(ubSectorID == SEC_P3 || ubSectorID == SEC_H13 || ubSectorID == SEC_H14 || ubSectorID == SEC_I13 ||
+		 ubSectorID == SEC_N7 || ubSectorID == SEC_D2 || ubSectorID == SEC_D15 || ubSectorID == SEC_I8 ||
+		 ubSectorID == SEC_N4 || ubSectorID == SEC_J9 || ubSectorID == SEC_B13 || ubSectorID == SEC_N3 ||
+		 ubLoadScreenID == LOADINGSCREEN_DAYMILITARY || ubLoadScreenID == LOADINGSCREEN_NIGHTMILITARY ||
+		 ubLoadScreenID == LOADINGSCREEN_DAYSAM || ubLoadScreenID == LOADINGSCREEN_NIGHTSAM ||
+		 ubLoadScreenID == LOADINGSCREEN_DAYPALACE || ubLoadScreenID == LOADINGSCREEN_NIGHTPALACE ||
+		 ubLoadScreenID == LOADINGSCREEN_DAYAIRPORT || ubLoadScreenID == LOADINGSCREEN_NIGHTAIRPORT ||
+		 ubLoadScreenID == LOADINGSCREEN_DAYPRISON || ubLoadScreenID == LOADINGSCREEN_NIGHTPRISON);
+
+	if ( isMilitaryOrSamOrPalace )
+	{
+		return "bg_combat_ops";
+	}
+
+	const bool isNight = (NightTime() != FALSE) ||
+	                     (gGameExternalOptions.gfUseExternalLoadscreens && (ubLoadScreenID == NIGHT || ubLoadScreenID == NIGHT_ALT)) ||
+	                     (ubLoadScreenID >= LOADINGSCREEN_NIGHTGENERIC && ubLoadScreenID <= LOADINGSCREEN_NIGHTPALACE) ||
+	                     ubLoadScreenID == LOADINGSCREEN_NIGHTPINE || ubLoadScreenID == LOADINGSCREEN_NIGHTMILITARY ||
+	                     ubLoadScreenID == LOADINGSCREEN_NIGHTSAM || ubLoadScreenID == LOADINGSCREEN_NIGHTPRISON ||
+	                     ubLoadScreenID == LOADINGSCREEN_NIGHTHOSPITAL || ubLoadScreenID == LOADINGSCREEN_NIGHTAIRPORT ||
+	                     ubLoadScreenID == LOADINGSCREEN_NIGHTLAB || ubLoadScreenID == LOADINGSCREEN_NIGHTOMERTA ||
+	                     ubLoadScreenID == LOADINGSCREEN_NIGHTCHITZENA || ubLoadScreenID == LOADINGSCREEN_NIGHTMINE ||
+	                     ubLoadScreenID == LOADINGSCREEN_NIGHTBALIME;
+
+	if ( isNight )
+	{
+		return "ls_night_ops";
+	}
+
+	const UINT8 trav = SectorInfo[ ubSectorID ].ubTraversability[ THROUGH_STRATEGIC_MOVE ];
+	if ( ubSectorID == SEC_D4 || ubSectorID == SEC_H3 || ubSectorID == SEC_H8 ||
+	     trav == SAND || trav == SAND_ROAD ||
+	     ubLoadScreenID == LOADINGSCREEN_DAYDESERT || ubLoadScreenID == LOADINGSCREEN_DAYMINE )
+	{
+		return "ls_desert_mine";
+	}
+
+	if ( trav == TOWN || ubSectorID == SEC_K4 || ubSectorID == SEC_F8 ||
+	     ubLoadScreenID == LOADINGSCREEN_DAYTOWN1 || ubLoadScreenID == LOADINGSCREEN_DAYTOWN2 ||
+	     ubLoadScreenID == LOADINGSCREEN_DAYOMERTA || ubLoadScreenID == LOADINGSCREEN_DAYCHITZENA ||
+	     ubLoadScreenID == LOADINGSCREEN_DAYBALIME || ubLoadScreenID == LOADINGSCREEN_DAYHOSPITAL ||
+	     ubLoadScreenID == LOADINGSCREEN_DAYLAB )
+	{
+		return "ls_town_day";
+	}
+
+	return "ls_jungle_day";
+}
+
 //sets up the loadscreen with specified ID, and draws it to the FRAME_BUFFER,
 //and refreshing the screen with it.
 void DisplayLoadScreenWithID( UINT8 ubLoadScreenID )
@@ -409,6 +478,7 @@ void DisplayLoadScreenWithID( UINT8 ubLoadScreenID )
 	UINT32				uiLoadScreen;
 
 	DBGC(0, "[LOAD-SCREEN] DisplayLoadScreenWithID enter, ubLoadScreenID=%d, gWorldSector=(%d,%d,%d)", (int)ubLoadScreenID, (int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ);
+	UIRenderBridgeClearBaseScene();
 
 	vs_desc.fCreateFlags = VSURFACE_CREATE_FROMFILE | VSURFACE_SYSTEM_MEM_USAGE | VSURFACE_CREATE_FROMPNG_FALLBACK;
 
@@ -509,7 +579,13 @@ void DisplayLoadScreenWithID( UINT8 ubLoadScreenID )
 	}
 	else
 	{
-		if (FileExists(vs_desc.ImageFile) && AddVideoSurface(&vs_desc, &uiLoadScreen))
+		const char* themedArt = PickThemedLoadscreenArt( ubLoadScreenID );
+		if ( UIRenderBridgeBlitThemedBackdropToSurface( themedArt, FRAME_BUFFER ) )
+		{
+			fLoadingScreenAspectRatio = (FLOAT)SCREEN_WIDTH / (FLOAT)SCREEN_HEIGHT;
+			DBGC(0, "[LOAD-SCREEN] Displayed themed HD art '%s'", themedArt);
+		}
+		else if (FileExists(vs_desc.ImageFile) && AddVideoSurface(&vs_desc, &uiLoadScreen))
 		{
 			SGPRect SrcRect, DstRect;
 									

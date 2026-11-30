@@ -232,4 +232,15 @@ void RetreatBandageCallback( UINT8 ubResult );
 
 bool isWidescreenUI(void);
 
+extern FLOAT gfMapZoom;
+extern FLOAT gfMapPanX;
+extern FLOAT gfMapPanY;
+extern SGPRect gMapViewportClipRect;
+void UpdateMapViewTransformAndRefresh( FLOAT newZoom, FLOAT newPanX, FLOAT newPanY, INT32 pivotScreenX = -1, INT32 pivotScreenY = -1 );
+void ResetMapZoomAndPan( void );
+void ApplyDarkOLEDTintToSurfaceRect( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh, BOOLEAN fPunchBlack );
+void DrawOLEDVectorBox( UINT32 uiSurface, INT32 x, INT32 y, INT32 w, INT32 h, UINT16 fillCol, UINT16 borderCol, UINT16 topAccentCol );
+void SanitizeSurfaceRectNo0021( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh );
+UINT16 SafeStrategicOLED565( UINT8 r, UINT8 g, UINT8 b );
+
 #endif

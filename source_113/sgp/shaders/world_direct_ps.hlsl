@@ -158,10 +158,12 @@ float dmgNoise(float2 p) {
                 lerp(dmgHash(i + float2(0.0f, 1.0f)), dmgHash(i + float2(1.0f, 1.0f)), u.x), u.y);
 }
 
-// Dual-layer projected seamless cloud shadow deck (512x512 organic clouds in world-pixel space)
-float ComputeCloudTransmission(float2 sunSamplePos) {
+// Multi-layer volumetric cloud shadow state:
+// x = cloudTrans (combined soft transmittance), y = coreDepth (deep shadow sky-reflex),
+// z = litBreakRim (sunlit cloud edges & translucent breaks), w = cirrusVeil
+float4 ComputeCloudShadowState(float2 sunSamplePos) {
     float cloudCover = weather_params.y;
-    if (cloudCover <= 0.01f) return 1.0f;
+    if (cloudCover <= 0.01f) return float4(1.0f, 0.0f, 0.0f, 0.0f);
     float timeSec = weather_params.x;
 
     float2 dScreen = sunSamplePos - cam_params.zw;
@@ -177,29 +179,41 @@ float ComputeCloudTransmission(float2 sunSamplePos) {
                          worldPx.x * 0.326f + worldPx.y * 0.945f);
     float2 sLow = float2(sunDirScr.x * 0.945f - sunDirScr.y * 0.326f,
                          sunDirScr.x * 0.326f + sunDirScr.y * 0.945f);
-    float2 uvLow = pLow / 1950.0f
+    float2 uvLow = pLow / 5400.0f
                  + sLow * (0.045f * invTan)
-                 + float2(timeSec * 0.018f, timeSec * 0.006f);
-    float lowShape = cloud_tex.SampleLevel(cloud_smp, uvLow, 0).r;
+                 + float2(timeSec * 0.0075f, timeSec * 0.0022f);
 
-    float2 pHigh = float2(worldPx.x * 0.839f + worldPx.y * 0.545f,
-                         -worldPx.x * 0.545f + worldPx.y * 0.839f);
-    float2 sHigh = float2(sunDirScr.x * 0.839f + sunDirScr.y * 0.545f,
-                         -sunDirScr.x * 0.545f + sunDirScr.y * 0.839f);
-    float2 uvHigh = pHigh / 1450.0f
-                  + sHigh * (0.080f * invTan)
-                  + float2(timeSec * 0.052f, -timeSec * 0.014f);
-    float highShape = cloud_tex.SampleLevel(cloud_smp, uvHigh, 0).g;
+    float2 uvLit = uvLow + sLow * (0.014f * invTan);
+
+    float4 cLow = cloud_tex.SampleLevel(cloud_smp, uvLow, 0);
+    float  litR = cloud_tex.SampleLevel(cloud_smp, uvLit, 0).r;
+
+    float shape       = cLow.r;
+    float edgePerturb = (cLow.a - 0.5f) * 0.055f;
 
     float lowThresh  = lerp(0.56f, 0.14f, cloudCover);
-    float lowDensity = smoothstep(lowThresh - 0.18f, lowThresh + 0.18f, lowShape);
-    float lowTrans   = 1.0f - lowDensity * lerp(0.38f, 0.56f, cloudCover);
+    float lowDensity = smoothstep(lowThresh - 0.30f, lowThresh + 0.36f, shape + edgePerturb);
+    float lowTrans   = 1.0f - lowDensity * lerp(0.32f, 0.46f, cloudCover);
 
+    float awayFromSun = saturate((litR - shape) * 3.8f + 0.50f);
+    float coreDepth   = saturate(cLow.b * lowDensity * lerp(0.60f, 1.25f, awayFromSun));
+
+    float litBreakRim = saturate((shape - litR) * 4.5f) * lowDensity * (1.0f - lowDensity);
+
+    float2 pHigh = float2(worldPx.x * 0.839f + worldPx.y * 0.545f,
+                          -worldPx.x * 0.545f + worldPx.y * 0.839f);
+    float2 sHigh = float2(sunDirScr.x * 0.839f + sunDirScr.y * 0.545f,
+                          -sunDirScr.x * 0.545f + sunDirScr.y * 0.839f);
+    float2 uvHigh = pHigh / 4200.0f
+                  + sHigh * (0.085f * invTan)
+                  + float2(timeSec * 0.020f, -timeSec * 0.006f);
+    float4 cHigh = cloud_tex.SampleLevel(cloud_smp, uvHigh, 0);
     float highThresh  = lerp(0.54f, 0.16f, cloudCover);
-    float highDensity = smoothstep(highThresh - 0.20f, highThresh + 0.18f, highShape);
-    float highTrans   = 1.0f - highDensity * lerp(0.20f, 0.32f, cloudCover);
+    float highDensity = smoothstep(highThresh - 0.28f, highThresh + 0.30f, cHigh.g + (cHigh.a - 0.5f) * 0.05f);
+    float highTrans   = 1.0f - highDensity * lerp(0.06f, 0.14f, cloudCover);
 
-    return lowTrans * highTrans;
+    float cloudTrans = lowTrans * highTrans;
+    return float4(cloudTrans, coreDepth, litBreakRim, highDensity * (1.0f - lowDensity * 0.5f));
 }
 
 float ComputeSunShafts(float2 gridPos, float gSize, float cloudTrans) {
@@ -270,8 +284,12 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         }
 
         float sunVis = ComputeSunVisibility(sunSamplePos, input.pos.xy, baseRayZ, selfSkip);
-        float cloudTrans = ComputeCloudTransmission(sunSamplePos);
-        float effectiveSun = sunVis * cloudTrans;
+        float4 cloudState = ComputeCloudShadowState(sunSamplePos);
+        float cloudTrans  = cloudState.x;
+        float coreDepth   = cloudState.y;
+        float litBreakRim = cloudState.z;
+        float cirrusVeil  = cloudState.w;
+        float effectiveSun = saturate(sunVis * cloudTrans + litBreakRim * sunVis * 0.08f);
 
         float weatherKind = floor(weather_params.z + 0.01f);
         float lightning = saturate(frac(weather_params.z) / 0.95f);
@@ -280,22 +298,30 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
         float shadeFloor = lerp(0.20f, 0.36f, lumBoost);
         float directBoost = lerp(0.46f, 1.12f, lumBoost);
-        float shadowFactor = lerp(shadeFloor, directBoost, effectiveSun);
+        float cloudCoverAmt = saturate(1.0f - cloudTrans);
+        float softFloor = lerp(shadeFloor, lerp(shadeFloor, directBoost * 0.56f, 0.42f), cloudCoverAmt * (1.0f - nightFactor));
+        float shadowFactor = lerp(softFloor, directBoost, effectiveSun);
 
-        float3 skyShadowTint = lerp(float3(0.74f, 0.84f, 1.08f), float3(0.45f, 0.60f, 1.08f), nightFactor);
+        float lumaOrig = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
+        float3 outerSkyShadow = lerp(float3(0.78f, 0.87f, 1.09f), float3(0.45f, 0.60f, 1.08f), nightFactor);
+        float3 deepSkyReflex  = lerp(float3(0.66f, 0.77f, 1.14f), float3(0.38f, 0.50f, 1.14f), nightFactor);
+        float  reflexWeight   = saturate(coreDepth * 0.85f + cirrusVeil * 0.18f);
+        float3 skyShadowTint  = lerp(outerSkyShadow, deepSkyReflex, reflexWeight);
         float3 tint = lerp(skyShadowTint, sun_color.rgb, effectiveSun);
 
         if (nightFactor > 0.01f) {
-            float lumaN = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
-            float3 moonMono = lumaN * float3(0.68f, 0.82f, 1.16f);
+            float3 moonMono = lumaOrig * float3(0.68f, 0.82f, 1.16f);
             baseColor.rgb = lerp(baseColor.rgb, moonMono, nightFactor * (1.0f - effectiveSun * 0.45f) * 0.48f);
         }
 
         baseColor.rgb *= shadowFactor * tint;
 
+        float3 skyBounce = float3(0.022f, 0.044f, 0.095f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.55f + coreDepth * 0.55f));
+        baseColor.rgb += skyBounce;
+
         if (nightFactor < 0.85f && weatherKind < 1.5f) {
-            float shafts = ComputeSunShafts(gridP, sun_color.w, cloudTrans);
-            baseColor.rgb += sun_color.rgb * (shafts * sunVis * (1.0f - nightFactor) * 0.10f);
+            float shafts = ComputeSunShafts(gridP, sun_color.w, saturate(cloudTrans + litBreakRim * 0.22f));
+            baseColor.rgb += sun_color.rgb * (shafts * sunVis * (1.0f - nightFactor) * (0.10f + litBreakRim * 0.06f));
         }
 
         if (weatherKind >= 2.5f) {

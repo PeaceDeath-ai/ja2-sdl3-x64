@@ -1,3 +1,4 @@
+#include "UIRenderBridge.h"
 	#include "sgp.h"
 	#include "Utilities.h"
 	#include "WCheck.h"
@@ -931,11 +932,15 @@ INT32 EnterLaptop()
 
 	// set the fact we are currently in laptop, for rendering purposes
 	fCurrentlyInLaptop = TRUE;
+	if (isWidescreenUI())
+	{
+		UIRenderBridgeSetCanvasFocus(iScreenWidthOffset + 8, iScreenHeightOffset + 6, 624, 468);
+	}
 
 
 
-	// clear guiSAVEBUFFER
-	//ColorFillVideoSurfaceArea(guiSAVEBUFFER,	0, 0, 640, 480, Get16BPPColor(FROMRGB(0, 0, 0)) );
+	ColorFillVideoSurfaceArea(guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
+	ColorFillVideoSurfaceArea(FRAME_BUFFER,  0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
 	// disable characters panel buttons
 
 	// reset redraw flag and redraw new mail
@@ -1140,6 +1145,8 @@ void ExitLaptop()
 
 	// set the fact we are currently not in laptop, for rendering purposes
 	fCurrentlyInLaptop = FALSE;
+	UIRenderBridgeSetCanvasFocus(0, 0, 0, 0);
+	UIRenderBridgeClearBaseScene();
 
 
 	//Deallocate, save data -- leaving laptop.
@@ -1225,27 +1232,139 @@ void ExitLaptop()
 #endif
 }
 
+static const char* SelectLaptopDynamicWallpaper( void )
+{
+	const UINT32 hr = GetWorldHour();
+	if ( hr >= 20u || hr < 6u )
+		return "ls_night_ops";
+	static const char* kLaptopThemes[] = {
+		"bg_command_ops",
+		"ls_heli_drop",
+		"bg_main_menu",
+		"ls_night_ops"
+	};
+	return kLaptopThemes[ (GetJA2Clock() / 45000u) % 4u ];
+}
+
+static void PushLaptopDarkOledPanels( void )
+{
+	UIRenderBridgeBeginFrame();
+
+	// Fullscreen dynamic themed wallpaper + fast dark vignette tint behind the scaled OLED Laptop
+	UIRenderBridgeSetThemedBackdrop( SelectLaptopDynamicWallpaper(), (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT );
+	{
+		UIPanelDesc bg = {};
+		bg.x = 0.0f; bg.y = 0.0f;
+		bg.w = (float)SCREEN_WIDTH; bg.h = (float)SCREEN_HEIGHT;
+		bg.style = (float)UI_STYLE_OLED_BLUR_ONLY;
+		bg.alpha = 0.68f;
+		UIRenderBridgePushPanel( bg );
+	}
+
+	// Laptop anodized Dark OLED chassis
+	{
+		UIPanelDesc chassis = {};
+		chassis.x = (float)(iScreenWidthOffset + 12);
+		chassis.y = (float)(iScreenHeightOffset + 10);
+		chassis.w = 616.0f;
+		chassis.h = 460.0f;
+		chassis.cornerRadius = 11.0f;
+		chassis.alpha = 0.90f;
+		chassis.style = (float)UI_STYLE_OLED_GLASS;
+		chassis.borderR = 0.24f; chassis.borderG = 0.66f; chassis.borderB = 0.94f; chassis.borderA = 0.85f;
+		chassis.accentR = 0.20f; chassis.accentG = 0.58f; chassis.accentB = 0.88f; chassis.accentA = 0.35f;
+		UIRenderBridgePushPanel( chassis );
+	}
+
+	// Left Navigation & Telemetry Dock
+	{
+		UIPanelDesc dock = {};
+		dock.x = (float)(iScreenWidthOffset + 22);
+		dock.y = (float)(iScreenHeightOffset + 20);
+		dock.w = 85.0f;
+		dock.h = 436.0f;
+		dock.cornerRadius = 7.0f;
+		dock.alpha = 0.86f;
+		dock.style = (float)UI_STYLE_OLED_GLASS;
+		dock.borderR = 0.26f; dock.borderG = 0.44f; dock.borderB = 0.64f; dock.borderA = 0.60f;
+		dock.accentR = 0.18f; dock.accentG = 0.42f; dock.accentB = 0.64f; dock.accentA = 0.22f;
+		UIRenderBridgePushPanel( dock );
+	}
+
+	// Main Laptop Display Bezel
+	{
+		UIPanelDesc disp = {};
+		disp.x = (float)(iScreenWidthOffset + 109);
+		disp.y = (float)(iScreenHeightOffset + 20);
+		disp.w = 507.0f;
+		disp.h = 436.0f;
+		disp.cornerRadius = 7.0f;
+		disp.alpha = 0.82f;
+		disp.style = (float)UI_STYLE_OLED_GLASS;
+		disp.borderR = 0.28f; disp.borderG = 0.56f; disp.borderB = 0.82f; disp.borderA = 0.65f;
+		disp.accentR = 0.14f; disp.accentG = 0.36f; disp.accentB = 0.58f; disp.accentA = 0.20f;
+		UIRenderBridgePushPanel( disp );
+	}
+
+	// Active Window Title Bar Glass Strip
+	if ( guiCurrentLaptopMode != LAPTOP_MODE_NONE )
+	{
+		UIPanelDesc tb = {};
+		tb.x = (float)(iScreenWidthOffset + 111);
+		tb.y = (float)(iScreenHeightOffset + 22);
+		tb.w = 502.0f;
+		tb.h = 23.0f;
+		tb.cornerRadius = 5.0f;
+		tb.alpha = 0.88f;
+		tb.style = (float)UI_STYLE_OLED_ACTIVE;
+		tb.borderR = 0.22f; tb.borderG = 0.72f; tb.borderB = 0.96f; tb.borderA = 0.85f;
+		tb.accentR = 0.18f; tb.accentG = 0.56f; tb.accentB = 0.88f; tb.accentA = 0.35f;
+		UIRenderBridgePushPanel( tb );
+	}
+
+	// Bottom bezel LED status indicators (Power & HDD)
+	{
+		UIPanelDesc pwr = {};
+		pwr.x = (float)(iScreenWidthOffset + 42);
+		pwr.y = (float)(iScreenHeightOffset + 462);
+		pwr.w = 18.0f; pwr.h = 4.0f;
+		pwr.cornerRadius = 2.0f;
+		pwr.style = (float)UI_STYLE_OLED_BAR;
+		pwr.alpha = 0.95f;
+		pwr.progress = fPowerLightOn ? 1.0f : 0.0f;
+		pwr.accentR = 0.20f; pwr.accentG = 0.96f; pwr.accentB = 0.48f; pwr.accentA = 1.0f;
+		pwr.borderR = 0.16f; pwr.borderG = 0.26f; pwr.borderB = 0.34f; pwr.borderA = 0.8f;
+		UIRenderBridgePushPanel( pwr );
+
+		UIPanelDesc hdd = {};
+		hdd.x = (float)(iScreenWidthOffset + 76);
+		hdd.y = (float)(iScreenHeightOffset + 462);
+		hdd.w = 18.0f; hdd.h = 4.0f;
+		hdd.cornerRadius = 2.0f;
+		hdd.style = (float)UI_STYLE_OLED_BAR;
+		hdd.alpha = 0.95f;
+		hdd.progress = fHardDriveLightOn ? 1.0f : 0.0f;
+		hdd.accentR = 0.98f; hdd.accentG = 0.74f; hdd.accentB = 0.18f; hdd.accentA = 1.0f;
+		hdd.borderR = 0.16f; hdd.borderG = 0.26f; hdd.borderB = 0.34f; hdd.borderA = 0.8f;
+		UIRenderBridgePushPanel( hdd );
+	}
+}
+
 void
 RenderLapTopImage()
 {
-	HVOBJECT hLapTopHandle;
-
-
 	if( ( fMaximizingProgram == TRUE ) ||( fMinizingProgram == TRUE) )
 	{
 		return;
 	}
 
-	GetVideoObject(&hLapTopHandle, guiLAPTOP);
-	BltVideoObject(FRAME_BUFFER, hLapTopHandle, 0,LAPTOP_X, LAPTOP_Y, VO_BLT_SRCTRANSPARENCY,NULL);
-
-
-	GetVideoObject(&hLapTopHandle, guiLaptopBACKGROUND);
-	BltVideoObject(FRAME_BUFFER, hLapTopHandle, 1,iScreenWidthOffset + 25, iScreenHeightOffset + 23, VO_BLT_SRCTRANSPARENCY,NULL);
-
+	// Punch transparent 0x0021 around the laptop display so GPU Dark OLED chassis & dynamic wallpaper shine cleanly
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, iScreenHeightOffset + 23, 0x0021 );
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, iScreenHeightOffset + 454, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, iScreenHeightOffset + 23, iScreenWidthOffset + 110, iScreenHeightOffset + 454, 0x0021 );
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 614, iScreenHeightOffset + 23, SCREEN_WIDTH, iScreenHeightOffset + 454, 0x0021 );
 
 	MarkButtonsDirty( );
-
 }
 void RenderLaptop()
 {
@@ -2371,7 +2490,7 @@ UINT32 LaptopScreenHandle()
 		PrintNumberOnTeam( );
 		ShowLights();
 
-		if (!gGameExternalOptions.fDisableLaptopTransition)
+		if (0 && !gGameExternalOptions.fDisableLaptopTransition)
 		{
 			//Everything is set up to start the transition animation.
 			SGPRect SrcRect2, DstRect;
@@ -2637,6 +2756,8 @@ UINT32 LaptopScreenHandle()
 	SaveBackgroundRects( );
 //	RenderButtonsFastHelp();
 	RenderFastHelp( );
+
+	PushLaptopDarkOledPanels();
 
 	// ex SAVEBUFFER queue
 	ExecuteBaseDirtyRectQueue();
@@ -3031,6 +3152,20 @@ CreateLaptopButtons()
  SpecifyButtonDownTextColors( gLaptopButton[6], 2, 0 );
 
 
+ // Dark OLED Glass styling & sizing for all 7 laptop dock navigation buttons
+ {
+  const INT32 yPositions[7] = { 66, 98, 130, 194, 162, 241, 382 };
+  for ( INT32 b = 0; b < 7; ++b )
+  {
+   SetButtonOLEDStyle( gLaptopButton[ b ], TRUE );
+   SetButtonPosition( gLaptopButton[ b ], (INT16)(iScreenWidthOffset + 26), (INT16)(iScreenHeightOffset + yPositions[ b ]) );
+   ResizeButton( gLaptopButton[ b ], 77, 25 );
+   SpecifyButtonTextOffsets( gLaptopButton[ b ], -1, -1, TRUE );
+   SpecifyButtonUpTextColors( gLaptopButton[ b ], (b == 6) ? FONT_MCOLOR_LTRED : FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK );
+   SpecifyButtonDownTextColors( gLaptopButton[ b ], (b == 6) ? FONT_MCOLOR_WHITE : FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK );
+  }
+ }
+
  // define the cursor
 	SetButtonCursor(gLaptopButton[0], CURSOR_LAPTOP_SCREEN);
 	SetButtonCursor(gLaptopButton[1], CURSOR_LAPTOP_SCREEN);
@@ -3151,7 +3286,7 @@ BOOLEAN LeaveLapTopScreen( void )
 			PrintNumberOnTeam( );
 			ShowLights();
 
-			if (!gGameExternalOptions.fDisableLaptopTransition)
+			if (0 && !gGameExternalOptions.fDisableLaptopTransition)
 			{
 				SGPRect SrcRect1, SrcRect2, DstRect;
 				INT32 iPercentage, iScalePercentage, iFactor;
@@ -4013,27 +4148,38 @@ void DisplayBookMarks( void )
 	// set buffer
 	SetFontDestBuffer(FRAME_BUFFER ,BOOK_X, BOOK_TOP_Y,BOOK_X+BOOK_WIDTH-10,SCREEN_HEIGHT, FALSE);
 
-	// blt in book mark background
+	// blt in book mark background (Dark OLED glass bookmark strips)
+	const UINT16 bmFillIdle = Get16BPPColor( FROMRGB( 14, 23, 36 ) );
+	const UINT16 bmBordIdle = Get16BPPColor( FROMRGB( 34, 58, 86 ) );
+	const UINT16 bmFillHot  = Get16BPPColor( FROMRGB( 24, 52, 82 ) );
+	const UINT16 bmBordHot  = Get16BPPColor( FROMRGB( 72, 168, 242 ) );
+	const UINT16 fillIdle = (bmFillIdle == 0x0021) ? 0x0020 : bmFillIdle;
+	const UINT16 bordIdle = (bmBordIdle == 0x0021) ? 0x0020 : bmBordIdle;
+	const UINT16 fillHot  = (bmFillHot == 0x0021)  ? 0x0020 : bmFillHot;
+	const UINT16 bordHot  = (bmBordHot == 0x0021)  ? 0x0020 : bmBordHot;
+	(void)hLapTopIconHandle;
+
+	auto drawOledBookmarkCard = [&]( INT32 idx, bool hot )
+	{
+		const INT32 bx = BOOK_X;
+		const INT32 by = BOOK_TOP_Y + ( idx * ( BOOK_HEIGHT + 6 ) ) + 6;
+		const INT32 bw = BOOK_WIDTH;
+		const INT32 bh = BOOK_HEIGHT + 5;
+		const UINT16 bg = hot ? fillHot : fillIdle;
+		const UINT16 bd = hot ? bordHot : bordIdle;
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, bx, by, bx + bw, by + bh, bd );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, bx + 1, by + 1, bx + bw - 1, by + bh - 1, bg );
+		if ( hot )
+		{
+			ColorFillVideoSurfaceArea( FRAME_BUFFER, bx + 1, by + 1, bx + 4, by + bh - 1, bd );
+		}
+		SetFontForeground( hot ? FONT_YELLOW : FONT_WHITE );
+		SetFontBackground( FONT_BLACK );
+	};
+
 	while( LaptopSaveInfo.iBookMarkList[iCounter-1]!=-1)
 	{
-		if(iHighLightBookLine==iCounter-1)
-		{
-			GetVideoObject(&hLapTopIconHandle, guiBOOKHIGH);
-			BltVideoObject(FRAME_BUFFER, hLapTopIconHandle, 0,BOOK_X, BOOK_TOP_Y+ ( iCounter*( BOOK_HEIGHT + 6 ) )+ 6, VO_BLT_SRCTRANSPARENCY,NULL);
-
-			// blit in text
-			SetFontForeground( FONT_WHITE );
-			SetFontBackground( FONT_BLACK );
-		}
-		else
-		{
-			GetVideoObject(&hLapTopIconHandle, guiBOOKMARK);
-			BltVideoObject(FRAME_BUFFER, hLapTopIconHandle, 0,BOOK_X, BOOK_TOP_Y+ ( iCounter*( BOOK_HEIGHT + 6 ) )+ 6, VO_BLT_SRCTRANSPARENCY,NULL);
-
-			// blit in text
-			SetFontForeground( FONT_BLACK );
-			SetFontBackground( FONT_BLACK );
-		}
+		drawOledBookmarkCard( iCounter, (iHighLightBookLine == iCounter - 1) );
 		
 		FindFontCenterCoordinates(BOOK_X + 3, (UINT16)(BOOK_TOP_Y+2+(iCounter*( BOOK_HEIGHT + 6 ) ) + 6),BOOK_WIDTH - 3,BOOK_HEIGHT+6, pBookMarkStrings[ LaptopSaveInfo.iBookMarkList[iCounter-1] ] , BOOK_FONT, &sX, &sY );
 
@@ -4041,24 +4187,11 @@ void DisplayBookMarks( void )
 		++iCounter;
 	}
 
-	// blit one more
-	if(iHighLightBookLine==iCounter-1)
+	// blit cancel entry
+	drawOledBookmarkCard( iCounter, (iHighLightBookLine == iCounter - 1) );
+	if ( iHighLightBookLine != iCounter - 1 )
 	{
-		GetVideoObject(&hLapTopIconHandle, guiBOOKHIGH);
-		BltVideoObject(FRAME_BUFFER, hLapTopIconHandle, 0,BOOK_X, BOOK_TOP_Y+ ( iCounter*( BOOK_HEIGHT + 6 ) )+ 6, VO_BLT_SRCTRANSPARENCY,NULL);
-
-		// blit in text
-		SetFontForeground( FONT_WHITE );
-		SetFontBackground( FONT_BLACK );
-	}
-	else
-	{
-		GetVideoObject(&hLapTopIconHandle, guiBOOKMARK);
-		BltVideoObject(FRAME_BUFFER, hLapTopIconHandle, 0,BOOK_X, BOOK_TOP_Y+ ( iCounter*( BOOK_HEIGHT + 6 ) )+ 6, VO_BLT_SRCTRANSPARENCY,NULL);
-
-		// blit in text
-		SetFontForeground( FONT_BLACK );
-		SetFontBackground( FONT_BLACK );
+		SetFontForeground( FONT_MCOLOR_LTGRAY );
 	}
 
 	FindFontCenterCoordinates(BOOK_X + 3, (UINT16)(BOOK_TOP_Y+2+(iCounter*( BOOK_HEIGHT + 6 ) ) + 6),BOOK_WIDTH - 3,BOOK_HEIGHT+6,pBookMarkStrings[ CANCEL_STRING ] , BOOK_FONT, &sX, &sY );
@@ -5366,25 +5499,32 @@ BOOLEAN DoLapTopSystemMessageBox( UINT8 ubStyle, STR16 zString, UINT32 uiExitScr
 
 
 
-//places a tileable pattern down
+void PunchLaptopOLEDAppTitleBar( void )
+{
+	// Punch transparent 0x0021 over app title strip so GPU Dark OLED active titlebar renders underneath
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, LAPTOP_SCREEN_UL_X - 1, LAPTOP_SCREEN_UL_Y - 3, LAPTOP_SCREEN_UL_X + 503, LAPTOP_SCREEN_UL_Y + 21, 0x0021 );
+}
+
+// Renders sleek Dark OLED Glass backdrop + subtle tactical grid for all web pages (replaces 90s tiled plaster)
 BOOLEAN WebPageTileBackground(UINT8 ubNumX, UINT8 ubNumY, UINT16 usWidth, UINT16 usHeight, UINT32 uiBackgroundIdentifier)
 {
-	HVOBJECT hBackGroundHandle;
-	UINT16	x,y, uiPosX, uiPosY;
+	(void)ubNumX; (void)ubNumY; (void)usWidth; (void)usHeight; (void)uiBackgroundIdentifier;
+	const INT32 x0 = LAPTOP_SCREEN_UL_X;
+	const INT32 y0 = LAPTOP_SCREEN_WEB_UL_Y;
+	const INT32 x1 = LAPTOP_SCREEN_UL_X + 502;
+	const INT32 y1 = iScreenHeightOffset + 453;
 
-	// Blt the Wood background
-	GetVideoObject(&hBackGroundHandle, uiBackgroundIdentifier);
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, x0, y0, x1, y1, 0x0021 );
 
-	uiPosY = LAPTOP_SCREEN_WEB_UL_Y;
-	for(y=0; y<ubNumY; y++)
+	const UINT16 rawGrid = Get16BPPColor( FROMRGB( 18, 30, 46 ) );
+	const UINT16 gridCol = (rawGrid == 0x0021) ? 0x0020 : rawGrid;
+	for ( INT32 gx = x0 + 32; gx < x1; gx += 32 )
 	{
-		uiPosX = LAPTOP_SCREEN_UL_X;
-		for(x=0; x<ubNumX; x++)
-		{
-		BltVideoObject(FRAME_BUFFER, hBackGroundHandle, 0,uiPosX, uiPosY, VO_BLT_SRCTRANSPARENCY,NULL);
-			uiPosX += usWidth;
-		}
-		uiPosY += usHeight;
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, gx, y0, gx + 1, y1, gridCol );
+	}
+	for ( INT32 gy = y0 + 32; gy < y1; gy += 32 )
+	{
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, x0, gy, x1, gy + 1, gridCol );
 	}
 	return(TRUE);
 }
@@ -5740,27 +5880,8 @@ void HandleSlidingTitleBar( void )
 
 void ShowLights( void )
 {
-	// will show lights depending on state
-	HVOBJECT hHandle;
-	GetVideoObject( &hHandle, guiLIGHTS);
-
-	if( fPowerLightOn == TRUE )
-	{
-		BltVideoObject(FRAME_BUFFER, hHandle, 0, iScreenWidthOffset + 44, iScreenHeightOffset + 466, VO_BLT_SRCTRANSPARENCY,NULL);
-	}
-	else
-	{
-		BltVideoObject(FRAME_BUFFER, hHandle, 1, iScreenWidthOffset + 44, iScreenHeightOffset + 466, VO_BLT_SRCTRANSPARENCY,NULL);
-	}
-
-	if( fHardDriveLightOn == TRUE )
-	{
-		BltVideoObject(FRAME_BUFFER, hHandle, 0, iScreenWidthOffset + 88, iScreenHeightOffset + 466, VO_BLT_SRCTRANSPARENCY,NULL);
-	}
-	else
-	{
-		BltVideoObject(FRAME_BUFFER, hHandle, 1, iScreenWidthOffset + 88, iScreenHeightOffset + 466, VO_BLT_SRCTRANSPARENCY,NULL);
-	}
+	// Power and HDD LEDs are rendered crisply on GPU in PushLaptopDarkOledPanels()
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 40, iScreenHeightOffset + 460, iScreenWidthOffset + 104, iScreenHeightOffset + 478, 0x0021 );
 }
 
 
@@ -6142,36 +6263,16 @@ void BlitTitleBarIcons( void )
 
 BOOLEAN DrawDeskTopBackground( void )
 {
-	HVSURFACE hSrcVSurface;
-	UINT32 uiDestPitchBYTES;
-	UINT32 uiSrcPitchBYTES;
-	UINT16	*pDestBuf;
-	UINT8	*pSrcBuf;
-	SGPRect clip;
+	// Frosted Dark OLED transparent desktop revealing dynamic tactical wallpaper underneath
+	const INT32 dx = LAPTOP_SCREEN_UL_X - 2;
+	const INT32 dy = LAPTOP_SCREEN_UL_Y - 3;
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, dx, dy, dx + 506, dy + 428, 0x0021 );
 
-	// set clipping region
-	// WANNE: If i change this values to SCREEN_WIDTH, ... than an exception is thrown in the vobject_blitters.cpp)
-	//->no changes to clip structure
-	clip.iLeft = 0;
-	clip.iRight = 506;
-	clip.iTop = 0;
-	clip.iBottom = 427;
-
-
-	// get surfaces
-	pDestBuf = (UINT16*)LockVideoSurface( FRAME_BUFFER, &uiDestPitchBYTES);
-	CHECKF( GetVideoSurface( &hSrcVSurface, guiDESKTOP) );
-	pSrcBuf = LockVideoSurface( guiDESKTOP, &uiSrcPitchBYTES);
-
-
-	// blit .pcx for the background onto desktop
-	Blt8BPPDataSubTo16BPPBuffer( pDestBuf,	uiDestPitchBYTES, hSrcVSurface, pSrcBuf,uiSrcPitchBYTES, LAPTOP_SCREEN_UL_X - 2, LAPTOP_SCREEN_UL_Y - 3, &clip);
-
-
-	// release surfaces
-	UnLockVideoSurface( guiDESKTOP );
-	UnLockVideoSurface( FRAME_BUFFER );
-
+	SetFont( FONT10ARIAL );
+	SetFontForeground( FONT_LTBLUE );
+	SetFontBackground( FONT_MCOLOR_BLACK );
+	SetFontShadow( DEFAULT_SHADOW );
+	DrawTextToScreen( L"A.I.M. // TACTICAL OS v4.0", (UINT16)(dx + 14), (UINT16)(dy + 404), 478, FONT10ARIAL, FONT_LTBLUE, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED );
 	return ( TRUE );
 }
 
@@ -6200,26 +6301,13 @@ void DeleteDesktopBackground( void )
 
 void PrintBalance( void )
 {
-//	UINT16 usX, usY;
-
 	SetFont( FONT10ARIAL );
-	SetFontForeground( FONT_BLACK );
-	SetFontBackground( FONT_BLACK );
-	SetFontShadow( NO_SHADOW );
+	SetFontForeground( FONT_MCOLOR_LTGREEN );
+	SetFontBackground( FONT_MCOLOR_BLACK );
+	SetFontShadow( DEFAULT_SHADOW );
 
 	std::wstring pString{ FormatMoney(LaptopSaveInfo.iCurrentBalance) };
-
-	if( ButtonList[ gLaptopButton[ 5 ] ]->uiFlags & BUTTON_CLICKED_ON )
-	{
-		mprintf(iScreenWidthOffset + 48, iScreenHeightOffset + 273,pString.data());
-	}
-	else
-	{
-		mprintf(iScreenWidthOffset + 47, iScreenHeightOffset + 272,pString.data());
-	}
-
-
-	SetFontShadow( DEFAULT_SHADOW );
+	DrawTextToScreen( (STR16)pString.data(), (UINT16)(iScreenWidthOffset + 24), (UINT16)(iScreenHeightOffset + 271), 81, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 }
 
 
@@ -6229,60 +6317,34 @@ void PrintNumberOnTeam( void )
 	SOLDIERTYPE *pSoldier, *pTeamSoldier;
 	SoldierID cnt = 0;
 	INT32 iCounter=0;
-	UINT16 usPosX, usPosY, usFontHeight, usStrLength;
 
-
-	SetFont( FONT10ARIAL );
-	SetFontForeground( FONT_BLACK );
-	SetFontBackground( FONT_BLACK );
-	SetFontShadow( NO_SHADOW );
-
-	// grab number on team
 	pSoldier = MercPtrs[0];
-
 	for ( ; cnt <= gTacticalStatus.Team[ pSoldier->bTeam ].bLastID; ++cnt )
 	{
 		pTeamSoldier = cnt;
-
 		if( ( pTeamSoldier->bActive)&&( !( pTeamSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE ) ) )
 		{
 			iCounter++;
 		}
 	}
 
-
 	swprintf( pString, L"%s %d",pPersonnelString[ 0 ], iCounter );
 
-	usFontHeight = GetFontHeight( FONT10ARIAL );
-	usStrLength = StringPixLength( pString, FONT10ARIAL );
-
-	if( ButtonList[ gLaptopButton[ 3 ] ]->uiFlags & BUTTON_CLICKED_ON )
-	{
-		usPosX = iScreenWidthOffset + 48;
-		usPosY = iScreenHeightOffset + 225;
-	}
-	else
-	{
-		usPosX = iScreenWidthOffset + 47;
-		usPosY = iScreenHeightOffset + 224;
-	}
-
-	mprintf( usPosX, usPosY, pString);
-
+	SetFont( FONT10ARIAL );
+	SetFontForeground( FONT_LTBLUE );
+	SetFontBackground( FONT_MCOLOR_BLACK );
 	SetFontShadow( DEFAULT_SHADOW );
+	DrawTextToScreen( pString, (UINT16)(iScreenWidthOffset + 24), (UINT16)(iScreenHeightOffset + 224), 81, FONT10ARIAL, FONT_LTBLUE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 }
 
 void PrintDate( void )
 {
 	SetFont( FONT10ARIAL );
-	SetFontForeground( FONT_BLACK );
-	SetFontBackground( FONT_BLACK );
-
-	SetFontShadow( NO_SHADOW );
-
-	mprintf( iScreenWidthOffset + 30 + (70 - StringPixLength( WORLDTIMESTR, FONT10ARIAL ))/2, iScreenHeightOffset + 433, WORLDTIMESTR );
-
+	SetFontForeground( FONT_MCOLOR_LTGRAY );
+	SetFontBackground( FONT_MCOLOR_BLACK );
 	SetFontShadow( DEFAULT_SHADOW );
+
+	DrawTextToScreen( WORLDTIMESTR, (UINT16)(iScreenWidthOffset + 24), (UINT16)(iScreenHeightOffset + 433), 81, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
 	return;
 }
@@ -6608,37 +6670,21 @@ void HandleKeyBoardShortCutsForLapTop( UINT16 usEvent, UINT32 usParam, UINT16 us
 
 BOOLEAN RenderWWWProgramTitleBar( void )
 {
-	// will render the title bar for the www program
-	UINT32 uiTITLEFORWWW;
-	HVOBJECT hHandle;
-	VOBJECT_DESC VObjectDesc;
 	INT32 iIndex = 0;
 	CHAR16 sString[256], sTemp[256];
 
-	// title bar - load
-	VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
-	FilenameForBPP("LAPTOP\\programtitlebar.sti", VObjectDesc.ImageFile);
-	CHECKF(AddVideoObject(&VObjectDesc, &uiTITLEFORWWW));
+	// Transparent OLED title bar background rendered cleanly by GPU Dark OLED Glass pass
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, LAPTOP_SCREEN_UL_X - 1, LAPTOP_SCREEN_UL_Y - 3, LAPTOP_SCREEN_UL_X + 503, LAPTOP_SCREEN_UL_Y + 21, 0x0021 );
 
-	// blit title
-	GetVideoObject(&hHandle, uiTITLEFORWWW);
-	BltVideoObject( FRAME_BUFFER, hHandle, 0,LAPTOP_SCREEN_UL_X, LAPTOP_SCREEN_UL_Y - 2, VO_BLT_SRCTRANSPARENCY,NULL );
-	
-	// now delete
-	DeleteVideoObjectFromIndex( uiTITLEFORWWW );
-
-	// now slapdown text
-	SetFont( FONT14ARIAL );
-	SetFontForeground( FONT_WHITE );
-	SetFontBackground( FONT_BLACK );
-
-	// display title
-
-	// no page loaded yet, do not handle yet
+	// now slapdown crisp white title text
+	SetFont( FONT12ARIAL );
+	SetFontForeground( FONT_MCOLOR_WHITE );
+	SetFontBackground( FONT_MCOLOR_BLACK );
+	SetFontShadow( DEFAULT_SHADOW );
 
 	if( guiCurrentLaptopMode == LAPTOP_MODE_WWW )
 	{
-		mprintf(iScreenWidthOffset + 140 , iScreenHeightOffset + 33 ,pWebTitle[0]);
+		mprintf(iScreenWidthOffset + 138 , iScreenHeightOffset + 29 ,pWebTitle[0]);
 	}
 	else
 	{
@@ -6651,14 +6697,13 @@ BOOLEAN RenderWWWProgramTitleBar( void )
 		}
 		else 
 			swprintf( sString, L"%s - %s", pWebTitle[0], pWebPagesTitles[ iIndex ] );
-		mprintf(iScreenWidthOffset + 140 ,iScreenHeightOffset + 33 ,sString);
+		mprintf(iScreenWidthOffset + 138 ,iScreenHeightOffset + 29 ,sString);
 	}
 	
 	BlitTitleBarIcons( );
 
 	DisplayProgramBoundingBox( FALSE );
 
-	//InvalidateRegion( 0, 0, 640, 480 );
 	return( TRUE );
 }
 
@@ -6762,18 +6807,8 @@ void LaptopProgramIconMinimizeCallback( MOUSE_REGION * pRegion, INT32 iReason )
 
 void DisplayProgramBoundingBox( BOOLEAN fMarkButtons )
 {
-	// the border fot eh program
-	HVOBJECT hHandle;
-
-	GetVideoObject(&hHandle, guiLaptopBACKGROUND);
-	BltVideoObject(FRAME_BUFFER, hHandle, 1, iScreenWidthOffset + 25, iScreenHeightOffset + 23, VO_BLT_SRCTRANSPARENCY,NULL);
-
-	// no laptop mode, no border around the program
-	if( guiCurrentLaptopMode != LAPTOP_MODE_NONE )
-	{
-		GetVideoObject(&hHandle, guiLaptopBACKGROUND);
-		BltVideoObject(FRAME_BUFFER, hHandle, 0, iScreenWidthOffset + 108, iScreenHeightOffset + 23, VO_BLT_SRCTRANSPARENCY,NULL);
- 	}
+	// Punch transparent 0x0021 behind left navigation dock so GPU OLED panels stay razor-sharp
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 22, iScreenHeightOffset + 20, iScreenWidthOffset + 109, iScreenHeightOffset + 455, 0x0021 );
 
 	if( fMarkButtons || fLoadPendingFlag )
 	{

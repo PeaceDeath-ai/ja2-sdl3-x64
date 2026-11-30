@@ -92,6 +92,9 @@ extern BOOLEAN gfShowBookmarks;
 extern BOOLEAN fShowBookmarkInfo;
 extern BOOLEAN fReDrawBookMarkInfo;
 
+void PunchLaptopOLEDAppTitleBar( void );
+void RenderLapTopImage( void );
+
 
 enum
 {

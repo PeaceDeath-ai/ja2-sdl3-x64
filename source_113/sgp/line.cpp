@@ -88,6 +88,11 @@ BOOL Clip2D( int *ix0, int *iy0, int *ix1, int *iy1 )
 	FLOAT	dx, dy;
 	FLOAT	x0, y0, x1, y1;
 
+	if ( giClipXMax < giClipXMin || giClipYMax < giClipYMin )
+	{
+		return FALSE;
+	}
+
 	x0 = (FLOAT)*ix0;
 	x1 = (FLOAT)*ix1;
 	y0 = (FLOAT)*iy0;
@@ -128,10 +133,28 @@ BOOL Clip2D( int *ix0, int *iy0, int *ix1, int *iy1 )
 		}
 	}
 
-	*ix0 = (int)x0;
-	*ix1 = (int)x1;
-	*iy0 = (int)y0;
-	*iy1 = (int)y1;
+	if ( visible )
+	{
+		int cx0 = (int)x0;
+		int cx1 = (int)x1;
+		int cy0 = (int)y0;
+		int cy1 = (int)y1;
+		if ( cx0 < giClipXMin ) cx0 = giClipXMin; else if ( cx0 > giClipXMax ) cx0 = giClipXMax;
+		if ( cx1 < giClipXMin ) cx1 = giClipXMin; else if ( cx1 > giClipXMax ) cx1 = giClipXMax;
+		if ( cy0 < giClipYMin ) cy0 = giClipYMin; else if ( cy0 > giClipYMax ) cy0 = giClipYMax;
+		if ( cy1 < giClipYMin ) cy1 = giClipYMin; else if ( cy1 > giClipYMax ) cy1 = giClipYMax;
+		*ix0 = cx0;
+		*ix1 = cx1;
+		*iy0 = cy0;
+		*iy1 = cy1;
+	}
+	else
+	{
+		*ix0 = (int)x0;
+		*ix1 = (int)x1;
+		*iy0 = (int)y0;
+		*iy1 = (int)y1;
+	}
 
 	return( visible );
 }

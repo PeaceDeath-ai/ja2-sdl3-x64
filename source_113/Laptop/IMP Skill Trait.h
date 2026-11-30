@@ -47,6 +47,8 @@ enum
 };
 
 INT8	CountNumSkillTraitsSelected( BOOLEAN fIncludeNoneSkill );
+UINT8	GetIMPMaxMajorTraits( void );
+UINT8	GetIMPMaxTotalTraits( void );
 INT32	DoesPlayerHaveExtraAttibutePointsToDistributeBasedOnSkillSelection();
 
 void AddSelectedSkillsToSkillsList();

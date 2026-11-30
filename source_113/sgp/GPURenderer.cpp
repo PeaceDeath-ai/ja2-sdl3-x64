@@ -11,14 +11,17 @@
 #include "GPURenderer.h"
 #include "DebugConsole.h"
 #include "SpriteAtlas.h"
+#include "UIRenderBridge.h"
 #include "WorldRenderBridge.h"
 #include "gpu_shaders.h"   // kQuadVS_DXIL[], kQuadPS_DXIL[]  (FROZEN, proven)
 #include "gpu_shaders_world.h"  // kWorldVS_DXIL[], kWorldPS_DXIL[]
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 #include <unordered_map>
 
@@ -153,8 +156,50 @@ static Uint32                  g_hdrH           = 0;
 static SDL_GPUGraphicsPipeline* g_bloomPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_tonemapPipe   = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlayPipe = nullptr;
+static SDL_GPUGraphicsPipeline* g_uiGlassPipe   = nullptr;
+static SDL_GPUBuffer*           g_uiGlassInstBuf  = nullptr;
+static SDL_GPUTransferBuffer*   g_uiGlassInstXfer = nullptr;
+static const Uint32             kMaxUIGlassPanels = 256;
 static int                      g_viewClipTop   = 0;
 static int                      g_viewClipBottom = -1;
+
+// ── GPU OLED Glass & Animation Layer + Optional 32-bit Base Scene ─────────────
+#pragma pack(push, 1)
+struct UIGlassInstance
+{
+    float rect[4];    // x, y, w, h in canvas coordinates
+    float tint[4];    // r, g, b, alpha
+    float border[4];  // r, g, b, glowStrength
+    float accent[4];  // r, g, b, accentStrength
+    float params[4];  // x=cornerRadius, y=style, z=progress, w=segments
+};
+struct UIGlassVSConstants
+{
+    float ndc_rect[4];
+    float canvas_size[2];
+    float timeSec;
+    float pad;
+};
+struct UIGlassPSConstants
+{
+    float invScreenSize[2];
+    float timeSec;
+    float pad;
+};
+#pragma pack(pop)
+static_assert(sizeof(UIGlassInstance) == 80, "UIGlassInstance must match ui_glass_vs.hlsl");
+static std::vector<UIGlassInstance> g_uiGlassList;
+
+static SDL_GPUTexture*        g_uiBaseSceneTex    = nullptr;
+static SDL_GPUTransferBuffer* g_uiBaseSceneXfer   = nullptr;
+static int                    g_uiBaseSceneW      = 0;
+static int                    g_uiBaseSceneH      = 0;
+static bool                   g_uiBaseSceneActive = false;
+static bool                   g_uiBaseSceneDirty  = false;
+static bool                   g_uiBaseThemedFullscreen = false;
+static int                    g_uiFocusX = 0, g_uiFocusY = 0, g_uiFocusW = 0, g_uiFocusH = 0;
+static std::vector<UINT8>     g_uiBaseSceneCPU;
+static float                  g_uiBaseDst[4]      = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 struct EffectPSConstants
 {
@@ -323,6 +368,209 @@ void GPURendererSetViewportClip(int viewTop, int viewBottom)
 void WorldRenderBridgeSetViewportClip(int viewTop, int viewBottom)
 {
     GPURendererSetViewportClip(viewTop, viewBottom);
+}
+
+void UIRenderBridgeBeginFrame()
+{
+    g_uiGlassList.clear();
+}
+
+void UIRenderBridgePushPanel(const UIPanelDesc& panel)
+{
+    if (g_uiGlassList.size() >= kMaxUIGlassPanels)
+        return;
+    UIGlassInstance inst;
+    inst.rect[0]   = panel.x;
+    inst.rect[1]   = panel.y;
+    inst.rect[2]   = panel.w;
+    inst.rect[3]   = panel.h;
+    inst.tint[0]   = 0.045f;
+    inst.tint[1]   = 0.056f;
+    inst.tint[2]   = 0.078f;
+    inst.tint[3]   = panel.alpha;
+    inst.border[0] = panel.borderR;
+    inst.border[1] = panel.borderG;
+    inst.border[2] = panel.borderB;
+    inst.border[3] = panel.borderA;
+    inst.accent[0] = panel.accentR;
+    inst.accent[1] = panel.accentG;
+    inst.accent[2] = panel.accentB;
+    inst.accent[3] = panel.accentA;
+    inst.params[0] = panel.cornerRadius;
+    inst.params[1] = panel.style;
+    inst.params[2] = panel.progress;
+    inst.params[3] = panel.segments;
+    g_uiGlassList.push_back(inst);
+}
+
+void UIRenderBridgeSetBaseScene(const void* pBGRA, int srcW, int srcH, int srcPitch,
+                                float dstX, float dstY, float dstW, float dstH)
+{
+    g_uiBaseThemedFullscreen = false;
+    g_uiBaseDst[0] = dstX;
+    g_uiBaseDst[1] = dstY;
+    g_uiBaseDst[2] = dstW;
+    g_uiBaseDst[3] = dstH;
+    g_uiBaseSceneActive = (srcW > 0 && srcH > 0);
+    if (pBGRA && srcW > 0 && srcH > 0)
+    {
+        if (g_uiBaseSceneW != srcW || g_uiBaseSceneH != srcH)
+        {
+            if (g_dev && (g_uiBaseSceneTex || g_uiBaseSceneXfer))
+            {
+                SDL_WaitForGPUIdle(g_dev);
+                if (g_uiBaseSceneXfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_uiBaseSceneXfer); g_uiBaseSceneXfer = nullptr; }
+                if (g_uiBaseSceneTex)  { SDL_ReleaseGPUTexture(g_dev, g_uiBaseSceneTex);         g_uiBaseSceneTex  = nullptr; }
+            }
+            g_uiBaseSceneW = srcW;
+            g_uiBaseSceneH = srcH;
+        }
+        const size_t rowBytes = (size_t)srcW * 4u;
+        g_uiBaseSceneCPU.resize((size_t)srcH * rowBytes);
+        const uint8_t* src = static_cast<const uint8_t*>(pBGRA);
+        for (int y = 0; y < srcH; ++y)
+        {
+            memcpy(g_uiBaseSceneCPU.data() + (size_t)y * rowBytes, src + (size_t)y * (size_t)srcPitch, rowBytes);
+        }
+        g_uiBaseSceneDirty = true;
+    }
+}
+
+static std::unordered_map<std::string, SDL_Surface*> g_themedBackdropCache;
+static std::string g_activeThemedBackdropName;
+static float g_activeThemedScreenW = 0.0f;
+static float g_activeThemedScreenH = 0.0f;
+
+static SDL_Surface* GetOrLoadThemedBackdropSurface(const char* name)
+{
+    if (!name || !name[0])
+        return nullptr;
+
+    std::string key(name);
+    auto it = g_themedBackdropCache.find(key);
+    if (it != g_themedBackdropCache.end())
+        return it->second;
+
+    std::string paths[2] = {
+        std::string("Data-1.13/BACKDROPS_HD/") + key + ".png",
+        std::string("BACKDROPS_HD/") + key + ".png"
+    };
+    SDL_Surface* pLoaded = nullptr;
+    for (const std::string& path : paths)
+    {
+        pLoaded = SDL_LoadPNG(path.c_str());
+        if (pLoaded)
+            break;
+    }
+
+    SDL_Surface* pARGB = nullptr;
+    if (pLoaded)
+    {
+        if (pLoaded->format == SDL_PIXELFORMAT_ARGB8888)
+        {
+            pARGB = pLoaded;
+        }
+        else
+        {
+            pARGB = SDL_ConvertSurface(pLoaded, SDL_PIXELFORMAT_ARGB8888);
+            SDL_DestroySurface(pLoaded);
+        }
+    }
+
+    g_themedBackdropCache[key] = pARGB;
+    if (pARGB)
+    {
+        DBGC(0, "[GPU/Backdrop] loaded '%s' (%dx%d)", key.c_str(), pARGB->w, pARGB->h);
+    }
+    return pARGB;
+}
+
+void UIRenderBridgeClearBaseScene()
+{
+    g_uiBaseSceneActive = false;
+    g_uiBaseSceneDirty  = false;
+    g_uiBaseThemedFullscreen = false;
+    g_activeThemedBackdropName.clear();
+    g_activeThemedScreenW = 0.0f;
+    g_activeThemedScreenH = 0.0f;
+}
+
+void UIRenderBridgeSetCanvasFocus(int focusX, int focusY, int focusW, int focusH)
+{
+    g_uiFocusX = focusX;
+    g_uiFocusY = focusY;
+    g_uiFocusW = focusW;
+    g_uiFocusH = focusH;
+}
+
+void UIRenderBridgeGetCanvasFocus(int* pFocusX, int* pFocusY, int* pFocusW, int* pFocusH)
+{
+    if (pFocusX) *pFocusX = g_uiFocusX;
+    if (pFocusY) *pFocusY = g_uiFocusY;
+    if (pFocusW) *pFocusW = g_uiFocusW;
+    if (pFocusH) *pFocusH = g_uiFocusH;
+}
+
+bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float screenH)
+{
+    if (!name || !name[0] || screenW <= 0.0f || screenH <= 0.0f)
+        return false;
+
+    SDL_Surface* srf = GetOrLoadThemedBackdropSurface(name);
+    if (!srf || !srf->pixels || srf->w <= 0 || srf->h <= 0)
+        return false;
+
+    const float scale = (std::max)(screenW / (float)srf->w, screenH / (float)srf->h);
+    const float dstW = (float)srf->w * scale;
+    const float dstH = (float)srf->h * scale;
+    const float dstX = (screenW - dstW) * 0.5f;
+    const float dstY = (screenH - dstH) * 0.5f;
+
+    if (g_uiBaseSceneActive &&
+        g_activeThemedBackdropName == name &&
+        g_activeThemedScreenW == screenW &&
+        g_activeThemedScreenH == screenH)
+    {
+        return true;
+    }
+
+    const bool sameTexture = (g_activeThemedBackdropName == name && g_uiBaseSceneW == srf->w && g_uiBaseSceneH == srf->h && !g_uiBaseSceneCPU.empty());
+    UIRenderBridgeSetBaseScene(sameTexture ? nullptr : srf->pixels, srf->w, srf->h, srf->pitch,
+                               dstX, dstY, dstW, dstH);
+    g_uiBaseThemedFullscreen = true;
+    g_activeThemedBackdropName = name;
+    g_activeThemedScreenW = screenW;
+    g_activeThemedScreenH = screenH;
+    return true;
+}
+
+void UIRenderBridgePushModalBackdrop(float screenW, float screenH,
+                                     float cardX, float cardY, float cardW, float cardH,
+                                     float themeId)
+{
+    const bool hasLiveBg = (g_hasWorldSnap && g_worldSnapTex != nullptr) ||
+                           (g_uiBaseSceneActive && g_uiBaseSceneTex != nullptr);
+    UIPanelDesc bg = {};
+    bg.x = 0.0f; bg.y = 0.0f;
+    bg.w = screenW; bg.h = screenH;
+    bg.alpha = 1.0f;
+    bg.style = (float)(hasLiveBg ? UI_STYLE_OLED_BLUR_ONLY : UI_STYLE_OLED_BACKDROP);
+    bg.segments = themeId;
+    bg.borderR = 0.16f; bg.borderG = 0.34f; bg.borderB = 0.50f; bg.borderA = 0.55f;
+    bg.accentR = 0.14f; bg.accentG = 0.38f; bg.accentB = 0.58f; bg.accentA = 0.45f;
+    UIRenderBridgePushPanel(bg);
+
+    if (cardW > 0.0f && cardH > 0.0f)
+    {
+        UIPanelDesc card = {};
+        card.x = cardX; card.y = cardY; card.w = cardW; card.h = cardH;
+        card.cornerRadius = 10.0f;
+        card.alpha = 0.18f;
+        card.style = (float)UI_STYLE_OLED_GLASS;
+        card.borderR = 0.30f; card.borderG = 0.56f; card.borderB = 0.80f; card.borderA = 0.88f;
+        card.accentR = 0.24f; card.accentG = 0.54f; card.accentB = 0.78f; card.accentA = 0.45f;
+        UIRenderBridgePushPanel(card);
+    }
 }
 
 void GPURendererSetLights(const GPULight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
@@ -624,6 +872,13 @@ static bool BuildPipeline()
         if (ups) {
             SDL_GPUColorTargetDescription ucd = {};
             ucd.format = kHDRFormat;
+            ucd.blend_state.enable_blend          = true;
+            ucd.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+            ucd.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+            ucd.blend_state.color_blend_op        = SDL_GPU_BLENDOP_ADD;
+            ucd.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+            ucd.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+            ucd.blend_state.alpha_blend_op        = SDL_GPU_BLENDOP_ADD;
             SDL_GPUGraphicsPipelineCreateInfo upci = {};
             upci.vertex_shader   = qvs;
             upci.fragment_shader = ups;
@@ -633,6 +888,60 @@ static bool BuildPipeline()
             g_uiOverlayPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &upci);
             SDL_ReleaseGPUShader(g_dev, ups);
         }
+
+        SDL_GPUShader* ugvs = MakeShader(g_dev, kUIGlassVS_DXIL, sizeof(kUIGlassVS_DXIL), SDL_GPU_SHADERSTAGE_VERTEX,   0, 1);
+        SDL_GPUShader* ugps = MakeShader(g_dev, kUIGlassPS_DXIL, sizeof(kUIGlassPS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
+        if (ugvs && ugps) {
+            static const SDL_GPUVertexAttribute kGlassAttrs[] = {
+                { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4,  0 },
+                { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 16 },
+                { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 32 },
+                { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 48 },
+                { 4, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 64 },
+            };
+            SDL_GPUVertexBufferDescription gvbd = {};
+            gvbd.slot               = 0;
+            gvbd.pitch              = (Uint32)sizeof(UIGlassInstance);
+            gvbd.input_rate         = SDL_GPU_VERTEXINPUTRATE_INSTANCE;
+            gvbd.instance_step_rate = 0;
+
+            SDL_GPUVertexInputState gvis = {};
+            gvis.vertex_buffer_descriptions = &gvbd;
+            gvis.num_vertex_buffers         = 1;
+            gvis.vertex_attributes          = kGlassAttrs;
+            gvis.num_vertex_attributes      = 5;
+
+            SDL_GPUColorTargetDescription gcd = {};
+            gcd.format = kHDRFormat;
+            gcd.blend_state.enable_blend          = true;
+            gcd.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+            gcd.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+            gcd.blend_state.color_blend_op        = SDL_GPU_BLENDOP_ADD;
+            gcd.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+            gcd.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+            gcd.blend_state.alpha_blend_op        = SDL_GPU_BLENDOP_ADD;
+
+            SDL_GPUGraphicsPipelineCreateInfo gpci = {};
+            gpci.vertex_shader      = ugvs;
+            gpci.fragment_shader    = ugps;
+            gpci.primitive_type     = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+            gpci.vertex_input_state = gvis;
+            gpci.target_info.color_target_descriptions = &gcd;
+            gpci.target_info.num_color_targets         = 1;
+            g_uiGlassPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &gpci);
+
+            SDL_GPUBufferCreateInfo gbci = {};
+            gbci.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
+            gbci.size  = kMaxUIGlassPanels * (Uint32)sizeof(UIGlassInstance);
+            g_uiGlassInstBuf = SDL_CreateGPUBuffer(g_dev, &gbci);
+
+            SDL_GPUTransferBufferCreateInfo gxci = {};
+            gxci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+            gxci.size  = kMaxUIGlassPanels * (Uint32)sizeof(UIGlassInstance);
+            g_uiGlassInstXfer = SDL_CreateGPUTransferBuffer(g_dev, &gxci);
+        }
+        if (ugvs) SDL_ReleaseGPUShader(g_dev, ugvs);
+        if (ugps) SDL_ReleaseGPUShader(g_dev, ugps);
     }
     if (qvs) SDL_ReleaseGPUShader(g_dev, qvs);
     if (bps) SDL_ReleaseGPUShader(g_dev, bps);
@@ -885,12 +1194,24 @@ void GPURendererShutdown()
         if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
         if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
         if (g_uiOverlayPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe); g_uiOverlayPipe = nullptr; }
+        if (g_uiGlassPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiGlassPipe);   g_uiGlassPipe   = nullptr; }
+        if (g_uiGlassInstXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_uiGlassInstXfer); g_uiGlassInstXfer = nullptr; }
+        if (g_uiGlassInstBuf) { SDL_ReleaseGPUBuffer(g_dev, g_uiGlassInstBuf);          g_uiGlassInstBuf  = nullptr; }
+        if (g_uiBaseSceneXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_uiBaseSceneXfer); g_uiBaseSceneXfer = nullptr; }
+        if (g_uiBaseSceneTex) { SDL_ReleaseGPUTexture(g_dev, g_uiBaseSceneTex);         g_uiBaseSceneTex  = nullptr; }
         if (g_pipe)          { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe);          g_pipe          = nullptr; }
         SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
     }
     g_wnd  = nullptr;
     g_texW = g_texH = 0;
     g_backdropW = g_backdropH = 0;
+    for (auto& kv : g_themedBackdropCache)
+    {
+        if (kv.second)
+            SDL_DestroySurface(kv.second);
+    }
+    g_themedBackdropCache.clear();
+    g_activeThemedBackdropName.clear();
 }
 
 bool GPURendererIsActive()
@@ -1193,7 +1514,11 @@ static void ShutdownWorld()
     s_ShadeTableSlots.clear();
 }
 
-// Generates a 512x512 seamless toroidal RGBA8 cloud shadow deck (R=low cumulus, G=high wind-shear wisps)
+// Generates a 512x512 seamless toroidal RGBA8 atmospheric cloud shadow field:
+// R = broad wind-elongated optical density (wide sunlit clearings + huge natural cloud silhouettes)
+// G = faint high-altitude cirrus veil waves (aerial perspective)
+// B = smooth optical core depth inside thick cloud fronts (no harsh speckling)
+// A = soft low-frequency rim variation for ultra-wide solar penumbras (0.53 deg sun disc)
 static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
 {
     auto hashU32 = [](UINT32 x) -> UINT32 {
@@ -1204,16 +1529,28 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
         x ^= x >> 16;
         return x;
     };
-    auto gradDot = [&](int gx, int gy, int period, float dx, float dy, UINT32 seed) -> float {
-        int wx = gx % period; if (wx < 0) wx += period;
-        int wy = gy % period; if (wy < 0) wy += period;
+    auto rand01 = [&](UINT32 idx, UINT32 salt) -> float {
+        return (float)(hashU32(idx * 2654435761u ^ salt) & 0xFFFFFFu) / 16777216.0f;
+    };
+    auto wrap01 = [](float v) -> float {
+        v = fmodf(v, 1.0f);
+        return (v < 0.0f) ? (v + 1.0f) : v;
+    };
+    auto smooth01 = [](float e0, float e1, float x) -> float {
+        float t = (x - e0) / (e1 - e0);
+        if (t < 0.0f) t = 0.0f; else if (t > 1.0f) t = 1.0f;
+        return t * t * (3.0f - 2.0f * t);
+    };
+    auto gradDot = [&](int gx, int gy, int px, int py, float dx, float dy, UINT32 seed) -> float {
+        int wx = gx % px; if (wx < 0) wx += px;
+        int wy = gy % py; if (wy < 0) wy += py;
         UINT32 h = hashU32((UINT32)wx * 73856093u ^ (UINT32)wy * 19349663u ^ seed);
         float ang = (float)(h & 0xFFFFu) * (6.2831853f / 65536.0f);
         return cosf(ang) * dx + sinf(ang) * dy;
     };
-    auto perlinPeriodic = [&](float u, float v, int period, UINT32 seed) -> float {
-        float x = u * (float)period;
-        float y = v * (float)period;
+    auto perlinPeriodicAniso = [&](float u, float v, int px, int py, UINT32 seed) -> float {
+        float x = u * (float)px;
+        float y = v * (float)py;
         int ix = (int)floorf(x);
         int iy = (int)floorf(y);
         float fx = x - (float)ix;
@@ -1221,153 +1558,211 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
         auto fade = [](float t) { return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f); };
         float ux = fade(fx);
         float uy = fade(fy);
-        float n00 = gradDot(ix,     iy,     period, fx,        fy,        seed);
-        float n10 = gradDot(ix + 1, iy,     period, fx - 1.0f, fy,        seed);
-        float n01 = gradDot(ix,     iy + 1, period, fx,        fy - 1.0f, seed);
-        float n11 = gradDot(ix + 1, iy + 1, period, fx - 1.0f, fy - 1.0f, seed);
+        float n00 = gradDot(ix,     iy,     px, py, fx,        fy,        seed);
+        float n10 = gradDot(ix + 1, iy,     px, py, fx - 1.0f, fy,        seed);
+        float n01 = gradDot(ix,     iy + 1, px, py, fx,        fy - 1.0f, seed);
+        float n11 = gradDot(ix + 1, iy + 1, px, py, fx - 1.0f, fy - 1.0f, seed);
         float nx0 = n00 + (n10 - n00) * ux;
         float nx1 = n01 + (n11 - n01) * ux;
         return (nx0 + (nx1 - nx0) * uy) * 0.7071f + 0.5f;
     };
-    auto fbmPeriodic = [&](float u, float v, int basePeriod, int octaves, UINT32 seed) -> float {
+    auto fbmAniso = [&](float u, float v, int basePx, int basePy, int octaves, float gain, UINT32 seed) -> float {
         float sum = 0.0f, amp = 0.5f, norm = 0.0f;
-        int per = basePeriod;
+        int px = basePx;
+        int py = basePy;
         for (int o = 0; o < octaves; ++o) {
-            sum  += amp * perlinPeriodic(u, v, per, seed + (UINT32)o * 1013u);
+            sum  += amp * perlinPeriodicAniso(u, v, px, py, seed + (UINT32)o * 1013u);
             norm += amp;
-            amp  *= 0.5f;
-            per  *= 2;
+            amp  *= gain;
+            px   *= 2;
+            py   *= 2;
         }
         return sum / norm;
     };
 
-    struct Puff { float cx, cy, invRx2, invRy2, ca, sa, weight; };
-    auto rand01 = [&](UINT32 idx, UINT32 salt) -> float {
-        return (float)(hashU32(idx * 2654435761u ^ salt) & 0xFFFFFFu) / 16777216.0f;
+    // 3 large broad atmospheric cloud fronts separated by clean open sunlight
+    struct CloudNode {
+        float cx, cy;
+        float ca, sa;
+        float invRx2, invRyTop2, invRyBase2;
+        float weight, baseBias;
+    };
+    struct FrontSpec { float cx, cy, ang, scale; UINT32 nodes; };
+    const FrontSpec fronts[3] = {
+        { 0.24f, 0.28f,  0.34f, 1.35f, 8u }, // Dominant wide cumulus bank
+        { 0.74f, 0.72f, -0.18f, 1.15f, 7u }, // Secondary broad ridge
+        { 0.78f, 0.22f,  0.48f, 0.78f, 5u }, // Drifting elongated flank
     };
 
-    // Low cumulus deck: 18 multi-lobe cohesive cloud bodies
-    std::vector<Puff> lowPuffs;
-    lowPuffs.reserve(18 * 6);
-    for (UINT32 c = 0; c < 18u; ++c) {
-        // Golden-ratio quasirandom placement prevents grid alignment or clumping
-        float baseX = fmodf(0.5f + (float)c * 0.61803399f + (rand01(c, 11u) - 0.5f) * 0.08f, 1.0f);
-        float baseY = fmodf(((float)c + 0.5f) / 18.0f + (rand01(c, 23u) - 0.5f) * 0.08f, 1.0f);
-        if (baseX < 0.0f) baseX += 1.0f;
-        if (baseY < 0.0f) baseY += 1.0f;
-        float cloudAng = rand01(c, 37u) * 6.2831853f;
-        for (UINT32 l = 0; l < 6u; ++l) {
-            UINT32 id = c * 16u + l;
-            float offA = cloudAng + (rand01(id, 41u) - 0.5f) * 2.1f;
-            float offD = rand01(id, 53u) * 0.065f;
-            float rx = 0.075f + rand01(id, 61u) * 0.060f;
-            float ry = rx * (0.65f + rand01(id, 73u) * 0.45f);
-            float ang = cloudAng + (rand01(id, 89u) - 0.5f) * 0.9f;
-            Puff p;
-            p.cx = fmodf(baseX + cosf(offA) * offD + 1.0f, 1.0f);
-            p.cy = fmodf(baseY + sinf(offA) * offD + 1.0f, 1.0f);
-            p.invRx2 = 1.0f / (rx * rx);
-            p.invRy2 = 1.0f / (ry * ry);
-            p.ca = cosf(ang);
-            p.sa = sinf(ang);
-            p.weight = 0.72f + rand01(id, 97u) * 0.48f;
-            lowPuffs.push_back(p);
+    std::vector<CloudNode> nodes;
+    for (UINT32 f = 0; f < 3u; ++f) {
+        const FrontSpec& fr = fronts[f];
+        float ca = cosf(fr.ang);
+        float sa = sinf(fr.ang);
+        for (UINT32 n = 0; n < fr.nodes; ++n) {
+            UINT32 id = f * 32u + n;
+            float tSpine = ((float)n / (float)(fr.nodes - 1u)) - 0.5f;
+            float archY  = (0.25f - tSpine * tSpine) * 0.09f * fr.scale;
+            float lx = tSpine * 0.30f * fr.scale + (rand01(id, 17u) - 0.5f) * 0.06f * fr.scale;
+            float ly = -archY + (rand01(id, 29u) - 0.5f) * 0.05f * fr.scale;
+
+            float taper = 1.0f - fabsf(tSpine) * 0.62f;
+            float rx     = (0.068f + rand01(id, 43u) * 0.052f) * fr.scale * (0.72f + 0.45f * taper);
+            float ryTop  = rx * (0.68f + rand01(id, 59u) * 0.34f);
+            float ryBase = rx * (0.44f + rand01(id, 71u) * 0.16f);
+
+            float ang = fr.ang + (rand01(id, 83u) - 0.5f) * 0.45f;
+            CloudNode cn;
+            cn.cx = wrap01(fr.cx + lx * ca - ly * sa);
+            cn.cy = wrap01(fr.cy + lx * sa + ly * ca);
+            cn.ca = cosf(ang);
+            cn.sa = sinf(ang);
+            cn.invRx2     = 1.0f / (rx * rx);
+            cn.invRyTop2  = 1.0f / (ryTop * ryTop);
+            cn.invRyBase2 = 1.0f / (ryBase * ryBase);
+            cn.weight     = (0.65f + 0.45f * taper) * (0.85f + 0.25f * rand01(id, 97u));
+            cn.baseBias   = smooth01(-0.04f, 0.05f, ly);
+            nodes.push_back(cn);
         }
     }
 
-    // High-altitude fast shearing wisps: 26 elongated organic cloud bands
-    std::vector<Puff> highPuffs;
-    highPuffs.reserve(26 * 3);
-    for (UINT32 c = 0; c < 26u; ++c) {
-        float baseX = fmodf(0.23f + (float)c * 0.61803399f + (rand01(c, 101u) - 0.5f) * 0.07f, 1.0f);
-        float baseY = fmodf(((float)c + 0.5f) / 26.0f + (rand01(c, 113u) - 0.5f) * 0.07f, 1.0f);
-        if (baseX < 0.0f) baseX += 1.0f;
-        if (baseY < 0.0f) baseY += 1.0f;
-        float bandAng = 0.25f + (rand01(c, 127u) - 0.5f) * 0.55f;
-        for (UINT32 l = 0; l < 3u; ++l) {
-            UINT32 id = c * 16u + l + 500u;
-            float offD = ((float)l - 1.0f) * 0.048f;
-            float rx = 0.090f + rand01(id, 131u) * 0.065f;
-            float ry = rx * (0.38f + rand01(id, 139u) * 0.25f);
-            Puff p;
-            p.cx = fmodf(baseX + cosf(bandAng) * offD + 1.0f, 1.0f);
-            p.cy = fmodf(baseY + sinf(bandAng) * offD + 1.0f, 1.0f);
-            p.invRx2 = 1.0f / (rx * rx);
-            p.invRy2 = 1.0f / (ry * ry);
-            p.ca = cosf(bandAng);
-            p.sa = sinf(bandAng);
-            p.weight = 0.65f + rand01(id, 149u) * 0.45f;
-            highPuffs.push_back(p);
-        }
+    struct CirrusBand { float cx, cy, ca, sa, invLen2, invWid2, weight; };
+    std::vector<CirrusBand> cirrus;
+    for (UINT32 c = 0; c < 3u; ++c) {
+        UINT32 id = 900u + c;
+        float ang = 0.25f + (rand01(id, 13u) - 0.5f) * 0.28f;
+        float len = 0.24f + rand01(id, 31u) * 0.12f;
+        float wid = 0.045f + rand01(id, 47u) * 0.025f;
+        CirrusBand cb;
+        cb.cx = wrap01(0.18f + (float)c * 0.31f);
+        cb.cy = wrap01(0.22f + (float)c * 0.29f);
+        cb.ca = cosf(ang);
+        cb.sa = sinf(ang);
+        cb.invLen2 = 1.0f / (len * len);
+        cb.invWid2 = 1.0f / (wid * wid);
+        cb.weight  = 0.70f + rand01(id, 89u) * 0.30f;
+        cirrus.push_back(cb);
     }
-
-    auto evalPuffs = [](float u, float v, const std::vector<Puff>& puffs) -> float {
-        float acc = 0.0f;
-        for (const Puff& p : puffs) {
-            float dx = u - p.cx;
-            if (dx > 0.5f) dx -= 1.0f; else if (dx < -0.5f) dx += 1.0f;
-            float dy = v - p.cy;
-            if (dy > 0.5f) dy -= 1.0f; else if (dy < -0.5f) dy += 1.0f;
-            float rx =  dx * p.ca + dy * p.sa;
-            float ry = -dx * p.sa + dy * p.ca;
-            float d2 = rx * rx * p.invRx2 + ry * ry * p.invRy2;
-            if (d2 < 2.2f) {
-                acc += expf(-d2 * 1.95f) * p.weight;
-            }
-        }
-        return 1.0f - expf(-acc * 1.15f);
-    };
 
     const size_t pxCount = (size_t)size * (size_t)size;
-    std::vector<float> rawLow(pxCount), rawHigh(pxCount);
+    std::vector<float> bufL0(pxCount), bufH0(pxCount), bufC0(pxCount), bufE0(pxCount);
+    std::vector<float> bufL1(pxCount), bufH1(pxCount), bufC1(pxCount), bufE1(pxCount);
     const float invSize = 1.0f / (float)size;
+
     for (Uint32 y = 0; y < size; ++y) {
         const float v = ((float)y + 0.5f) * invSize;
         for (Uint32 x = 0; x < size; ++x) {
             const float u = ((float)x + 0.5f) * invSize;
-            float wLx = (fbmPeriodic(u, v, 5, 3, 1337u) - 0.5f) * 0.068f;
-            float wLy = (fbmPeriodic(u, v, 5, 3, 4919u) - 0.5f) * 0.068f;
-            float bodyL = evalPuffs(fmodf(u + wLx + 1.0f, 1.0f), fmodf(v + wLy + 1.0f, 1.0f), lowPuffs);
-            float billowL = fbmPeriodic(u, v, 8, 3, 7901u);
-            float lowVal = bodyL * (0.76f + 0.36f * billowL);
-            if (lowVal > 1.0f) lowVal = 1.0f;
-            rawLow[(size_t)y * size + x] = lowVal;
 
-            float wHx = (fbmPeriodic(u, v, 7, 3, 9127u) - 0.5f) * 0.052f;
-            float wHy = (fbmPeriodic(u, v, 7, 3, 2741u) - 0.5f) * 0.052f;
-            float bodyH = evalPuffs(fmodf(u + wHx + 1.0f, 1.0f), fmodf(v + wHy + 1.0f, 1.0f), highPuffs);
-            float wispH = fbmPeriodic(u, v, 10, 3, 5503u);
-            float highVal = bodyH * (0.72f + 0.40f * wispH);
-            if (highVal > 1.0f) highVal = 1.0f;
-            rawHigh[(size_t)y * size + x] = highVal;
+            // Low-frequency organic warp bends fronts naturally without high-frequency ground speckle
+            float wx1 = (fbmAniso(u, v, 2, 2, 3, 0.48f, 1201u) - 0.5f) * 0.165f;
+            float wy1 = (fbmAniso(u, v, 2, 2, 3, 0.48f, 2417u) - 0.5f) * 0.125f;
+            float wu  = wrap01(u + wx1);
+            float wv  = wrap01(v + wy1);
+
+            float acc = 0.0f;
+            float baseAcc = 0.0f;
+            for (const CloudNode& cn : nodes) {
+                float dx = wu - cn.cx;
+                if (dx > 0.5f) dx -= 1.0f; else if (dx < -0.5f) dx += 1.0f;
+                float dy = wv - cn.cy;
+                if (dy > 0.5f) dy -= 1.0f; else if (dy < -0.5f) dy += 1.0f;
+                float rx =  dx * cn.ca + dy * cn.sa;
+                float ry = -dx * cn.sa + dy * cn.ca;
+                float invRy2 = (ry > 0.0f) ? cn.invRyBase2 : cn.invRyTop2;
+                float d2 = rx * rx * cn.invRx2 + ry * ry * invRy2;
+                if (d2 < 3.0f) {
+                    float g = expf(-d2 * 1.15f) * cn.weight;
+                    acc += g;
+                    float lowerPull = (ry > -0.01f) ? smooth01(-0.02f, 0.05f, ry) : 0.0f;
+                    baseAcc += g * (0.35f + 0.65f * fmaxf(cn.baseBias, lowerPull));
+                }
+            }
+            float maskField = 1.0f - expf(-acc * 0.95f);
+
+            // Broad internal thickness waves (no small mottled spots)
+            float broadThickness = fbmAniso(wu, wv, 3, 3, 2, 0.46f, 6143u);
+            float lowDensity     = maskField * (0.78f + 0.28f * broadThickness);
+            if (lowDensity > 1.0f) lowDensity = 1.0f;
+            lowDensity = smooth01(0.05f, 0.94f, lowDensity);
+
+            float normBase = (acc > 0.001f) ? (baseAcc / acc) : 0.0f;
+            float coreVal  = smooth01(0.24f, 0.88f, maskField) * (0.45f + 0.55f * normBase) * (0.72f + 0.28f * (1.0f - broadThickness));
+            if (coreVal > 1.0f) coreVal = 1.0f;
+
+            // Soft high-altitude veil waves
+            float hwx = (fbmAniso(u, v, 2, 2, 2, 0.45f, 7507u) - 0.5f) * 0.130f;
+            float hwy = (fbmAniso(u, v, 2, 2, 2, 0.45f, 8861u) - 0.5f) * 0.095f;
+            float hu  = wrap01(u + hwx);
+            float hv  = wrap01(v + hwy);
+            float hAcc = 0.0f;
+            for (const CirrusBand& cb : cirrus) {
+                float dx = hu - cb.cx;
+                if (dx > 0.5f) dx -= 1.0f; else if (dx < -0.5f) dx += 1.0f;
+                float dy = hv - cb.cy;
+                if (dy > 0.5f) dy -= 1.0f; else if (dy < -0.5f) dy += 1.0f;
+                float rx =  dx * cb.ca + dy * cb.sa;
+                float ry = -dx * cb.sa + dy * cb.ca;
+                float d2 = rx * rx * cb.invLen2 + ry * ry * cb.invWid2;
+                if (d2 < 3.0f) {
+                    hAcc += expf(-d2 * 1.10f) * cb.weight;
+                }
+            }
+            float highVal = smooth01(0.05f, 0.92f, 1.0f - expf(-hAcc * 0.95f));
+            float edgeVal = fbmAniso(wu, wv, 4, 4, 2, 0.48f, 11317u);
+
+            size_t idx = (size_t)y * size + x;
+            bufL0[idx] = lowDensity;
+            bufH0[idx] = highVal;
+            bufC0[idx] = coreVal;
+            bufE0[idx] = edgeVal;
         }
     }
 
-    outRGBA.resize(pxCount * 4u);
-    for (Uint32 y = 0; y < size; ++y) {
-        for (Uint32 x = 0; x < size; ++x) {
-            float accL = 0.0f, accH = 0.0f;
-            for (int dy = -1; dy <= 1; ++dy) {
-                Uint32 yy = (y + size + (Uint32)dy) % size;
-                float wy = (dy == 0) ? 2.0f : 1.0f;
-                for (int dx = -1; dx <= 1; ++dx) {
-                    Uint32 xx = (x + size + (Uint32)dx) % size;
-                    float w = wy * ((dx == 0) ? 2.0f : 1.0f);
-                    size_t idx = (size_t)yy * size + xx;
-                    accL += rawLow[idx] * w;
-                    accH += rawHigh[idx] * w;
+    // Two-pass toroidal 5x5 blur simulates wide solar angular penumbra (0.53 deg sun + ~2km cloud altitude)
+    auto blurPass = [&](const std::vector<float>& srcL, const std::vector<float>& srcH,
+                        const std::vector<float>& srcC, const std::vector<float>& srcE,
+                        std::vector<float>& dstL, std::vector<float>& dstH,
+                        std::vector<float>& dstC, std::vector<float>& dstE, int step) {
+        static const float kW[5] = { 1.0f, 4.0f, 6.0f, 4.0f, 1.0f };
+        for (Uint32 y = 0; y < size; ++y) {
+            for (Uint32 x = 0; x < size; ++x) {
+                float aL = 0.0f, aH = 0.0f, aC = 0.0f, aE = 0.0f;
+                for (int dy = -2; dy <= 2; ++dy) {
+                    Uint32 yy = (Uint32)((int)y + dy * step + (int)size * 4) % size;
+                    float wy = kW[dy + 2];
+                    for (int dx = -2; dx <= 2; ++dx) {
+                        Uint32 xx = (Uint32)((int)x + dx * step + (int)size * 4) % size;
+                        float w = wy * kW[dx + 2];
+                        size_t idx = (size_t)yy * size + xx;
+                        aL += srcL[idx] * w;
+                        aH += srcH[idx] * w;
+                        aC += srcC[idx] * w;
+                        aE += srcE[idx] * w;
+                    }
                 }
+                size_t idx = (size_t)y * size + x;
+                dstL[idx] = aL * (1.0f / 256.0f);
+                dstH[idx] = aH * (1.0f / 256.0f);
+                dstC[idx] = aC * (1.0f / 256.0f);
+                dstE[idx] = aE * (1.0f / 256.0f);
             }
-            int qL = (int)(accL * (255.0f / 16.0f) + 0.5f);
-            int qH = (int)(accH * (255.0f / 16.0f) + 0.5f);
-            if (qL < 0) qL = 0; else if (qL > 255) qL = 255;
-            if (qH < 0) qH = 0; else if (qH > 255) qH = 255;
-            size_t o = ((size_t)y * size + x) * 4u;
-            outRGBA[o + 0] = (UINT8)qL;
-            outRGBA[o + 1] = (UINT8)qH;
-            outRGBA[o + 2] = (UINT8)((qL + qH) / 2);
-            outRGBA[o + 3] = 255;
         }
+    };
+    blurPass(bufL0, bufH0, bufC0, bufE0, bufL1, bufH1, bufC1, bufE1, 1);
+    blurPass(bufL1, bufH1, bufC1, bufE1, bufL0, bufH0, bufC0, bufE0, 3);
+
+    outRGBA.resize(pxCount * 4u);
+    for (size_t i = 0; i < pxCount; ++i) {
+        auto quant = [](float v) -> UINT8 {
+            int q = (int)(v * 255.0f + 0.5f);
+            if (q < 0) q = 0; else if (q > 255) q = 255;
+            return (UINT8)q;
+        };
+        outRGBA[i * 4u + 0] = quant(bufL0[i]);
+        outRGBA[i * 4u + 1] = quant(bufH0[i]);
+        outRGBA[i * 4u + 2] = quant(bufC0[i]);
+        outRGBA[i * 4u + 3] = quant(bufE0[i]);
     }
 }
 
@@ -1975,14 +2370,17 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     std::vector<WorldInstance>     constWorld   = std::move(g_worldInstances);
     std::vector<WorldDrawBatch>    constBatches = std::move(g_worldBatches);
     std::vector<GPUEffectInstance> constEffects = std::move(g_gpuEffects);
+    std::vector<UIGlassInstance>   constGlass   = std::move(g_uiGlassList);
     g_worldInstances.clear();
     g_worldBatches.clear();
     g_gpuEffects.clear();
+    g_uiGlassList.clear();
     // std::move leaves the source with no capacity, so without this the instance
     // vector would reallocate a dozen times EVERY frame as pushes arrive.
     g_worldInstances.reserve(kWorldMaxInstances);
     g_worldBatches.reserve(64);
     g_gpuEffects.reserve(64);
+    g_uiGlassList.reserve(64);
 
     // One GPU wait per frame for every staging buffer the atlas and the palette
     // grid parked since the last frame, instead of one wait per VObject.
@@ -2033,6 +2431,25 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     if (!mapped) { DBGC(0,"[GPU] Map XferBuf: %s", SDL_GetError()); return; }
     PackB5G6R5(pPixels, iSrcPitch, mapped, iW, iH);
     SDL_UnmapGPUTransferBuffer(g_dev, g_xfer);
+
+    // Lazy allocate optional 32-bit BGRA base scene texture before opening the copy pass
+    if (g_uiBaseSceneActive && g_uiBaseSceneDirty && !g_uiBaseSceneTex && g_uiBaseSceneW > 0 && g_uiBaseSceneH > 0)
+    {
+        SDL_GPUTextureCreateInfo btci = {};
+        btci.type                 = SDL_GPU_TEXTURETYPE_2D;
+        btci.format               = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM;
+        btci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        btci.width                = (Uint32)g_uiBaseSceneW;
+        btci.height               = (Uint32)g_uiBaseSceneH;
+        btci.layer_count_or_depth = 1;
+        btci.num_levels           = 1;
+        g_uiBaseSceneTex = SDL_CreateGPUTexture(g_dev, &btci);
+
+        SDL_GPUTransferBufferCreateInfo bxci = {};
+        bxci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        bxci.size  = (Uint32)((size_t)g_uiBaseSceneW * (size_t)g_uiBaseSceneH * 4u);
+        g_uiBaseSceneXfer = SDL_CreateGPUTransferBuffer(g_dev, &bxci);
+    }
 
     // ── 2. Acquire command buffer ─────────────────────────────────────────────
     SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
@@ -2164,6 +2581,46 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             }
         }
 
+        if (g_uiBaseSceneActive && g_uiBaseSceneDirty && g_uiBaseSceneTex && g_uiBaseSceneXfer && !g_uiBaseSceneCPU.empty())
+        {
+            void* mb = SDL_MapGPUTransferBuffer(g_dev, g_uiBaseSceneXfer, /*cycle=*/true);
+            if (mb)
+            {
+                memcpy(mb, g_uiBaseSceneCPU.data(), g_uiBaseSceneCPU.size());
+                SDL_UnmapGPUTransferBuffer(g_dev, g_uiBaseSceneXfer);
+                SDL_GPUTextureTransferInfo bti = {};
+                bti.transfer_buffer = g_uiBaseSceneXfer;
+                bti.pixels_per_row  = (Uint32)g_uiBaseSceneW;
+                bti.rows_per_layer  = (Uint32)g_uiBaseSceneH;
+                SDL_GPUTextureRegion breg = {};
+                breg.texture = g_uiBaseSceneTex;
+                breg.w       = (Uint32)g_uiBaseSceneW;
+                breg.h       = (Uint32)g_uiBaseSceneH;
+                breg.d       = 1;
+                SDL_UploadToGPUTexture(cp, &bti, &breg, /*cycle=*/true);
+            }
+            g_uiBaseSceneDirty = false;
+        }
+
+        if (g_uiGlassInstXfer && g_uiGlassInstBuf && !constGlass.empty())
+        {
+            const Uint32 uiGlassBytes = (Uint32)(constGlass.size() * sizeof(UIGlassInstance));
+            void* mg = SDL_MapGPUTransferBuffer(g_dev, g_uiGlassInstXfer, /*cycle=*/true);
+            if (mg)
+            {
+                memcpy(mg, constGlass.data(), uiGlassBytes);
+                SDL_UnmapGPUTransferBuffer(g_dev, g_uiGlassInstXfer);
+                SDL_GPUTransferBufferLocation loc = {};
+                loc.transfer_buffer = g_uiGlassInstXfer;
+                loc.offset          = 0;
+                SDL_GPUBufferRegion reg = {};
+                reg.buffer = g_uiGlassInstBuf;
+                reg.offset = 0;
+                reg.size   = uiGlassBytes;
+                SDL_UploadToGPUBuffer(cp, &loc, &reg, /*cycle=*/false);
+            }
+        }
+
         SDL_EndGPUCopyPass(cp);
     }
 
@@ -2225,7 +2682,39 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     SDL_GPURenderPass* rp = SDL_BeginGPURenderPass(cmd, &ct, 1, pDti);
     SDL_BindGPUGraphicsPipeline(rp, g_pipe);
 
-    // (a) Backdrop: fullscreen quad, linear sampler, covers the whole swapchain.
+    const bool bHasCustomBase = (constWorld.empty() && g_uiBaseSceneActive && g_uiBaseSceneTex != nullptr);
+    const bool bUseSplitOLED  = (!constGlass.empty()) || bHasCustomBase;
+
+    // (a) Optional custom 32-bit BGRA base scene (dynamic themed wallpaper / strategic / menu art)
+    if (bHasCustomBase && g_uiBaseDst[2] > 0.0f && g_uiBaseDst[3] > 0.0f && iW > 0 && iH > 0) {
+        float baseNdc[4];
+        if (g_uiBaseThemedFullscreen && g_uiBaseSceneW > 0 && g_uiBaseSceneH > 0) {
+            const float srcAsp = (float)g_uiBaseSceneW / (float)g_uiBaseSceneH;
+            const float dstAsp = fw / fh;
+            const float t      = (float)SDL_GetTicks() * 0.001f;
+            const float zoom   = 1.045f + 0.022f * sinf(t * 0.14f);
+            const float panX   = 0.018f * cosf(t * 0.09f);
+            const float panY   = 0.014f * sinf(t * 0.11f);
+            const float scaleX = (srcAsp > dstAsp) ? ((srcAsp / dstAsp) * zoom) : zoom;
+            const float scaleY = (srcAsp > dstAsp) ? zoom : ((dstAsp / srcAsp) * zoom);
+            baseNdc[0] = -scaleX + panX;
+            baseNdc[1] =  scaleY + panY;
+            baseNdc[2] =  scaleX + panX;
+            baseNdc[3] = -scaleY + panY;
+        } else {
+            float x0 = ndc[0] + (ndc[2] - ndc[0]) * (g_uiBaseDst[0] / (float)iW);
+            float x1 = ndc[0] + (ndc[2] - ndc[0]) * ((g_uiBaseDst[0] + g_uiBaseDst[2]) / (float)iW);
+            float y0 = ndc[1] + (ndc[3] - ndc[1]) * (g_uiBaseDst[1] / (float)iH);
+            float y1 = ndc[1] + (ndc[3] - ndc[1]) * ((g_uiBaseDst[1] + g_uiBaseDst[3]) / (float)iH);
+            baseNdc[0] = x0; baseNdc[1] = y0; baseNdc[2] = x1; baseNdc[3] = y1;
+        }
+        SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex, g_samplerLinear };
+        SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
+        SDL_PushGPUVertexUniformData(cmd, 0, baseNdc, sizeof(baseNdc));
+        SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+    }
+
+    // (a2) Backdrop: fullscreen quad, linear sampler, covers the whole swapchain (only if set).
     if (g_backdropTex) {
         float full[4] = { -1.0f, 1.0f, 1.0f, -1.0f };  // left, top, right, bottom (NDC, Y-up)
         SDL_GPUTextureSamplerBinding bsb = { g_backdropTex, g_samplerLinear };
@@ -2235,15 +2724,9 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     }
 
     // (b) Game canvas: letterboxed quad, nearest sampler (crisp pixels).
-    //     Suppressed in world-solo mode so the GPU world can be inspected on its own.
-    //
-    //     BUT only while the pass actually has something to draw. Menus, the load
-    //     screen and the map screen are painted by CPU blitters, and RenderTiles
-    //     never runs there, so the instance list is empty and there is no GPU world
-    //     to look at. Suppressing the canvas there would blank the whole UI and
-    //     leave no way to ever reach a sector again. So: solo means "GPU world
-    //     alone", and with an empty instance list that is just the CPU frame.
-    if (!g_worldSolo || constWorld.empty())
+    // When OLED glass panels are active on non-world screens or full-height HUD, g_tex is composited
+    // AFTER the glass pass by g_uiOverlayPipe so sentinel 0x0021 cleanly reveals frosted glass & base art.
+    if ((!g_worldSolo || constWorld.empty()) && !bUseSplitOLED)
     {
         SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
         SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
@@ -2347,7 +2830,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     {
         // Tactical UI pause / modal dialog: preserve the last GPU world frame under the dialog
         float fullSnap[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
-        SDL_SetGPUScissor(rp, &worldScissor);
+        SDL_SetGPUScissor(rp, bUseSplitOLED ? &fullScissor : &worldScissor);
         SDL_BindGPUGraphicsPipeline(rp, g_pipe);
         SDL_GPUTextureSamplerBinding ssb = { g_worldSnapTex, g_sampler };
         SDL_BindGPUFragmentSamplers(rp, 0, &ssb, 1);
@@ -2407,8 +2890,49 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         }
     }
 
-    // ── 7b. Pass 2b: Tactical CPU UI Overlay (cursor, merc labels, popups) ─
-    if (g_uiOverlayPipe && g_worldOwnsBlits && (!constWorld.empty() || bCanvasHasWorldSentinel))
+    // ── 7a. Pass 2a: Frosted Dark OLED Glass Panels & HUD Bars ──────────────
+    if (g_uiGlassPipe && g_uiGlassInstBuf && !constGlass.empty() && g_refractCopyTex)
+    {
+        if (constEffects.empty())
+        {
+            SDL_GPUCopyPass* rcp = SDL_BeginGPUCopyPass(cmd);
+            if (rcp) {
+                SDL_GPUTextureLocation srcLoc = {};
+                srcLoc.texture = g_hdrSceneTex;
+                SDL_GPUTextureLocation dstLoc = {};
+                dstLoc.texture = g_refractCopyTex;
+                SDL_CopyGPUTextureToTexture(rcp, &srcLoc, &dstLoc, swapW, swapH, 1, false);
+                SDL_EndGPUCopyPass(rcp);
+            }
+        }
+
+        SDL_GPUColorTargetInfo gct = {};
+        gct.texture  = g_hdrSceneTex;
+        gct.load_op  = SDL_GPU_LOADOP_LOAD;
+        gct.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass* grp = SDL_BeginGPURenderPass(cmd, &gct, 1, nullptr);
+        if (grp) {
+            SDL_SetGPUScissor(grp, &fullScissor);
+            SDL_GPUBufferBinding gbb = {};
+            gbb.buffer = g_uiGlassInstBuf;
+            gbb.offset = 0;
+            SDL_BindGPUVertexBuffers(grp, 0, &gbb, 1);
+            SDL_BindGPUGraphicsPipeline(grp, g_uiGlassPipe);
+            SDL_GPUTextureSamplerBinding gsb = { g_refractCopyTex, g_samplerLinear };
+            SDL_BindGPUFragmentSamplers(grp, 0, &gsb, 1);
+
+            const float timeSec = (float)SDL_GetTicks() * 0.001f;
+            UIGlassVSConstants gvsc = { { ndc[0], ndc[1], ndc[2], ndc[3] }, { (float)iW, (float)iH }, timeSec, 0.0f };
+            UIGlassPSConstants gpsc = { { 1.0f / fw, 1.0f / fh }, timeSec, 0.0f };
+            SDL_PushGPUVertexUniformData(cmd, 0, &gvsc, sizeof(gvsc));
+            SDL_PushGPUFragmentUniformData(cmd, 0, &gpsc, sizeof(gpsc));
+            SDL_DrawGPUPrimitives(grp, 4, (Uint32)constGlass.size(), 0, 0);
+            SDL_EndGPURenderPass(grp);
+        }
+    }
+
+    // ── 7b. Pass 2b: CPU UI Overlay (buttons, text, portraits, items, cursor)
+    if (g_uiOverlayPipe && ((g_worldOwnsBlits && (!constWorld.empty() || bCanvasHasWorldSentinel)) || bUseSplitOLED))
     {
         SDL_GPUColorTargetInfo uct = {};
         uct.texture  = g_hdrSceneTex;
@@ -2416,7 +2940,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         uct.store_op = SDL_GPU_STOREOP_STORE;
         SDL_GPURenderPass* urp = SDL_BeginGPURenderPass(cmd, &uct, 1, nullptr);
         if (urp) {
-            SDL_SetGPUScissor(urp, &worldScissor);
+            SDL_SetGPUScissor(urp, bUseSplitOLED ? &fullScissor : &worldScissor);
             SDL_BindGPUGraphicsPipeline(urp, g_uiOverlayPipe);
             SDL_GPUTextureSamplerBinding usb = { g_tex, g_sampler };
             SDL_BindGPUFragmentSamplers(urp, 0, &usb, 1);
@@ -2561,4 +3085,75 @@ bool WorldRenderBridgeOwnsBlits()
 void WorldRenderBridgeSetLights(const WorldLight* pLights, uint32_t count, float ambientR, float ambientG, float ambientB, bool fEnable)
 {
 	GPURendererSetLights((const GPULight*)pLights, count, ambientR, ambientG, ambientB, fEnable);
+}
+
+#include "vsurface.h"
+
+bool UIRenderBridgeBlitThemedBackdropToSurface(const char* name, unsigned int uiDestSurface)
+{
+    SDL_Surface* srf = GetOrLoadThemedBackdropSurface(name);
+    if (!srf || !srf->pixels || srf->w <= 0 || srf->h <= 0)
+        return false;
+
+    HVSURFACE hDest = nullptr;
+    if (!GetVideoSurface(&hDest, (UINT32)uiDestSurface) || !hDest || hDest->usWidth == 0 || hDest->usHeight == 0)
+        return false;
+
+    const int dstW = (int)hDest->usWidth;
+    const int dstH = (int)hDest->usHeight;
+    const float srcAspect = (float)srf->w / (float)srf->h;
+    const float dstAspect = (float)dstW / (float)dstH;
+
+    SDL_Rect srcCrop = { 0, 0, srf->w, srf->h };
+    if (srcAspect > dstAspect)
+    {
+        int cropW = (int)((float)srf->h * dstAspect + 0.5f);
+        cropW = std::clamp(cropW, 1, srf->w);
+        srcCrop.x = (srf->w - cropW) / 2;
+        srcCrop.w = cropW;
+    }
+    else if (srcAspect < dstAspect)
+    {
+        int cropH = (int)((float)srf->w / dstAspect + 0.5f);
+        cropH = std::clamp(cropH, 1, srf->h);
+        srcCrop.y = (srf->h - cropH) / 2;
+        srcCrop.h = cropH;
+    }
+
+    SDL_Surface* pScaled565 = SDL_CreateSurface(dstW, dstH, SDL_PIXELFORMAT_RGB565);
+    if (!pScaled565)
+        return false;
+
+    if (!SDL_BlitSurfaceScaled(srf, &srcCrop, pScaled565, nullptr, SDL_SCALEMODE_LINEAR))
+    {
+        SDL_DestroySurface(pScaled565);
+        return false;
+    }
+
+    UINT32 uiPitchBYTES = 0;
+    UINT16* pDestPixels = (UINT16*)LockVideoSurface((UINT32)uiDestSurface, &uiPitchBYTES);
+    if (!pDestPixels || uiPitchBYTES == 0)
+    {
+        SDL_DestroySurface(pScaled565);
+        return false;
+    }
+
+    const UINT32 dstPitchWords = uiPitchBYTES >> 1;
+    const int srcPitchWords = pScaled565->pitch >> 1;
+    const UINT16* pSrcPixels = (const UINT16*)pScaled565->pixels;
+    for (int y = 0; y < dstH; ++y)
+    {
+        const UINT16* srcRow = pSrcPixels + (size_t)y * (size_t)srcPitchWords;
+        UINT16* dstRow = pDestPixels + (size_t)y * (size_t)dstPitchWords;
+        for (int x = 0; x < dstW; ++x)
+        {
+            UINT16 c = srcRow[x];
+            if (c == 0x0021) c = 0x0020;
+            dstRow[x] = c;
+        }
+    }
+
+    UnLockVideoSurface((UINT32)uiDestSurface);
+    SDL_DestroySurface(pScaled565);
+    return true;
 }

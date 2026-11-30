@@ -1,5 +1,6 @@
 	#include "types.h"
 	#include "Credits.h"
+	#include "UIRenderBridge.h"
 	#include "vsurface.h"
 	#include "mousesystem.h"
 	#include "Text.h"
@@ -232,6 +233,14 @@ UINT32	CreditScreenHandle( void )
 
 	HandleCreditScreen();
 
+	{
+		const float cw = (iResolution >= _1024x768) ? 1032.0f : ((iResolution >= _800x600) ? 808.0f : 648.0f);
+		const float ch = (iResolution >= _1024x768) ? 776.0f : ((iResolution >= _800x600) ? 608.0f : 488.0f);
+		UIRenderBridgeSetThemedBackdrop("bg_command_ops", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT);
+		UIRenderBridgePushModalBackdrop((float)SCREEN_WIDTH, (float)SCREEN_HEIGHT,
+		                                (float)xResOffset - 4.0f, (float)yResOffset - 4.0f, cw, ch, 3.0f);
+	}
+
 	ExecuteBaseDirtyRectQueue();
 	EndFrameBufferRender();
 
@@ -258,7 +267,8 @@ BOOLEAN		EnterCreditsScreen()
 
 	gfModCredits = TRUE;
 
-	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0 );
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+	ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
 	VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
 
 	if (iResolution >= _640x480 && iResolution < _800x600)
@@ -334,6 +344,7 @@ BOOLEAN		ExitCreditScreen()
 	{
 		MSYS_RemoveRegion( &gCrdtMouseRegions[uiCnt] );
 	}
+	UIRenderBridgeClearBaseScene();
 
 	return( TRUE );
 }

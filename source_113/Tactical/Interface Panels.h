@@ -76,6 +76,7 @@ void UpdateTEAMPanel( );
  * Just like b4 we will initialize all coords but now for TEAMPanel
  */
 BOOLEAN InitializeTEAMPanelCoords( ); 
+void RenderTacticalOLEDGlass( );
 
 void SetSMPanelCurrentMerc( SoldierID ubNewID );
 void SetTEAMPanelCurrentMerc( UINT16 ubNewID );

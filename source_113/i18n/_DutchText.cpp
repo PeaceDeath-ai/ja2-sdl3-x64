@@ -6626,6 +6626,7 @@ STR16		zOptionsToggleText[] =
 	L"Show enemy location",					// show locator on last known enemy location
 	L"Start at maximum aim",
 	L"Alternative pathfinding",
+	L"Minimap in Top-Right",
 	L"--Cheat Mode Options--",				// TOPTION_CHEAT_MODE_OPTIONS_HEADER,
 	L"Force Bobby Ray shipments",			// force all pending Bobby Ray shipments
 	L"-----------------",					// TOPTION_CHEAT_MODE_OPTIONS_END
@@ -6747,6 +6748,7 @@ STR16	zOptionsScreenHelpText[] =
 	L"When ON, shows last known enemy location.",	//TODO.Translate
 	L"When ON, aiming at enemy will start at maximum aiming instead of default no aim",
 	L"When ON, Use A* pathfinding algorithm, instead of original",
+	L"When ON, tactical minimap is placed in the top-right corner instead of the bottom-right corner.",
 	L"(text not rendered)TOPTION_CHEAT_MODE_OPTIONS_HEADER",
 	L"Force all pending Bobby Ray shipments",
 	L"(text not rendered)TOPTION_CHEAT_MODE_OPTIONS_END",

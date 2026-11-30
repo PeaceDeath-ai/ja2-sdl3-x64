@@ -19,6 +19,7 @@
 	#include "overhead map.h"
 	#include "DropDown.h"		// added by Flugente
 	#include "FeaturesScreen.h"
+	#include "UIRenderBridge.h"
 
 #define		MSGBOX_DEFAULT_WIDTH							300
 
@@ -1000,6 +1001,16 @@ INT32 DoMessageBox( UINT8 ubStyle, const CHAR16* zString, UINT32 uiExitScreen, U
 	GetRestrictedClipCursor( &gOldCursorLimitRectangle );
 	FreeMouseCursor( FALSE );
 
+	// Style active dialog buttons in Dark OLED Glass
+	if ( gMsgBox.uiOKButton != -1 )  SetButtonOLEDStyle( gMsgBox.uiOKButton,  TRUE );
+	if ( gMsgBox.uiYESButton != -1 ) SetButtonOLEDStyle( gMsgBox.uiYESButton, TRUE );
+	if ( gMsgBox.uiNOButton != -1 )  SetButtonOLEDStyle( gMsgBox.uiNOButton,  TRUE );
+	for ( int bi = 0; bi < 16; ++bi )
+	{
+		if ( gMsgBox.uiButton[ bi ] != -1 )
+			SetButtonOLEDStyle( gMsgBox.uiButton[ bi ], TRUE );
+	}
+
 	gMsgBox.usCursor = usCursor;
 	SetCurrentCursorFromDatabase( usCursor );
 
@@ -1594,6 +1605,28 @@ UINT32	MessageBoxScreenHandle( )
 	{
 		// render text boxes
 		RenderAllTextFields(); // textbox system call
+	}
+	if ( gMsgBox.uiExitScreen == MAP_SCREEN )
+	{
+		UIRenderBridgeBeginFrame();
+		UIPanelDesc bg = {};
+		bg.x = 0.0f; bg.y = 0.0f;
+		bg.w = (float)SCREEN_WIDTH; bg.h = (float)SCREEN_HEIGHT;
+		bg.style = (float)UI_STYLE_OLED_BLUR_ONLY;
+		bg.alpha = 0.72f;
+		UIRenderBridgePushPanel( bg );
+
+		UIPanelDesc frame = {};
+		frame.x = (float)(xResOffset - 8);
+		frame.y = (float)(yResOffset - 8);
+		frame.w = (float)(xResSize + 16);
+		frame.h = (float)(yResSize + 16);
+		frame.cornerRadius = 10.0f;
+		frame.alpha = 0.88f;
+		frame.style = (float)UI_STYLE_OLED_GLASS;
+		frame.borderR = 0.22f; frame.borderG = 0.62f; frame.borderB = 0.92f; frame.borderA = 0.85f;
+		frame.accentR = 0.18f; frame.accentG = 0.56f; frame.accentB = 0.88f; frame.accentA = 0.35f;
+		UIRenderBridgePushPanel( frame );
 	}
 	EndFrameBufferRender( );
 

@@ -4,8 +4,8 @@
 
 
 //Moa: renderable area should match the background area where ClockString gets rendered, !use even numbers!
-#define			CLOCK_AREA_HEIGHT					14	//hight of renderable area should match the background area where ClockString gets rendered
-#define			CLOCK_AREA_WIDTH					66	//x boundary
+#define			CLOCK_AREA_HEIGHT					16	//hight of renderable area should match the background area where ClockString gets rendered
+#define			CLOCK_AREA_WIDTH					88	//x boundary
 //Clock coords moved from Interface Panels.cpp, gets initialized in InitializeSMPanelCoordsNew()/InitializeSMPanelCoordsOld()
 extern			INT16								INTERFACE_CLOCK_X; // xPos of Left Top edge of boundary
 extern			INT16								INTERFACE_CLOCK_Y;

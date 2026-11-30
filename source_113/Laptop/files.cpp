@@ -563,9 +563,6 @@ void HandleFiles()
 
 void RenderFiles()
 {
-	HVOBJECT hHandle;
-
-
 	// render the background
 	RenderFilesBackGround(	);
 
@@ -584,11 +581,8 @@ void RenderFiles()
 	// title bar icon
 	BlitTitleBarIcons(	);
 
-
-	// display border
-	GetVideoObject(&hHandle, guiLaptopBACKGROUND);
-	BltVideoObject(FRAME_BUFFER, hHandle, 0,iScreenWidthOffset + 108, iScreenHeightOffset + 23, VO_BLT_SRCTRANSPARENCY,NULL);
-
+	// Keep Dark OLED chassis & bezel clean instead of blitting grey guiLaptopBACKGROUND
+	RenderLapTopImage( );
 }
 
 
@@ -597,11 +591,8 @@ void RenderFilesBackGround( void )
 	// render generic background for file system
 	HVOBJECT hHandle;
 
-	// get title bar object
-	GetVideoObject(&hHandle, guiTITLE);
-
-	// blt title bar to screen
-	BltVideoObject(FRAME_BUFFER, hHandle, 0,TOP_X, TOP_Y - 2, VO_BLT_SRCTRANSPARENCY,NULL);
+	// Punch Dark OLED titlebar strip (replaces legacy programtitlebar.sti)
+	PunchLaptopOLEDAppTitleBar( );
 
 	// get and blt the top part of the screen, video object and blt to screen
 	GetVideoObject( &hHandle, guiTOP );

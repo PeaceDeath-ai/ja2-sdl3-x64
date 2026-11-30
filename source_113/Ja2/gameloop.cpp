@@ -253,18 +253,9 @@ extern void RefreshBoxes( );
 
 static inline BOOLEAN IsScreenFullscreenContent(UINT32 uiScreen)
 {
-	switch (uiScreen)
-	{
-		case GAME_SCREEN:
-		case MAINMENU_SCREEN:
-		case MAP_SCREEN:
-		case INTRO_SCREEN:
-		case INIT_SCREEN:
-		case CREDIT_SCREEN:
-			return TRUE;
-		default:
-			return FALSE;
-	}
+	(void)uiScreen;
+	// All screens render edge-to-edge without legacy letterbox backdrop bars
+	return TRUE;
 }
 
 void GameLoop(void)

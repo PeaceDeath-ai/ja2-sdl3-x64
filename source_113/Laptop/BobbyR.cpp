@@ -456,25 +456,8 @@ BOOLEAN DeleteBobbyRWoodBackground()
 
 BOOLEAN DrawBobbyRWoodBackground()
 {
-	HVOBJECT hWoodBackGroundHandle;
-	UINT16	x,y, uiPosX, uiPosY;
-
-	// Blt the Wood background
-	GetVideoObject(&hWoodBackGroundHandle, guiWoodBackground);
-
-	uiPosY = BOBBY_WOOD_BACKGROUND_Y;
-	for(y=0; y<4; y++)
-	{
-		uiPosX = BOBBY_WOOD_BACKGROUND_X;
-		for(x=0; x<4; x++)
-		{
-		BltVideoObject(FRAME_BUFFER, hWoodBackGroundHandle, 0,uiPosX, uiPosY, VO_BLT_SRCTRANSPARENCY,NULL);
-			uiPosX += BOBBY_WOOD_BACKGROUND_WIDTH;
-		}
-		uiPosY += BOBBY_WOOD_BACKGROUND_HEIGHT;
-	}
-
-	return(TRUE);
+	// Replace legacy wood planking with Dark OLED Glass tactical backdrop
+	return WebPageTileBackground( 0, 0, 0, 0, 0 );
 }
 
 

@@ -552,7 +552,7 @@ void HandleIMPSkillTraitAnswers( UINT32 uiSkillPressed, BOOLEAN fSecondTrait )
 			}
 			else
 			{
-				if ( CountNumSkillTraitsSelected( FALSE ) < gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP && CountNumSkillTraitsSelected( FALSE ) < gSkillTraitValues.ubMaxNumberOfTraitsForIMP )
+				if ( CountNumSkillTraitsSelected( FALSE ) < GetIMPMaxMajorTraits() && CountNumSkillTraitsSelected( FALSE ) < GetIMPMaxTotalTraits() )
 				{
 					// we can select next one, simply do so
 					gfSkillTraitQuestions[ uiSkillPressed ] = TRUE;
@@ -563,7 +563,7 @@ void HandleIMPSkillTraitAnswers( UINT32 uiSkillPressed, BOOLEAN fSecondTrait )
 				}
 				else
 				{
-					if ( gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP == 2 )
+					if ( GetIMPMaxMajorTraits() == 2 )
 					{
 						//loop through all the skill and reset them
 						for( uiCnt=0; uiCnt<uiCntMax; ++uiCnt )
@@ -666,7 +666,7 @@ void HandleIMPSkillTraitAnswers( UINT32 uiSkillPressed, BOOLEAN fSecondTrait )
 			}
 			else
 			{
-				if ( CountNumSkillTraitsSelected( FALSE ) < gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP && CountNumSkillTraitsSelected( FALSE ) < gSkillTraitValues.ubMaxNumberOfTraitsForIMP )
+				if ( CountNumSkillTraitsSelected( FALSE ) < GetIMPMaxMajorTraits() && CountNumSkillTraitsSelected( FALSE ) < GetIMPMaxTotalTraits() )
 				{
 					// we can select next one, simply do so
 					gfSkillTraitQuestions2[ uiSkillPressed ] = TRUE;
@@ -677,7 +677,7 @@ void HandleIMPSkillTraitAnswers( UINT32 uiSkillPressed, BOOLEAN fSecondTrait )
 				}
 				else
 				{
-					if ( gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP == 2 )
+					if ( GetIMPMaxMajorTraits() == 2 )
 					{
 						//loop through all the skill and reset them
 						for( uiCnt=0; uiCnt<uiCntMax; uiCnt++ )
@@ -777,6 +777,26 @@ INT8	CountNumSkillTraitsSelected( BOOLEAN fIncludeNoneSkill )
 	}
 
 	return( iNumberSkills );
+}
+
+UINT8 GetIMPMaxMajorTraits( void )
+{
+	UINT8 ubMaxMajor = gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP;
+	if ( gGameOptions.ubDifficultyLevel == DIF_LEVEL_INSANE )
+	{
+		ubMaxMajor += 3;
+	}
+	return min( ubMaxMajor, gSkillTraitValues.ubNumberOfMajorTraitsAllowed );
+}
+
+UINT8 GetIMPMaxTotalTraits( void )
+{
+	UINT8 ubMaxTotal = gSkillTraitValues.ubMaxNumberOfTraitsForIMP;
+	if ( gGameOptions.ubDifficultyLevel == DIF_LEVEL_INSANE )
+	{
+		ubMaxTotal += 3;
+	}
+	return min( ubMaxTotal, gSkillTraitValues.ubMaxNumberOfTraits );
 }
 
 
@@ -1292,7 +1312,7 @@ void HandleLastSelectedTraits( INT8 bNewTrait )
 	}
 	else
 	{
-		for( iCnt=0; iCnt<9; iCnt++ )
+		for( iCnt=8; iCnt>=0; iCnt-- )
 		{
 			gbLastSelectedTraits[ (iCnt + 1) ] = gbLastSelectedTraits[ iCnt ];
 		}

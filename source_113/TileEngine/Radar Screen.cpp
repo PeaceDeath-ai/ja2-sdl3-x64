@@ -15,6 +15,11 @@
 	#include "Game Clock.h"
 	#include "Map Screen Interface Map Inventory.h"
 	#include "Animation Data.h"
+	#include "GameSettings.h"
+	#include "vobject_blitters.h"
+
+extern void RecalcRadarWorldScale(void);
+static UINT32 guiRadarSrcSurface = 0;
 
 //forward declarations of common classes to eliminate includes
 class OBJECTTYPE;
@@ -41,8 +46,8 @@ void TacticalSquadListBtnCallBack(MOUSE_REGION * pRegion, INT32 iReason );
 // the squad list font
 #define SQUAD_FONT COMPFONT
 
-#define SQUAD_REGION_HEIGHT 2 * RADAR_WINDOW_HEIGHT
-#define SQUAD_WINDOW_TM_Y RADAR_WINDOW_TM_Y + GetFontHeight( SQUAD_FONT )
+#define SQUAD_REGION_HEIGHT ((RADAR_WINDOW_HEIGHT < 88) ? (2 * RADAR_WINDOW_HEIGHT) : RADAR_WINDOW_HEIGHT)
+#define SQUAD_WINDOW_TM_Y (RADAR_WINDOW_TM_Y + GetFontHeight( SQUAD_FONT ))
 
 // subtractor for squad list from size of radar view region height
 #define SUBTRACTOR_FOR_SQUAD_LIST 0
@@ -77,25 +82,40 @@ MOUSE_REGION gRadarRegionSquadList[ NUMBER_OF_SQUADS ];
 
 void InitRadarScreenCoords( )
 {
+	const bool useWideTacticalRadar = (SCREEN_WIDTH > 1024 && guiCurrentScreen != MAP_SCREEN && gsCurInterfacePanel != SM_PANEL);
+
 	if (isWidescreenUI())
 	{
-		RADAR_WINDOW_STRAT_X = UI_BOTTOM_X + 1182;
-		RADAR_WINDOW_STRAT_Y = UI_BOTTOM_Y + 9;
-		RADAR_WINDOW_TM_X = xResOffset + (xResSize - 97) + 223;
+		RADAR_WINDOW_STRAT_X = UI_BOTTOM_X + 240;
+		RADAR_WINDOW_STRAT_Y = UI_BOTTOM_Y + 44;
+		RADAR_WINDOW_TM_X = (INT16)(SCREEN_WIDTH - 102);
 		RADAR_WINDOW_SM_X = xResOffset + (xResSize - 97);
 	}
 	else
 	{
 		RADAR_WINDOW_STRAT_X 	= xResOffset + (xResSize - 97);
-		RADAR_WINDOW_STRAT_Y 	= (SCREEN_HEIGHT - 107);
+		RADAR_WINDOW_STRAT_Y 	= (yResOffset + yResSize - 107);
 		RADAR_WINDOW_TM_X 		= xResOffset + (xResSize - 97);
 		RADAR_WINDOW_SM_X 		= xResOffset + (xResSize - 97);
 	}
 
 	RADAR_WINDOW_TM_Y = (INTERFACE_START_Y + 13);
 	RADAR_WINDOW_SM_Y = ((UsingNewInventorySystem() == false)) ? (INV_INTERFACE_START_Y + 33) : (INV_INTERFACE_START_Y + 116);
-	RADAR_WINDOW_WIDTH = 88;
-	RADAR_WINDOW_HEIGHT = 44;
+
+	if (useWideTacticalRadar)
+	{
+		RADAR_WINDOW_WIDTH  = 176;
+		RADAR_WINDOW_HEIGHT = 88;
+		RADAR_WINDOW_TM_X   = (INT16)(SCREEN_WIDTH - RADAR_WINDOW_WIDTH - 14);
+		RADAR_WINDOW_TM_Y   = gGameSettings.fOptions[TOPTION_RADAR_TOP_RIGHT] ? 12 : (INT16)(INTERFACE_START_Y + 6);
+	}
+	else
+	{
+		RADAR_WINDOW_WIDTH  = 88;
+		RADAR_WINDOW_HEIGHT = 44;
+	}
+
+	RecalcRadarWorldScale();
 }
 
 // WANNE.RADAR: This method is called in the main menu, so the mouse region is initialized too early. We should initialize the mouse region later, when reaching
@@ -209,10 +229,14 @@ void ClearOutRadarMapImage( void )
 	// If we have loaded, remove old one
 	if ( fImageLoaded )
 	{
-	DeleteVideoObjectFromIndex( gusRadarImage );
-	fImageLoaded = FALSE;
+		DeleteVideoObjectFromIndex( gusRadarImage );
+		fImageLoaded = FALSE;
 	}
-
+	if ( guiRadarSrcSurface != 0 )
+	{
+		DeleteVideoSurfaceFromIndex( guiRadarSrcSurface );
+		guiRadarSrcSurface = 0;
+	}
 }
 
 void MoveRadarScreen()
@@ -222,6 +246,22 @@ void MoveRadarScreen()
 	if( fRenderRadarScreen == FALSE )
 	{
 		return;
+	}
+
+	// Erase previous radar area from save buffer before relocating/resizing
+	if ( guiCurrentScreen == GAME_SCREEN && RADAR_WINDOW_WIDTH > 0 && RADAR_WINDOW_HEIGHT > 0 )
+	{
+		INT16 clrW = RADAR_WINDOW_WIDTH + 2;
+		INT16 clrH = RADAR_WINDOW_HEIGHT + 2;
+		INT16 clrX1 = (gsRadarX >= 0) ? gsRadarX : 0;
+		INT16 clrY1 = (gsRadarY >= 0) ? gsRadarY : 0;
+		INT16 clrX2 = (clrX1 + clrW <= SCREEN_WIDTH) ? (clrX1 + clrW) : (INT16)SCREEN_WIDTH;
+		INT16 clrY2 = (clrY1 + clrH <= SCREEN_HEIGHT) ? (clrY1 + clrH) : (INT16)SCREEN_HEIGHT;
+		if (clrX2 > clrX1 && clrY2 > clrY1)
+		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, clrX1, clrY1, clrX2, clrY2, 0x0021 );
+			RestoreExternBackgroundRect( clrX1, clrY1, clrX2 - clrX1, clrY2 - clrY1 );
+		}
 	}
 
 	// Remove old region
@@ -416,8 +456,39 @@ void RenderRadarScreen( )
 			}
 		}
 
-		// CHRISL:
-		BltVideoObjectFromIndex(  guiSAVEBUFFER, gusRadarImage, 0, gsRadarX, gsRadarY, VO_BLT_SRCTRANSPARENCY, NULL );
+		if ( RADAR_WINDOW_WIDTH == 88 && RADAR_WINDOW_HEIGHT == 44 )
+		{
+			BltVideoObjectFromIndex(  guiSAVEBUFFER, gusRadarImage, 0, gsRadarX, gsRadarY, VO_BLT_SRCTRANSPARENCY, NULL );
+		}
+		else
+		{
+			if ( guiRadarSrcSurface == 0 )
+			{
+				VSURFACE_DESC vsd = {};
+				vsd.fCreateFlags = VSURFACE_CREATE_DEFAULT | VSURFACE_SYSTEM_MEM_USAGE;
+				vsd.usWidth = 88;
+				vsd.usHeight = 44;
+				vsd.ubBitDepth = 16;
+				AddVideoSurface( &vsd, &guiRadarSrcSurface );
+			}
+			if ( guiRadarSrcSurface != 0 )
+			{
+				ColorFillVideoSurfaceArea( guiRadarSrcSurface, 0, 0, 88, 44, 0 );
+				SGPRect oldClip = {};
+				SGPRect radarClip = { 0, 0, 88, 44 };
+				GetClippingRect(&oldClip);
+				SetClippingRect(&radarClip);
+				BltVideoObjectFromIndex( guiRadarSrcSurface, gusRadarImage, 0, 0, 0, VO_BLT_SRCTRANSPARENCY, NULL );
+				SetClippingRect(&oldClip);
+				SGPRect srcR = { 0, 0, 88, 44 };
+				SGPRect dstR = { gsRadarX, gsRadarY, gsRadarX + RADAR_WINDOW_WIDTH, gsRadarY + RADAR_WINDOW_HEIGHT };
+				BltStretchVideoSurface( guiSAVEBUFFER, guiRadarSrcSurface, 0, 0, 0, &srcR, &dstR );
+			}
+			else
+			{
+				BltVideoObjectFromIndex( guiSAVEBUFFER, gusRadarImage, 0, gsRadarX, gsRadarY, VO_BLT_SRCTRANSPARENCY, NULL );
+			}
+		}
 	}
 
 	// FIRST DELETE WHAT'S THERE
@@ -678,7 +749,8 @@ void RenderRadarScreen( )
 					}
 				}
 
-				RectangleDraw( TRUE, sXSoldRadar, sYSoldRadar, sXSoldRadar+1, sYSoldRadar+1, usLineColor, pDestBuf );
+				const INT16 dotSz = (RADAR_WINDOW_WIDTH > 120) ? 2 : 1;
+				RectangleDraw( TRUE, sXSoldRadar, sYSoldRadar, sXSoldRadar + dotSz, sYSoldRadar + dotSz, usLineColor, pDestBuf );
 			}
 		}
 	}

@@ -517,24 +517,10 @@ BOOLEAN RemoveAimDefaults()
 
 BOOLEAN DrawAimDefaults()
 {
-	HVOBJECT hRustBackGroundHandle;
 	HVOBJECT hAimSymbolHandle;
-	UINT16	x,y, uiPosX, uiPosY;
 
-	// Blt the rust background
-	GetVideoObject(&hRustBackGroundHandle, guiRustBackGround);
-
-	uiPosY = RUSTBACKGROUND_1_Y;
-	for(y=0; y<4; y++)
-	{
-		uiPosX = RUSTBACKGROUND_1_X;
-		for(x=0; x<4; x++)
-		{
-		BltVideoObject(FRAME_BUFFER, hRustBackGroundHandle, 0,uiPosX, uiPosY, VO_BLT_SRCTRANSPARENCY,NULL);
-			uiPosX += RUSTBACKGROUND_SIZE_X;
-		}
-		uiPosY += RUSTBACKGROUND_SIZE_Y;
-	}
+	// Sleek Dark OLED Glass canvas instead of tiled 90s rust bitmap
+	WebPageTileBackground( 0, 0, 0, 0, 0 );
 
 	// Aim Symbol
 	if(gGameExternalOptions.gfUseNewStartingGearInterface)

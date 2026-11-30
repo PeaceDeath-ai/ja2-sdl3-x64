@@ -383,12 +383,8 @@ void RenderHistoryBackGround( void )
 	// render generic background for history system
 	HVOBJECT hHandle;
 
-	// get title bar object
-	GetVideoObject(&hHandle, guiTITLE);
-
-	// blt title bar to screen
-	BltVideoObject(FRAME_BUFFER, hHandle, 0,TOP_X, TOP_Y -2 , VO_BLT_SRCTRANSPARENCY,NULL);
-
+	// Punch Dark OLED titlebar strip (replaces legacy programtitlebar.sti)
+	PunchLaptopOLEDAppTitleBar( );
 
 	// get and blt the top part of the screen, video object and blt to screen
 	GetVideoObject(&hHandle, guiTOP);

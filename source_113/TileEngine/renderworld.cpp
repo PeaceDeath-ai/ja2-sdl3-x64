@@ -3527,7 +3527,8 @@ UINT32 cnt = 0;
 	// see it. Refreshed here, before any RenderTiles() call, so every layer of this
 	// frame decides against the same answer.
 	WorldRenderBridgeBeginFrame();
-	WorldRenderBridgeSetViewportClip(gsVIEWPORT_WINDOW_START_Y, gsVIEWPORT_WINDOW_END_Y);
+	// Render tactical world edge-to-edge vertically so floating OLED HUD panels sit directly over the live sector
+	WorldRenderBridgeSetViewportClip(gsVIEWPORT_WINDOW_START_Y, SCREEN_HEIGHT);
 	LightCollectGPULights();
 	SmokeCollectGPUEffects();
 	ExplosionCollectGPUEffects();
@@ -3848,8 +3849,8 @@ void RenderStaticWorld(  )
 	UINT32	uiDestPitchBYTES;
 	UINT8	*pDestBuf=NULL;
 
-	// Calculate render starting parameters
-	CalcRenderParameters( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gsVIEWPORT_END_Y );
+	// Calculate render starting parameters (extend bottom to SCREEN_HEIGHT when GPU world renders full height behind transparent OLED HUD)
+	CalcRenderParameters( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gWorldOwnsBlits ? (INT16)SCREEN_HEIGHT : gsVIEWPORT_END_Y );
 
 	// Clear z-buffer
 	pDestBuf = LockVideoSurface( FRAME_BUFFER, &uiDestPitchBYTES );
@@ -3906,7 +3907,7 @@ void RenderMarkedWorld(void)
 	UINT32 uiLevelFlags[4];
 	UINT16		sLevelIDs[4];
 
-	CalcRenderParameters( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gsVIEWPORT_END_Y );
+	CalcRenderParameters( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gWorldOwnsBlits ? (INT16)SCREEN_HEIGHT : gsVIEWPORT_END_Y );
 
 
 
@@ -3959,7 +3960,7 @@ void RenderDynamicWorld(  )
 	UINT32	uiLevelFlags[ 10 ];
 	UINT16	sLevelIDs[ 10 ];
 
-	CalcRenderParameters( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gsVIEWPORT_END_Y );
+	CalcRenderParameters( gsVIEWPORT_START_X, gsVIEWPORT_START_Y, gsVIEWPORT_END_X, gWorldOwnsBlits ? (INT16)SCREEN_HEIGHT : gsVIEWPORT_END_Y );
 
 	RestoreBackgroundRects();
 
@@ -4900,6 +4901,15 @@ void InitRenderParams( UINT8 ubRestrictionID )
 
 		// CALCULATE 16BPP COLORS FOR ITEMS
 
+}
+
+void RecalcRadarWorldScale(void)
+{
+	if (gsTRX > gsTLX && gsBRY > gsTRY)
+	{
+		gdScaleX = (DOUBLE)RADAR_WINDOW_WIDTH / (DOUBLE)(gsTRX - gsTLX);
+		gdScaleY = (DOUBLE)RADAR_WINDOW_HEIGHT / (DOUBLE)(gsBRY - gsTRY);
+	}
 }
 
 // WANNE: Scrolling: Only scroll, if the map is larger than the radar map
@@ -7298,7 +7308,7 @@ void CalcRenderParameters(INT16 sLeft, INT16 sTop, INT16 sRight, INT16 sBottom )
 	gClippingRect.iLeft = __max( gsVIEWPORT_START_X, sLeft);
 	gClippingRect.iRight = __min( gsVIEWPORT_END_X, sRight);
 	gClippingRect.iTop = __max( gsVIEWPORT_WINDOW_START_Y, sTop);
-	gClippingRect.iBottom = __min(gsVIEWPORT_WINDOW_END_Y, sBottom);
+	gClippingRect.iBottom = gWorldOwnsBlits ? sBottom : __min(gsVIEWPORT_WINDOW_END_Y, sBottom);
 
 	gsEndXS = sRight + VIEWPORT_XOFFSET_S;
 	gsEndYS = sBottom + VIEWPORT_YOFFSET_S;

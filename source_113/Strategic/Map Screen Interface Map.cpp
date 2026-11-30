@@ -1,6 +1,8 @@
 #include <set>
 	#include "Font.h"
 	#include "Font Control.h"
+	#include "UIRenderBridge.h"
+	#include <vector>
 	#include "mapscreen.h"
 	#include "Map Screen Interface.h"
 	#include "Map Screen Interface Map.h"
@@ -616,8 +618,8 @@ void DrawIconL(INT32 MAP_GRID_X2, INT32 MAP_GRID_Y2, INT32 i )
 {
 	HVOBJECT hHandle;
 		
-	const UINT16 sX = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX + (MAP_GRID_X2 * UI_MAP.GridSize.iX) / 10;
-	const UINT16 sY = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY + ((MAP_GRID_Y2 * UI_MAP.GridSize.iY) / 10) + 1;
+	const INT32 sX = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX + (MAP_GRID_X2 * UI_MAP.GridSize.iX) / 10;
+	const INT32 sY = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY + ((MAP_GRID_Y2 * UI_MAP.GridSize.iY) / 10) + 1;
 	
 	INT8 ubVidObjIndex = 1;
 
@@ -636,13 +638,24 @@ void DrawMapIndexBigMap( BOOLEAN fSelectedCursorIsYellow )
 	INT32 iCount=0;
 	BOOLEAN fDrawCursors;
 
-	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+	INT32 clipL = 0, clipT = 0, clipR = SCREEN_WIDTH, clipB = SCREEN_HEIGHT;
+	if (isWidescreenUI() && gMapViewportClipRect.iRight > gMapViewportClipRect.iLeft)
+	{
+		clipL = max(0, (INT32)gMapViewportClipRect.iLeft);
+		clipT = max(0, (INT32)gMapViewportClipRect.iTop);
+		clipR = min((INT32)SCREEN_WIDTH,  (INT32)gMapViewportClipRect.iRight);
+		clipB = min((INT32)SCREEN_HEIGHT, (INT32)gMapViewportClipRect.iBottom);
+	}
+	SetFontDestBuffer( FRAME_BUFFER, clipL, clipT, clipR, clipB, FALSE );
 	SetFont(MAP_FONT);
 	SetFontForeground(MAP_INDEX_COLOR);
 	// Dk Red is 163
 	SetFontBackground(FONT_MCOLOR_BLACK);
 
 	fDrawCursors = CanDrawSectorCursor( );
+
+	const INT32 numY  = max(clipT + 2, (INT32)UI_MAP.Numbers.y);
+	const INT32 alphX = max(clipL + 2, (INT32)UI_MAP.Alphabet.x);
 
 	for(iCount=1; iCount <= MAX_VIEW_SECTORS; ++iCount)
 	{
@@ -654,11 +667,14 @@ void DrawMapIndexBigMap( BOOLEAN fSelectedCursorIsYellow )
 			SetFontForeground(MAP_INDEX_COLOR);
 
 		const auto left = UI_MAP.Numbers.x + UI_MAP.Numbers.width * (iCount - 1);
-		const auto top = UI_MAP.Numbers.y;
+		const auto top = numY;
 		const auto width = UI_MAP.Numbers.width;
 		const auto height = UI_MAP.Numbers.height;
-		FindFontCenterCoordinates(left, top, width, height, pMapHortIndex[iCount], MAP_FONT, &usX, &usY);
-		mprintf(usX,usY,pMapHortIndex[iCount]);
+		if (left + width > clipL && left < clipR && top + height > clipT && top < clipB)
+		{
+			FindFontCenterCoordinates(left, top, width, height, pMapHortIndex[iCount], MAP_FONT, &usX, &usY);
+			mprintf(usX,usY,pMapHortIndex[iCount]);
+		}
 
 		if ( fDrawCursors && (iCount == sSelMapY) && ( GetSelectedDestChar() == -1) && !fPlotForHelicopter && !fPlotForMilitia )
 			SetFontForeground( ( UINT8 ) ( fSelectedCursorIsYellow ? FONT_YELLOW : FONT_WHITE ) );
@@ -667,16 +683,29 @@ void DrawMapIndexBigMap( BOOLEAN fSelectedCursorIsYellow )
 		else
 			SetFontForeground(MAP_INDEX_COLOR);
 
-		const auto vertLeft = UI_MAP.Alphabet.x;
+		const auto vertLeft = alphX;
 		const auto vertTop = UI_MAP.Alphabet.y + UI_MAP.Alphabet.height * (iCount - 1);
 		const auto vertWidth = UI_MAP.Alphabet.width;
 		const auto vertHeight = UI_MAP.Alphabet.height;
-		FindFontCenterCoordinates(vertLeft, vertTop, vertWidth, vertHeight, pMapVertIndex[iCount], MAP_FONT, &usX, &usY);
-		mprintf(usX,usY,pMapVertIndex[iCount]);
+		if (vertLeft + vertWidth > clipL && vertLeft < clipR && vertTop + vertHeight > clipT && vertTop < clipB)
+		{
+			FindFontCenterCoordinates(vertLeft, vertTop, vertWidth, vertHeight, pMapVertIndex[iCount], MAP_FONT, &usX, &usY);
+			mprintf(usX,usY,pMapVertIndex[iCount]);
+		}
 	}
 
-	InvalidateRegion(UI_MAP.Alphabet.x, UI_MAP.Alphabet.y, UI_MAP.Alphabet.x+ UI_MAP.Alphabet.width, UI_MAP.Alphabet.y + UI_MAP.Alphabet.height * ( iCount - 1 ) );
-	InvalidateRegion(UI_MAP.Numbers.x, UI_MAP.Numbers.y, UI_MAP.Numbers.x + ( iCount - 1) * UI_MAP.Numbers.width, UI_MAP.Numbers.y + UI_MAP.Numbers.height);
+	InvalidateRegion(
+		max(clipL, alphX),
+		max(clipT, UI_MAP.Alphabet.y),
+		min(clipR, alphX + UI_MAP.Alphabet.width),
+		min(clipB, UI_MAP.Alphabet.y + UI_MAP.Alphabet.height * MAX_VIEW_SECTORS)
+	);
+	InvalidateRegion(
+		max(clipL, UI_MAP.Numbers.x),
+		max(clipT, numY),
+		min(clipR, UI_MAP.Numbers.x + MAX_VIEW_SECTORS * UI_MAP.Numbers.width),
+		min(clipB, numY + UI_MAP.Numbers.height)
+	);
 
 	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
 }
@@ -1008,6 +1037,47 @@ static inline float MapSmoothStep(float edge0, float edge1, float x)
 	return t * t * (3.0f - 2.0f * t);
 }
 
+static inline float MapHash21(int ix, int iy)
+{
+	uint32_t h = (uint32_t)ix * 374761393u + (uint32_t)iy * 668265263u;
+	h = (h ^ (h >> 13)) * 1274126177u;
+	h ^= (h >> 16);
+	return (float)(h & 0x00FFFFFFu) * (1.0f / 16777216.0f);
+}
+
+static inline float MapNoise2(float x, float y)
+{
+	const int ix = (int)floorf(x);
+	const int iy = (int)floorf(y);
+	const float fx = x - (float)ix;
+	const float fy = y - (float)iy;
+	const float ux = fx * fx * (3.0f - 2.0f * fx);
+	const float uy = fy * fy * (3.0f - 2.0f * fy);
+	const float a = MapHash21(ix,     iy);
+	const float b = MapHash21(ix + 1, iy);
+	const float c = MapHash21(ix,     iy + 1);
+	const float d = MapHash21(ix + 1, iy + 1);
+	return (a + (b - a) * ux) + ((c - a) + (a - b - c + d) * ux) * uy;
+}
+
+static float MapCloudFbm(float x, float y)
+{
+	float sum = 0.0f;
+	float amp = 0.54f;
+	float freq = 1.0f;
+	for (int i = 0; i < 4; ++i)
+	{
+		sum += amp * MapNoise2(x * freq, y * freq);
+		// Rotate each octave by ~37 deg so no axis-aligned or diagonal bands ever appear
+		const float rx = x * 0.80f - y * 0.60f + 13.7f;
+		const float ry = x * 0.60f + y * 0.80f + 29.1f;
+		x = rx; y = ry;
+		freq *= 2.07f;
+		amp  *= 0.50f;
+	}
+	return sum;
+}
+
 static inline void BlendAdditivePixel565(UINT16* pBuf, UINT32 pitchPixels, INT32 px, INT32 py,
                                          INT32 minX, INT32 minY, INT32 maxX, INT32 maxY,
                                          float addR, float addG, float addB)
@@ -1029,13 +1099,17 @@ static inline void BlendAdditivePixel565(UINT16* pBuf, UINT32 pitchPixels, INT32
 
 static void DrawGlobalDayNightAndWeatherOnMap()
 {
-	const INT32 left   = MapScreenRect.iLeft;
-	const INT32 top    = MapScreenRect.iTop;
-	const INT32 right  = MapScreenRect.iRight;
-	const INT32 bottom = MapScreenRect.iBottom;
-	const INT32 mapW   = right - left;
-	const INT32 mapH   = bottom - top;
-	if (mapW <= 0 || mapH <= 0) return;
+	const INT32 left   = max(0, (INT32)MapScreenRect.iLeft);
+	const INT32 top    = max(0, (INT32)MapScreenRect.iTop);
+	const INT32 right  = min((INT32)SCREEN_WIDTH,  (INT32)MapScreenRect.iRight);
+	const INT32 bottom = min((INT32)SCREEN_HEIGHT, (INT32)MapScreenRect.iBottom);
+	if (right <= left || bottom <= top) return;
+
+	// Full unclipped 16x16 world grid for stable sun/cloud coordinates across zoom & pan
+	const INT32 fullLeft = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX;
+	const INT32 fullTop  = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY;
+	const INT32 fullW    = max(1, 16 * UI_MAP.GridSize.iX);
+	const INT32 fullH    = max(1, 16 * UI_MAP.GridSize.iY);
 
 	const UINT32 totalSec   = GetWorldTotalSeconds();
 	const float totalHours  = (float)totalSec / 3600.0f;
@@ -1055,8 +1129,8 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 		const float cx = (float)(scrX + UI_MAP.GridSize.iX / 2);
 		const float cy = (float)(scrY + UI_MAP.GridSize.iY / 2);
 		MapNightLightNode& n = nightLights[numNightLights++];
-		n.nx       = (cx - (float)left) / (float)mapW;
-		n.ny       = (cy - (float)top)  / (float)mapH;
+		n.nx       = (cx - (float)fullLeft) / (float)fullW;
+		n.ny       = (cy - (float)fullTop)  / (float)fullH;
 		n.radiusSq = radiusNorm * radiusNorm;
 		n.r        = lr;
 		n.g        = lg;
@@ -1092,8 +1166,9 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 		addNode(gMineStatus[i].sSectorX, gMineStatus[i].sSectorY, 0.034f, 255.0f, 206.0f, 118.0f, 0.38f, false);
 	}
 
-	constexpr int G = 49;
+	constexpr int G = 81;
 	float covGrid[G][G];
+	float detailGrid[G][G];
 	float stormGrid[G][G];
 	float sandGrid[G][G];
 	float nightGrid[G][G];
@@ -1101,6 +1176,9 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 	float glowRGrid[G][G];
 	float glowGGrid[G][G];
 	float glowBGrid[G][G];
+
+	const float cloudDriftX = animShift * 0.22f + totalHours * 0.08f;
+	const float cloudDriftY = animShift * 0.09f - totalHours * 0.03f;
 
 	for (int gy = 0; gy < G; ++gy)
 	{
@@ -1162,12 +1240,20 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 			float cov = 0.0f;
 			UINT8 w   = WEATHER_FORECAST_NORMAL;
 			EvaluateGlobalCycloneAt(secX, secY, totalHours, &cov, &w);
-			// Richer billowy cloud detail across the strategic map
-			const float wisp1 = 0.11f * sinf(secX * 2.3f + animShift * 1.1f) * cosf(secY * 2.1f - animShift * 0.8f);
-			const float wisp2 = 0.06f * cosf((secX - secY) * 4.1f + animShift * 1.7f);
-			covGrid[gy][gx]   = cov + wisp1 + wisp2;
-			stormGrid[gy][gx] = (w == WEATHER_FORECAST_THUNDERSHOWERS) ? 1.0f : ((w == WEATHER_FORECAST_RAIN) ? 0.65f : 0.0f);
-			sandGrid[gy][gx]  = (w == WEATHER_FORECAST_SANDSTORM) ? 1.0f : 0.0f;
+			// Organic domain-warped fBm clouds (rotated octaves -> zero zebra stripes)
+			const float cu = secX * 0.36f - cloudDriftX;
+			const float cv = secY * 0.36f - cloudDriftY;
+			const float warpX = MapCloudFbm(cu * 0.72f + 5.2f, cv * 0.72f + 1.3f) - 0.5f;
+			const float warpY = MapCloudFbm(cu * 0.72f + 17.8f, cv * 0.72f + 9.4f) - 0.5f;
+			const float billow = MapCloudFbm(cu + warpX * 1.35f, cv + warpY * 1.35f);
+			const float puff   = MapNoise2(cu * 2.9f - animShift * 0.31f + warpY, cv * 2.9f + animShift * 0.19f + warpX);
+			const float detail = MapClamp01(billow * 0.76f + puff * 0.28f);
+			// Modulate cloud density organically while keeping clear skies clear
+			const float modulation = (detail - 0.44f) * (0.30f + cov * 0.42f);
+			covGrid[gy][gx]    = cov + modulation;
+			detailGrid[gy][gx] = detail;
+			stormGrid[gy][gx]  = (w == WEATHER_FORECAST_THUNDERSHOWERS) ? 1.0f : ((w == WEATHER_FORECAST_RAIN) ? 0.65f : 0.0f);
+			sandGrid[gy][gx]   = (w == WEATHER_FORECAST_SANDSTORM) ? 1.0f : 0.0f;
 		}
 	}
 
@@ -1183,17 +1269,19 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 
 	for (INT32 py = top; py < bottom; ++py)
 	{
-		const float fy = ((float)(py - top) / (float)mapH) * (float)(G - 1);
+		float fy = ((float)(py - fullTop) / (float)fullH) * (float)(G - 1);
+		if (fy < 0.0f) fy = 0.0f;
 		int y0 = (int)fy;
-		if (y0 >= G - 1) y0 = G - 2;
+		if (y0 >= G - 1) { y0 = G - 2; fy = (float)(G - 1); }
 		const float ty = fy - (float)y0;
 		UINT16* pRow = pBuf + (size_t)py * pitchPixels;
 
 		for (INT32 px = left; px < right; ++px)
 		{
-			const float fx = ((float)(px - left) / (float)mapW) * (float)(G - 1);
+			float fx = ((float)(px - fullLeft) / (float)fullW) * (float)(G - 1);
+			if (fx < 0.0f) fx = 0.0f;
 			int x0 = (int)fx;
-			if (x0 >= G - 1) x0 = G - 2;
+			if (x0 >= G - 1) { x0 = G - 2; fx = (float)(G - 1); }
 			const float tx = fx - (float)x0;
 
 			const float w00 = (1.0f - tx) * (1.0f - ty);
@@ -1211,6 +1299,7 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 			}
 
 			const UINT16 pix = pRow[px];
+			if (pix == 0x0021) continue;
 			float dstR = (float)((pix >> 11) & 0x1F) * (255.0f / 31.0f);
 			float dstG = (float)((pix >> 5)  & 0x3F) * (255.0f / 63.0f);
 			float dstB = (float)(pix & 0x1F)         * (255.0f / 31.0f);
@@ -1244,15 +1333,21 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 			}
 
 			// 2. Overlay global clouds (tinted by twilight / moonlight / storm lightning)
-			if (cov > 0.24f)
+			if (cov > 0.28f)
 			{
-				const float storm = stormGrid[y0][x0] * w00 + stormGrid[y0][x0 + 1] * w10 + stormGrid[y0 + 1][x0] * w01 + stormGrid[y0 + 1][x0 + 1] * w11;
-				const float sand  = sandGrid[y0][x0]  * w00 + sandGrid[y0][x0 + 1]  * w10 + sandGrid[y0 + 1][x0]  * w01 + sandGrid[y0 + 1][x0 + 1]  * w11;
+				const float storm  = stormGrid[y0][x0]  * w00 + stormGrid[y0][x0 + 1]  * w10 + stormGrid[y0 + 1][x0]  * w01 + stormGrid[y0 + 1][x0 + 1]  * w11;
+				const float sand   = sandGrid[y0][x0]   * w00 + sandGrid[y0][x0 + 1]   * w10 + sandGrid[y0 + 1][x0]   * w01 + sandGrid[y0 + 1][x0 + 1]   * w11;
+				const float cDet   = detailGrid[y0][x0] * w00 + detailGrid[y0][x0 + 1] * w10 + detailGrid[y0 + 1][x0] * w01 + detailGrid[y0 + 1][x0 + 1] * w11;
 
-				float alpha = (cov - 0.24f) * 0.95f;
-				if (alpha > 0.68f) alpha = 0.68f;
+				const float softCov = MapSmoothStep(0.28f, 0.90f, cov);
+				float alpha = softCov * 0.62f;
+				if (alpha > 0.62f) alpha = 0.62f;
 
-				float cR = 218.0f, cG = 226.0f, cB = 238.0f;
+				// Billowy top-lit silver-white crests and deeper overcast base
+				const float crest = MapClamp01(0.76f + (cDet - 0.50f) * 0.65f);
+				float cR = 192.0f * crest + 36.0f;
+				float cG = 200.0f * crest + 38.0f;
+				float cB = 212.0f * crest + 42.0f;
 				if (storm > 0.05f)
 				{
 					const float st = (storm > 1.0f) ? 1.0f : storm;
@@ -1335,12 +1430,126 @@ static void DrawGlobalDayNightAndWeatherOnMap()
 	UnLockVideoSurface(guiSAVEBUFFER);
 }
 
+static void BlitBigMapScaledRect(
+	UINT16* pDestBuf, UINT32 uiDestPitchBYTES, INT32 destBufW, INT32 destBufH,
+	HVSURFACE hSrcVSurface, const UINT8* pSrcBuf, UINT32 uiSrcPitchBYTES,
+	INT32 mapOriginX, INT32 mapOriginY, INT32 mapFullW, INT32 mapFullH,
+	const SGPRect& destRect)
+{
+	if (!pDestBuf || !hSrcVSurface || !pSrcBuf || !hSrcVSurface->p16BPPPalette) return;
+	if (mapFullW <= 0 || mapFullH <= 0) return;
+
+	const INT32 srcW = (INT32)hSrcVSurface->usWidth;
+	const INT32 srcH = (INT32)hSrcVSurface->usHeight;
+	if (srcW <= 0 || srcH <= 0) return;
+
+	// Actual 16x16 Arulco world starts after the legacy row-0 / col-0 index gutter (srcW/17, srcH/17)
+	const INT32 gutterSrcX = srcW / 17;
+	const INT32 gutterSrcY = srcH / 17;
+	const INT32 mapSec0X   = mapOriginX + mapFullW / 17;
+	const INT32 mapSec0Y   = mapOriginY + mapFullH / 17;
+	const INT32 mapBodyW   = max(1, (mapOriginX + mapFullW) - mapSec0X);
+	const INT32 mapBodyH   = max(1, (mapOriginY + mapFullH) - mapSec0Y);
+
+	const INT32 x0 = max(0, max(mapSec0X, (INT32)destRect.iLeft));
+	const INT32 y0 = max(0, max(mapSec0Y, (INT32)destRect.iTop));
+	const INT32 x1 = min(destBufW, min(mapOriginX + mapFullW, (INT32)destRect.iRight));
+	const INT32 y1 = min(destBufH, min(mapOriginY + mapFullH, (INT32)destRect.iBottom));
+	if (x1 <= x0 || y1 <= y0) return;
+
+	const UINT16* pPal = hSrcVSurface->p16BPPPalette;
+	const UINT32 destPitchPix = uiDestPitchBYTES >> 1;
+
+	const INT32 srcSpanX = max(1, srcW - 1 - gutterSrcX);
+	const INT32 srcSpanY = max(1, srcH - 1 - gutterSrcY);
+	const INT32 edgeMarginX = max(1, (mapBodyW * 35) / 1000);
+	const INT32 edgeMarginY = max(1, (mapBodyH * 35) / 1000);
+
+	for (INT32 dy = y0; dy < y1; ++dy)
+	{
+		const INT32 relY = dy - mapSec0Y;
+		INT32 sy = gutterSrcY + (relY * srcSpanY) / mapBodyH;
+		if (sy < gutterSrcY) sy = gutterSrcY;
+		if (sy >= srcH)      sy = srcH - 1;
+		const UINT8* pSrcRow = pSrcBuf + (size_t)sy * uiSrcPitchBYTES;
+		UINT16* pDstRow = pDestBuf + (size_t)dy * destPitchPix;
+
+		INT32 edgeV = 256;
+		if (relY < edgeMarginY) edgeV = (relY * 256) / edgeMarginY;
+		else if (relY > mapBodyH - edgeMarginY) edgeV = ((mapBodyH - relY) * 256) / edgeMarginY;
+		if (edgeV < 0) edgeV = 0;
+
+		for (INT32 dx = x0; dx < x1; ++dx)
+		{
+			const INT32 relX = dx - mapSec0X;
+			INT32 sx = gutterSrcX + (relX * srcSpanX) / mapBodyW;
+			if (sx < gutterSrcX) sx = gutterSrcX;
+			if (sx >= srcW)      sx = srcW - 1;
+
+			INT32 edgeH = 256;
+			if (relX < edgeMarginX) edgeH = (relX * 256) / edgeMarginX;
+			else if (relX > mapBodyW - edgeMarginX) edgeH = ((mapBodyW - relX) * 256) / edgeMarginX;
+			if (edgeH < 0) edgeH = 0;
+
+			const INT32 edgeFade = (edgeH * edgeV) >> 8;
+			if (edgeFade < 36)
+			{
+				pDstRow[dx] = 0x0021;
+				continue;
+			}
+
+			UINT16 outCol = pPal[pSrcRow[sx]];
+			if (edgeFade < 256)
+			{
+				INT32 r5 = (outCol >> 11) & 0x1F;
+				INT32 g6 = (outCol >> 5)  & 0x3F;
+				INT32 b5 = outCol & 0x1F;
+				r5 = (r5 * edgeFade) >> 8;
+				g6 = (g6 * edgeFade) >> 8;
+				b5 = (b5 * edgeFade) >> 8;
+				outCol = (UINT16)((r5 << 11) | (g6 << 5) | b5);
+			}
+			if (outCol == 0x0021) outCol = 0x0020;
+			pDstRow[dx] = outCol;
+		}
+	}
+}
+
 UINT32 DrawMap(void)
 {
-	MapScreenRect.iLeft = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX - 2;
-	MapScreenRect.iTop = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY - 1;
-	MapScreenRect.iRight = UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width - 1 + UI_MAP.GridSize.iX;
-	MapScreenRect.iBottom = UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height - 10 + UI_MAP.GridSize.iY;
+	if ( isWidescreenUI() )
+	{
+		// Fullscreen Geoscape canvas: occupy entire screen 1:1; floating HUD islands render over glass blur
+		const INT32 clipL = 0;
+		const INT32 clipT = 0;
+		const INT32 clipR = (INT32)SCREEN_WIDTH;
+		const INT32 clipB = (INT32)SCREEN_HEIGHT;
+		gMapViewportClipRect = { clipL, clipT, clipR, clipB };
+
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, clipL, clipT, clipR, clipB, 0x0021 );
+
+		const INT32 fullL = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX - 2;
+		const INT32 fullT = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY - 1;
+		const INT32 fullR = UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width - 1 + UI_MAP.GridSize.iX;
+		const INT32 fullB = UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height + UI_MAP.GridSize.iY;
+
+		MapScreenRect.iLeft   = max( clipL, fullL );
+		MapScreenRect.iTop    = max( clipT, fullT );
+		MapScreenRect.iRight  = min( clipR, fullR );
+		MapScreenRect.iBottom = min( clipB, fullB );
+		if ( MapScreenRect.iLeft >= MapScreenRect.iRight || MapScreenRect.iTop >= MapScreenRect.iBottom )
+		{
+			MapScreenRect = { clipL, clipT, clipL + 1, clipT + 1 };
+		}
+	}
+	else
+	{
+		gMapViewportClipRect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+		MapScreenRect.iLeft = UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX - 2;
+		MapScreenRect.iTop = UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY - 1;
+		MapScreenRect.iRight = UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width - 1 + UI_MAP.GridSize.iX;
+		MapScreenRect.iBottom = UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height - 10 + UI_MAP.GridSize.iY;
+	}
 
 	if (!iCurrentMapSectorZ)
 	{	// Aboveground sectors
@@ -1354,7 +1563,20 @@ UINT32 DrawMap(void)
 		UINT32 uiSrcPitchBYTES;
 		UINT8 *pSrcBuf = LockVideoSurface(guiBIGMAP, &uiSrcPitchBYTES);
 
-		Blt8BPPDataTo16BPPBufferHalf(pDestBuf, uiDestPitchBYTES, hSrcVSurface, pSrcBuf, uiSrcPitchBYTES, UI_MAP.ViewRegion.x + 1, UI_MAP.ViewRegion.y);
+		if ( isWidescreenUI() )
+		{
+			const INT32 mapOriginX = UI_MAP.ViewRegion.x + 1;
+			const INT32 mapOriginY = UI_MAP.ViewRegion.y;
+			const INT32 mapFullW   = UI_MAP.GridSize.iX * (MAXIMUM_VALID_X_COORDINATE + 1);
+			const INT32 mapFullH   = UI_MAP.GridSize.iY * (MAXIMUM_VALID_Y_COORDINATE + 1);
+			BlitBigMapScaledRect(pDestBuf, uiDestPitchBYTES, SCREEN_WIDTH, SCREEN_HEIGHT,
+			                     hSrcVSurface, pSrcBuf, uiSrcPitchBYTES,
+			                     mapOriginX, mapOriginY, mapFullW, mapFullH, gMapViewportClipRect);
+		}
+		else
+		{
+			Blt8BPPDataTo16BPPBufferHalf(pDestBuf, uiDestPitchBYTES, hSrcVSurface, pSrcBuf, uiSrcPitchBYTES, UI_MAP.ViewRegion.x + 1, UI_MAP.ViewRegion.y);
+		}
 
 		UnLockVideoSurface(guiBIGMAP);
 		UnLockVideoSurface(guiSAVEBUFFER);
@@ -1417,8 +1639,56 @@ UINT32 DrawMap(void)
 			}
 		}
 
-		// Overlay diurnal lighting, town night lights & drifting global cyclone clouds above terrain and below icons
-		DrawGlobalDayNightAndWeatherOnMap();
+		// Heavy CPU day/night cloud shader removed for 120+ FPS responsiveness
+
+		// Draw subtle 16x16 Geoscape tactical sector grid lines over Arulco
+		if ( isWidescreenUI() )
+		{
+			UINT32 uiGridPitch = 0;
+			UINT16* pGridBuf = (UINT16*)LockVideoSurface( guiSAVEBUFFER, &uiGridPitch );
+			if ( pGridBuf )
+			{
+				const UINT32 pitchPix = uiGridPitch >> 1;
+				const INT32 gL = max( 0, UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX );
+				const INT32 gT = max( 0, UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY );
+				const INT32 gR = min( (INT32)SCREEN_WIDTH,  UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX * 17 );
+				const INT32 gB = min( (INT32)SCREEN_HEIGHT, UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY * 17 );
+
+				auto blendGridPix = [&]( INT32 px, INT32 py )
+				{
+					if ( px < 0 || px >= (INT32)SCREEN_WIDTH || py < 0 || py >= (INT32)SCREEN_HEIGHT ) return;
+					UINT16* dst = pGridBuf + (size_t)py * pitchPix + px;
+					UINT16 c = *dst;
+					if ( c == 0x0021 ) return;
+					INT32 r = ((c >> 11) & 0x1F) * 255 / 31;
+					INT32 g = ((c >> 5)  & 0x3F) * 255 / 63;
+					INT32 b = (c & 0x1F)         * 255 / 31;
+					r = (r * 78 + 38 * 22) / 100;
+					g = (g * 78 + 150 * 22) / 100;
+					b = (b * 78 + 195 * 22) / 100;
+					UINT16 out = (UINT16)(((r * 31 / 255) << 11) | ((g * 63 / 255) << 5) | (b * 31 / 255));
+					*dst = (out == 0x0021) ? 0x0020 : out;
+				};
+
+				for ( INT32 gx = 1; gx <= 17; ++gx )
+				{
+					const INT32 x = UI_MAP.ViewRegion.x + gx * UI_MAP.GridSize.iX;
+					if ( x >= gL && x < gR )
+					{
+						for ( INT32 py = gT; py < gB; ++py ) blendGridPix( x, py );
+					}
+				}
+				for ( INT32 gy = 1; gy <= 17; ++gy )
+				{
+					const INT32 y = UI_MAP.ViewRegion.y + gy * UI_MAP.GridSize.iY;
+					if ( y >= gT && y < gB )
+					{
+						for ( INT32 px = gL; px < gR; ++px ) blendGridPix( px, y );
+					}
+				}
+				UnLockVideoSurface( guiSAVEBUFFER );
+			}
+		}
 
 		// UNFORTUNATELY, WE CAN'T SHADE THESE ICONS AS PART OF SHADING THE MAP, BECAUSE FOR AIRSPACE, THE SHADE FUNCTION
 		// DOESN'T MERELY SHADE THE EXISTING MAP SURFACE, BUT INSTEAD GRABS THE ORIGINAL GRAPHICS FROM BIGMAP, AND CHANGES
@@ -1510,6 +1780,9 @@ UINT32 DrawMap(void)
 
 
 	DisplayLevelString();
+
+	SanitizeSurfaceRectNo0021( guiSAVEBUFFER, UI_MAP.ViewRegion.x, UI_MAP.ViewRegion.y,
+	                           UI_MAP.ViewRegion.width + UI_MAP.GridSize.iX, UI_MAP.ViewRegion.height + UI_MAP.GridSize.iY );
 
 	RestoreClipRegionToFullScreen();
 
@@ -1983,8 +2256,14 @@ BOOLEAN ShadeMapElem( INT16 sMapX, INT16 sMapY, INT32 iColor )
 		// non-airspace
 		sScreenY -= 1;
 
-		// simply shade darker
-		ShadowVideoSurfaceRect( guiSAVEBUFFER, sScreenX, sScreenY, sScreenX + UI_MAP.GridSize.iX - 1, sScreenY + UI_MAP.GridSize.iY - 1 );
+		INT32 sx1 = max((INT32)MapScreenRect.iLeft, (INT32)sScreenX);
+		INT32 sy1 = max((INT32)MapScreenRect.iTop,  (INT32)sScreenY);
+		INT32 sx2 = min((INT32)MapScreenRect.iRight,  (INT32)(sScreenX + UI_MAP.GridSize.iX - 1));
+		INT32 sy2 = min((INT32)MapScreenRect.iBottom, (INT32)(sScreenY + UI_MAP.GridSize.iY - 1));
+		if (sx2 > sx1 && sy2 > sy1)
+		{
+			ShadowVideoSurfaceRect( guiSAVEBUFFER, sx1, sy1, sx2, sy2 );
+		}
 	}
 	else if ( iColor < MAP_SHADE_MAX )
 	{
@@ -1997,7 +2276,26 @@ BOOLEAN ShadeMapElem( INT16 sMapX, INT16 sMapY, INT32 iColor )
 		CHECKF( GetVideoSurface( &hSrcVSurface, guiBIGMAP ) );
 		pSrcBuf = LockVideoSurface( guiBIGMAP, &uiSrcPitchBYTES );
 
-		Blt8BPPDataTo16BPPBufferHalfRect( pDestBuf, uiDestPitchBYTES, hSrcVSurface, pSrcBuf, uiSrcPitchBYTES, sScreenX, sScreenY, &clip );
+		if ( isWidescreenUI() )
+		{
+			const INT32 mapOriginX = UI_MAP.ViewRegion.x + 1;
+			const INT32 mapOriginY = UI_MAP.ViewRegion.y;
+			const INT32 mapFullW   = UI_MAP.GridSize.iX * (MAXIMUM_VALID_X_COORDINATE + 1);
+			const INT32 mapFullH   = UI_MAP.GridSize.iY * (MAXIMUM_VALID_Y_COORDINATE + 1);
+			SGPRect secClip = {
+				max((INT32)MapScreenRect.iLeft,   (INT32)sScreenX),
+				max((INT32)MapScreenRect.iTop,    (INT32)sScreenY),
+				min((INT32)MapScreenRect.iRight,  (INT32)(sScreenX + UI_MAP.GridSize.iX)),
+				min((INT32)MapScreenRect.iBottom, (INT32)(sScreenY + UI_MAP.GridSize.iY))
+			};
+			BlitBigMapScaledRect(pDestBuf, uiDestPitchBYTES, SCREEN_WIDTH, SCREEN_HEIGHT,
+			                     hSrcVSurface, pSrcBuf, uiSrcPitchBYTES,
+			                     mapOriginX, mapOriginY, mapFullW, mapFullH, secClip);
+		}
+		else
+		{
+			Blt8BPPDataTo16BPPBufferHalfRect( pDestBuf, uiDestPitchBYTES, hSrcVSurface, pSrcBuf, uiSrcPitchBYTES, sScreenX, sScreenY, &clip );
+		}
 
 		// unlock source and dest buffers
 		UnLockVideoSurface( guiBIGMAP );
@@ -2067,54 +2365,21 @@ BOOLEAN ShadeMapElements(const INT32(&colorMap)[ MAXIMUM_VALID_Y_COORDINATE ][ M
 				// non-airspace
 				sScreenY -= 1;
 
-				auto X1 = sScreenX;
-				auto Y1 = sScreenY;
-				auto X2 = sScreenX + UI_MAP.GridSize.iX - 1;
-				auto Y2 = sScreenY + UI_MAP.GridSize.iY - 1;
-#ifdef _DEBUG
-				if (X1 < 0)
-					X1 = 0;
-
-				if (X2 < 0)
-					continue;
-				//return(FALSE);
-
-				if (Y2 < 0)
-					continue;
-				//return(FALSE);
-
-				if (Y1 < 0)
-					Y1 = 0;
-
-				if (X2 >= hVSurface->usWidth)
-					X2 = hVSurface->usWidth - 1;
-
-				if (Y2 >= hVSurface->usHeight)
-					Y2 = hVSurface->usHeight - 1;
-
-				if (X1 >= hVSurface->usWidth)
-					continue;
-				//return(FALSE);
-
-				if (Y1 >= hVSurface->usHeight)
-					continue;
-				//return(FALSE);
-
-				if ((X2 - X1) <= 0)
-					continue;
-				//return(FALSE);
-
-				if ((Y2 - Y1) <= 0)
-					continue;
-				//return(FALSE);
-#endif
+				auto X1 = max((INT32)MapScreenRect.iLeft, (INT32)sScreenX);
+				auto Y1 = max((INT32)MapScreenRect.iTop,  (INT32)sScreenY);
+				auto X2 = min((INT32)MapScreenRect.iRight,  (INT32)(sScreenX + UI_MAP.GridSize.iX - 1));
+				auto Y2 = min((INT32)MapScreenRect.iBottom, (INT32)(sScreenY + UI_MAP.GridSize.iY - 1));
+				if (X1 < 0) X1 = 0;
+				if (Y1 < 0) Y1 = 0;
+				if (X2 >= hVSurface->usWidth)  X2 = hVSurface->usWidth - 1;
+				if (Y2 >= hVSurface->usHeight) Y2 = hVSurface->usHeight - 1;
+				if (X2 <= X1 || Y2 <= Y1) continue;
 
 				SGPRect   area;
 				area.iTop = Y1;
 				area.iBottom = Y2;
 				area.iLeft = X1;
 				area.iRight = X2;
-
 
 				// Now we have the video object and surface, call the shadow function
 				Blt16BPPBufferShadowRect(pDestBuffer, uiDestPitch, &area);
@@ -2123,7 +2388,26 @@ BOOLEAN ShadeMapElements(const INT32(&colorMap)[ MAXIMUM_VALID_Y_COORDINATE ][ M
 			{
 				// Set palette for shading
 				hSrcVSurface->p16BPPPalette = pMapPalette[iColor];
-				Blt8BPPDataTo16BPPBufferHalfRect(pDestBuffer, uiDestPitch, hSrcVSurface, pSrcBuffer, uiSrcPitchBYTES, sScreenX, sScreenY, &clip);
+				if ( isWidescreenUI() )
+				{
+					const INT32 mapOriginX = UI_MAP.ViewRegion.x + 1;
+					const INT32 mapOriginY = UI_MAP.ViewRegion.y;
+					const INT32 mapFullW   = UI_MAP.GridSize.iX * (MAXIMUM_VALID_X_COORDINATE + 1);
+					const INT32 mapFullH   = UI_MAP.GridSize.iY * (MAXIMUM_VALID_Y_COORDINATE + 1);
+					SGPRect secClip = {
+						max((INT32)MapScreenRect.iLeft,   (INT32)sScreenX),
+						max((INT32)MapScreenRect.iTop,    (INT32)sScreenY),
+						min((INT32)MapScreenRect.iRight,  (INT32)(sScreenX + UI_MAP.GridSize.iX)),
+						min((INT32)MapScreenRect.iBottom, (INT32)(sScreenY + UI_MAP.GridSize.iY))
+					};
+					BlitBigMapScaledRect(pDestBuffer, uiDestPitch, hVSurface->usWidth, hVSurface->usHeight,
+					                     hSrcVSurface, pSrcBuffer, uiSrcPitchBYTES,
+					                     mapOriginX, mapOriginY, mapFullW, mapFullH, secClip);
+				}
+				else
+				{
+					Blt8BPPDataTo16BPPBufferHalfRect(pDestBuffer, uiDestPitch, hSrcVSurface, pSrcBuffer, uiSrcPitchBYTES, sScreenX, sScreenY, &clip);
+				}
 			}
 		}
 	}
@@ -3755,9 +4039,19 @@ void RestoreClipRegionToFullScreen( void )
 
 void ClipBlitsToMapViewRegionForRectangleAndABit( UINT32 uiDestPitchBYTES )
 {
-	// clip blits to map view region
-	// because MC's map coordinates system is so screwy, these had to be hand-tuned to work right...  ARM
-	SetClippingRegionAndImageWidth( uiDestPitchBYTES, MapScreenRect.iLeft - 1, MapScreenRect.iTop - 1, MapScreenRect.iRight - MapScreenRect.iLeft + 3, MapScreenRect.iBottom - MapScreenRect.iTop + 2 );
+	// clip blits to map view region, strictly clamped within framebuffer [0..SCREEN_WIDTH, 0..SCREEN_HEIGHT]
+	// so LineDraw / RectangleDraw never step outside allocated guiSAVEBUFFER scanlines.
+	INT32 l = (INT32)MapScreenRect.iLeft - 1;
+	INT32 t = (INT32)MapScreenRect.iTop - 1;
+	INT32 r = (INT32)MapScreenRect.iRight + 2;
+	INT32 b = (INT32)MapScreenRect.iBottom + 1;
+	if ( l < 0 ) l = 0;
+	if ( t < 0 ) t = 0;
+	if ( r > (INT32)SCREEN_WIDTH )  r = (INT32)SCREEN_WIDTH;
+	if ( b > (INT32)SCREEN_HEIGHT ) b = (INT32)SCREEN_HEIGHT;
+	const INT32 w = max( 0, r - l );
+	const INT32 h = max( 0, b - t );
+	SetClippingRegionAndImageWidth( uiDestPitchBYTES, l, t, w, h );
 }
 
 void RestoreClipRegionToFullScreenForRectangle( UINT32 uiDestPitchBYTES )
@@ -5130,7 +5424,17 @@ void BlitMineIcon( INT16 sMapX, INT16 sMapY )
 	GetVideoObject( &hHandle, guiMINEICON );
 
 	pDestBuf2 = LockVideoSurface( guiSAVEBUFFER, &uiDestPitchBYTES );
-	SetClippingRegionAndImageWidth( uiDestPitchBYTES, UI_MAP.ViewRegion.x+UI_MAP.GridSize.iX - 1, UI_MAP.ViewRegion.y+UI_MAP.GridSize.iY - 1, UI_MAP.ViewRegion.width+1,UI_MAP.ViewRegion.height-9 );
+	{
+		INT32 ml = (INT32)UI_MAP.ViewRegion.x + (INT32)UI_MAP.GridSize.iX - 1;
+		INT32 mt = (INT32)UI_MAP.ViewRegion.y + (INT32)UI_MAP.GridSize.iY - 1;
+		INT32 mr = ml + (INT32)UI_MAP.ViewRegion.width + 1;
+		INT32 mb = mt + (INT32)UI_MAP.ViewRegion.height - 9;
+		if ( ml < 0 ) ml = 0;
+		if ( mt < 0 ) mt = 0;
+		if ( mr > (INT32)SCREEN_WIDTH )  mr = (INT32)SCREEN_WIDTH;
+		if ( mb > (INT32)SCREEN_HEIGHT ) mb = (INT32)SCREEN_HEIGHT;
+		SetClippingRegionAndImageWidth( uiDestPitchBYTES, ml, mt, max( 0, mr - ml ), max( 0, mb - mt ) );
+	}
 	UnLockVideoSurface(guiSAVEBUFFER);
 
 	GetScreenXYFromMapXY( ( INT16 )( sMapX ), ( INT16 )( sMapY ), &sScreenX, &sScreenY );
@@ -5279,8 +5583,9 @@ void BlitTownGridMarkers( void )
 	INT32 iCounter = 0;
 	INT16 sWidth = 0, sHeight = 0;
 
-	// get 16 bpp color
-	usColor = Get16BPPColor( FROMRGB( 100, 100, 100) );
+	// get 16 bpp color (OLED cyan border for town sectors)
+	usColor = Get16BPPColor( FROMRGB( 64, 186, 224) );
+	if ( usColor == 0x0021 ) usColor = 0x0020;
 	
 	// blit in the highlighted sector
 	pDestBuf = LockVideoSurface( guiSAVEBUFFER, &uiDestPitchBYTES );
@@ -5343,8 +5648,9 @@ void BlitMineGridMarkers( void )
 	INT32 iCounter = 0;
 	INT16 sWidth = 0, sHeight = 0;
 
-	// get 16 bpp color
-	usColor = Get16BPPColor( FROMRGB( 100, 100, 100) );
+	// get 16 bpp color (OLED cyan border for town sectors)
+	usColor = Get16BPPColor( FROMRGB( 64, 186, 224) );
+	if ( usColor == 0x0021 ) usColor = 0x0020;
 
 	// blit in the highlighted sector
 	pDestBuf = LockVideoSurface( guiSAVEBUFFER, &uiDestPitchBYTES );
@@ -7670,8 +7976,9 @@ void BlitSAMGridMarkers( void )
 	INT16 sWidth = 0, sHeight = 0;
 
 
-	// get 16 bpp color
-	usColor = Get16BPPColor( FROMRGB( 100, 100, 100) );
+	// get 16 bpp color (OLED cyan border for town sectors)
+	usColor = Get16BPPColor( FROMRGB( 64, 186, 224) );
+	if ( usColor == 0x0021 ) usColor = 0x0020;
 
 	pDestBuf = LockVideoSurface( guiSAVEBUFFER, &uiDestPitchBYTES );
 

@@ -1,5 +1,6 @@
 	#include "mapscreen.h"
 	#include "DebugConsole.h"
+	#include "UIRenderBridge.h"
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "gameloop.h"
@@ -95,10 +96,14 @@
 	#include "MilitiaSquads.h"
 	#include "Auto Bandage.h"	// added by Flugente
 	#include "WordWrap.h"
+	#include "environment.h"
 
 #include "connect.h" //hayden
 #include "InterfaceItemImages.h"
 #include <language.hpp>
+
+extern UINT16 UI_BOTTOM_X;
+extern UINT16 UI_BOTTOM_Y;
 
 #ifdef JA2UB
 #include "laptop.h"
@@ -265,6 +270,1060 @@ struct UILayout_CharInv
 };
 
 UILayout_Map UI_MAP;
+
+FLOAT gfMapZoom = 1.0f;
+FLOAT gfMapPanX = 0.0f;
+FLOAT gfMapPanY = 0.0f;
+SGPRect gMapViewportClipRect = { 0, 0, 1280, 720 };
+
+UINT16 SafeStrategicOLED565( UINT8 r, UINT8 g, UINT8 b )
+{
+	UINT16 c = Get16BPPColor( FROMRGB( r, g, b ) );
+	return ( c == 0x0021 ) ? 0x0020 : c;
+}
+
+void DrawOLEDVectorBox( UINT32 uiSurface, INT32 x, INT32 y, INT32 w, INT32 h, UINT16 fillCol, UINT16 borderCol, UINT16 topAccentCol )
+{
+	if ( w <= 0 || h <= 0 ) return;
+	if ( fillCol == 0x0021 ) fillCol = 0x0020;
+	if ( borderCol == 0x0021 ) borderCol = 0x0020;
+
+	ColorFillVideoSurfaceArea( uiSurface, x, y, x + w, y + h, fillCol );
+
+	if ( borderCol != fillCol && w >= 2 && h >= 2 )
+	{
+		ColorFillVideoSurfaceArea( uiSurface, x, y, x + w, y + 1, borderCol );
+		ColorFillVideoSurfaceArea( uiSurface, x, y + h - 1, x + w, y + h, borderCol );
+		ColorFillVideoSurfaceArea( uiSurface, x, y, x + 1, y + h, borderCol );
+		ColorFillVideoSurfaceArea( uiSurface, x + w - 1, y, x + w, y + h, borderCol );
+	}
+	if ( topAccentCol != 0 && w >= 4 && h >= 4 )
+	{
+		if ( topAccentCol == 0x0021 ) topAccentCol = 0x0020;
+		ColorFillVideoSurfaceArea( uiSurface, x + 1, y + 1, x + w - 1, y + 2, topAccentCol );
+	}
+}
+
+void SanitizeSurfaceRectNo0021( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh )
+{
+	HVSURFACE hSurf;
+	if ( !GetVideoSurface( &hSurf, uiSurface ) ) return;
+	const INT32 x0 = (rx < 0) ? 0 : rx;
+	const INT32 y0 = (ry < 0) ? 0 : ry;
+	const INT32 x1 = ((rx + rw) > (INT32)hSurf->usWidth)  ? (INT32)hSurf->usWidth  : (rx + rw);
+	const INT32 y1 = ((ry + rh) > (INT32)hSurf->usHeight) ? (INT32)hSurf->usHeight : (ry + rh);
+	if ( x1 <= x0 || y1 <= y0 ) return;
+	UINT32 uiPitch = 0;
+	UINT16* pBuf = (UINT16*)LockVideoSurface( uiSurface, &uiPitch );
+	if ( !pBuf ) return;
+	const UINT32 pitchPix = uiPitch >> 1;
+	for ( INT32 py = y0; py < y1; ++py )
+	{
+		UINT16* row = pBuf + (size_t)py * pitchPix;
+		for ( INT32 px = x0; px < x1; ++px )
+		{
+			if ( row[px] == 0x0021 ) row[px] = 0x0020;
+		}
+	}
+	UnLockVideoSurface( uiSurface );
+}
+
+void ApplyDarkOLEDTintToSurfaceRect( UINT32 uiSurface, INT32 rx, INT32 ry, INT32 rw, INT32 rh, BOOLEAN fPunchBlack )
+{
+	HVSURFACE hSurf;
+	if ( !GetVideoSurface( &hSurf, uiSurface ) ) return;
+	INT32 x0 = (rx < 0) ? 0 : rx;
+	INT32 y0 = (ry < 0) ? 0 : ry;
+	INT32 x1 = ((rx + rw) > (INT32)hSurf->usWidth)  ? (INT32)hSurf->usWidth  : (rx + rw);
+	INT32 y1 = ((ry + rh) > (INT32)hSurf->usHeight) ? (INT32)hSurf->usHeight : (ry + rh);
+	if ( x1 <= x0 || y1 <= y0 ) return;
+	UINT32 uiPitch = 0;
+	UINT16* pBuf = (UINT16*)LockVideoSurface( uiSurface, &uiPitch );
+	if ( !pBuf ) return;
+	const UINT32 pitchPix = uiPitch >> 1;
+	const UINT16 edgeLineCol = (Get16BPPColor( FROMRGB( 36, 70, 106 ) ) == 0x0021) ? 0x0020 : Get16BPPColor( FROMRGB( 36, 70, 106 ) );
+	for ( INT32 py = y0; py < y1; ++py )
+	{
+		UINT16* row = pBuf + (size_t)py * pitchPix;
+		for ( INT32 px = x0; px < x1; ++px )
+		{
+			UINT16 c = row[px];
+			if ( c == 0x0021 ) continue;
+			INT32 r = ((c >> 11) & 0x1F) * 255 / 31;
+			INT32 g = ((c >> 5)  & 0x3F) * 255 / 63;
+			INT32 b = (c & 0x1F)         * 255 / 31;
+			const INT32 maxC = (r > g) ? ((r > b) ? r : b) : ((g > b) ? g : b);
+			const INT32 minC = (r < g) ? ((r < b) ? r : b) : ((g < b) ? g : b);
+			const INT32 sat  = maxC - minC;
+			if ( fPunchBlack && maxC <= 26 )
+			{
+				row[px] = 0x0021;
+				continue;
+			}
+			// Preserve crisp gold/amber panel header labels & coordinate numbers
+			if ( (r - b) > 24 && (g - b) > 16 )
+			{
+				continue;
+			}
+			// Keep anti-aliased edge pixels around warm text legible
+			if ( (r - b) > 11 && maxC >= 42 )
+			{
+				r = (r * 72) / 100;
+				g = (g * 72) / 100;
+				b = (b * 78) / 100;
+				UINT16 out = (UINT16)((((r * 31 + 127) / 255) << 11) | (((g * 63 + 127) / 255) << 5) | ((b * 31 + 127) / 255));
+				if ( out == 0x0021 ) out = 0x0020;
+				row[px] = out;
+				continue;
+			}
+			if ( fPunchBlack )
+			{
+				// Bright structural bevel lines become sleek OLED steel-cyan lines; flat 1998 steel becomes transparent glass (0x0021)
+				if ( maxC >= 122 && sat <= 28 )
+				{
+					row[px] = edgeLineCol;
+				}
+				else if ( sat <= 28 && maxC < 165 )
+				{
+					row[px] = 0x0021;
+				}
+				continue;
+			}
+			if ( (r > b + 12 && maxC < 175) || (maxC >= 28 && maxC < 175 && sat <= 28) )
+			{
+				const INT32 luma = (r * 3 + g * 6 + b) / 10;
+				r = (luma * 40) / 100;
+				g = (luma * 47) / 100;
+				b = (luma * 60) / 100;
+				const UINT16 nr = (UINT16)((r * 31 + 127) / 255);
+				const UINT16 ng = (UINT16)((g * 63 + 127) / 255);
+				const UINT16 nb = (UINT16)((b * 31 + 127) / 255);
+				UINT16 out = (UINT16)((nr << 11) | (ng << 5) | nb);
+				if ( out == 0x0021 ) out = 0x0020;
+				row[px] = out;
+			}
+		}
+	}
+	UnLockVideoSurface( uiSurface );
+}
+
+static void ComputeWidescreenMapLayout( void )
+{
+	// Centered Geoscape projection framed between Left Dock (12..264) and Right Dock (W-352..W-12).
+	const INT32 availX = 272;
+	const INT32 availY = 12;
+	const INT32 availW = max( 320, (INT32)SCREEN_WIDTH - 632 );
+	const INT32 availH = max( 320, (INT32)SCREEN_HEIGHT - 24 );
+
+	UI_MAP.BorderRegion = {
+		availX + max( 0, (availW - 764) / 2 ),
+		availY + max( 0, (availH - 605) / 2 ),
+		764,
+		605
+	};
+
+	const INT32 cells = 17;
+	INT32 baseGridY = (availH - 40) / cells;
+	if ( baseGridY < 32 ) baseGridY = 32;
+	if ( baseGridY > 96 ) baseGridY = 96;
+	INT32 baseGridX = (baseGridY * 43 + 17) / 35;
+	if ( baseGridX * cells > availW )
+	{
+		baseGridX = max( 32, availW / cells );
+		baseGridY = max( 26, (baseGridX * 35) / 43 );
+	}
+
+	// Map stays locked at crisp 1:1 centered scale (no zoom or pan)
+	gfMapZoom = 1.0f;
+	gfMapPanX = 0.0f;
+	gfMapPanY = 0.0f;
+
+	INT32 gridX = max( 24, baseGridX );
+	INT32 gridY = max( 20, baseGridY );
+
+	const INT32 fullW = gridX * cells;
+	const INT32 fullH = gridY * cells;
+
+	const INT32 originX = availX + (availW - fullW) / 2;
+	const INT32 originY = availY + (availH - fullH) / 2;
+
+	MAP_FONT = FONT12ARIAL;
+	ETA_FONT = BLOCKFONT2;
+	UI_MAP.GridSize = { gridX, gridY };
+	UI_MAP.ViewRegion = {
+		originX,
+		originY,
+		gridX * MAXIMUM_VALID_X_COORDINATE,
+		gridY * MAXIMUM_VALID_Y_COORDINATE
+	};
+	UI_MAP.Numbers = {
+		originX + gridX,
+		originY + 4,
+		gridX,
+		GetFontHeight(MAP_FONT)
+	};
+	UI_MAP.Alphabet = {
+		originX + 4,
+		originY + gridY,
+		max(16, gridX - 8),
+		gridY
+	};
+	UI_MAP.LevelString = {
+		availX + availW / 2,
+		availY + availH - 22
+	};
+	UI_MAP.ETA.Clock_X = availX + availW / 2;
+	UI_MAP.ETA.Start_Y = availY + availH - 14;
+	UI_MAP.ETA.Hour_X  = UI_MAP.ETA.Clock_X + 38;
+	UI_MAP.ETA.Min_X   = UI_MAP.ETA.Clock_X + 54;
+	UI_MAP.HeliETA.PopupBox = {
+		availX + availW / 2,
+		availY + availH - 96,
+		120,
+		76
+	};
+	UI_MAP.HeliETA.Upper_Popup_Y = 48;
+	UI_MAP.HeliETA.Alternate_Height = 97;
+	gMapViewportClipRect = { availX, availY, availX + availW, availY + availH };
+}
+
+void UpdateMapViewTransformAndRefresh( FLOAT newZoom, FLOAT newPanX, FLOAT newPanY, INT32 pivotScreenX, INT32 pivotScreenY )
+{
+	(void)newZoom; (void)newPanX; (void)newPanY; (void)pivotScreenX; (void)pivotScreenY;
+	if ( !isWidescreenUI() ) return;
+	gfMapZoom = 1.0f;
+	gfMapPanX = 0.0f;
+	gfMapPanY = 0.0f;
+	ComputeWidescreenMapLayout();
+}
+
+void ResetMapZoomAndPan( void )
+{
+	gfMapZoom = 1.0f;
+	gfMapPanX = 0.0f;
+	gfMapPanY = 0.0f;
+}
+
+namespace
+{
+static const INT32 kRpgCardW = 252;
+static const INT32 kRpgCardH = 54;
+static const INT32 kRpgCardPitch = 58;
+static const INT32 kRadialSlices = 9;
+
+static BOOLEAN gfFloatingCharInvOpen = FALSE;
+static BOOLEAN gfMapRadialMenuOpen = FALSE;
+static BOOLEAN gfRightDragScrolled = FALSE;
+static INT32   giActiveSquadTab    = -1; // -1 = All
+
+struct StrategicHudZones
+{
+	SGPRectangle squadBar;       // Top-left dock: squad tabs
+	SGPRectangle portraitRail;   // Left dock: RPG merc cards
+	SGPRectangle charInvWindow;  // On-demand floating CharPanel + CharInv
+	SGPRectangle charInvClose;   // [X] button inside floating inv
+	SGPRectangle topRightCmd;    // Top-right dock: Time/Actions/Finance/Campaign/Z-level
+	SGPRectangle bottomRightLog; // Bottom-right dock: Radar + Scrollable Log
+	SGPRectangle layersChipBtn;  // Bottom-left dock chip [Layers]
+	SGPRectangle invChipBtn;     // Bottom-left dock chip [Inv]
+	SGPRectangle poolChipBtn;    // Bottom-left dock chip [Stash]
+	SGPRectangle zChips[4];      // [0] Surface, [-1], [-2], [-3] inside topRightCmd
+	SGPRectangle zoomResetBtn;   // Reserved
+	SGPPoint     wheelCenter;
+	INT32        wheelOuterR;
+	INT32        wheelInnerR;
+	INT32        rpgMaxRows;
+};
+
+static StrategicHudZones ComputeStrategicHudZones( void )
+{
+	StrategicHudZones Z = {};
+	const INT32 dockX = 12;
+	const INT32 dockW = kRpgCardW; // 252px
+	Z.squadBar       = { dockX, 12, dockW, 34 };
+	const INT32 railH = max( 180, (INT32)SCREEN_HEIGHT - 110 );
+	Z.rpgMaxRows     = max( 3, min( 18, railH / kRpgCardPitch ) );
+	Z.portraitRail   = { dockX, 52, dockW, Z.rpgMaxRows * kRpgCardPitch };
+	Z.charInvWindow  = { 272, 12, 266, 604 };
+	Z.charInvClose   = { 514, 16, 20, 18 };
+
+	const INT32 rx = (INT32)SCREEN_WIDTH - 352;
+	const INT32 rw = 340;
+	Z.topRightCmd    = { rx, 12, rw, 182 };
+	Z.bottomRightLog = { rx, (INT32)SCREEN_HEIGHT - 144, rw, 132 };
+
+	const INT32 chipY = (INT32)SCREEN_HEIGHT - 44;
+	Z.layersChipBtn  = { dockX,       chipY, 78, 32 };
+	Z.invChipBtn     = { dockX + 84,  chipY, 80, 32 };
+	Z.poolChipBtn    = { dockX + 170, chipY, 82, 32 };
+	Z.wheelCenter    = { dockX + dockW / 2, chipY - 134 };
+	Z.wheelOuterR    = 118;
+	Z.wheelInnerR    = 32;
+
+	for ( INT32 z = 0; z < 4; ++z )
+	{
+		Z.zChips[ z ] = { rx + 128 + z * 50, Z.topRightCmd.y + 148, 44, 20 };
+	}
+	Z.zoomResetBtn = { 0, 0, 0, 0 };
+	return Z;
+}
+
+static bool PtInRect( const SGPRectangle& r, INT32 x, INT32 y )
+{
+	return (x >= r.x && x < (r.x + r.width) && y >= r.y && y < (r.y + r.height));
+}
+
+static INT32 GetRadialHoveredSlice( const StrategicHudZones& Z, INT32 mx, INT32 my )
+{
+	if ( !gfMapRadialMenuOpen ) return -1;
+	const float dx = (float)(mx - Z.wheelCenter.iX);
+	const float dy = (float)(my - Z.wheelCenter.iY);
+	const float d2 = dx * dx + dy * dy;
+	if ( d2 < (float)(Z.wheelInnerR * Z.wheelInnerR) || d2 > (float)(Z.wheelOuterR * Z.wheelOuterR) )
+	{
+		return -1;
+	}
+	float theta = atan2f( dx, -dy );
+	if ( theta < 0.0f ) theta += 6.283185307f;
+	const float sliceAngle = 6.283185307f / (float)kRadialSlices;
+	INT32 idx = (INT32)(theta / sliceAngle);
+	if ( idx < 0 ) idx = 0;
+	if ( idx >= kRadialSlices ) idx = kRadialSlices - 1;
+	return idx;
+}
+
+static void CenterMapViewOnSector( INT16 sMapX, INT16 sMapY )
+{
+	// Map view is static 1:1 centered; no panning
+	(void)sMapX;
+	(void)sMapY;
+}
+
+static void FormatDashMoney( INT32 amount, CHAR16* out, size_t count, bool showPlus )
+{
+	const bool neg = (amount < 0);
+	const UINT32 absVal = neg ? (UINT32)(-(INT64)amount) : (UINT32)amount;
+	const CHAR16* sign = neg ? L"-" : (showPlus && amount > 0 ? L"+" : L"");
+	if ( absVal >= 1000000u )
+	{
+		swprintf( out, count, L"%s$%u,%03u,%03u", sign, absVal / 1000000u, (absVal / 1000u) % 1000u, absVal % 1000u );
+	}
+	else if ( absVal >= 1000u )
+	{
+		swprintf( out, count, L"%s$%u,%03u", sign, absVal / 1000u, absVal % 1000u );
+	}
+	else
+	{
+		swprintf( out, count, L"%s$%u", sign, absVal );
+	}
+}
+
+static void DashDrawText( INT32 x, INT32 y, UINT32 font, UINT8 color, const CHAR16* fmt, ... )
+{
+	CHAR16 buf[ 512 ];
+	va_list ap;
+	va_start( ap, fmt );
+	vswprintf( buf, 512, fmt, ap );
+	va_end( ap );
+	SetFont( font );
+	SetFontForeground( color );
+	SetFontBackground( FONT_MCOLOR_BLACK );
+	mprintf( x, y, L"%s", buf );
+}
+
+static void PushOledProgressBar( float x, float y, float w, float h, float frac,
+                                 float r, float g, float b )
+{
+	if ( w <= 4.0f || h <= 2.0f ) return;
+	if ( frac < 0.0f ) frac = 0.0f;
+	if ( frac > 1.0f ) frac = 1.0f;
+	UIPanelDesc bar = {};
+	bar.x = x;
+	bar.y = y;
+	bar.w = w;
+	bar.h = h;
+	bar.cornerRadius = h * 0.45f;
+	bar.alpha = 0.88f;
+	bar.style = (float)UI_STYLE_OLED_BAR;
+	bar.progress = frac;
+	bar.accentR = r;
+	bar.accentG = g;
+	bar.accentB = b;
+	bar.accentA = 0.96f;
+	bar.borderR = 0.24f;
+	bar.borderG = 0.38f;
+	bar.borderB = 0.56f;
+	bar.borderA = 0.72f;
+	UIRenderBridgePushPanel( bar );
+}
+
+static INT32 CountLiberatedArulcoSectors( void )
+{
+	INT32 liberated = 0;
+	for ( INT16 sy = 1; sy <= 16; ++sy )
+	{
+		for ( INT16 sx = 1; sx <= 16; ++sx )
+		{
+			if ( !StrategicMap[ CALCULATE_STRATEGIC_INDEX( sx, sy ) ].fEnemyControlled )
+			{
+				++liberated;
+			}
+		}
+	}
+	return liberated;
+}
+
+struct ActiveSquadTabInfo
+{
+	INT32 squadId; // -1 for "ALL"
+	INT32 memberCount;
+	INT32 firstCharIdx;
+	INT16 secX;
+	INT16 secY;
+};
+
+static INT32 GatherActiveSquadTabs( ActiveSquadTabInfo* outTabs, INT32 maxTabs )
+{
+	if ( maxTabs <= 0 ) return 0;
+	INT32 count = 0;
+	INT32 totalValid = 0;
+	INT32 firstAny = -1;
+	for ( INT32 c = 0; c < CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS; ++c )
+	{
+		if ( gCharactersList[ c ].fValid )
+		{
+			if ( firstAny == -1 ) firstAny = c;
+			++totalValid;
+		}
+	}
+	outTabs[ count++ ] = { -1, totalValid, max(0, firstAny), (INT16)sSelMapX, (INT16)sSelMapY };
+
+	for ( INT32 sq = 0; sq < NUMBER_OF_SQUADS && count < maxTabs; ++sq )
+	{
+		INT32 members = 0;
+		INT32 firstC = -1;
+		INT16 sx = 9, sy = 2;
+		for ( INT32 m = 0; m < NUMBER_OF_SOLDIERS_PER_SQUAD; ++m )
+		{
+			SOLDIERTYPE* pS = Squad[ sq ][ m ];
+			if ( pS && pS->bActive && pS->stats.bLife > 0 )
+			{
+				if ( members == 0 ) { sx = pS->sSectorX; sy = pS->sSectorY; }
+				++members;
+				if ( firstC == -1 )
+				{
+					for ( INT32 c = 0; c < CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS; ++c )
+					{
+						if ( gCharactersList[ c ].fValid && gCharactersList[ c ].usSolID == pS )
+						{
+							firstC = c;
+							break;
+						}
+					}
+				}
+			}
+		}
+		if ( members > 0 && firstC >= 0 )
+		{
+			outTabs[ count++ ] = { sq, members, firstC, sx, sy };
+		}
+	}
+	return count;
+}
+
+static bool IsPointInStrategicHUD( INT32 x, INT32 y )
+{
+	if ( !isWidescreenUI() ) return false;
+	const StrategicHudZones Z = ComputeStrategicHudZones();
+	if ( PtInRect( Z.squadBar, x, y ) ) return true;
+	if ( !fDisableDueToBattleRoster && PtInRect( Z.portraitRail, x, y ) ) return true;
+	if ( !fDisableDueToBattleRoster && gfFloatingCharInvOpen && PtInRect( Z.charInvWindow, x, y ) ) return true;
+	if ( PtInRect( Z.topRightCmd, x, y ) ) return true;
+	if ( PtInRect( Z.bottomRightLog, x, y ) ) return true;
+	if ( PtInRect( Z.layersChipBtn, x, y ) || PtInRect( Z.invChipBtn, x, y ) || PtInRect( Z.poolChipBtn, x, y ) ) return true;
+	if ( gfMapRadialMenuOpen )
+	{
+		const INT32 dxW = x - Z.wheelCenter.iX;
+		const INT32 dyW = y - Z.wheelCenter.iY;
+		if ( (dxW * dxW + dyW * dyW) <= (Z.wheelOuterR + 8) * (Z.wheelOuterR + 8) ) return true;
+	}
+	return false;
+}
+} // namespace
+
+extern BOOLEAN fMapScreenBottomDirty;
+extern BOOLEAN fShowInventoryFlag;
+extern BOOLEAN fSelectedListOfMercsForMapScreen[ CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS ];
+extern UILayout_CharPanel UI_CHARPANEL;
+extern UILayout_CharInv UI_CHARINV;
+extern UILayout_CharList UI_CHARLIST;
+extern BOOLEAN ValidSelectableCharForNextOrPrev( INT16 sCharNumber );
+extern void JumpToLevel( INT32 iLevel );
+extern INT32 giMapContractButton;
+extern INT32 giMapInvDoneButton;
+extern INT32 giMapSortButton[];
+extern BOOLEAN fTeamPanelDirty;
+extern BOOLEAN fCharacterInfoPanelDirty;
+extern BOOLEAN fResetMapCoords;
+extern MOUSE_REGION gCharInfoFaceRegion;
+extern MOUSE_REGION gMPanelRegion;
+extern MOUSE_REGION gMapMercWeightRegion;
+extern MOUSE_REGION gMapMercCamoRegion;
+extern void CreateMapCharInvIOregions( void );
+extern void DestroyMapCharInvIOregions( void );
+extern void CreateDestroyTrashCanRegion( void );
+
+static void SetFloatingCharInvOpen( BOOLEAN fOpen )
+{
+	if ( gfFloatingCharInvOpen == fOpen ) return;
+	gfFloatingCharInvOpen = fOpen;
+	if ( !isWidescreenUI() ) return;
+
+	if ( fOpen )
+	{
+		CreateMapCharInvIOregions();
+		if ( giMapContractButton != -1 ) ShowButton( giMapContractButton );
+		MSYS_EnableRegion( &gCharInfoFaceRegion );
+		fCharacterInfoPanelDirty = TRUE;
+	}
+	else
+	{
+		DestroyMapCharInvIOregions();
+		fShowInventoryFlag = FALSE;
+		CreateDestroyTrashCanRegion();
+		if ( giMapContractButton != -1 ) HideButton( giMapContractButton );
+		MSYS_DisableRegion( &gCharInfoFaceRegion );
+		fMapPanelDirty = TRUE;
+	}
+	fTeamPanelDirty = TRUE;
+}
+
+static void RenderRPGPortraitColumn( void )
+{
+	const StrategicHudZones Z = ComputeStrategicHudZones();
+	const SGPRectangle& R = Z.portraitRail;
+	ColorFillVideoSurfaceArea( guiSAVEBUFFER, R.x, R.y, R.x + R.width, R.y + R.height, 0x0021 );
+	SetFontDestBuffer( guiSAVEBUFFER, R.x, R.y, R.x + R.width - 4, R.y + R.height - 2, FALSE );
+
+	for ( INT32 row = 0; row < Z.rpgMaxRows; ++row )
+	{
+		const INT32 idx = row + FIRSTmercTOdisplay;
+		if ( idx < 0 || idx >= CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS || !gCharactersList[ idx ].fValid )
+		{
+			continue;
+		}
+		SOLDIERTYPE* pSoldier = gCharactersList[ idx ].usSolID;
+		if ( !pSoldier ) continue;
+
+		const INT32 cx = R.x;
+		const INT32 cy = R.y + row * kRpgCardPitch;
+
+		// Render Portrait (48x43) inside left slot of the card safely for mercs, vehicles & robots
+		if ( pSoldier->bActive && ( (pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) || pSoldier->iFaceIndex != -1 ) )
+		{
+			RenderSoldierFace( pSoldier, (INT16)(cx + 5), (INT16)(cy + 5), FALSE );
+			SetFontDestBuffer( guiSAVEBUFFER, R.x, R.y, R.x + R.width - 4, R.y + R.height - 2, FALSE );
+		}
+
+		const bool isSelected = (idx == (INT32)bSelectedInfoChar) || fSelectedListOfMercsForMapScreen[ idx ];
+		const bool isDead = (pSoldier->stats.bLife <= 0);
+		const UINT8 nameCol = isDead ? FONT_MCOLOR_DKGRAY : (isSelected ? FONT_YELLOW : FONT_MCOLOR_WHITE);
+		const INT32 tx = cx + 58;
+
+		// Row 1: Merc name + level + sleep flag
+		CHAR16 shortName[ 24 ] = { 0 };
+		wcsncpy( shortName, pSoldier->name, 13 );
+		DashDrawText( tx, cy + 5, FONT10ARIAL, nameCol, L"%s", shortName );
+		DashDrawText( cx + kRpgCardW - 44, cy + 5, TINYFONT1,
+		              pSoldier->flags.fMercAsleep ? FONT_LTBLUE : FONT_MCOLOR_LTGRAY,
+		              pSoldier->flags.fMercAsleep ? L"Zzz" : L"L%d", (INT32)pSoldier->stats.bExpLevel );
+
+		// Row 2: Assignment + Sector
+		CHAR16 secBuf[ 16 ] = { 0 };
+		if ( pSoldier->sSectorX >= 1 && pSoldier->sSectorX <= 16 && pSoldier->sSectorY >= 1 && pSoldier->sSectorY <= 16 )
+		{
+			swprintf( secBuf, 16, L"%c%d", (CHAR16)(L'A' + pSoldier->sSectorY - 1), (INT32)pSoldier->sSectorX );
+		}
+		else
+		{
+			wcscpy( secBuf, L"--" );
+		}
+		const CHAR16* assignText = pShortAttributeStrings[ 0 ];
+		if ( pSoldier->bAssignment >= 0 && pSoldier->bAssignment < ON_DUTY && pSoldier->bAssignment < 40 )
+		{
+			// Squad
+			DashDrawText( tx, cy + 19, TINYFONT1, FONT_LTBLUE, L"\u041e\u0442\u0440.%d", (INT32)pSoldier->bAssignment + 1 );
+		}
+		else
+		{
+			CHAR16 aBuf[ 24 ] = { 0 };
+			if ( pLongAssignmentStrings[ pSoldier->bAssignment ] )
+			{
+				wcsncpy( aBuf, pLongAssignmentStrings[ pSoldier->bAssignment ], 10 );
+			}
+			else
+			{
+				wcscpy( aBuf, L"..." );
+			}
+			DashDrawText( tx, cy + 19, TINYFONT1, FONT_MCOLOR_LTGRAY, L"%s", aBuf );
+		}
+		DashDrawText( cx + kRpgCardW - 46, cy + 19, TINYFONT1, FONT_YELLOW, L"%s", secBuf );
+
+		// Row 3: Compact contract/ETA hint right of neon bars
+		if ( pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__AIM_MERC && pSoldier->iEndofContractTime > (INT32)GetWorldTotalMin() )
+		{
+			const INT32 remH = max( 1, (pSoldier->iEndofContractTime - (INT32)GetWorldTotalMin()) / 60 );
+			if ( remH >= 24 )
+			{
+				DashDrawText( cx + kRpgCardW - 46, cy + 35, TINYFONT1, FONT_MCOLOR_LTGREEN, L"%d\u0434", remH / 24 );
+			}
+			else
+			{
+				DashDrawText( cx + kRpgCardW - 46, cy + 35, TINYFONT1, FONT_ORANGE, L"%d\u0447", remH );
+			}
+		}
+	}
+
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+}
+
+static void UpdateStrategicDashboardToSaveBuffer( void )
+{
+	if ( !isWidescreenUI() || IsMapScreenHelpTextUp() || gfFadeIn )
+	{
+		return;
+	}
+
+	const UINT32 worldMin = GetWorldTotalMin();
+	const INT32 curCompress = giTimeCompressMode;
+	const BOOLEAN curPaused = GamePaused();
+	const INT32 curBalance = LaptopSaveInfo.iCurrentBalance;
+	const INT32 curLiberated = CountLiberatedArulcoSectors();
+	static INT8    sLastChar = -99;
+	static INT16   sLastSelX = -1, sLastSelY = -1;
+	static INT32   sLastSelZ = -1;
+	static UINT32  sLastWorldMin = 0xFFFFFFFFu;
+	static INT32   sLastSquadTab = -99;
+	static BOOLEAN sLastInvOpen = FALSE;
+	static BOOLEAN sLastInvPool = FALSE;
+	static BOOLEAN sLastRadialOpen = FALSE;
+	static INT32   sLastCompressMode = -1;
+	static BOOLEAN sLastPaused = FALSE;
+	static INT32   sLastBalance = -99999999;
+	static INT32   sLastLiberated = -1;
+
+	const bool changed = ( fMapPanelDirty || fTeamPanelDirty || fCharacterInfoPanelDirty || fMapScreenBottomDirty ||
+	                       sLastChar != bSelectedInfoChar ||
+	                       sLastSelX != sSelMapX || sLastSelY != sSelMapY || sLastSelZ != iCurrentMapSectorZ ||
+	                       sLastWorldMin != worldMin ||
+	                       sLastSquadTab != giActiveSquadTab ||
+	                       sLastInvOpen != gfFloatingCharInvOpen || sLastInvPool != fShowMapInventoryPool ||
+	                       sLastRadialOpen != gfMapRadialMenuOpen ||
+	                       sLastCompressMode != curCompress || sLastPaused != curPaused ||
+	                       sLastBalance != curBalance || sLastLiberated != curLiberated );
+	if ( !changed )
+	{
+		return;
+	}
+
+	sLastChar         = bSelectedInfoChar;
+	sLastSelX         = sSelMapX;
+	sLastSelY         = sSelMapY;
+	sLastSelZ         = iCurrentMapSectorZ;
+	sLastWorldMin     = worldMin;
+	sLastSquadTab     = giActiveSquadTab;
+	sLastInvOpen      = gfFloatingCharInvOpen;
+	sLastInvPool      = fShowMapInventoryPool;
+	sLastRadialOpen   = gfMapRadialMenuOpen;
+	sLastCompressMode = curCompress;
+	sLastPaused       = curPaused;
+	sLastBalance      = curBalance;
+	sLastLiberated    = curLiberated;
+
+	const StrategicHudZones Z = ComputeStrategicHudZones();
+
+	// 1) Top-Left Squad Switcher Strip (fits cleanly inside 252px dock)
+	{
+		const SGPRectangle& R = Z.squadBar;
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, R.x, R.y, R.x + R.width, R.y + R.height, 0x0021 );
+		SetFontDestBuffer( guiSAVEBUFFER, R.x, R.y, R.x + R.width - 4, R.y + R.height - 2, FALSE );
+
+		ActiveSquadTabInfo tabs[ 8 ];
+		const INT32 tabCnt = GatherActiveSquadTabs( tabs, 7 );
+		INT32 tx = R.x + 8;
+		for ( INT32 t = 0; t < tabCnt; ++t )
+		{
+			const bool isAct = (tabs[ t ].squadId == giActiveSquadTab);
+			const UINT8 col = isAct ? FONT_YELLOW : FONT_MCOLOR_LTGRAY;
+			if ( tabs[ t ].squadId < 0 )
+			{
+				DashDrawText( tx, R.y + 11, FONT10ARIAL, col, L"\u0412\u0421\u0415(%d)", tabs[ t ].memberCount );
+				tx += 50;
+			}
+			else
+			{
+				DashDrawText( tx, R.y + 11, FONT10ARIAL, col, L"%d(%d)", tabs[ t ].squadId + 1, tabs[ t ].memberCount );
+				tx += 34;
+			}
+			if ( tx + 30 > R.x + R.width ) break;
+		}
+		RestoreExternBackgroundRect( (INT16)R.x, (INT16)R.y, (INT16)R.width, (INT16)R.height );
+	}
+
+	// 2) Bottom-Left Dock Chips ([Слои], [Инвент.], [Склад])
+	{
+		auto drawChip = []( const SGPRectangle& c, bool active, const CHAR16* label )
+		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, c.x, c.y, c.x + c.width, c.y + c.height, 0x0021 );
+			SetFontDestBuffer( guiSAVEBUFFER, c.x, c.y, c.x + c.width - 2, c.y + c.height - 2, FALSE );
+			const INT32 tw = StringPixLength( label, FONT10ARIAL );
+			const INT32 lx = c.x + max( 4, (c.width - tw) / 2 );
+			DashDrawText( lx, c.y + 10, FONT10ARIAL, active ? FONT_YELLOW : FONT_MCOLOR_WHITE, L"%s", label );
+			RestoreExternBackgroundRect( (INT16)c.x, (INT16)c.y, (INT16)c.width, (INT16)c.height );
+		};
+		drawChip( Z.layersChipBtn, gfMapRadialMenuOpen != FALSE, L"\u0421\u043b\u043e\u0438" );
+		drawChip( Z.invChipBtn, gfFloatingCharInvOpen != FALSE, L"\u0418\u043d\u0432\u0435\u043d\u0442." );
+		drawChip( Z.poolChipBtn, fShowMapInventoryPool != FALSE, L"\u0421\u043a\u043b\u0430\u0434" );
+	}
+
+	// 3) Top-Right Dock (Clock/Status -> 5 OLED Buttons -> Finances -> Campaign Bar -> Sector -> Z-Level)
+	{
+		const SGPRectangle& R = Z.topRightCmd;
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, R.x, R.y, R.x + R.width, R.y + R.height, 0x0021 );
+		SetFontDestBuffer( guiSAVEBUFFER, R.x, R.y, R.x + R.width - 8, R.y + R.height - 4, FALSE );
+
+		const INT32 px = R.x + 12;
+		INT32 py = R.y + 10;
+
+		// Row 1: Day, Time & steady Time-Compression status (no blink)
+		DashDrawText( px, py, FONT12ARIAL, FONT_YELLOW,
+		              L"\u0414\u0435\u043d\u044c %u   %02u:%02u",
+		              GetWorldDay(), GetWorldHour(), GetWorldMinutesInDay() );
+		{
+			const CHAR16* compLabel = L"\u041f\u0410\u0423\u0417\u0410";
+			UINT8 compCol = FONT_ORANGE;
+			if ( !curPaused && IsTimeBeingCompressed() )
+			{
+				compCol = FONT_MCOLOR_LTGREEN;
+				switch ( curCompress )
+				{
+					case TIME_COMPRESS_X0:    compLabel = L"\u041f\u0410\u0423\u0417\u0410"; compCol = FONT_ORANGE; break;
+					case TIME_COMPRESS_5MINS: compLabel = L"5\u043c/\u0441"; break;
+					case TIME_COMPRESS_30MINS:compLabel = L"30\u043c/\u0441"; break;
+					case TIME_COMPRESS_60MINS:compLabel = L"60\u043c/\u0441"; break;
+					default:                  compLabel = L"\u0423\u0421\u041a\u041e\u0420."; break;
+				}
+			}
+			else if ( !curPaused )
+			{
+				compLabel = L"1x \u0420\u0415\u0410\u041b.";
+				compCol = FONT_LTBLUE;
+			}
+			DashDrawText( R.x + 216, py + 2, FONT10ARIAL, compCol, L"[ %s ]", compLabel );
+		}
+
+		// Row 2 (R.y + 34..58) is reserved cleanly for the 5 OLED buttons (<, >, Laptop, Tactical, Options)
+		py = R.y + 66;
+
+		// Row 3: Finances
+		const INT32 balance = curBalance;
+		const INT32 income  = PredictIncomeFromPlayerMines( TRUE );
+		const INT32 expense = GetTotalContractExpenses();
+		const INT32 net     = income - expense;
+		CHAR16 balStr[ 32 ], incStr[ 32 ], expStr[ 32 ], netStr[ 32 ];
+		FormatDashMoney( balance, balStr, 32, false );
+		FormatDashMoney( income, incStr, 32, true );
+		FormatDashMoney( -expense, expStr, 32, false );
+		FormatDashMoney( net, netStr, 32, true );
+		DashDrawText( px,       py, FONT10ARIAL, FONT_MCOLOR_WHITE, L"%s", balStr );
+		DashDrawText( px + 98,  py, FONT10ARIAL, FONT_MCOLOR_LTGREEN, L"+%s", incStr[0] == L'+' ? incStr + 1 : incStr );
+		DashDrawText( px + 174, py, FONT10ARIAL, (expense > 0) ? FONT_ORANGE : FONT_MCOLOR_LTGRAY, L"%s", expStr );
+		DashDrawText( px + 244, py, FONT10ARIAL, (net >= 0) ? FONT_MCOLOR_LTGREEN : FONT_LTRED, L"(%s/\u0441)", netStr );
+		py += 18;
+
+		// Row 4: Campaign Progress + OLED Bar at R.y + 100
+		const INT32 liberated = curLiberated;
+		INT32 minesOwned = 0;
+		for ( INT8 m = 0; m < MAX_NUMBER_OF_MINES; ++m )
+		{
+			if ( PlayerControlsMine( m ) ) ++minesOwned;
+		}
+		INT32 samOwned = 0;
+		for ( INT32 s = 0; s < MAX_NUMBER_OF_SAMS; ++s )
+		{
+			const INT16 sx = gpSamSectorX[ s ], sy = gpSamSectorY[ s ];
+			if ( sx >= 1 && sx <= 16 && sy >= 1 && sy <= 16 &&
+			     !StrategicMap[ CALCULATE_STRATEGIC_INDEX( sx, sy ) ].fEnemyControlled )
+			{
+				++samOwned;
+			}
+		}
+		DashDrawText( px, py, FONT10ARIAL, FONT_LTBLUE,
+		              L"\u0410\u0440\u0443\u043b\u044c\u043a\u043e: %d/256 (%d%%)   \u0428\u0430\u0445\u0442: %d   \u041f\u0412\u041e: %d/4",
+		              liberated, (liberated * 100) / 256, minesOwned, samOwned );
+		py += 28;
+
+		// Row 5: Selected sector quick intel & weather
+		const INT16 secX = (sSelMapX >= 1 && sSelMapX <= 16) ? sSelMapX : 9;
+		const INT16 secY = (sSelMapY >= 1 && sSelMapY <= 16) ? sSelMapY : 2;
+		CHAR16 secName[ 96 ] = { 0 };
+		GetSectorIDString( secX, secY, (INT8)iCurrentMapSectorZ, secName, TRUE );
+		const bool fEnemyCtrl = StrategicMap[ CALCULATE_STRATEGIC_INDEX( secX, secY ) ].fEnemyControlled != FALSE;
+		DashDrawText( px, py, FONT10ARIAL, fEnemyCtrl ? FONT_LTRED : FONT_MCOLOR_LTGREEN,
+		              L"%s", secName );
+		py += 16;
+
+		UINT16 mil = 0;
+		if ( iCurrentMapSectorZ == 0 )
+		{
+			mil = MilitiaInSectorOfRank( secX, secY, GREEN_MILITIA ) +
+			      MilitiaInSectorOfRank( secX, secY, REGULAR_MILITIA ) +
+			      MilitiaInSectorOfRank( secX, secY, ELITE_MILITIA );
+		}
+		const UINT32 known = (iCurrentMapSectorZ == 0) ? WhatPlayerKnowsAboutEnemiesInSector( secX, secY ) : KNOWS_NOTHING;
+		const UINT32 enemies = NumNonPlayerTeamMembersInSector( secX, secY, ENEMY_TEAM );
+		CHAR16 eBuf[ 32 ] = L"?";
+		if ( known == KNOWS_THEYRE_THERE_AND_HOW_MANY || known == KNOWS_THEYRE_THERE_AND_WHERE_GOING_AND_HOW_MANY )
+			swprintf( eBuf, 32, L"%u", enemies );
+		else if ( known == KNOWS_NOTHING )
+			wcscpy( eBuf, L"-" );
+
+		float cloud = 0.0f; UINT8 wth = WEATHER_FORECAST_NORMAL;
+		EvaluateGlobalCycloneAt( (float)secX, (float)secY, (float)GetWorldTotalSeconds() / 3600.0f, &cloud, &wth );
+		(void)wth;
+		DashDrawText( px, py, FONT10ARIAL, FONT_MCOLOR_LTGRAY,
+		              L"\u041e\u043f\u043e\u043b\u0447.: %u   \u0412\u0440\u0430\u0433: %s   \u041e\u0431\u043b.: %d%%",
+		              (UINT32)mil, eBuf, (INT32)(cloud * 100.0f + 0.5f) );
+
+		// Row 6: Z-Level Interactive Chips
+		DashDrawText( px, R.y + 153, FONT10ARIAL, FONT_MCOLOR_WHITE, L"\u0423\u0440\u043e\u0432\u0435\u043d\u044c:" );
+		const CHAR16* zLabels[4] = { L"\u041f\u041e\u0412", L" -1", L" -2", L" -3" };
+		for ( INT32 z = 0; z < 4; ++z )
+		{
+			DashDrawText( Z.zChips[z].x + 8, Z.zChips[z].y + 5, FONT10ARIAL,
+			              (iCurrentMapSectorZ == z) ? FONT_YELLOW : FONT_MCOLOR_LTGRAY, L"%s", zLabels[z] );
+		}
+
+		RestoreExternBackgroundRect( (INT16)R.x, (INT16)R.y, (INT16)R.width, (INT16)R.height );
+	}
+
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+}
+
+static const char* SelectStrategicDynamicWallpaper( void )
+{
+	if ( iCurrentMapSectorZ > 0 )
+		return "ls_underground";
+	if ( IsPreBattleInterfaceActive() || (gTacticalStatus.uiFlags & INCOMBAT) )
+		return "bg_combat_ops";
+	const UINT32 hr = GetWorldHour();
+	if ( hr >= 20u || hr < 6u )
+		return "ls_night_ops";
+	static const char* kDayThemes[] = {
+		"bg_command_ops",
+		"ls_jungle_day",
+		"ls_town_day",
+		"ls_desert_mine",
+		"ls_heli_drop"
+	};
+	const UINT32 slot = (GetJA2Clock() / 45000u) % 5u;
+	return kDayThemes[ slot ];
+}
+
+static void PushStrategicDashboardGlassAndBars( void )
+{
+	if ( !isWidescreenUI() ) return;
+	const StrategicHudZones Z = ComputeStrategicHudZones();
+
+	// 1) Dynamic themed HD wallpaper behind the static 1:1 map (zero heavy procedural noise)
+	UIRenderBridgeSetThemedBackdrop( SelectStrategicDynamicWallpaper(), (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT );
+	{
+		// Soft dark vignette tint so Arulco map & HUD contrast crisply against HD wallpaper
+		UIPanelDesc tint = {};
+		tint.x = 0.0f; tint.y = 0.0f;
+		tint.w = (float)SCREEN_WIDTH; tint.h = (float)SCREEN_HEIGHT;
+		tint.style = (float)UI_STYLE_OLED_BLUR_ONLY;
+		tint.alpha = 0.72f;
+		UIRenderBridgePushPanel( tint );
+	}
+
+	auto pushGlass = []( const SGPRectangle& r, float radius, float alpha, bool active = false )
+	{
+		UIPanelDesc p = {};
+		p.x = (float)r.x; p.y = (float)r.y; p.w = (float)r.width; p.h = (float)r.height;
+		p.cornerRadius = radius;
+		p.alpha = alpha;
+		p.style = (float)(active ? UI_STYLE_OLED_ACTIVE : UI_STYLE_OLED_GLASS);
+		p.borderR = active ? 0.96f : 0.28f;
+		p.borderG = active ? 0.72f : 0.48f;
+		p.borderB = active ? 0.24f : 0.68f;
+		p.borderA = active ? 0.92f : 0.85f;
+		p.accentR = active ? 0.96f : 0.22f;
+		p.accentG = active ? 0.68f : 0.52f;
+		p.accentB = active ? 0.24f : 0.76f;
+		p.accentA = 0.45f;
+		UIRenderBridgePushPanel( p );
+	};
+
+	// 2) Top-Left Squad Bar & Active Tab Pill
+	pushGlass( Z.squadBar, 7.0f, 0.82f );
+
+	// 3) RPG Portrait Column Cards + Live Health/Stamina/Morale OLED Bars
+	if ( !fDisableDueToBattleRoster )
+	{
+		for ( INT32 row = 0; row < Z.rpgMaxRows; ++row )
+		{
+			const INT32 idx = row + FIRSTmercTOdisplay;
+			if ( idx < 0 || idx >= CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS || !gCharactersList[ idx ].fValid )
+			{
+				continue;
+			}
+			const SOLDIERTYPE* pSoldier = gCharactersList[ idx ].usSolID;
+			if ( !pSoldier ) continue;
+
+			const SGPRectangle cardR = { Z.portraitRail.x, Z.portraitRail.y + row * kRpgCardPitch, kRpgCardW, kRpgCardH };
+			const bool isSel = (idx == (INT32)bSelectedInfoChar) || fSelectedListOfMercsForMapScreen[ idx ];
+			pushGlass( cardR, 6.0f, isSel ? 0.88f : 0.78f, isSel );
+
+			const float maxHp = (float)max( 1, (INT32)pSoldier->stats.bLifeMax );
+			const float hpF = (float)max( 0, (INT32)pSoldier->stats.bLife ) / maxHp;
+			const float brF = (float)max( 0, min( 100, (INT32)pSoldier->bBreath ) ) / 100.0f;
+			const float mrF = (float)max( 0, min( 100, (INT32)pSoldier->aiData.bMorale ) ) / 100.0f;
+			const float bx = (float)(cardR.x + 58);
+			const float bw = 136.0f;
+			PushOledProgressBar( bx, (float)(cardR.y + 33), bw, 4.0f, hpF,
+			                     (hpF < 0.45f) ? 0.96f : 0.20f, (hpF < 0.45f) ? 0.24f : 0.88f, 0.42f );
+			PushOledProgressBar( bx, (float)(cardR.y + 39), bw, 3.5f, brF, 0.22f, 0.74f, 0.98f );
+			PushOledProgressBar( bx, (float)(cardR.y + 44), bw, 3.5f, mrF, 0.92f, 0.72f, 0.24f );
+		}
+
+		// 4) Separate Floating Inventory Window (right of Portrait Column)
+		if ( gfFloatingCharInvOpen )
+		{
+			pushGlass( Z.charInvWindow, 8.0f, 0.86f );
+			pushGlass( Z.charInvClose,  4.0f, 0.85f, true );
+		}
+	}
+
+	// 5) Top-Right Command HUD & Progress Bar + Bottom-Right Log/Radar
+	pushGlass( Z.topRightCmd,    8.0f, 0.84f );
+	pushGlass( Z.bottomRightLog, 8.0f, 0.86f );
+	if ( !IsMapScreenHelpTextUp() )
+	{
+		const INT32 liberated = CountLiberatedArulcoSectors();
+		PushOledProgressBar( (float)(Z.topRightCmd.x + 12), (float)(Z.topRightCmd.y + 100),
+		                     (float)(Z.topRightCmd.width - 24), 6.0f, (float)liberated / 256.0f,
+		                     0.18f, 0.86f, 0.50f );
+		for ( INT32 z = 0; z < 4; ++z )
+		{
+			const bool isActZ = (iCurrentMapSectorZ == z);
+			pushGlass( Z.zChips[z], 4.0f, isActZ ? 0.90f : 0.72f, isActZ );
+		}
+	}
+
+	// 6) Bottom-Left Dock Chips ([Слои], [Инвент.], [Склад]) + Radial Menu when open
+	pushGlass( Z.layersChipBtn, 6.0f, 0.84f, gfMapRadialMenuOpen != FALSE );
+	pushGlass( Z.invChipBtn,    6.0f, 0.84f, gfFloatingCharInvOpen != FALSE );
+	pushGlass( Z.poolChipBtn,   6.0f, 0.84f, fShowMapInventoryPool != FALSE );
+
+	SGPPoint mpos;
+	GetMousePos( &mpos );
+
+	if ( gfMapRadialMenuOpen )
+	{
+		const INT32 hovSlice = GetRadialHoveredSlice( Z, mpos.iX, mpos.iY );
+		UIPanelDesc wheel = {};
+		wheel.x = (float)(Z.wheelCenter.iX - Z.wheelOuterR);
+		wheel.y = (float)(Z.wheelCenter.iY - Z.wheelOuterR);
+		wheel.w = (float)(Z.wheelOuterR * 2);
+		wheel.h = (float)(Z.wheelOuterR * 2);
+		wheel.style = (float)UI_STYLE_OLED_RADIAL;
+		wheel.segments = (float)kRadialSlices;
+		wheel.progress = (hovSlice >= 0) ? (((float)hovSlice + 0.5f) / (float)kRadialSlices) : -1.0f;
+		wheel.alpha = 0.86f;
+		wheel.borderR = 0.28f; wheel.borderG = 0.64f; wheel.borderB = 0.90f; wheel.borderA = 0.92f;
+		wheel.accentR = 0.96f; wheel.accentG = 0.72f; wheel.accentB = 0.22f; wheel.accentA = 0.92f;
+		UIRenderBridgePushPanel( wheel );
+	}
+}
+
+static void RenderRadialWheelLabelsToFrameBuffer( void )
+{
+	if ( !isWidescreenUI() ) return;
+	const StrategicHudZones Z = ComputeStrategicHudZones();
+
+	// Draw small [X] label inside floating inv close button
+	if ( !fDisableDueToBattleRoster && gfFloatingCharInvOpen )
+	{
+		SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+		DashDrawText( Z.charInvClose.x + 6, Z.charInvClose.y + 3, FONT10ARIAL, FONT_YELLOW, L"X" );
+		InvalidateRegion( Z.charInvClose.x, Z.charInvClose.y,
+		                  Z.charInvClose.x + Z.charInvClose.width, Z.charInvClose.y + Z.charInvClose.height );
+	}
+
+	if ( !gfMapRadialMenuOpen ) return;
+
+	SGPPoint mpos;
+	GetMousePos( &mpos );
+	const INT32 hovSlice = GetRadialHoveredSlice( Z, mpos.iX, mpos.iY );
+
+	const CHAR16* sliceNames[ kRadialSlices ] = {
+		L"\u0413\u043e\u0440\u043e\u0434\u0430",     // Towns
+		L"\u0428\u0430\u0445\u0442\u044b",           // Mines
+		L"\u041e\u0442\u0440\u044f\u0434\u044b",     // Teams
+		L"\u041f\u0412\u041e",                       // Airspace
+		L"\u0412\u0435\u0449\u0438",                 // Items
+		L"\u041e\u043f\u043e\u043b\u0447.",          // Militia
+		L"\u0411\u043e\u043b\u0435\u0437\u043d\u0438",// Disease
+		L"\u041f\u043e\u0433\u043e\u0434\u0430",     // Weather
+		L"\u0420\u0430\u0437\u0432\u0435\u0434."     // Intel
+	};
+	const bool sliceActive[ kRadialSlices ] = {
+		fShowTownFlag != FALSE,
+		fShowMineFlag != FALSE,
+		fShowTeamFlag != FALSE,
+		(gusMapDisplayColourMode == MAP_DISPLAY_AIRSPACE || gusMapDisplayColourMode == MAP_DISPLAY_AIRSPACE_COLOURED_SAMS),
+		fShowItemsFlag != FALSE,
+		fShowMilitia != FALSE,
+		(gusMapDisplayColourMode == MAP_DISPLAY_DISEASE),
+		(gusMapDisplayColourMode == MAP_DISPLAY_WEATHER),
+		(gusMapDisplayColourMode == MAP_DISPLAY_INTEL)
+	};
+
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
+	const float labelR = (float)(Z.wheelInnerR + Z.wheelOuterR) * 0.52f;
+	const float sliceAngle = 6.283185307f / (float)kRadialSlices;
+	for ( INT32 i = 0; i < kRadialSlices; ++i )
+	{
+		const float midA = ((float)i + 0.5f) * sliceAngle;
+		const INT32 lx = Z.wheelCenter.iX + (INT32)(sinf( midA ) * labelR);
+		const INT32 ly = Z.wheelCenter.iY - (INT32)(cosf( midA ) * labelR);
+		const INT32 tw = StringPixLength( sliceNames[i], FONT10ARIAL );
+		const UINT8 col = (i == hovSlice) ? FONT_YELLOW : (sliceActive[i] ? FONT_MCOLOR_LTGREEN : FONT_MCOLOR_WHITE);
+		DashDrawText( lx - tw / 2, ly - 5, FONT10ARIAL, col, L"%s", sliceNames[i] );
+	}
+	DashDrawText( Z.wheelCenter.iX - 18, Z.wheelCenter.iY - 5, TINYFONT1, FONT_LTBLUE, L"\u0421\u041b\u041e\u0418" );
+	InvalidateRegion( Z.wheelCenter.iX - Z.wheelOuterR - 14, Z.wheelCenter.iY - Z.wheelOuterR - 14,
+	                  Z.wheelCenter.iX + Z.wheelOuterR + 14, Z.wheelCenter.iY + Z.wheelOuterR + 14 );
+}
+
+static void ExecuteRadialSliceAction( INT32 idx )
+{
+	switch ( idx )
+	{
+		case 0: ToggleShowTownsMode();   break;
+		case 1: ToggleShowMinesMode();   break;
+		case 2: ToggleShowTeamsMode();   break;
+		case 3: ToggleAirspaceMode();    break;
+		case 4: ToggleItemsFilter();     break;
+		case 5: ToggleShowMilitiaMode(); break;
+		case 6: ToggleDiseaseFilter();   break;
+		case 7: ToggleWeatherFilter();   break;
+		case 8: ToggleIntelFilter();     break;
+		default: break;
+	}
+	fMapPanelDirty = TRUE;
+}
 UILayout_CharPanel UI_CHARPANEL;
 UILayout_CharPanelIconRegion UI_CHAR_Icon;
 UILayout_CharInv UI_CHARINV;
@@ -1359,19 +2418,10 @@ BOOLEAN InitializeInvPanelCoordsOld()
 {
 	if (isWidescreenUI())
 	{
-		UI_CHARPANEL.Region = {
-			UI_MAP.BorderRegion.x - 262,
-			UI_MAP.BorderRegion.y,
-			262, 106
-		};
-
-		UI_CHARINV.Region = {
-			UI_CHARPANEL.Region.x,
-			UI_CHARPANEL.Region.y + UI_CHARPANEL.Region.height,
-			262, 490
-		};
-
-		UI_CHARLIST.Region = { 0, 0, 254, 600 };
+		const StrategicHudZones Z = ComputeStrategicHudZones();
+		UI_CHARLIST.Region  = Z.portraitRail;
+		UI_CHARPANEL.Region = { 274, 14, 262, 106 };
+		UI_CHARINV.Region   = { 274, 120, 262, 490 };
 	}
 	else if (iResolution >= _1024x768)
 	{
@@ -1655,19 +2705,10 @@ BOOLEAN InitializeInvPanelCoordsNew()
 {
 	if (isWidescreenUI())
 	{
-		UI_CHARPANEL.Region = {
-			UI_MAP.BorderRegion.x - 262,
-			UI_MAP.BorderRegion.y,
-			262, 106
-		};
-
-		UI_CHARINV.Region = {
-			UI_CHARPANEL.Region.x,
-			UI_CHARPANEL.Region.y + UI_CHARPANEL.Region.height,
-			262, 490
-		};
-
-		UI_CHARLIST.Region = { 0, 0, 254, 600 };
+		const StrategicHudZones Z = ComputeStrategicHudZones();
+		UI_CHARLIST.Region  = Z.portraitRail;
+		UI_CHARPANEL.Region = { 274, 14, 262, 106 };
+		UI_CHARINV.Region   = { 274, 120, 262, 490 };
 	}
 	else if (iResolution >= _1024x768)
 	{
@@ -2017,6 +3058,7 @@ void ContractListRegionBoxGlow( UINT16 usCount )
 
 void GlowFace( void )
 {
+	if ( isWidescreenUI() ) return;
 	static INT32 iColorNum =10;
 	static BOOLEAN fDelta=FALSE;
 	static BOOLEAN fOldFaceGlow = FALSE;
@@ -2147,6 +3189,7 @@ void GlowItem( void )
 
 void GlowTrashCan( void )
 {
+ if ( isWidescreenUI() ) return;
  static INT32 iColorNum =10;
  static BOOLEAN fDelta=FALSE;
  static BOOLEAN fOldTrashCanGlow = FALSE;
@@ -2200,6 +3243,10 @@ void GlowTrashCan( void )
 
 void DrawFace( INT16 sCharNumber )
 {
+	if ( isWidescreenUI() && !gfFloatingCharInvOpen )
+	{
+		return;
+	}
 	SOLDIERTYPE	*pSoldier = NULL;
 	static SoldierID sOldId = NOBODY;
 
@@ -5243,13 +6290,26 @@ UINT32 MapScreenHandle(void)
 
 
 		// set up regions
-		MSYS_DefineRegion( &gMapViewRegion, 
-			UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX, 
-			UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY,
-			UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width+UI_MAP.GridSize.iX-1, 
-			UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height-1 + 8, 
-			MSYS_PRIORITY_HIGH - 3,	MSYS_NO_CURSOR, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK 
-		);
+		if (isWidescreenUI())
+		{
+			MSYS_DefineRegion( &gMapViewRegion,
+				0,
+				0,
+				(INT16)SCREEN_WIDTH,
+				(INT16)SCREEN_HEIGHT,
+				MSYS_PRIORITY_HIGH - 3, MSYS_NO_CURSOR, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK
+			);
+		}
+		else
+		{
+			MSYS_DefineRegion( &gMapViewRegion, 
+				UI_MAP.ViewRegion.x + UI_MAP.GridSize.iX, 
+				UI_MAP.ViewRegion.y + UI_MAP.GridSize.iY,
+				UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width+UI_MAP.GridSize.iX-1, 
+				UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height-1 + 8, 
+				MSYS_PRIORITY_HIGH - 3,	MSYS_NO_CURSOR, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK 
+			);
+		}
 		
 		// No enter or exit merc inventory in strategic map on widescreen UI
 		if (!isWidescreenUI())
@@ -5299,8 +6359,9 @@ UINT32 MapScreenHandle(void)
 
 		SpecifyButtonText( giMapContractButton, pContractButtonString[ 0 ] );
 		SpecifyButtonFont( giMapContractButton, MAP_SCREEN_FONT );
-		SpecifyButtonUpTextColors( giMapContractButton, CHAR_TEXT_FONT_COLOR, FONT_BLACK );
-		SpecifyButtonDownTextColors( giMapContractButton, CHAR_TEXT_FONT_COLOR, FONT_BLACK );
+		SetButtonOLEDStyle( giMapContractButton, TRUE );
+		SpecifyButtonUpTextColors( giMapContractButton, FONT_WHITE, FONT_BLACK );
+		SpecifyButtonDownTextColors( giMapContractButton, FONT_YELLOW, FONT_BLACK );
 
 		// create mouse region for pause clock
 		CreateMouseRegionForPauseOfClock( INTERFACE_CLOCK_X, INTERFACE_CLOCK_Y );
@@ -5371,9 +6432,11 @@ UINT32 MapScreenHandle(void)
 		// test message
 		// TestMessageSystem( );
 
-		// fill in
-		ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Get16BPPColor( RGB_NEAR_BLACK ) );
-		ColorFillVideoSurfaceArea(	FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Get16BPPColor( RGB_NEAR_BLACK ) );
+		// fill outer margins with transparent 0x0021 so themed GPU wallpaper & OLED glass bezel show around classic 1024x768 layout
+		{
+			ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+			ColorFillVideoSurfaceArea( FRAME_BUFFER,  0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+		}
 
 
 		if (isWidescreenUI())
@@ -5652,6 +6715,7 @@ UINT32 MapScreenHandle(void)
 	}
 
 	BlitBackgroundToSaveBuffer( );
+	UpdateStrategicDashboardToSaveBuffer( );
 
 	if( fLeavingMapScreen == TRUE )
 	{
@@ -5715,7 +6779,7 @@ UINT32 MapScreenHandle(void)
 		}
 	}
 
-	if( fShowContractMenu || fDisableDueToBattleRoster )
+	if( fShowContractMenu || fDisableDueToBattleRoster || (isWidescreenUI() && !gfFloatingCharInvOpen) )
 	{
 		UnMarkButtonDirty( giMapContractButton );
 	}
@@ -6039,6 +7103,49 @@ UINT32 MapScreenHandle(void)
 
 	// execute dirty
 	ExecuteBaseDirtyRectQueue( );
+
+	// Render classic 1024x768 strategic layout framed inside our Dark OLED glass chassis & dynamic wallpaper
+	if ( isWidescreenUI() )
+	{
+		PushStrategicDashboardGlassAndBars( );
+		RenderRadialWheelLabelsToFrameBuffer( );
+	}
+	else
+	{
+		const INT32 focusW = xResSize + 16;
+		const INT32 focusH = yResSize + 16;
+		if ( SCREEN_WIDTH > focusW )
+		{
+			UIRenderBridgeSetCanvasFocus( xResOffset - 8, yResOffset - 8, focusW, focusH );
+		}
+		else
+		{
+			UIRenderBridgeSetCanvasFocus( 0, 0, 0, 0 );
+		}
+
+		UIRenderBridgeBeginFrame();
+		UIRenderBridgeSetThemedBackdrop( SelectStrategicDynamicWallpaper(), (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT );
+
+		UIPanelDesc bg = {};
+		bg.x = 0.0f; bg.y = 0.0f;
+		bg.w = (float)SCREEN_WIDTH; bg.h = (float)SCREEN_HEIGHT;
+		bg.style = (float)UI_STYLE_OLED_BLUR_ONLY;
+		bg.alpha = 0.72f;
+		UIRenderBridgePushPanel( bg );
+
+		// Outer Dark OLED Glass chassis bezel framing the opaque 1024x768 tactical terminal
+		UIPanelDesc frame = {};
+		frame.x = (float)(xResOffset - 8);
+		frame.y = (float)(yResOffset - 8);
+		frame.w = (float)focusW;
+		frame.h = (float)focusH;
+		frame.cornerRadius = 10.0f;
+		frame.alpha = 0.88f;
+		frame.style = (float)UI_STYLE_OLED_GLASS;
+		frame.borderR = 0.22f; frame.borderG = 0.62f; frame.borderB = 0.92f; frame.borderA = 0.85f;
+		frame.accentR = 0.18f; frame.accentG = 0.56f; frame.accentB = 0.88f; frame.accentA = 0.35f;
+		UIRenderBridgePushPanel( frame );
+	}
 
 	// update cursor
 	UpdateCursorIfInLastSector( );
@@ -6575,6 +7682,109 @@ UINT32 HandleMapUI( )
 	UINT32 uiNewScreen = MAP_SCREEN;
 	BOOLEAN fWasAlreadySelected;
 
+	if ( isWidescreenUI() && !fShowMapInventoryPool && gMapViewportClipRect.iRight > gMapViewportClipRect.iLeft )
+	{
+		static BOOLEAN s_prevLBtnDown = FALSE;
+
+		SGPPoint mpos;
+		GetMousePos( &mpos );
+		const bool lNow = _LeftButtonDown != FALSE;
+		const bool lJustDown = (lNow && !s_prevLBtnDown);
+		s_prevLBtnDown = lNow;
+
+		const StrategicHudZones Z = ComputeStrategicHudZones();
+		const bool overHUD = IsPointInStrategicHUD( mpos.iX, mpos.iY );
+		gfRightDragScrolled = FALSE;
+
+		// Handle clicks on Modular Strategic HUD controls (Squad Tabs, Radial Wheel, [Inv]/[Stash], Z-chips)
+		if ( lJustDown && !IsMapScreenHelpTextUp() && !IsPreBattleInterfaceActive() )
+		{
+			if ( PtInRect( Z.layersChipBtn, mpos.iX, mpos.iY ) )
+			{
+				gfMapRadialMenuOpen = !gfMapRadialMenuOpen;
+				fMapPanelDirty = TRUE;
+			}
+			else if ( gfMapRadialMenuOpen )
+			{
+				const INT32 slice = GetRadialHoveredSlice( Z, mpos.iX, mpos.iY );
+				if ( slice >= 0 )
+				{
+					ExecuteRadialSliceAction( slice );
+				}
+				else
+				{
+					gfMapRadialMenuOpen = FALSE;
+					fMapPanelDirty = TRUE;
+				}
+			}
+			else if ( PtInRect( Z.invChipBtn, mpos.iX, mpos.iY ) ||
+			          (!fDisableDueToBattleRoster && gfFloatingCharInvOpen && PtInRect( Z.charInvClose, mpos.iX, mpos.iY )) )
+			{
+				SetFloatingCharInvOpen( !gfFloatingCharInvOpen );
+			}
+			else if ( PtInRect( Z.poolChipBtn, mpos.iX, mpos.iY ) )
+			{
+				fShowMapInventoryPool = !fShowMapInventoryPool;
+				CreateDestroyMapInventoryPoolButtons( fShowMapInventoryPool );
+				fMapPanelDirty = TRUE;
+			}
+			else if ( PtInRect( Z.squadBar, mpos.iX, mpos.iY ) )
+			{
+				ActiveSquadTabInfo tabs[ 8 ];
+				const INT32 tabCnt = GatherActiveSquadTabs( tabs, 7 );
+				INT32 tx = Z.squadBar.x + 8;
+				for ( INT32 t = 0; t < tabCnt; ++t )
+				{
+					const INT32 w = (tabs[ t ].squadId < 0) ? 50 : 34;
+					if ( mpos.iX >= tx - 3 && mpos.iX < (tx + w - 3) )
+					{
+						if ( giActiveSquadTab == tabs[ t ].squadId && tabs[ t ].squadId >= 0 )
+						{
+							CenterMapViewOnSector( tabs[ t ].secX, tabs[ t ].secY );
+						}
+						giActiveSquadTab = tabs[ t ].squadId;
+						if ( tabs[ t ].squadId < 0 )
+						{
+							FIRSTmercTOdisplay = 0;
+						}
+						else
+						{
+							FIRSTmercTOdisplay = max( 0, tabs[ t ].firstCharIdx );
+							ChangeSelectedInfoChar( (INT16)tabs[ t ].firstCharIdx, TRUE );
+						}
+						fTeamPanelDirty = TRUE;
+						fCharacterInfoPanelDirty = TRUE;
+						break;
+					}
+					tx += w;
+				}
+			}
+			else
+			{
+				for ( INT32 z = 0; z < 4; ++z )
+				{
+					if ( PtInRect( Z.zChips[ z ], mpos.iX, mpos.iY ) )
+					{
+						JumpToLevel( (INT32)z );
+						break;
+					}
+				}
+			}
+		}
+
+		// Right-click close for radial wheel
+		if ( gfMapRadialMenuOpen && _RightButtonDown )
+		{
+			const INT32 dxW = mpos.iX - Z.wheelCenter.iX;
+			const INT32 dyW = mpos.iY - Z.wheelCenter.iY;
+			if ( (dxW * dxW + dyW * dyW) <= (Z.wheelOuterR + 8) * (Z.wheelOuterR + 8) )
+			{
+				gfMapRadialMenuOpen = FALSE;
+				fMapPanelDirty = TRUE;
+			}
+		}
+	}
+
 	// Get Input from keyboard
 	GetMapKeyboardInput( &uiNewEvent );
 
@@ -6583,10 +7793,21 @@ UINT32 HandleMapUI( )
 		CreateDestroyMapInvButton();
 	}
 
-	// Get mouse
-	PollLeftButtonInMapView( &uiNewEvent );
-	PollRightButtonInMapView( &uiNewEvent );
-	PollWheelInMapView(&uiNewEvent);
+	// Do not trigger sector clicks when cursor hovers over floating Strategic HUD panels or open Radial Wheel
+	{
+		SGPPoint mposClick;
+		GetMousePos( &mposClick );
+		if ( !IsPointInStrategicHUD( mposClick.iX, mposClick.iY ) && !gfMapRadialMenuOpen )
+		{
+			PollLeftButtonInMapView( &uiNewEvent );
+			PollRightButtonInMapView( &uiNewEvent );
+			PollWheelInMapView(&uiNewEvent);
+		}
+		else
+		{
+			gfRightDragScrolled = FALSE;
+		}
+	}
 
 	// Switch on event
 	switch( uiNewEvent )
@@ -7191,6 +8412,11 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 						sSelectedMilitiaTown = 0;
 						fMapPanelDirty = TRUE;
 					}
+					else if ( gfMapRadialMenuOpen )
+					{
+						gfMapRadialMenuOpen = FALSE;
+						fMapPanelDirty = TRUE;
+					}
 					else if( fShowTownInfo == TRUE )
 					{
 						fShowTownInfo = FALSE;
@@ -7372,7 +8598,14 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 					break;
 
 				case ENTER:
-					RequestToggleMercInventoryPanel();
+					if ( isWidescreenUI() && !fDisableDueToBattleRoster )
+					{
+						SetFloatingCharInvOpen( !gfFloatingCharInvOpen );
+					}
+					else
+					{
+						RequestToggleMercInventoryPanel();
+					}
 					break;
 
 				case BACKSPACE:
@@ -7401,6 +8634,11 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 							}
 							HandleItemDescTabButton( );
 						}
+					}
+					else if ( isWidescreenUI() )
+					{
+						gfMapRadialMenuOpen = !gfMapRadialMenuOpen;
+						fMapPanelDirty = TRUE;
 					}
 					break;
 
@@ -8805,6 +10043,9 @@ INT32 iCounter2 = 0;
 	MSYS_RemoveRegion( &gMapMercWeightRegion );
 	MSYS_RemoveRegion( &gMapMercCamoRegion );
 	fInMapMode = FALSE;
+	gfMapRadialMenuOpen = FALSE;
+	UIRenderBridgeSetCanvasFocus(0, 0, 0, 0);
+	UIRenderBridgeClearBaseScene();
 
 	// remove team panel sort button
 	RemoveTeamPanelSortButtonsForMapScreen( );
@@ -9090,6 +10331,14 @@ BOOLEAN GetMapXY( INT16 sX, INT16 sY, INT16 *psMapWorldX, INT16 *psMapWorldY )
 {
 	INT16 sMapX, sMapY;
 
+	if ( isWidescreenUI() )
+	{
+		if ( sX < MapScreenRect.iLeft || sX >= MapScreenRect.iRight || sY < MapScreenRect.iTop || sY >= MapScreenRect.iBottom )
+		{
+			return( FALSE );
+		}
+	}
+
 	// Subtract start of map view
 	sMapX = sX - UI_MAP.ViewRegion.x;//+2*UI_MAP.GridSize.iX;
 	sMapY = sY - UI_MAP.ViewRegion.y;
@@ -9356,6 +10605,12 @@ void PollRightButtonInMapView( UINT32 *puiNewEvent )
 				fRBBeenPressedInMapView = FALSE;
 				RESETCOUNTER( RMOUSECLICK_DELAY_COUNTER );
 
+				if ( gfRightDragScrolled )
+				{
+					gfRightDragScrolled = FALSE;
+					return;
+				}
+
 				// if we are showing help text in mapscreen
 				if( fShowMapScreenHelpText )
 				{
@@ -9603,6 +10858,7 @@ void BltEmptyCharInvPanel()
 	GetVideoObject(&hCharListHandle, guiMAPINV);
 	Blt8BPPDataTo16BPPBufferTransparent(pDestBuf, uiDestPitchBYTES, hCharListHandle, UI_CHARINV.Region.x, UI_CHARINV.Region.y, stiIndex);
 	UnLockVideoSurface(guiSAVEBUFFER);
+	ApplyDarkOLEDTintToSurfaceRect(guiSAVEBUFFER, UI_CHARINV.Region.x, UI_CHARINV.Region.y, UI_CHARINV.Region.width, UI_CHARINV.Region.height, FALSE);
 }
 
 
@@ -9677,7 +10933,8 @@ void BltCharInvPanel()
 	pDestBuf = (UINT16*)LockVideoSurface(guiSAVEBUFFER, &uiDestPitchBYTES);
 	GetVideoObject(&hCharListHandle, guiMAPINV);
 	Blt8BPPDataTo16BPPBufferTransparent( pDestBuf, uiDestPitchBYTES, hCharListHandle, UI_CHARINV.Region.x, UI_CHARINV.Region.y, mapInvIndex);
-	UnLockVideoSurface( guiSAVEBUFFER ); 
+	UnLockVideoSurface( guiSAVEBUFFER );
+	ApplyDarkOLEDTintToSurfaceRect(guiSAVEBUFFER, UI_CHARINV.Region.x, UI_CHARINV.Region.y, UI_CHARINV.Region.width, UI_CHARINV.Region.height, FALSE);
 
 	// this soldier is a robot - the above initialisation set up the UI background, and this will draw the individual attachment slots
 	if (UsingNewInventorySystem() && AM_A_ROBOT(pSoldier))
@@ -11004,6 +12261,15 @@ void BlitBackgroundToSaveBuffer( void )
 
 	// render map
   RenderMapRegionBackground( );
+	if ( gfMapPanelWasRedrawn && isWidescreenUI() )
+	{
+		fMapScreenBottomDirty = TRUE;
+		fTeamPanelDirty = TRUE;
+		if ( gfFloatingCharInvOpen )
+		{
+			fCharacterInfoPanelDirty = TRUE;
+		}
+	}
 	
 	// Headrock: Moved the following line here from the marker below, so that the Inventory Bottom panel
 	// renders underneath the character info panel (and so doesn't truncate the large open inventory). We may
@@ -11037,6 +12303,63 @@ void BlitBackgroundToSaveBuffer( void )
 
 void CreateMouseRegionsForTeamList( void )
 {
+	if ( isWidescreenUI() )
+	{
+		const StrategicHudZones Z = ComputeStrategicHudZones();
+		const INT32 max_rows = Z.rpgMaxRows;
+		for ( INT16 sCounter = 0; sCounter < max_rows; ++sCounter )
+		{
+			const INT16 cx = (INT16)Z.portraitRail.x;
+			const INT16 yStart = (INT16)(Z.portraitRail.y + sCounter * kRpgCardPitch);
+			const INT16 yEnd = (INT16)(yStart + kRpgCardH);
+
+			// Name + Portrait region (left half of card)
+			MSYS_DefineRegion( &gTeamListNameRegion[ sCounter ],
+				cx, yStart, (INT16)(cx + 134), yEnd,
+				MSYS_PRIORITY_NORMAL, MSYS_NO_CURSOR, TeamListInfoRegionMvtCallBack, TeamListInfoRegionBtnCallBack );
+
+			// Assignment region (middle top band)
+			MSYS_DefineRegion( &gTeamListAssignmentRegion[ sCounter ],
+				(INT16)(cx + 134), (INT16)(yStart + 18), (INT16)(cx + 198), (INT16)(yStart + 36),
+				MSYS_PRIORITY_NORMAL + 1, MSYS_NO_CURSOR, TeamListAssignmentRegionMvtCallBack, TeamListAssignmentRegionBtnCallBack );
+
+			// Location region (covered into assignment/route cleanly)
+			MSYS_DefineRegion( &gTeamListLocationRegion[ sCounter ],
+				(INT16)(cx + 134), yStart, (INT16)(cx + 214), (INT16)(yStart + 18),
+				MSYS_PRIORITY_NORMAL + 1, MSYS_NO_CURSOR, TeamListInfoRegionMvtCallBack, TeamListInfoRegionBtnCallBack );
+
+			// Destination / ETA / Route plot region (bottom right)
+			MSYS_DefineRegion( &gTeamListDestinationRegion[ sCounter ],
+				(INT16)(cx + 134), (INT16)(yStart + 36), (INT16)(cx + 200), yEnd,
+				MSYS_PRIORITY_NORMAL + 1, MSYS_NO_CURSOR, TeamListDestinationRegionMvtCallBack, TeamListDestinationRegionBtnCallBack );
+
+			// Contract region (right edge)
+			MSYS_DefineRegion( &gTeamListContractRegion[ sCounter ],
+				(INT16)(cx + 198), (INT16)(yStart + 18), (INT16)(cx + kRpgCardW), yEnd,
+				MSYS_PRIORITY_NORMAL + 1, MSYS_NO_CURSOR, TeamListContractRegionMvtCallBack, TeamListContractRegionBtnCallBack );
+
+			// Sleep toggle region (top-right badge)
+			MSYS_DefineRegion( &gTeamListSleepRegion[ sCounter ],
+				(INT16)(cx + 214), yStart, (INT16)(cx + kRpgCardW), (INT16)(yStart + 18),
+				MSYS_PRIORITY_NORMAL + 1, MSYS_NO_CURSOR, TeamListSleepRegionMvtCallBack, TeamListSleepRegionBtnCallBack );
+
+			MSYS_SetRegionUserData(&gTeamListNameRegion[sCounter],0,sCounter);
+			MSYS_SetRegionUserData(&gTeamListAssignmentRegion[sCounter],0,sCounter);
+			MSYS_SetRegionUserData(&gTeamListSleepRegion[sCounter],0,sCounter);
+			MSYS_SetRegionUserData(&gTeamListLocationRegion[sCounter],0,sCounter);
+			MSYS_SetRegionUserData(&gTeamListDestinationRegion[sCounter],0,sCounter);
+			MSYS_SetRegionUserData(&gTeamListContractRegion[sCounter],0,sCounter);
+
+			SetRegionFastHelpText( &gTeamListNameRegion[sCounter], pMapScreenMouseRegionHelpText[ 0 ] );
+			SetRegionFastHelpText( &gTeamListAssignmentRegion[sCounter], pMapScreenMouseRegionHelpText[ 1 ] );
+			SetRegionFastHelpText( &gTeamListSleepRegion[sCounter], pMapScreenMouseRegionHelpText[ 5 ] );
+			SetRegionFastHelpText( &gTeamListLocationRegion[sCounter], pMapScreenMouseRegionHelpText[ 4 ] );
+			SetRegionFastHelpText( &gTeamListDestinationRegion[sCounter], pMapScreenMouseRegionHelpText[ 2 ] );
+			SetRegionFastHelpText( &gTeamListContractRegion[sCounter], pMapScreenMouseRegionHelpText[ 3 ] );
+		}
+		return;
+	}
+
 	// will create mouse regions for assignments, path plotting, character info selection
 	// the info region...is the background for the list itself
 	// OJW - MP
@@ -12326,7 +13649,7 @@ BOOLEAN IsCursorWithInRegion(INT16 sLeft, INT16 sRight, INT16 sTop, INT16 sBotto
 
 void HandleHighLightingOfLinesInTeamPanel( void )
 {
-	if ( fShowInventoryFlag )
+	if ( fShowInventoryFlag || isWidescreenUI() )
 	{
 		return;
 	}
@@ -12509,19 +13832,9 @@ void RenderTeamRegionBackgroundWideScreen(void)
 		return;
 	}
 
-	// show inventory and the team list
-	HVOBJECT hHandle;
-	GetVideoObject(&hHandle, guiCHARLIST);
-	BltVideoObject(guiSAVEBUFFER, hHandle, 0, UI_CHARLIST.Region, VO_BLT_SRCTRANSPARENCY, NULL);
-
-	HandleHighLightingOfLinesInTeamPanel();
-	DisplayCharacterList();
+	// Render sleek RPG Portrait Cards column cleanly onto transparent 0x0021 backdrop
+	RenderRPGPortraitColumn();
 	fDrawCharacterList = FALSE;
-
-
-	// display arrows by selected people
-	HandleDisplayOfSelectedMercArrows();
-	DisplayIconsForMercsAsleep();
 
 	// reset dirty flag
 	fTeamPanelDirty = FALSE;
@@ -12539,6 +13852,10 @@ void RenderTeamRegionBackgroundWideScreen(void)
 
 void RenderCharacterInventoryWideScreen(void)
 {
+	if ( !gfFloatingCharInvOpen )
+	{
+		return;
+	}
 	if (!gfItemDescTransformPopupVisible)
 	{
 		BltCharInvPanel();
@@ -12570,9 +13887,42 @@ void RenderTeamRegionBackground( void )
 		// show inventory or the team list?
 		if (fShowInventoryFlag == FALSE)
 		{
-			HVOBJECT hHandle;
-			GetVideoObject(&hHandle, guiCHARLIST);
-			BltVideoObject(guiSAVEBUFFER, hHandle, 0, UI_CHARLIST.Region, VO_BLT_SRCTRANSPARENCY, NULL);
+			const INT32 lx = UI_CHARLIST.Region.x;
+			const INT32 ly = UI_CHARLIST.Region.y;
+			const INT32 lw = max( 260, (INT32)UI_CHARLIST.Region.width - 2 );
+			const INT32 lh = UI_CHARLIST.Region.height;
+
+			const UINT16 bgCol     = SafeStrategicOLED565( 9, 14, 23 );
+			const UINT16 hdrCol    = SafeStrategicOLED565( 16, 28, 44 );
+			const UINT16 rowACol   = SafeStrategicOLED565( 12, 19, 30 );
+			const UINT16 rowBCol   = SafeStrategicOLED565( 15, 24, 38 );
+			const UINT16 borderCol = SafeStrategicOLED565( 44, 92, 142 );
+			const UINT16 divCol    = SafeStrategicOLED565( 25, 47, 74 );
+
+			DrawOLEDVectorBox( guiSAVEBUFFER, lx, ly, lw, lh, bgCol, borderCol, 0 );
+			DrawOLEDVectorBox( guiSAVEBUFFER, lx + 1, ly + 1, lw - 2, 24, hdrCol, divCol, 0 );
+
+			// Subtle zebra rows for clean readability
+			for ( INT32 r = 0; r < maxNumberOfMercVisibleInStrategyList; ++r )
+			{
+				const INT32 ry = UI_CHARLIST.y + r * (Y_SIZE + 2);
+				if ( ry + Y_SIZE + 1 >= ly + lh - 2 ) break;
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, lx + 2, ry, lx + lw - 2, ry + Y_SIZE + 1, (r & 1) ? rowBCol : rowACol );
+			}
+
+			// Thin vertical column dividers
+			const INT32 divXs[ 5 ] = {
+				UI_CHARLIST.xAssignment - 2,
+				UI_CHARLIST.xSleep - 2,
+				UI_CHARLIST.xLocation - 2,
+				UI_CHARLIST.xETA - 2,
+				UI_CHARLIST.xTimeRemaining - 2
+			};
+			for ( INT32 d = 0; d < 5; ++d )
+			{
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, divXs[ d ], UI_CHARLIST.y - 1, divXs[ d ] + 1, ly + lh - 2, divCol );
+			}
+
 			HandleHighLightingOfLinesInTeamPanel();
 			DisplayCharacterList();
 			HandleDisplayOfSelectedMercArrows();
@@ -12600,6 +13950,11 @@ void RenderTeamRegionBackground( void )
 
 void RenderCharacterInfoBackground( void )
 {
+	if ( isWidescreenUI() && !gfFloatingCharInvOpen )
+	{
+		fCharacterInfoPanelDirty = FALSE;
+		return;
+	}
 	HVOBJECT hHandle;
 
 	// will render the background for the character info panel
@@ -12610,9 +13965,31 @@ void RenderCharacterInfoBackground( void )
 		return;
 	}
 
-	// the upleft hand corner character info panel
-	GetVideoObject(&hHandle, guiCHARINFO);
-	BltVideoObject(guiSAVEBUFFER, hHandle, 0, UI_CHARPANEL.Region.x, UI_CHARPANEL.Region.y, VO_BLT_SRCTRANSPARENCY, NULL);
+	// Clean Dark OLED vector redraw for the upper-left character info panel (no legacy 1998 rivets)
+	{
+		const INT32 cx = UI_CHARPANEL.Region.x;
+		const INT32 cy = UI_CHARPANEL.Region.y;
+		const INT32 cw = max( 258, (INT32)UI_CHARPANEL.Region.width - 2 );
+		const INT32 ch = UI_CHARPANEL.Region.height;
+
+		const UINT16 bgCol     = SafeStrategicOLED565( 9, 14, 23 );
+		const UINT16 hdrCol    = SafeStrategicOLED565( 16, 28, 44 );
+		const UINT16 cardCol   = SafeStrategicOLED565( 13, 21, 34 );
+		const UINT16 borderCol = SafeStrategicOLED565( 44, 92, 142 );
+		const UINT16 divCol    = SafeStrategicOLED565( 25, 47, 74 );
+		const UINT16 accentCol = SafeStrategicOLED565( 52, 182, 242 );
+
+		DrawOLEDVectorBox( guiSAVEBUFFER, cx, cy, cw, ch, bgCol, borderCol, accentCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, cx + 1, cy + 2, cx + cw - 1, cy + 17, hdrCol );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, cx + 1, cy + 17, cx + cw - 1, cy + 18, divCol );
+		DrawOLEDVectorBox( guiSAVEBUFFER, UI_CHARPANEL.FacePicture.x - 1, UI_CHARPANEL.FacePicture.y - 1,
+		                   UI_CHARPANEL.FacePicture.width - 2, UI_CHARPANEL.FacePicture.height - 2, cardCol, borderCol, 0 );
+		DrawOLEDVectorBox( guiSAVEBUFFER, UI_CHARPANEL.HandItem.x - 1, UI_CHARPANEL.HandItem.y - 1,
+		                   UI_CHARPANEL.HandItem.width + 2, UI_CHARPANEL.HandItem.height + 2, cardCol, divCol, 0 );
+		DrawOLEDVectorBox( guiSAVEBUFFER, cx + 84, cy + 19, 96, ch - 22, cardCol, divCol, 0 );
+		DrawOLEDVectorBox( guiSAVEBUFFER, cx + 182, cy + 19, cw - 185, ch - 22, cardCol, divCol, 0 );
+	}
+	(void)hHandle;
 
 	UpdateHelpTextForMapScreenMercIcons( );
 
@@ -13711,6 +15088,10 @@ void UpdateTownMinePopUpDisplay( void )
 
 void HandleCharBarRender( void )
 {
+	if ( isWidescreenUI() && !gfFloatingCharInvOpen )
+	{
+		return;
+	}
 	// check if the panel is disbled, if so, do not render
 	if( ( bSelectedInfoChar !=-1) && ( fDisableDueToBattleRoster == FALSE ) )
 	{
@@ -14081,6 +15462,11 @@ void CreateDestroyTrashCanRegion( void )
 
 		SetButtonFastHelpText( giMapInvDoneButton ,pMiscMapScreenMouseRegionHelpText[ 2 ] );
 		SetRegionFastHelpText( &gTrashCanRegion, pMiscMapScreenMouseRegionHelpText[ 1 ] );
+		SetButtonOLEDStyle( giMapInvDoneButton, TRUE );
+		SpecifyButtonText( giMapInvDoneButton, const_cast<STR16>( L"OK" ) );
+		SpecifyButtonFont( giMapInvDoneButton, FONT10ARIAL );
+		SpecifyButtonUpTextColors( giMapInvDoneButton, FONT_WHITE, FONT_BLACK );
+		SpecifyButtonDownTextColors( giMapInvDoneButton, FONT_YELLOW, FONT_BLACK );
 
 		InitMapKeyRingInterface( KeyRingItemPanelButtonCallback );
 /*
@@ -14534,6 +15920,10 @@ void CreateDestroyMapCharacterScrollButtons( void )
 
 		SetButtonFastHelpText( giCharInfoButton[ 0 ], pMapScreenPrevNextCharButtonHelpText[ 0 ] );
 		SetButtonFastHelpText( giCharInfoButton[ 1 ], pMapScreenPrevNextCharButtonHelpText[ 1 ] );
+		SetButtonOLEDVerticalArrowStyle( giCharInfoButton[ 0 ], FALSE );
+		SetButtonOLEDVerticalArrowStyle( giCharInfoButton[ 1 ], TRUE );
+		ResizeButton( giCharInfoButton[ 0 ], 16, 16 );
+		ResizeButton( giCharInfoButton[ 1 ], 16, 16 );
 
 		fCreated = TRUE;
 
@@ -14701,6 +16091,11 @@ void MapSortBtnCallback( GUI_BUTTON *btn, INT32 reason )
 
 void AddTeamPanelSortButtonsForMapScreen( void )
 {
+	if ( isWidescreenUI() )
+	{
+		// Replaced by streamlined Top-Left Squad Bar & F1-F6 shortcuts in Modular OLED HUD
+		return;
+	}
 	INT32 iCounter = 0;
 	SGPFILENAME filename;
 	INT32 iImageIndex[ MAX_SORT_METHODS ] = { 0, 1, 5, 2, 3, 4 };		// sleep image is out or order (last)
@@ -14718,7 +16113,22 @@ void AddTeamPanelSortButtonsForMapScreen( void )
 
 		MSYS_SetBtnUserData(giMapSortButton[ iCounter ], 0, iCounter );
 
+		const INT16 sortWidths[ MAX_SORT_METHODS ] = { 54, 54, 22, 35, 36, 39 };
+		const CHAR16* sortLabels[ MAX_SORT_METHODS ] = {
+			L"\u0418\u043c\u044f",     // Имя
+			L"\u041e\u0442\u0440.",    // Отр.
+			L"zZ",
+			L"\u0413\u0434\u0435",     // Где
+			L"\u041a\u0443\u0434\u0430", // Куда
+			L"ETA"
+		};
 		SetButtonFastHelpText( giMapSortButton[ iCounter ], wMapScreenSortButtonHelpText[ iCounter ] );
+		SetButtonOLEDStyle( giMapSortButton[ iCounter ], TRUE );
+		ResizeButton( giMapSortButton[ iCounter ], sortWidths[ iCounter ], 19 );
+		SpecifyButtonText( giMapSortButton[ iCounter ], const_cast<STR16>( sortLabels[ iCounter ] ) );
+		SpecifyButtonFont( giMapSortButton[ iCounter ], TINYFONT1 );
+		SpecifyButtonUpTextColors( giMapSortButton[ iCounter ], FONT_MCOLOR_LTGRAY, FONT_BLACK );
+		SpecifyButtonDownTextColors( giMapSortButton[ iCounter ], FONT_YELLOW, FONT_BLACK );
 	}
 	return;
 }
@@ -15415,6 +16825,7 @@ void ChangeSelectedMapSector( INT16 sMapX, INT16 sMapY, INT8 bMapZ )
 		ToggleAirspaceMode( );
 	}
 
+	extern BOOLEAN fMapScreenBottomDirty;
 	fMapPanelDirty = TRUE;
 	fMapScreenBottomDirty = TRUE;
 
@@ -17960,7 +19371,8 @@ bool placeItemInVehicle(SOLDIERTYPE *pSoldier, OBJECTTYPE &item) {
 
 bool isWidescreenUI(void)
 {
-	return (iResolution == _1280x720);
+	// Keep the classic 1024x768 JA2 1.13 panel/button layout, scaled & themed via Dark OLED + CanvasFocus.
+	return false;
 }
 
 
@@ -17968,55 +19380,7 @@ void initMapViewAndBorderCoordinates(void)
 {
 	if (isWidescreenUI())
 	{
-		MAP_FONT = FONT12ARIAL;
-		ETA_FONT = BLOCKFONT2;
-		
-		UI_MAP.GridSize = { 43, 35 };
-		UI_MAP.BorderRegion = {SCREEN_WIDTH - 764, 0, 764, 605}; // mbs_1280x720.sti
-		
-		UI_MAP.ViewRegion = { 
-			UI_MAP.BorderRegion.x + 9,
-			UI_MAP.BorderRegion.y + 10, 
-			UI_MAP.GridSize.iX * MAXIMUM_VALID_X_COORDINATE, 
-			UI_MAP.GridSize.iY * MAXIMUM_VALID_Y_COORDINATE + 27
-		};
-		
-		// Strategic map numbers and letters. Numbers are on the horizontal line.
-		UI_MAP.Numbers = {
-			UI_MAP.BorderRegion.x + 53, 
-			UI_MAP.BorderRegion.y + 19, 
-			UI_MAP.GridSize.iX, 
-			GetFontHeight(MAP_FONT) 
-		};
-		
-		UI_MAP.Alphabet = { 
-			UI_MAP.BorderRegion.x + 24, 
-			UI_MAP.BorderRegion.y + 44, 
-			GetFontHeight(MAP_FONT),  
-			UI_MAP.GridSize.iY
-		};
-
-		UI_MAP.LevelString = {
-			UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width / 2,
-			UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height - 25
-		};
-
-		// standard ETA box
-		UI_MAP.ETA.Clock_X = UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width / 2;
-		UI_MAP.ETA.Start_Y = UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height - 15;
-		UI_MAP.ETA.Hour_X = UI_MAP.ETA.Clock_X + 38;
-		UI_MAP.ETA.Min_X = UI_MAP.ETA.Clock_X + 54;
-
-
-		// Helicopter ETA box
-		UI_MAP.HeliETA.PopupBox = {
-			UI_MAP.ViewRegion.x + UI_MAP.ViewRegion.width / 2,
-			UI_MAP.ViewRegion.y + UI_MAP.ViewRegion.height - 100,
-			120,
-			76
-		};
-		UI_MAP.HeliETA.Upper_Popup_Y = (50 + iScreenHeightOffset - 100);
-		UI_MAP.HeliETA.Alternate_Height = 97;
+		ComputeWidescreenMapLayout();
 	}
 	else if (iResolution < _800x600)
 	{

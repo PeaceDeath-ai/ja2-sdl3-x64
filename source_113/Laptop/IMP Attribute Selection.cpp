@@ -2019,9 +2019,6 @@ void SetAttributes( void )
 	}
 	////////////////////////////////////////////////////
 
-	// TEMP (A9 test): grant unlimited IMP points for fast testing. REMOVE/REVERT later.
-	iCurrentBonusPoints = 99999;
-
 	ResetIncrementCharacterAttributes( );
 }
 

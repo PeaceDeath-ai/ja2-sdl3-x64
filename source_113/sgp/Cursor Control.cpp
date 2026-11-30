@@ -14,6 +14,10 @@
 UINT32 g_MouseRGBABuffer[HD_BUF_W * HD_BUF_H] = {};
 BOOLEAN g_MouseRGBAActive = FALSE;
 static std::unordered_map<std::string, SDL_Surface*> s_HDCursorCache;
+static UINT8 s_ubCursorTheme = CURSOR_THEME_OLED_CYAN;
+static UINT32 s_LastRequestedCursorIndex = 0;
+static BOOLEAN s_bHasLastRequestedCursor = FALSE;
+static std::unordered_map<const CursorFileData*, std::pair<UINT8, UINT8>> s_OriginalCursorMeta;
 
 static void ClearHDCursorBuffer(void)
 {
@@ -21,39 +25,24 @@ static void ClearHDCursorBuffer(void)
 	memset(g_MouseRGBABuffer, 0, sizeof(g_MouseRGBABuffer));
 }
 
-static std::string BuildHDCursorVfsPath(const UINT8* ubFilename)
+static const char* GetCursorThemeFolder(UINT8 ubTheme)
 {
-	std::string stem;
-	if (!ubFilename || !ubFilename[0])
-		return stem;
-
-	for (const UINT8* p = ubFilename; *p; ++p)
+	switch (ubTheme)
 	{
-		unsigned char c = *p;
-		if (c == '\\' || c == '/')
-			stem.push_back('_');
-		else
-			stem.push_back((char)std::tolower(c));
+	case CURSOR_THEME_OLED_CYAN:     return "oled_cyan";
+	case CURSOR_THEME_NVG_GREEN:     return "nvg_green";
+	case CURSOR_THEME_AMBER_PMC:     return "amber_pmc";
+	case CURSOR_THEME_CRIMSON_VIPER: return "crimson_viper";
+	default:                         return nullptr;
 	}
-	if (stem.size() >= 4 && stem.compare(stem.size() - 4, 4, ".sti") == 0)
-		stem.resize(stem.size() - 4);
-	return "CURSORS_HD\\" + stem + ".png";
 }
 
-static SDL_Surface* GetHDCursorStrip(const UINT8* ubFilename)
+static SDL_Surface* LoadPNGSurfaceFromVfsOrDisk(const std::string& relPath)
 {
-	std::string vfsPath = BuildHDCursorVfsPath(ubFilename);
-	if (vfsPath.empty())
-		return nullptr;
-
-	auto it = s_HDCursorCache.find(vfsPath);
-	if (it != s_HDCursorCache.end())
-		return it->second;
-
 	SDL_Surface* pLoaded = nullptr;
-	if (FileExists((STR)vfsPath.c_str()))
+	if (FileExists((STR)relPath.c_str()))
 	{
-		HWFILE hFile = FileOpen((STR)vfsPath.c_str(), FILE_ACCESS_READ);
+		HWFILE hFile = FileOpen((STR)relPath.c_str(), FILE_ACCESS_READ);
 		if (hFile != 0)
 		{
 			UINT32 uiSize = FileGetSize(hFile);
@@ -73,30 +62,77 @@ static SDL_Surface* GetHDCursorStrip(const UINT8* ubFilename)
 	}
 	if (!pLoaded)
 	{
-		std::string diskPath = "Data-1.13/" + vfsPath;
+		std::string diskPath = "Data-1.13/" + relPath;
 		for (char& ch : diskPath)
 		{
 			if (ch == '\\') ch = '/';
 		}
 		pLoaded = SDL_LoadPNG(diskPath.c_str());
 	}
+	if (!pLoaded)
+		return nullptr;
+
+	if (pLoaded->format == SDL_PIXELFORMAT_RGBA32)
+		return pLoaded;
+
+	SDL_Surface* pRGBA = SDL_ConvertSurface(pLoaded, SDL_PIXELFORMAT_RGBA32);
+	SDL_DestroySurface(pLoaded);
+	return pRGBA;
+}
+
+static std::string BuildHDCursorStem(const UINT8* ubFilename)
+{
+	std::string stem;
+	if (!ubFilename || !ubFilename[0])
+		return stem;
+
+	for (const UINT8* p = ubFilename; *p; ++p)
+	{
+		unsigned char c = *p;
+		if (c == '\\' || c == '/')
+			stem.push_back('_');
+		else
+			stem.push_back((char)std::tolower(c));
+	}
+	if (stem.size() >= 4 && stem.compare(stem.size() - 4, 4, ".sti") == 0)
+		stem.resize(stem.size() - 4);
+	return stem;
+}
+
+static SDL_Surface* GetHDCursorStripForTheme(const UINT8* ubFilename, UINT8 ubTheme)
+{
+	if (ubTheme == CURSOR_THEME_RETRO_1999)
+		return nullptr;
+
+	std::string stem = BuildHDCursorStem(ubFilename);
+	if (stem.empty())
+		return nullptr;
+
+	const char* folder = GetCursorThemeFolder(ubTheme);
+	std::string cacheKey = std::string(folder ? folder : "classic") + ":" + stem;
+	auto it = s_HDCursorCache.find(cacheKey);
+	if (it != s_HDCursorCache.end())
+		return it->second;
 
 	SDL_Surface* pRGBA = nullptr;
-	if (pLoaded)
+	if (folder != nullptr)
 	{
-		if (pLoaded->format == SDL_PIXELFORMAT_RGBA32)
-		{
-			pRGBA = pLoaded;
-		}
-		else
-		{
-			pRGBA = SDL_ConvertSurface(pLoaded, SDL_PIXELFORMAT_RGBA32);
-			SDL_DestroySurface(pLoaded);
-		}
+		std::string themedPath = std::string("CURSORS_HD_THEMES\\") + folder + "\\" + stem + ".png";
+		pRGBA = LoadPNGSurfaceFromVfsOrDisk(themedPath);
+	}
+	if (!pRGBA)
+	{
+		std::string basePath = "CURSORS_HD\\" + stem + ".png";
+		pRGBA = LoadPNGSurfaceFromVfsOrDisk(basePath);
 	}
 
-	s_HDCursorCache[vfsPath] = pRGBA;
+	s_HDCursorCache[cacheKey] = pRGBA;
 	return pRGBA;
+}
+
+static SDL_Surface* GetHDCursorStrip(const UINT8* ubFilename)
+{
+	return GetHDCursorStripForTheme(ubFilename, s_ubCursorTheme);
 }
 
 static bool BlitHDCursorLayer(const CursorFileData* pFileData, UINT16 usSubIndex,
@@ -376,6 +412,13 @@ BOOLEAN LoadCursorData(UINT32 uiCursorIndex)
 
 			gpCursorFileDatabase[ pCurImage->uiFileIndex ].fLoaded = TRUE;
 
+			if (s_OriginalCursorMeta.find(&gpCursorFileDatabase[pCurImage->uiFileIndex]) == s_OriginalCursorMeta.end())
+			{
+				s_OriginalCursorMeta[&gpCursorFileDatabase[pCurImage->uiFileIndex]] = std::make_pair(
+					gpCursorFileDatabase[pCurImage->uiFileIndex].ubFlags,
+					gpCursorFileDatabase[pCurImage->uiFileIndex].ubNumberOfFrames);
+			}
+
 			if ( !( gpCursorFileDatabase[ pCurImage->uiFileIndex ].ubFlags & USE_EXTERN_VO_CURSOR ) &&
 			     !IsHDIndexSelectedCursor( gpCursorFileDatabase[ pCurImage->uiFileIndex ].ubFilename ) )
 			{
@@ -544,7 +587,150 @@ void	CursorDatabaseClear(void)
 			SDL_DestroySurface(kv.second);
 	}
 	s_HDCursorCache.clear();
+	s_OriginalCursorMeta.clear();
 	ClearHDCursorBuffer();
+}
+
+UINT8 GetCursorTheme( void )
+{
+	return s_ubCursorTheme;
+}
+
+void RefreshActiveCursorTheme( void )
+{
+	if ( gfCursorDatabaseInit && s_bHasLastRequestedCursor )
+	{
+		SetCurrentCursorFromDatabase( s_LastRequestedCursorIndex );
+	}
+}
+
+void SetCursorTheme( UINT8 ubTheme )
+{
+	if ( ubTheme >= NUM_CURSOR_THEMES )
+	{
+		ubTheme = CURSOR_THEME_CLASSIC_HD;
+	}
+	if ( s_ubCursorTheme == ubTheme )
+	{
+		return;
+	}
+	s_ubCursorTheme = ubTheme;
+
+	for (auto& kv : s_HDCursorCache)
+	{
+		if (kv.second)
+			SDL_DestroySurface(kv.second);
+	}
+	s_HDCursorCache.clear();
+
+	if ( gpCursorFileDatabase != NULL )
+	{
+		for (UINT32 uiIndex = 0; uiIndex < gusNumDataFiles; uiIndex++)
+		{
+			CursorFileData* pFile = &gpCursorFileDatabase[uiIndex];
+			if (!pFile->fLoaded)
+				continue;
+
+			auto metaIt = s_OriginalCursorMeta.find(pFile);
+			if (metaIt != s_OriginalCursorMeta.end())
+			{
+				pFile->ubFlags = metaIt->second.first;
+				pFile->ubNumberOfFrames = metaIt->second.second;
+			}
+
+			if ( !(pFile->ubFlags & USE_EXTERN_VO_CURSOR) && !IsHDIndexSelectedCursor(pFile->ubFilename) )
+			{
+				SDL_Surface* pStrip = GetHDCursorStrip(pFile->ubFilename);
+				if ( pStrip && pStrip->h > 0 && (pStrip->w % pStrip->h) == 0 )
+				{
+					int hdFrames = pStrip->w / pStrip->h;
+					if ( hdFrames > 1 && hdFrames <= 255 )
+					{
+						pFile->ubFlags |= ANIMATED_CURSOR;
+						pFile->ubNumberOfFrames = (UINT8)hdFrames;
+					}
+				}
+			}
+		}
+	}
+
+	RefreshActiveCursorTheme();
+}
+
+static void BlitPreviewCell565( UINT16* pDestBuf, UINT32 destPitchWords, INT32 dstX, INT32 dstY, INT32 dstW, INT32 dstH,
+                                const SDL_Surface* pStrip, INT32 cellIndex, bool nearestPixel )
+{
+	if ( !pDestBuf || !pStrip || !pStrip->pixels || pStrip->h <= 0 )
+		return;
+
+	const int cellSize = pStrip->h;
+	const int numCells = max( 1, pStrip->w / cellSize );
+	const int cell = (cellIndex >= 0 && cellIndex < numCells) ? cellIndex : 0;
+	const int srcX0 = cell * cellSize;
+	const UINT8* pSrcBytes = (const UINT8*)pStrip->pixels;
+
+	for ( INT32 y = 0; y < dstH; ++y )
+	{
+		const INT32 dy = dstY + y;
+		if ( dy < 0 || dy >= (INT32)SCREEN_HEIGHT ) continue;
+		const INT32 sy = (INT32)((y * cellSize) / max(1, dstH));
+		const INT32 qy = nearestPixel ? ((sy / 2) * 2) : sy;
+		const UINT32* pSrcRow = (const UINT32*)(pSrcBytes + (size_t)qy * pStrip->pitch) + srcX0;
+		UINT16* pDstRow = pDestBuf + (size_t)dy * destPitchWords;
+
+		for ( INT32 x = 0; x < dstW; ++x )
+		{
+			const INT32 dx = dstX + x;
+			if ( dx < 0 || dx >= (INT32)SCREEN_WIDTH ) continue;
+			const INT32 sx = (INT32)((x * cellSize) / max(1, dstW));
+			const INT32 qx = nearestPixel ? ((sx / 2) * 2) : sx;
+			const UINT32 s = pSrcRow[ qx ];
+			const UINT32 a = (s >> 24) & 0xFFu;
+			if ( a < 105u )
+				continue;
+
+			const UINT32 sr = s & 0xFFu;
+			const UINT32 sg = (s >> 8) & 0xFFu;
+			const UINT32 sb = (s >> 16) & 0xFFu;
+			// Composite against dark OLED glass card base (#0E1420) so pixels stay non-0x0021 cleanly
+			const UINT32 r = (sr * a + 14u * (255u - a) + 127u) / 255u;
+			const UINT32 g = (sg * a + 20u * (255u - a) + 127u) / 255u;
+			const UINT32 b = (sb * a + 32u * (255u - a) + 127u) / 255u;
+			UINT16 col565 = (UINT16)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+			if ( col565 == 0x0021 ) col565 = 0x0020;
+			pDstRow[ dx ] = col565;
+		}
+	}
+}
+
+BOOLEAN BlitCursorThemePreviewToBuffer( UINT32 uiDestBuffer, UINT8 ubTheme, INT32 dstX, INT32 dstY )
+{
+	if ( ubTheme >= NUM_CURSOR_THEMES )
+		return FALSE;
+
+	const bool isRetro = (ubTheme == CURSOR_THEME_RETRO_1999);
+	const UINT8 srcTheme = isRetro ? (UINT8)CURSOR_THEME_CLASSIC_HD : ubTheme;
+	SDL_Surface* pArrowStrip = GetHDCursorStripForTheme( (const UINT8*)"CURSORS\\cursor.sti", srcTheme );
+	SDL_Surface* pTargetStrip = GetHDCursorStripForTheme( (const UINT8*)"CURSORS\\cur_targ.sti", srcTheme );
+	if ( !pArrowStrip && !pTargetStrip )
+		return FALSE;
+
+	UINT32 uiPitchBYTES = 0;
+	UINT16* pDestBuf = (UINT16*)LockVideoSurface( uiDestBuffer, &uiPitchBYTES );
+	if ( !pDestBuf || uiPitchBYTES == 0 )
+		return FALSE;
+
+	const UINT32 pitchWords = uiPitchBYTES >> 1;
+	if ( pArrowStrip )
+	{
+		BlitPreviewCell565( pDestBuf, pitchWords, dstX, dstY + 2, 26, 26, pArrowStrip, 2, isRetro );
+	}
+	if ( pTargetStrip )
+	{
+		BlitPreviewCell565( pDestBuf, pitchWords, dstX + 30, dstY, 30, 30, pTargetStrip, 0, isRetro );
+	}
+	UnLockVideoSurface( uiDestBuffer );
+	return TRUE;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -561,6 +747,9 @@ BOOLEAN SetCurrentCursorFromDatabase( UINT32 uiCursorIndex	)
 	HVOBJECT			hVObject;
 	ETRLEObject *pTrav;
 	UINT16				usEffHeight, usEffWidth;
+
+	s_LastRequestedCursorIndex = uiCursorIndex;
+	s_bHasLastRequestedCursor = TRUE;
 
 	if ( gfCursorDatabaseInit )
 	{

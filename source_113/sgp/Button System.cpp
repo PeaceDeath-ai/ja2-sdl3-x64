@@ -1378,8 +1378,8 @@ void ResizeButton(INT32 iButtonID,INT16 w, INT16 h)
 		AssertMsg( 0, str );
 	}
 
-	// If this is a QuickButton, ignore this call
-	if((b->uiFlags & BUTTON_TYPES) == BUTTON_QUICK)
+	// If this is a non-OLED QuickButton, keep legacy fixed STI bounds
+	if ( !(b->uiFlags & BUTTON_OLED_GLASS) && ((b->uiFlags & BUTTON_TYPES) == BUTTON_QUICK) )
 		return;
 
 	// Get current button screen location
@@ -3074,6 +3074,315 @@ void DrawButtonFromPtr(GUI_BUTTON *b)
 	}
 }
 
+static UINT16 SafeOLEDColor565( UINT8 r, UINT8 g, UINT8 b )
+{
+	UINT16 c = Get16BPPColor( FROMRGB( r, g, b ) );
+	return ( c == 0x0021 ) ? 0x0020 : c;
+}
+
+static void DrawOLEDButtonSurface( GUI_BUTTON *b )
+{
+	INT32 x0 = b->Area.RegionTopLeftX;
+	INT32 y0 = b->Area.RegionTopLeftY;
+	INT32 x1 = b->Area.RegionBottomRightX;
+	INT32 y1 = b->Area.RegionBottomRightY;
+	INT32 w = x1 - x0;
+	INT32 h = y1 - y0;
+	if ( w < 6 || h < 6 )
+		return;
+
+	const bool enabled = ( b->uiFlags & BUTTON_ENABLED ) != 0;
+	const bool hovered = enabled && ( b->Area.uiFlags & MSYS_MOUSE_IN_AREA ) != 0 && gfRenderHilights;
+	const bool pressed = enabled && ( b->uiFlags & BUTTON_CLICKED_ON ) != 0;
+
+	UINT16 fillCol, borderCol, topSheenCol;
+	if ( !enabled )
+	{
+		fillCol     = SafeOLEDColor565( 10, 14, 22 );
+		borderCol   = SafeOLEDColor565( 34, 46, 62 );
+		topSheenCol = SafeOLEDColor565( 22, 30, 42 );
+	}
+	else if ( pressed )
+	{
+		fillCol     = SafeOLEDColor565( 28, 42, 60 );
+		borderCol   = hovered ? SafeOLEDColor565( 255, 198, 78 ) : SafeOLEDColor565( 245, 166, 46 );
+		topSheenCol = SafeOLEDColor565( 64, 92, 120 );
+	}
+	else if ( hovered )
+	{
+		fillCol     = SafeOLEDColor565( 20, 42, 66 );
+		borderCol   = SafeOLEDColor565( 46, 224, 255 );
+		topSheenCol = SafeOLEDColor565( 42, 118, 162 );
+	}
+	else
+	{
+		fillCol     = SafeOLEDColor565( 13, 21, 33 );
+		borderCol   = SafeOLEDColor565( 56, 86, 118 );
+		topSheenCol = SafeOLEDColor565( 32, 52, 76 );
+	}
+
+	// Main interior fill (rounded-look: skip outer 1px corners so corners don't look blocky)
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 1, y0, x1 - 1, y1, fillCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0, y0 + 1, x1, y1 - 1, fillCol );
+
+	// Subtle top inner sheen
+	if ( h > 6 )
+	{
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 2, y0 + 1, x1 - 2, y0 + 2, topSheenCol );
+	}
+
+	// Crisp 1px perimeter border
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 1, y0, x1 - 1, y0 + 1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 1, y1 - 1, x1 - 1, y1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0, y0 + 1, x0 + 1, y1 - 1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x1 - 1, y0 + 1, x1, y1 - 1, borderCol );
+
+	// Optional crisp directional arrow glyph for combo stepper & scroll buttons
+	if ( b->uiFlags & ( BUTTON_OLED_LEFT_ARROW | BUTTON_OLED_RIGHT_ARROW | BUTTON_OLED_UP_ARROW | BUTTON_OLED_DOWN_ARROW ) )
+	{
+		const INT32 cx = x0 + w / 2;
+		const INT32 cy = y0 + h / 2;
+		const UINT16 arrowCol = !enabled
+			? SafeOLEDColor565( 72, 84, 100 )
+			: ( hovered ? SafeOLEDColor565( 130, 244, 255 ) : SafeOLEDColor565( 195, 224, 245 ) );
+		if ( b->uiFlags & ( BUTTON_OLED_LEFT_ARROW | BUTTON_OLED_RIGHT_ARROW ) )
+		{
+			const bool right = ( b->uiFlags & BUTTON_OLED_RIGHT_ARROW ) != 0;
+			const INT32 halfH = ( h <= 16 ) ? 3 : 4;
+			for ( INT32 dy = -halfH; dy <= halfH; ++dy )
+			{
+				const INT32 span = halfH - ( dy < 0 ? -dy : dy );
+				const INT32 rowY = cy + dy;
+				if ( right )
+					ColorFillVideoSurfaceArea( ButtonDestBuffer, cx - 2, rowY, cx - 2 + span + 1, rowY + 1, arrowCol );
+				else
+					ColorFillVideoSurfaceArea( ButtonDestBuffer, cx + 2 - span, rowY, cx + 3, rowY + 1, arrowCol );
+			}
+		}
+		else
+		{
+			const bool down = ( b->uiFlags & BUTTON_OLED_DOWN_ARROW ) != 0;
+			const INT32 halfW = ( w <= 16 ) ? 3 : 4;
+			for ( INT32 dx = -halfW; dx <= halfW; ++dx )
+			{
+				const INT32 span = halfW - ( dx < 0 ? -dx : dx );
+				const INT32 colX = cx + dx;
+				if ( down )
+					ColorFillVideoSurfaceArea( ButtonDestBuffer, colX, cy - 2, colX + 1, cy - 2 + span + 1, arrowCol );
+				else
+					ColorFillVideoSurfaceArea( ButtonDestBuffer, colX, cy + 2 - span, colX + 1, cy + 3, arrowCol );
+			}
+		}
+	}
+
+	InvalidateRegion( x0, y0, x1, y1 );
+}
+
+static void DrawOLEDCheckBoxSurface( GUI_BUTTON *b )
+{
+	INT32 x0 = b->Area.RegionTopLeftX;
+	INT32 y0 = b->Area.RegionTopLeftY;
+	INT32 x1 = b->Area.RegionBottomRightX;
+	INT32 y1 = b->Area.RegionBottomRightY;
+	INT32 w = x1 - x0;
+	INT32 h = y1 - y0;
+	const INT32 boxSize = 14;
+	const INT32 bx = x0 + ( w - boxSize ) / 2;
+	const INT32 by = y0 + ( h - boxSize ) / 2;
+
+	const bool enabled = ( b->uiFlags & BUTTON_ENABLED ) != 0;
+	const bool hovered = enabled && ( b->Area.uiFlags & MSYS_MOUSE_IN_AREA ) != 0 && gfRenderHilights;
+	const bool checked = ( b->uiFlags & BUTTON_CLICKED_ON ) != 0;
+
+	UINT16 fillCol   = SafeOLEDColor565( 11, 17, 27 );
+	UINT16 borderCol = SafeOLEDColor565( 58, 88, 122 );
+	if ( !enabled )
+	{
+		fillCol   = SafeOLEDColor565( 9, 13, 20 );
+		borderCol = SafeOLEDColor565( 36, 46, 60 );
+	}
+	else if ( checked )
+	{
+		fillCol   = hovered ? SafeOLEDColor565( 18, 52, 68 ) : SafeOLEDColor565( 14, 40, 52 );
+		borderCol = hovered ? SafeOLEDColor565( 110, 250, 195 ) : SafeOLEDColor565( 56, 224, 158 );
+	}
+	else if ( hovered )
+	{
+		fillCol   = SafeOLEDColor565( 18, 34, 52 );
+		borderCol = SafeOLEDColor565( 46, 224, 255 );
+	}
+
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, bx, by, bx + boxSize, by + boxSize, fillCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, bx, by, bx + boxSize, by + 1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, bx, by + boxSize - 1, bx + boxSize, by + boxSize, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, bx, by, bx + 1, by + boxSize, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + boxSize - 1, by, bx + boxSize, by + boxSize, borderCol );
+
+	if ( checked )
+	{
+		const UINT16 tickCol = enabled
+			? SafeOLEDColor565( 72, 248, 168 )
+			: SafeOLEDColor565( 88, 124, 108 );
+		// Clean 2px-thick pixel checkmark inside 14x14 box
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 3, by + 7,  bx + 5, by + 9,  tickCol );
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 4, by + 8,  bx + 6, by + 11, tickCol );
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 5, by + 9,  bx + 7, by + 11, tickCol );
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 6, by + 8,  bx + 8, by + 10, tickCol );
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 7, by + 6,  bx + 9, by + 9,  tickCol );
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 8, by + 5,  bx + 10, by + 7, tickCol );
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, bx + 9, by + 4,  bx + 11, by + 6, tickCol );
+	}
+
+	InvalidateRegion( x0, y0, x1, y1 );
+}
+
+static void ApplyOLEDButtonIconSkin( GUI_BUTTON *b )
+{
+	INT32 x0 = b->Area.RegionTopLeftX;
+	INT32 y0 = b->Area.RegionTopLeftY;
+	INT32 x1 = b->Area.RegionBottomRightX;
+	INT32 y1 = b->Area.RegionBottomRightY;
+	if ( (x1 - x0) < 6 || (y1 - y0) < 6 )
+		return;
+
+	const bool enabled = ( b->uiFlags & BUTTON_ENABLED ) != 0;
+	const bool hovered = enabled && ( b->Area.uiFlags & MSYS_MOUSE_IN_AREA ) != 0 && gfRenderHilights;
+	const bool pressed = enabled && ( b->uiFlags & BUTTON_CLICKED_ON ) != 0;
+
+	UINT16 fillCol, borderCol, topSheenCol;
+	if ( !enabled )
+	{
+		fillCol     = SafeOLEDColor565( 10, 14, 22 );
+		borderCol   = SafeOLEDColor565( 34, 46, 62 );
+		topSheenCol = SafeOLEDColor565( 22, 30, 42 );
+	}
+	else if ( pressed )
+	{
+		fillCol     = SafeOLEDColor565( 26, 38, 56 );
+		borderCol   = hovered ? SafeOLEDColor565( 255, 198, 78 ) : SafeOLEDColor565( 245, 166, 46 );
+		topSheenCol = SafeOLEDColor565( 64, 92, 120 );
+	}
+	else if ( hovered )
+	{
+		fillCol     = SafeOLEDColor565( 18, 38, 60 );
+		borderCol   = SafeOLEDColor565( 46, 224, 255 );
+		topSheenCol = SafeOLEDColor565( 42, 118, 162 );
+	}
+	else
+	{
+		fillCol     = SafeOLEDColor565( 13, 21, 33 );
+		borderCol   = SafeOLEDColor565( 52, 82, 114 );
+		topSheenCol = SafeOLEDColor565( 30, 50, 74 );
+	}
+
+	UINT32 uiPitch = 0;
+	UINT16 *pBuf = (UINT16*)LockVideoSurface( ButtonDestBuffer, &uiPitch );
+	if ( pBuf )
+	{
+		HVSURFACE hSurf = NULL;
+		INT32 surfW = SCREEN_WIDTH, surfH = SCREEN_HEIGHT;
+		if ( GetVideoSurface( &hSurf, ButtonDestBuffer ) && hSurf )
+		{
+			surfW = hSurf->usWidth;
+			surfH = hSurf->usHeight;
+		}
+		const INT32 cx0 = (x0 < 0) ? 0 : x0;
+		const INT32 cy0 = (y0 < 0) ? 0 : y0;
+		const INT32 cx1 = (x1 > surfW) ? surfW : x1;
+		const INT32 cy1 = (y1 > surfH) ? surfH : y1;
+		const UINT32 pitchPix = uiPitch >> 1;
+
+		for ( INT32 py = cy0; py < cy1; ++py )
+		{
+			UINT16 *row = pBuf + (size_t)py * pitchPix;
+			const bool inRim = (py < y0 + 2 || py >= y1 - 2);
+			for ( INT32 px = cx0; px < cx1; ++px )
+			{
+				if ( inRim || px < x0 + 2 || px >= x1 - 2 )
+				{
+					row[ px ] = fillCol;
+					continue;
+				}
+				const UINT16 c = row[ px ];
+				const INT32 r = ((c >> 11) & 0x1F) * 255 / 31;
+				const INT32 g = ((c >> 5)  & 0x3F) * 255 / 63;
+				const INT32 bl = (c & 0x1F)        * 255 / 31;
+				const INT32 maxC = (r > g) ? ((r > bl) ? r : bl) : ((g > bl) ? g : bl);
+				const INT32 diff = r - bl;
+				// Replace flat grey/olive Win98 button backdrop with clean Dark OLED fill; preserve icon & gold glyph pixels
+				if ( maxC < 120 && diff >= -22 && diff <= 22 && !(diff > 14 && (g - bl) > 10 && maxC >= 65) )
+				{
+					row[ px ] = fillCol;
+				}
+			}
+		}
+		UnLockVideoSurface( ButtonDestBuffer );
+	}
+
+	if ( (y1 - y0) > 6 )
+	{
+		ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 2, y0 + 1, x1 - 2, y0 + 2, topSheenCol );
+	}
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 1, y0, x1 - 1, y0 + 1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0 + 1, y1 - 1, x1 - 1, y1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x0, y0 + 1, x0 + 1, y1 - 1, borderCol );
+	ColorFillVideoSurfaceArea( ButtonDestBuffer, x1 - 1, y0 + 1, x1, y1 - 1, borderCol );
+}
+
+void SetButtonOLEDStyle( INT32 iButtonID, BOOLEAN fEnable )
+{
+	if ( iButtonID < 0 || iButtonID >= (INT32)ButtonList.size() )
+		return;
+	GUI_BUTTON *b = ButtonList[ iButtonID ];
+	if ( !b )
+		return;
+	if ( fEnable )
+		b->uiFlags |= BUTTON_OLED_GLASS;
+	else
+		b->uiFlags &= ~BUTTON_OLED_GLASS;
+	b->uiFlags |= BUTTON_DIRTY;
+}
+
+void SetButtonOLEDArrowStyle( INT32 iButtonID, BOOLEAN fRightArrow )
+{
+	if ( iButtonID < 0 || iButtonID >= (INT32)ButtonList.size() )
+		return;
+	GUI_BUTTON *b = ButtonList[ iButtonID ];
+	if ( !b )
+		return;
+	b->uiFlags |= BUTTON_OLED_GLASS;
+	b->uiFlags &= ~( BUTTON_OLED_LEFT_ARROW | BUTTON_OLED_RIGHT_ARROW | BUTTON_OLED_UP_ARROW | BUTTON_OLED_DOWN_ARROW );
+	b->uiFlags |= ( fRightArrow ? BUTTON_OLED_RIGHT_ARROW : BUTTON_OLED_LEFT_ARROW );
+	b->uiFlags |= BUTTON_DIRTY;
+}
+
+void SetButtonOLEDVerticalArrowStyle( INT32 iButtonID, BOOLEAN fDownArrow )
+{
+	if ( iButtonID < 0 || iButtonID >= (INT32)ButtonList.size() )
+		return;
+	GUI_BUTTON *b = ButtonList[ iButtonID ];
+	if ( !b )
+		return;
+	b->uiFlags |= BUTTON_OLED_GLASS;
+	b->uiFlags &= ~( BUTTON_OLED_LEFT_ARROW | BUTTON_OLED_RIGHT_ARROW | BUTTON_OLED_UP_ARROW | BUTTON_OLED_DOWN_ARROW );
+	b->uiFlags |= ( fDownArrow ? BUTTON_OLED_DOWN_ARROW : BUTTON_OLED_UP_ARROW );
+	b->uiFlags |= BUTTON_DIRTY;
+}
+
+void SetButtonOLEDIconFrame( INT32 iButtonID, BOOLEAN fEnable )
+{
+	if ( iButtonID < 0 || iButtonID >= (INT32)ButtonList.size() )
+		return;
+	GUI_BUTTON *b = ButtonList[ iButtonID ];
+	if ( !b )
+		return;
+	if ( fEnable )
+		b->uiFlags |= BUTTON_OLED_ICON_FRAME;
+	else
+		b->uiFlags &= ~BUTTON_OLED_ICON_FRAME;
+	b->uiFlags |= BUTTON_DIRTY;
+}
+
 //=============================================================================
 //	DrawQuickButton
 //
@@ -3081,6 +3390,12 @@ void DrawButtonFromPtr(GUI_BUTTON *b)
 //
 void DrawQuickButton(GUI_BUTTON *b)
 {
+	if ( b->uiFlags & BUTTON_OLED_GLASS )
+	{
+		DrawOLEDButtonSurface( b );
+		gbDisabledButtonStyle = DISABLED_STYLE_NONE;
+		return;
+	}
 	INT32 UseImage;
 	UseImage=0;
 	// Is button Enabled, or diabled but no "Grayed" image associated with this QuickButton?
@@ -3129,6 +3444,10 @@ void DrawQuickButton(GUI_BUTTON *b)
 	BltVideoObject(ButtonDestBuffer, ButtonPictures[b->ImageNum].vobj,
 								(UINT16)UseImage, b->XLoc, b->YLoc,
 								VO_BLT_SRCTRANSPARENCY, NULL);
+	if ( b->uiFlags & BUTTON_OLED_ICON_FRAME )
+	{
+		ApplyOLEDButtonIconSkin( b );
+	}
 }
 
 void DrawHatchOnButton( GUI_BUTTON *b )
@@ -3225,6 +3544,12 @@ void DrawCheckBoxButtonOff( INT32 iButtonID )
 
 void DrawCheckBoxButton( GUI_BUTTON *b )
 {
+	if ( b->uiFlags & BUTTON_OLED_GLASS )
+	{
+		DrawOLEDCheckBoxSurface( b );
+		gbDisabledButtonStyle = DISABLED_STYLE_NONE;
+		return;
+	}
 	INT32 UseImage;
 
 	UseImage=0;
@@ -3279,6 +3604,10 @@ void DrawCheckBoxButton( GUI_BUTTON *b )
 	BltVideoObject(ButtonDestBuffer, ButtonPictures[b->ImageNum].vobj,
 								(UINT16)UseImage, b->XLoc, b->YLoc,
 								VO_BLT_SRCTRANSPARENCY, NULL);
+	if ( b->uiFlags & BUTTON_OLED_ICON_FRAME )
+	{
+		ApplyOLEDButtonIconSkin( b );
+	}
 }
 
 void DrawIconOnButton(GUI_BUTTON *b)
@@ -3453,28 +3782,53 @@ void DrawTextOnButton(GUI_BUTTON *b)
 											NewClip.iBottom, FALSE);
 
 		// Compute the coordinates to center the text
-		if( b->bTextYOffset == -1 )
-			yp = (((height) - GetFontHeight(b->usFont)) / 2) + TextY - 1;
-		else
-			yp = b->Area.RegionTopLeftY + b->bTextYOffset;
-		if( b->bTextXOffset == -1 )
+		if ( b->uiFlags & BUTTON_OLED_GLASS )
 		{
-			switch( b->bJustification )
+			if ( b->bTextYOffset == -1 )
+				yp = b->YLoc + ( height - GetFontHeight( b->usFont ) ) / 2;
+			else
+				yp = b->Area.RegionTopLeftY + b->bTextYOffset;
+			if ( b->bTextXOffset == -1 )
 			{
-				case BUTTON_TEXT_LEFT:
-					xp = TextX + 3;
-					break;
-				case BUTTON_TEXT_RIGHT:
-					xp = NewClip.iRight - StringPixLength(b->string, b->usFont) - 3;
-					break;
-				case BUTTON_TEXT_CENTER:
-				default:
-					xp = (((width-6)-StringPixLength(b->string,b->usFont)) / 2) + TextX;
-					break;
+				switch ( b->bJustification )
+				{
+					case BUTTON_TEXT_LEFT:   xp = b->XLoc + 4; break;
+					case BUTTON_TEXT_RIGHT:  xp = b->Area.RegionBottomRightX - StringPixLength( b->string, b->usFont ) - 4; break;
+					case BUTTON_TEXT_CENTER:
+					default:
+						xp = b->XLoc + ( width - StringPixLength( b->string, b->usFont ) ) / 2;
+						if ( xp < b->XLoc + 2 ) xp = b->XLoc + 2;
+						break;
+				}
 			}
+			else
+				xp = b->Area.RegionTopLeftX + b->bTextXOffset;
 		}
 		else
-			xp = b->Area.RegionTopLeftX + b->bTextXOffset;
+		{
+			if( b->bTextYOffset == -1 )
+				yp = (((height) - GetFontHeight(b->usFont)) / 2) + TextY - 1;
+			else
+				yp = b->Area.RegionTopLeftY + b->bTextYOffset;
+			if( b->bTextXOffset == -1 )
+			{
+				switch( b->bJustification )
+				{
+					case BUTTON_TEXT_LEFT:
+						xp = TextX + 3;
+						break;
+					case BUTTON_TEXT_RIGHT:
+						xp = NewClip.iRight - StringPixLength(b->string, b->usFont) - 3;
+						break;
+					case BUTTON_TEXT_CENTER:
+					default:
+						xp = (((width-6)-StringPixLength(b->string,b->usFont)) / 2) + TextX;
+						break;
+				}
+			}
+			else
+				xp = b->Area.RegionTopLeftX + b->bTextXOffset;
+		}
 
 		// Set the printing font to the button text font
 		SetFont(b->usFont);
@@ -3483,6 +3837,27 @@ void DrawTextOnButton(GUI_BUTTON *b)
 		SetFontBackground( FONT_MCOLOR_BLACK );
 		SetFontForeground( (UINT8)b->sForeColor );
 		sForeColor = b->sForeColor;
+
+		if ( b->uiFlags & BUTTON_OLED_GLASS )
+		{
+			if ( !( b->uiFlags & BUTTON_ENABLED ) )
+			{
+				sForeColor = FONT_MCOLOR_DKWHITE;
+			}
+			else if ( b->Area.uiFlags & MSYS_MOUSE_IN_AREA )
+			{
+				sForeColor = FONT_MCOLOR_WHITE;
+			}
+			else if ( b->uiFlags & BUTTON_CLICKED_ON )
+			{
+				sForeColor = FONT_MCOLOR_LTYELLOW;
+			}
+			else
+			{
+				sForeColor = FONT_MCOLOR_LTGRAY;
+			}
+			SetFontForeground( (UINT8)sForeColor );
+		}
 		
 		if( b->sShadowColor != -1 )
 			SetFontShadow( (UINT8)b->sShadowColor );
@@ -3580,6 +3955,12 @@ void DrawTextOnButton(GUI_BUTTON *b)
 //
 void DrawGenericButton(GUI_BUTTON *b)
 {
+	if ( b->uiFlags & BUTTON_OLED_GLASS )
+	{
+		DrawOLEDButtonSurface( b );
+		gbDisabledButtonStyle = DISABLED_STYLE_NONE;
+		return;
+	}
 	INT32 NumChunksWide,NumChunksHigh,cx,cy,width,height,hremain,wremain;
 	INT32 q,ImgNum,ox,oy;
 	INT32 iBorderHeight, iBorderWidth;

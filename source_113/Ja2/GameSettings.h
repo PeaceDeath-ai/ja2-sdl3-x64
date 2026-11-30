@@ -107,6 +107,7 @@ enum
 	TOPTION_SHOW_ENEMY_LOCATION,
 	TOPTION_ALT_START_AIM,
 	TOPTION_ALT_PATHFINDING,
+	TOPTION_RADAR_TOP_RIGHT,
 
 	// arynn: Debug/Cheat
 	TOPTION_CHEAT_MODE_OPTIONS_HEADER,
@@ -214,7 +215,7 @@ typedef struct
 
 	UINT8				ubSizeOfDisplayCover;               // The number of grids the player designates thru "Delete + '=' or '-'"
 	UINT8				ubSizeOfLOS;                        // The number of grids the player designates thru "End    + '=' or '-'"
-                     // The number of grids the player designates thru "End    + '=' or '-'"
+	UINT8				ubCursorTheme;                      // Cursor visual theme (0=Classic HD, 1=OLED Cyan, 2=NVG, 3=Amber, 4=Crimson, 5=Retro)
 #ifdef JA2UB
 	UINT8		ubFiller[17];
 #endif	

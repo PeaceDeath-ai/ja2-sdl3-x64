@@ -24,29 +24,29 @@
 #define	OPTIONS__BOTTOM_RIGHT_X					OPTIONS__TOP_LEFT_X + OPTIONS_SCREEN_WIDTH
 #define	OPTIONS__BOTTOM_RIGHT_Y					OPTIONS__TOP_LEFT_Y + OPTIONS_SCREEN_HEIGHT
 
-#define	OPT_SAVE_BTN_X							iScreenWidthOffset + 20
-#define	OPT_SAVE_BTN_Y							iScreenHeightOffset + 443
+#define	OPT_SAVE_BTN_X							iScreenWidthOffset + 8
+#define	OPT_SAVE_BTN_Y							iScreenHeightOffset + 444
 
-#define	OPT_LOAD_BTN_X							OPT_SAVE_BTN_X + 70
+#define	OPT_LOAD_BTN_X							iScreenWidthOffset + 84
 #define	OPT_LOAD_BTN_Y							OPT_SAVE_BTN_Y
 
-#define	OPT_QUIT_BTN_X							OPT_LOAD_BTN_X + 70
+#define	OPT_QUIT_BTN_X							iScreenWidthOffset + 160
 #define	OPT_QUIT_BTN_Y							OPT_SAVE_BTN_Y
 
-#define OPT_SWAP_BTN_X					OPT_QUIT_BTN_X + 70
+#define OPT_SWAP_BTN_X					iScreenWidthOffset + 236
 #define OPT_SWAP_BTN_Y					OPT_SAVE_BTN_Y
 
 // ary-05/05/2009 : need more option screen toggles : Add in buttons that allow for options column paging
-#define	OPT_PREV_BTN_X							OPT_SWAP_BTN_X + 100
+#define	OPT_PREV_BTN_X							iScreenWidthOffset + 340
 #define	OPT_PREV_BTN_Y							OPT_SAVE_BTN_Y 
 
-#define	OPT_PAGE_X								OPT_PREV_BTN_X + 54
+#define	OPT_PAGE_X								iScreenWidthOffset + 394
 #define	OPT_PAGE_Y								OPT_SAVE_BTN_Y + 7
 
-#define	OPT_NEXT_BTN_X							OPT_PREV_BTN_X + 110
+#define	OPT_NEXT_BTN_X							iScreenWidthOffset + 448
 #define	OPT_NEXT_BTN_Y							OPT_SAVE_BTN_Y 
 
-#define	OPT_DONE_BTN_X							OPT_NEXT_BTN_X + 110
+#define	OPT_DONE_BTN_X							iScreenWidthOffset + 516
 #define	OPT_DONE_BTN_Y							OPT_SAVE_BTN_Y
 
 #define	OPT_GAP_BETWEEN_TOGGLE_BOXES			18
@@ -59,16 +59,16 @@
 #define	OPT_TOGGLE_BOX_SECOND_TEXT_Y			OPT_TOGGLE_BOX_SECOND_COLUMN_START_Y
 
 //toggle boxes
-#define	OPT_SPACE_BETWEEN_TEXT_AND_TOGGLE_BOX	30
+#define	OPT_SPACE_BETWEEN_TEXT_AND_TOGGLE_BOX	22
 #define	OPT_TOGGLE_TEXT_OFFSET_Y				2
 
-#define	OPT_TOGGLE_BOX_FIRST_COLUMN_X			iScreenWidthOffset + 260
+#define	OPT_TOGGLE_BOX_FIRST_COLUMN_X			iScreenWidthOffset + 246
 #define	OPT_TOGGLE_BOX_FIRST_COLUMN_START_Y		iScreenHeightOffset + 82
 
-#define	OPT_TOGGLE_BOX_SECOND_COLUMN_X			iScreenWidthOffset + 435
+#define	OPT_TOGGLE_BOX_SECOND_COLUMN_X			iScreenWidthOffset + 440
 #define	OPT_TOGGLE_BOX_SECOND_COLUMN_START_Y	OPT_TOGGLE_BOX_FIRST_COLUMN_START_Y
 
-#define	OPT_TOGGLE_BOX_TEXT_WIDTH				OPT_TOGGLE_BOX_SECOND_COLUMN_X - OPT_TOGGLE_BOX_FIRST_COLUMN_X - 20
+#define	OPT_TOGGLE_BOX_TEXT_WIDTH				160
 
 // Slider bar defines
 #define	OPT_GAP_BETWEEN_SLIDER_BARS				60

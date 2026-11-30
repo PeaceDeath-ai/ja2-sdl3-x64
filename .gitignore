@@ -1,4 +1,4 @@
-# MSVC probe output.
+﻿# MSVC probe output.
 # Structure-size measurements are compiled with cl.exe, which writes the .obj
 # next to wherever it is invoked. Probes belong under the temp directory, but
 # this guard stops one from ever reaching a commit if a probe is run from here.
@@ -7,9 +7,40 @@
 *.pdb
 *.ilk
 *.idb
+*.map
 
 # Editor/OS noise
 *.user
 .vs/
 Thumbs.db
 desktop.ini
+
+# Build directories
+build_msvc/
+build_check/
+build/
+
+# Temp logs and debug output
+ja2_err*.txt
+ja2_out*.txt
+sun_debug.txt
+diag_err.txt
+source_113/gamedir/ja2_stderr.txt
+source_113/gamedir/ja2_stdout.txt
+source_113/gamedir/convert3d_stderr.log
+source_113/gamedir/SpreadPatternLog.txt
+
+# Backup exes
+source_113/gamedir/*.bak_*
+
+# Screenshots (temp)
+shots/
+source_113/gamedir/shot_*.png
+
+# Unpacked assets
+source_113/_slf_unpacked/
+
+# Game data (keep in separate distribution)
+source_113/gamedir/Language.ini
+source_113/gamedir/launch_ja2.cmd
+source_113/gamedir/maps_all_list.txt

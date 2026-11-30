@@ -1,3 +1,4 @@
+#include "UIRenderBridge.h"
 	#include	"types.h"
 	#include	"SaveLoadScreen.h"
 	#include	"video.h"
@@ -22,6 +23,8 @@
 	#include	"gamescreen.h"
 	#include	"GameSettings.h"
 	#include	"Fade Screen.h"
+
+extern BOOLEAN gfWorldLoaded;
 	#include	"english.h"
 	#include	"gameloop.h"
 	#include	"Game Init.h"
@@ -303,6 +306,51 @@ void LoadSaveGameOldOrNew()
 	}
 }
 
+static void PushSaveLoadDarkOledPanels( void )
+{
+	// Top Hero Header Card
+	{
+		UIPanelDesc hdr = {};
+		hdr.x = (float)(iScreenWidthOffset - 4);
+		hdr.y = (float)(iScreenHeightOffset - 4);
+		hdr.w = 648.0f;
+		hdr.h = 44.0f;
+		hdr.cornerRadius = 10.0f;
+		hdr.alpha = 0.80f;
+		hdr.borderR = 0.86f; hdr.borderG = 0.68f; hdr.borderB = 0.24f; hdr.borderA = 0.62f;
+		hdr.accentR = 0.86f; hdr.accentG = 0.62f; hdr.accentB = 0.20f; hdr.accentA = 0.16f;
+		hdr.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( hdr );
+	}
+	// Save Slots Glass Container
+	{
+		UIPanelDesc list = {};
+		list.x = (float)(iScreenWidthOffset - 4);
+		list.y = (float)(iScreenHeightOffset + 44);
+		list.w = 648.0f;
+		list.h = 386.0f;
+		list.cornerRadius = 10.0f;
+		list.alpha = 0.72f;
+		list.borderR = 0.22f; list.borderG = 0.72f; list.borderB = 0.94f; list.borderA = 0.45f;
+		list.accentR = 0.18f; list.accentG = 0.56f; list.accentB = 0.82f; list.accentA = 0.10f;
+		list.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( list );
+	}
+	// Bottom Action Dock
+	{
+		UIPanelDesc dock = {};
+		dock.x = (float)(iScreenWidthOffset - 4);
+		dock.y = (float)(iScreenHeightOffset + 434);
+		dock.w = 648.0f;
+		dock.h = 46.0f;
+		dock.cornerRadius = 9.0f;
+		dock.alpha = 0.78f;
+		dock.borderR = 0.34f; dock.borderG = 0.48f; dock.borderB = 0.64f; dock.borderA = 0.50f;
+		dock.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( dock );
+	}
+}
+
 UINT32	SaveLoadScreenInit()
 {
 	//Set so next time we come in, we can set up
@@ -370,6 +418,14 @@ UINT32	SaveLoadScreenHandle()
 			SaveLoadGameNumber( gbSelectedSaveLocation );
 		}
 	}
+
+	if ( !gfWorldLoaded )
+		UIRenderBridgeSetThemedBackdrop( "bg_command_ops", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT );
+	else
+		UIRenderBridgeClearBaseScene();
+
+	UIRenderBridgePushModalBackdrop((float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, 0.0f, 0.0f, 0.0f);
+	PushSaveLoadDarkOledPanels();
 
 	//If we are not exiting the screen, render the buttons
 	if( !gfSaveLoadScreenExit && guiSaveLoadExitScreen == SAVE_LOAD_SCREEN )
@@ -761,6 +817,15 @@ BOOLEAN	EnterSaveLoadScreen()
 													TEXT_CJUSTIFIED,
 													SLG_SAVE_LOAD_BTN_POS_X+395, SLG_SAVE_LOAD_BTN_POS_Y, BUTTON_TOGGLE, MSYS_PRIORITY_HIGH,
 													DEFAULT_MOVE_CALLBACK, BtnNewNextButtonCallback );
+
+	SetButtonOLEDStyle( guiSlgCancelBtn,   TRUE );
+	SetButtonOLEDStyle( guiSlgSaveLoadBtn, TRUE );
+	SetButtonOLEDStyle( guiPrevButton,     TRUE );
+	SetButtonOLEDStyle( guiNextButton,     TRUE );
+	SetButtonPosition( guiPrevButton,     (INT16)(iScreenWidthOffset + 20),  (INT16)(iScreenHeightOffset + 444) ); ResizeButton( guiPrevButton,     82, 26 );
+	SetButtonPosition( guiSlgSaveLoadBtn, (INT16)(iScreenWidthOffset + 118), (INT16)(iScreenHeightOffset + 444) ); ResizeButton( guiSlgSaveLoadBtn, 140, 26 );
+	SetButtonPosition( guiSlgCancelBtn,   (INT16)(iScreenWidthOffset + 370), (INT16)(iScreenHeightOffset + 444) ); ResizeButton( guiSlgCancelBtn,   140, 26 );
+	SetButtonPosition( guiNextButton,     (INT16)(iScreenWidthOffset + 526), (INT16)(iScreenHeightOffset + 444) ); ResizeButton( guiNextButton,     82, 26 );
 	
 	if (PAGE_SLOT == 0 || PAGE_SLOT < 0 )
 		DisableButton( guiPrevButton );
@@ -950,11 +1015,11 @@ void ExitSaveLoadScreen()
 
 	gfCameDirectlyFromGame = FALSE;
 	gfGettingNameFromSaveLoadScreen = FALSE;
+	UIRenderBridgeClearBaseScene();
 }
 
 void RenderSaveLoadScreen()
 {
-	HVOBJECT hPixHandle;
 	CHAR16	sPage[60];
 
 	//if we are going to be instantly leaving the screen, dont draw the numbers
@@ -964,37 +1029,37 @@ void RenderSaveLoadScreen()
 	}
 	if ( RenderImage == TRUE )
 	{
-		GetVideoObject(&hPixHandle, guiSlgBackGroundImage);
-		BltVideoObject(FRAME_BUFFER, hPixHandle, 0, iScreenWidthOffset, iScreenHeightOffset, VO_BLT_SRCTRANSPARENCY,NULL);
+		ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
 	}
 
+	SetFontShadow( DEFAULT_SHADOW );
 	if( gfSaveGame )
 	{
-		if (RenderImage == TRUE)
-		{
-			GetVideoObject(&hPixHandle, guiBackGroundAddOns);
-			BltVideoObject(FRAME_BUFFER, hPixHandle, 1, SLG_TITLE_POS_X, SLG_TITLE_POS_Y, VO_BLT_SRCTRANSPARENCY,NULL);
-		}
+		DrawTextToScreen( L"\u0421\u041e\u0425\u0420\u0410\u041d\u0418\u0422\u042c \u0418\u0413\u0420\u0423",
+			(UINT16)SLG_TITLE_POS_X, (UINT16)(SLG_TITLE_POS_Y + 4), 640, FONT14ARIAL,
+			FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u043b\u043e\u0442 \u0434\u043b\u044f \u0437\u0430\u043f\u0438\u0441\u0438 \u043a\u0430\u043c\u043f\u0430\u043d\u0438\u0438",
+			(UINT16)SLG_TITLE_POS_X, (UINT16)(SLG_TITLE_POS_Y + 22), 640, FONT10ARIAL,
+			FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	}
 	else
 	{
-		//Display the Title
-		if ( RenderImage == TRUE )
-		{
-			GetVideoObject(&hPixHandle, guiBackGroundAddOns);
-			BltVideoObject(FRAME_BUFFER, hPixHandle, 0, SLG_TITLE_POS_X, SLG_TITLE_POS_Y, VO_BLT_SRCTRANSPARENCY,NULL);
-		}
-
+		DrawTextToScreen( L"\u0417\u0410\u0413\u0420\u0423\u0417\u0418\u0422\u042c \u0418\u0413\u0420\u0423",
+			(UINT16)SLG_TITLE_POS_X, (UINT16)(SLG_TITLE_POS_Y + 4), 640, FONT14ARIAL,
+			FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u043b\u044f \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0435\u043d\u0438\u044f",
+			(UINT16)SLG_TITLE_POS_X, (UINT16)(SLG_TITLE_POS_Y + 22), 640, FONT10ARIAL,
+			FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	}
 
 	DisplaySaveGameList();
 
-	//Display the option page numbers
+	//Display the option page numbers centered cleanly between Save/Load and Cancel
 	swprintf( sPage, L"%d", PAGE_SLOT + 1 );
-	DrawTextToScreen( sPage, SLG_SAVE_LOAD_PAGE_POS_X, SLG_SAVE_LOAD_PAGE_POS_Y, 0, OPT_BUTTON_FONT,
-						OPT_BUTTON_ON_COLOR, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	DrawTextToScreen( sPage, (UINT16)(iScreenWidthOffset + 280), (UINT16)(iScreenHeightOffset + 450), 68, OPT_BUTTON_FONT,
+						FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	InvalidateRegion( 0, 0, SCREEN_WIDTH	, SCREEN_HEIGHT	);
+	InvalidateRegion( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
 }
 
 void HandleSaveLoadScreen()
@@ -1414,133 +1479,59 @@ BOOLEAN DisplaySaveGameEntry( INT32 bEntryID )
 	if( gfStartedFadingOut )
 		return( TRUE );
 
-	//background
-	if (gGameExternalOptions.fSaveGameSlot == TRUE)
+	// Dark OLED Glass Save Slot Row (replaces legacy bronze STI bar)
 	{
-		GetVideoObject(&hPixHandle, guiBackGroundAddOns_New);
-		BltVideoObject(FRAME_BUFFER, hPixHandle, gbSaveGameSelectedLocation[ bEntryID ], usPosX, usPosY, VO_BLT_SRCTRANSPARENCY,NULL);
-	}
-	else
-	{
-		GetVideoObject(&hPixHandle, guiBackGroundAddOns);
-		BltVideoObject(FRAME_BUFFER, hPixHandle, gbSaveGameSelectedLocation[ bEntryID ], usPosX, usPosY, VO_BLT_SRCTRANSPARENCY,NULL);
+		const bool isSelected  = ( bEntryID == gbSelectedSaveLocation ) || ( gbSaveGameSelectedLocation[ bEntryID ] == SLG_SELECTED_SLOT_GRAPHICS_NUMBER );
+		const bool isHovered   = ( bEntryID == gbHighLightedLocation );
+		const bool isAutoOrQuick = ( PAGE_SLOT == 0 && ( bEntryID == 0 ||
+			( bEntryID >= SAVE__TIMED_AUTOSAVE_SLOT1 && bEntryID <= SAVE__TIMED_AUTOSAVE_SLOT5 ) ||
+			bEntryID == SAVE__END_TURN_NUM_1 || bEntryID == SAVE__END_TURN_NUM_2 ) );
+
+		auto safe565 = []( UINT8 r, UINT8 g, UINT8 b ) -> UINT16 {
+			UINT16 c = Get16BPPColor( FROMRGB( r, g, b ) );
+			return ( c == 0x0021 ) ? 0x0020 : c;
+		};
+		UINT16 rowBg  = isSelected ? safe565( 20, 48, 72 ) : ( isHovered ? safe565( 16, 32, 48 ) : ( isAutoOrQuick ? safe565( 14, 18, 28 ) : safe565( 11, 16, 25 ) ) );
+		UINT16 rowRim = isSelected ? safe565( 46, 224, 255 ) : ( isHovered ? safe565( 68, 138, 178 ) : safe565( 32, 46, 64 ) );
+		UINT16 barCol = isSelected ? safe565( 255, 174, 52 ) : ( isAutoOrQuick ? safe565( 64, 148, 210 ) : safe565( 42, 74, 104 ) );
+
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, usPosX, usPosY, usPosX + SLG_SAVELOCATION_WIDTH, usPosY + SLG_SAVELOCATION_HEIGHT, rowBg );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, usPosX, usPosY + SLG_SAVELOCATION_HEIGHT - 1, usPosX + SLG_SAVELOCATION_WIDTH, usPosY + SLG_SAVELOCATION_HEIGHT, rowRim );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, usPosX, usPosY, usPosX + 4, usPosY + SLG_SAVELOCATION_HEIGHT - 1, barCol );
 	}
 
-	//if its the QuickSave slot
-	if( bEntryID == 0 && gfSaveGame && PAGE_SLOT == 0 )
+	const bool isLockedAutosave = ( gfSaveGame && PAGE_SLOT == 0 && ( bEntryID == 0 ||
+		( bEntryID >= SAVE__TIMED_AUTOSAVE_SLOT1 && bEntryID <= SAVE__TIMED_AUTOSAVE_SLOT5 ) ||
+		bEntryID == SAVE__END_TURN_NUM_1 || bEntryID == SAVE__END_TURN_NUM_2 ) );
+
+	if ( isLockedAutosave )
 	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
+		SetFontShadow( FONT_MCOLOR_BLACK );
+		ubFontColor = FONT_MCOLOR_DKWHITE;
 		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		//Shadow the slot
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
 	}
-	
-	//Auto Save
-	if( bEntryID == SAVE__TIMED_AUTOSAVE_SLOT1 && gfSaveGame && PAGE_SLOT == 0 )
+	else if ( bEntryID == gbSelectedSaveLocation )
 	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-	
-	if( bEntryID == SAVE__TIMED_AUTOSAVE_SLOT2 && gfSaveGame && PAGE_SLOT == 0 )
-	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-	
-	if( bEntryID == SAVE__TIMED_AUTOSAVE_SLOT3 && gfSaveGame && PAGE_SLOT == 0 )
-	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-	
-	if( bEntryID == SAVE__TIMED_AUTOSAVE_SLOT4 && gfSaveGame && PAGE_SLOT == 0 )
-	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-	
-	if( bEntryID == SAVE__TIMED_AUTOSAVE_SLOT5 && gfSaveGame && PAGE_SLOT == 0 )
-	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-	//Auto save end turn
-	if( bEntryID == SAVE__END_TURN_NUM_1 && gfSaveGame && PAGE_SLOT == 0 )
-	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-	
-	if( bEntryID == SAVE__END_TURN_NUM_2 && gfSaveGame && PAGE_SLOT == 0 )
-	{
-		SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-		uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-	}
-
-	//else if its the currently selected location
-	if( bEntryID == gbSelectedSaveLocation )
-	{
-		SetFontShadow( SAVE_LOAD_SELECTED_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_SELECTED_COLOR;
+		SetFontShadow( FONT_MCOLOR_BLACK );
+		ubFontColor = FONT_MCOLOR_WHITE;
 		uiFont = SAVE_LOAD_SELECTED_FONT;
 	}
-
-	//else it is the highlighted slot
-	if( bEntryID == gbHighLightedLocation )
+	else if ( bEntryID == gbHighLightedLocation )
 	{
-		SetFontShadow( SAVE_LOAD_HIGHLIGHTED_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_HIGHLIGHTED_COLOR;
+		SetFontShadow( FONT_MCOLOR_BLACK );
+		ubFontColor = FONT_MCOLOR_LTYELLOW;
 		uiFont = SAVE_LOAD_HIGHLIGHTED_FONT;
 	}
-
-	//if the file doesnt exists
-	if( !gbSaveGameArray[ VAL_SLOT_START + bEntryID ] )
+	else if ( !gbSaveGameArray[ VAL_SLOT_START + bEntryID ] )
 	{
-		//if we are loading a game
-		if( !gfSaveGame )
-		{
-			SetFontShadow( SAVE_LOAD_QUICKSAVE_SHADOW_COLOR );
-			ubFontColor = SAVE_LOAD_QUICKSAVE_COLOR;
-			uiFont = SAVE_LOAD_QUICKSAVE_FONT;
-
-			//Shadow the surface
-			ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX, usPosY, usPosX+SLG_SAVELOCATION_WIDTH, usPosY+SLG_SAVELOCATION_HEIGHT );
-		}
-		else
-		{
-			SetFontShadow( SAVE_LOAD_EMPTYSLOT_SHADOW_COLOR		);
-			ubFontColor = SAVE_LOAD_EMPTYSLOT_COLOR;
-			uiFont = SAVE_LOAD_EMPTYSLOT_FONT;
-		}
+		SetFontShadow( FONT_MCOLOR_BLACK );
+		ubFontColor = FONT_MCOLOR_DKWHITE;
+		uiFont = SAVE_LOAD_EMPTYSLOT_FONT;
 	}
 	else
 	{
-		SetFontShadow( SAVE_LOAD_NORMAL_SHADOW_COLOR );
-		ubFontColor = SAVE_LOAD_NORMAL_COLOR;
+		SetFontShadow( FONT_MCOLOR_BLACK );
+		ubFontColor = FONT_MCOLOR_LTGRAY;
 		uiFont = SAVE_LOAD_NORMAL_FONT;
 	}
 

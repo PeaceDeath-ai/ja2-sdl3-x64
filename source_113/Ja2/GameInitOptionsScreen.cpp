@@ -1,3 +1,4 @@
+#include "UIRenderBridge.h"
 #include "types.h"
 #include "DebugConsole.h"
 #include "GameInitOptionsScreen.h"
@@ -91,7 +92,7 @@
 **********************************/
 
 #define		FIRST_COLUMN_X							iScreenWidthOffset + 10
-#define		FIRST_COLUMN_Y							iScreenHeightOffset + 75
+#define		FIRST_COLUMN_Y							iScreenHeightOffset + 90
 
 #define		GIO_DIF_SETTING_X						FIRST_COLUMN_X + COMBO_X_OFFSET
 #define		GIO_DIF_SETTING_Y						FIRST_COLUMN_Y
@@ -121,7 +122,7 @@
 	SECOND COLUMN
 **********************************/
 
-#define		SECOND_COLUMN_X							iScreenWidthOffset + 210
+#define		SECOND_COLUMN_X							iScreenWidthOffset + 211
 #define		SECOND_COLUMN_Y							FIRST_COLUMN_Y
 
 #define		GIO_INV_SETTING_X						SECOND_COLUMN_X + COMBO_X_OFFSET
@@ -140,7 +141,7 @@
 	THIRD COLUMN
 **********************************/
 
-#define		THIRD_COLUMN_X							iScreenWidthOffset + 413
+#define		THIRD_COLUMN_X							iScreenWidthOffset + 437
 #define		THIRD_COLUMN_Y							FIRST_COLUMN_Y
 
 #define		GIO_SQUAD_SIZE_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
@@ -610,6 +611,231 @@ UINT32	GameInitOptionsScreenInit( void )
 	return (1);
 }
 
+static bool GIOUseSideSummaryPanel( void )
+{
+	return ( (INT32)SCREEN_WIDTH >= (INT32)iScreenWidthOffset + 664 + 276 + 8 );
+}
+
+static bool IsGIOButtonHoveredOrPressed( INT32 btnId )
+{
+	if ( btnId < 0 || btnId >= MAX_BUTTONS || ButtonList[ btnId ] == NULL )
+		return false;
+	const GUI_BUTTON* b = ButtonList[ btnId ];
+	return (b->uiFlags & BUTTON_ENABLED) && ((b->Area.uiFlags & MSYS_MOUSE_IN_AREA) || (b->uiFlags & BUTTON_CLICKED_ON));
+}
+
+static void PushGIOComboGlassAndBar( INT32 x, INT32 y, INT32 leftBtn, INT32 rightBtn,
+                                     float progress, float segments,
+                                     float r, float g, float b )
+{
+	const bool hovered = IsGIOButtonHoveredOrPressed( leftBtn ) || IsGIOButtonHoveredOrPressed( rightBtn );
+	UIPanelDesc pill = {};
+	pill.x = (float)(x + 33);
+	pill.y = (float)(y - 4);
+	pill.w = 150.0f;
+	pill.h = 24.0f;
+	pill.cornerRadius = 6.0f;
+	pill.alpha = hovered ? 0.84f : 0.66f;
+	pill.borderR = r; pill.borderG = g; pill.borderB = b;
+	pill.borderA = hovered ? 0.92f : 0.42f;
+	pill.accentR = r; pill.accentG = g; pill.accentB = b;
+	pill.accentA = hovered ? 0.24f : 0.10f;
+	pill.progress = hovered ? 1.0f : 0.0f;
+	pill.style = (float)(hovered ? UI_STYLE_OLED_ACTIVE : UI_STYLE_OLED_GLASS);
+	UIRenderBridgePushPanel( pill );
+
+	UIPanelDesc bar = {};
+	bar.x = (float)(x + 39);
+	bar.y = (float)(y + 23);
+	bar.w = 138.0f;
+	bar.h = 4.0f;
+	bar.cornerRadius = 2.0f;
+	bar.alpha = 0.86f;
+	bar.borderR = 0.14f; bar.borderG = 0.18f; bar.borderB = 0.24f; bar.borderA = 0.70f;
+	bar.accentR = r; bar.accentG = g; bar.accentB = b; bar.accentA = 0.95f;
+	bar.progress = progress;
+	bar.segments = segments;
+	bar.style = (float)UI_STYLE_OLED_BAR;
+	UIRenderBridgePushPanel( bar );
+}
+
+static void PushGIOToggleGroupGlass( INT32 x, INT32 y, float r, float g, float b )
+{
+	UIPanelDesc grp = {};
+	grp.x = (float)(x - 20);
+	grp.y = (float)(y - 12);
+	grp.w = 184.0f;
+	grp.h = 47.0f;
+	grp.cornerRadius = 7.0f;
+	grp.alpha = 0.56f;
+	grp.borderR = r; grp.borderG = g; grp.borderB = b; grp.borderA = 0.28f;
+	grp.accentR = r; grp.accentG = g; grp.accentB = b; grp.accentA = 0.08f;
+	grp.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( grp );
+}
+
+static void PushGIODarkOledPanels( void )
+{
+	// 1. Top Hero Header Glass Bar
+	UIPanelDesc hero = {};
+	hero.x = (float)(iScreenWidthOffset - 16);
+	hero.y = (float)(iScreenHeightOffset - 4);
+	hero.w = 672.0f;
+	hero.h = 44.0f;
+	hero.cornerRadius = 10.0f;
+	hero.alpha = 0.78f;
+	hero.borderR = 0.24f; hero.borderG = 0.68f; hero.borderB = 0.92f; hero.borderA = 0.72f;
+	hero.accentR = 0.18f; hero.accentG = 0.58f; hero.accentB = 0.88f; hero.accentA = 0.26f;
+	hero.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( hero );
+
+	// 2. Three Modular Column Cards
+	struct ColCardSpec { float x, w, r, g, b; };
+	const ColCardSpec cols[3] = {
+		{ (float)(iScreenWidthOffset - 16), 220.0f, 1.00f, 0.68f, 0.20f }, // Col 1: Difficulty & Mode (Amber)
+		{ (float)(iScreenWidthOffset + 210), 218.0f, 0.18f, 0.88f, 1.00f }, // Col 2: Gear & Progress (Cyan)
+		{ (float)(iScreenWidthOffset + 434), 222.0f, 0.24f, 0.96f, 0.52f }, // Col 3: Squad & Bobby Ray (Emerald)
+	};
+	for ( int c = 0; c < 3; ++c )
+	{
+		UIPanelDesc card = {};
+		card.x = cols[c].x;
+		card.y = (float)(iScreenHeightOffset + 46);
+		card.w = cols[c].w;
+		card.h = 372.0f;
+		card.cornerRadius = 10.0f;
+		card.alpha = 0.74f;
+		card.borderR = cols[c].r; card.borderG = cols[c].g; card.borderB = cols[c].b; card.borderA = 0.48f;
+		card.accentR = cols[c].r; card.accentG = cols[c].g; card.accentB = cols[c].b; card.accentA = 0.16f;
+		card.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( card );
+	}
+
+	// 3. Combo selectors + neon meter bars inside columns
+	// Difficulty color ramp: Novice green -> Exp gold -> Expert orange -> Insane crimson
+	float diffR = 0.22f, diffG = 0.92f, diffB = 0.48f;
+	if ( iCurrentDifficulty == 1 )      { diffR = 0.98f; diffG = 0.78f; diffB = 0.22f; }
+	else if ( iCurrentDifficulty == 2 ) { diffR = 1.00f; diffG = 0.52f; diffB = 0.16f; }
+	else if ( iCurrentDifficulty >= 3 ) { diffR = 1.00f; diffG = 0.24f; diffB = 0.36f; }
+	PushGIOComboGlassAndBar( GIO_DIF_SETTING_X, GIO_DIF_SETTING_Y,
+	                         giGIODifficultyButton[0], giGIODifficultyButton[1],
+	                         (float)(iCurrentDifficulty + 1) / 4.0f, 4.0f, diffR, diffG, diffB );
+
+	PushGIOToggleGroupGlass( GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 1.00f, 0.68f, 0.20f );
+	PushGIOToggleGroupGlass( GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   1.00f, 0.68f, 0.20f );
+
+	float imR = 0.24f, imG = 0.80f, imB = 1.00f;
+	if ( iCurrentExtraDifficultySetting == 1 )      { imR = 1.00f; imG = 0.68f; imB = 0.20f; }
+	else if ( iCurrentExtraDifficultySetting == 2 ) { imR = 1.00f; imG = 0.46f; imB = 0.18f; }
+	else if ( iCurrentExtraDifficultySetting >= 3 ) { imR = 1.00f; imG = 0.22f; imB = 0.34f; }
+	PushGIOComboGlassAndBar( GIO_IRON_MAN_SETTING_X, GIO_IRON_MAN_SETTING_Y,
+	                         giGIOExtraDifficultySettingButton[0], giGIOExtraDifficultySettingButton[1],
+	                         (float)(iCurrentExtraDifficultySetting + 1) / 4.0f, 4.0f, imR, imG, imB );
+
+	if ( IsNIVModeValid(true) == TRUE )
+	{
+		PushGIOComboGlassAndBar( GIO_INV_SETTING_X, GIO_INV_SETTING_Y,
+		                         giGIOInventorySettingButton[0], giGIOInventorySettingButton[1],
+		                         (float)(iCurrentInventorySetting + 1) / 3.0f, 3.0f, 0.18f, 0.88f, 1.00f );
+	}
+	PushGIOComboGlassAndBar( GIO_PROGRESS_SETTING_X, GIO_PROGRESS_SETTING_Y,
+	                         giGIOProgressSettingButton[0], giGIOProgressSettingButton[1],
+	                         (float)(iCurrentProgressSetting + 1) / 5.0f, 5.0f, 0.18f, 0.88f, 1.00f );
+	PushGIOToggleGroupGlass( GIO_GUN_SETTING_X, GIO_GUN_SETTING_Y, 0.18f, 0.88f, 1.00f );
+
+	if ( iResolution > _640x480 )
+	{
+		PushGIOComboGlassAndBar( GIO_SQUAD_SIZE_SETTING_X, GIO_SQUAD_SIZE_SETTING_Y,
+		                         giGIOSquadSizeButton[0], giGIOSquadSizeButton[1],
+		                         (float)(iCurrentSquadSize + 1) / 3.0f, 3.0f, 0.24f, 0.96f, 0.52f );
+	}
+	PushGIOComboGlassAndBar( GIO_BR_QUALITY_SETTING_X, GIO_BR_QUALITY_SETTING_Y,
+	                         giGIOBRQualitySettingButton[0], giGIOBRQualitySettingButton[1],
+	                         (float)iCurrentBRQualitySetting / 10.0f, 10.0f, 0.96f, 0.78f, 0.24f );
+	PushGIOComboGlassAndBar( GIO_BR_QUANTITY_SETTING_X, GIO_BR_QUANTITY_SETTING_Y,
+	                         giGIOBRQuantitySettingButton[0], giGIOBRQuantitySettingButton[1],
+	                         (float)iCurrentBRQuantitySetting / 10.0f, 10.0f, 0.96f, 0.78f, 0.24f );
+
+	// 4. Bottom Action Dock
+	UIPanelDesc dock = {};
+	dock.x = (float)(iScreenWidthOffset - 16);
+	dock.y = (float)(iScreenHeightOffset + 424);
+	dock.w = 672.0f;
+	dock.h = 56.0f;
+	dock.cornerRadius = 10.0f;
+	dock.alpha = 0.78f;
+	dock.borderR = 0.26f; dock.borderG = 0.56f; dock.borderB = 0.80f; dock.borderA = 0.62f;
+	dock.accentR = 0.20f; dock.accentG = 0.50f; dock.accentB = 0.76f; dock.accentA = 0.18f;
+	dock.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( dock );
+
+	const INT32 actionBtns[3] = { guiGIOCancelButton, guiGIO113FeaturesButton, guiGIODoneButton };
+	const float actionColors[3][3] = {
+		{ 1.00f, 0.36f, 0.36f }, // Cancel
+		{ 0.22f, 0.86f, 1.00f }, // 1.13 Features
+		{ 0.24f, 0.96f, 0.52f }, // Start
+	};
+	for ( int b = 0; b < 3; ++b )
+	{
+		if ( IsGIOButtonHoveredOrPressed( actionBtns[b] ) && ButtonList[ actionBtns[b] ] )
+		{
+			const GUI_BUTTON* btn = ButtonList[ actionBtns[b] ];
+			UIPanelDesc hi = {};
+			hi.x = (float)(btn->Area.RegionTopLeftX - 4);
+			hi.y = (float)(btn->Area.RegionTopLeftY - 3);
+			hi.w = (float)(btn->Area.RegionBottomRightX - btn->Area.RegionTopLeftX + 8);
+			hi.h = (float)(btn->Area.RegionBottomRightY - btn->Area.RegionTopLeftY + 6);
+			hi.cornerRadius = 7.0f;
+			hi.alpha = 0.70f;
+			hi.borderR = actionColors[b][0]; hi.borderG = actionColors[b][1]; hi.borderB = actionColors[b][2]; hi.borderA = 0.95f;
+			hi.accentR = actionColors[b][0]; hi.accentG = actionColors[b][1]; hi.accentB = actionColors[b][2]; hi.accentA = 0.45f;
+			hi.style = (float)UI_STYLE_OLED_ACTIVE;
+			UIRenderBridgePushPanel( hi );
+		}
+	}
+
+	// 5. Wide Screen Live Campaign Briefing Summary Card (Right Side)
+	if ( GIOUseSideSummaryPanel() )
+	{
+		UIPanelDesc brief = {};
+		brief.x = (float)(iScreenWidthOffset + 664);
+		brief.y = (float)(iScreenHeightOffset - 4);
+		brief.w = 276.0f;
+		brief.h = 484.0f;
+		brief.cornerRadius = 11.0f;
+		brief.alpha = 0.78f;
+		brief.borderR = diffR; brief.borderG = diffG; brief.borderB = diffB; brief.borderA = 0.68f;
+		brief.accentR = diffR; brief.accentG = diffG; brief.accentB = diffB; brief.accentA = 0.22f;
+		brief.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( brief );
+
+		// Subtle inner divider card for Difficulty Telemetry
+		UIPanelDesc statsCard = {};
+		statsCard.x = (float)(iScreenWidthOffset + 676);
+		statsCard.y = (float)(iScreenHeightOffset + 56);
+		statsCard.w = 252.0f;
+		statsCard.h = 186.0f;
+		statsCard.cornerRadius = 8.0f;
+		statsCard.alpha = 0.60f;
+		statsCard.borderR = diffR; statsCard.borderG = diffG; statsCard.borderB = diffB; statsCard.borderA = 0.35f;
+		statsCard.accentR = diffR; statsCard.accentG = diffG; statsCard.accentB = diffB; statsCard.accentA = 0.12f;
+		statsCard.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( statsCard );
+
+		UIPanelDesc opsCard = {};
+		opsCard.x = (float)(iScreenWidthOffset + 676);
+		opsCard.y = (float)(iScreenHeightOffset + 252);
+		opsCard.w = 252.0f;
+		opsCard.h = 192.0f;
+		opsCard.cornerRadius = 8.0f;
+		opsCard.alpha = 0.60f;
+		opsCard.borderR = 0.22f; opsCard.borderG = 0.72f; opsCard.borderB = 0.94f; opsCard.borderA = 0.35f;
+		opsCard.accentR = 0.22f; opsCard.accentG = 0.72f; opsCard.accentB = 0.94f; opsCard.accentA = 0.10f;
+		opsCard.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( opsCard );
+	}
+}
+
 UINT32	GameInitOptionsScreenHandle( void )
 {
 	StartFrameBufferRender();
@@ -627,6 +853,10 @@ UINT32	GameInitOptionsScreenHandle( void )
 	GetGIOScreenUserInput();
 
 	HandleGIOScreen();
+
+	UIRenderBridgeSetThemedBackdrop("bg_command_ops", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT);
+	UIRenderBridgePushModalBackdrop((float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, 0.0f, 0.0f, 0.0f);
+	PushGIODarkOledPanels();
 
 	// render buttons marked dirty
 	MarkButtonsDirty( );
@@ -1058,6 +1288,58 @@ BOOLEAN		EnterGIOScreen()
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	
+	// Style & precisely size all bottom buttons, toggles & stepper arrows in Dark OLED Glass
+	SetButtonOLEDStyle( guiGIODoneButton,        TRUE );
+	SetButtonOLEDStyle( guiGIOCancelButton,      TRUE );
+	SetButtonOLEDStyle( guiGIO113FeaturesButton, TRUE );
+	SetButtonPosition( guiGIOCancelButton,      (INT16)(iScreenWidthOffset + 24),  (INT16)(iScreenHeightOffset + 439) );
+	ResizeButton(      guiGIOCancelButton,      114, 26 );
+	SetButtonPosition( guiGIO113FeaturesButton, (INT16)(iScreenWidthOffset + 263), (INT16)(iScreenHeightOffset + 439) );
+	ResizeButton(      guiGIO113FeaturesButton, 114, 26 );
+	SetButtonPosition( guiGIODoneButton,        (INT16)(iScreenWidthOffset + 502), (INT16)(iScreenHeightOffset + 439) );
+	ResizeButton(      guiGIODoneButton,        114, 26 );
+
+	auto styleTogglePair = []( INT32 btnLeft, INT32 btnRight, INT32 baseX, INT32 baseY, INT16 btnW, bool compactFont )
+	{
+		SetButtonOLEDStyle( btnLeft,  TRUE );
+		SetButtonOLEDStyle( btnRight, TRUE );
+		SetButtonPosition( btnLeft,  (INT16)(baseX - (btnW > 74 ? 9 : 5)), (INT16)(baseY + 7) );
+		ResizeButton(      btnLeft,  btnW, 21 );
+		SetButtonPosition( btnRight, (INT16)(baseX + 75),                  (INT16)(baseY + 7) );
+		ResizeButton(      btnRight, btnW, 21 );
+		if ( compactFont )
+		{
+			if ( ButtonList[ btnLeft ] )  ButtonList[ btnLeft ]->usFont  = FONT10ARIAL;
+			if ( ButtonList[ btnRight ] ) ButtonList[ btnRight ]->usFont = FONT10ARIAL;
+		}
+	};
+	styleTogglePair( guiTraitsOptionToggles[ GIO_TRAITS_NEW ],    guiTraitsOptionToggles[ GIO_TRAITS_OLD ],    GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 74, false );
+	styleTogglePair( guiGameStyleToggles[ GIO_SCI_FI ],           guiGameStyleToggles[ GIO_REALISTIC ],        GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   74, false );
+	styleTogglePair( guiGunOptionToggles[ GIO_GUN_NUT ],          guiGunOptionToggles[ GIO_REDUCED_GUNS ],     GIO_GUN_SETTING_X,    GIO_GUN_SETTING_Y,    78, true );
+
+	auto styleArrows = []( INT32 btnL, INT32 btnR, INT32 baseX, INT32 baseY )
+	{
+		SetButtonOLEDArrowStyle( btnL, FALSE );
+		SetButtonOLEDArrowStyle( btnR, TRUE );
+		SetButtonPosition( btnL, (INT16)(baseX + 36),  (INT16)(baseY - 1) );
+		ResizeButton(      btnL, 18, 18 );
+		SetButtonPosition( btnR, (INT16)(baseX + 162), (INT16)(baseY - 1) );
+		ResizeButton(      btnR, 18, 18 );
+	};
+	styleArrows( giGIODifficultyButton[ 0 ],            giGIODifficultyButton[ 1 ],            GIO_DIF_SETTING_X,        GIO_DIF_SETTING_Y );
+	styleArrows( giGIOExtraDifficultySettingButton[ 0 ],giGIOExtraDifficultySettingButton[ 1 ],GIO_IRON_MAN_SETTING_X,   GIO_IRON_MAN_SETTING_Y );
+	styleArrows( giGIOBRQualitySettingButton[ 0 ],      giGIOBRQualitySettingButton[ 1 ],      GIO_BR_QUALITY_SETTING_X, GIO_BR_QUALITY_SETTING_Y );
+	styleArrows( giGIOBRQuantitySettingButton[ 0 ],     giGIOBRQuantitySettingButton[ 1 ],     GIO_BR_QUANTITY_SETTING_X,GIO_BR_QUANTITY_SETTING_Y );
+	styleArrows( giGIOProgressSettingButton[ 0 ],       giGIOProgressSettingButton[ 1 ],       GIO_PROGRESS_SETTING_X,   GIO_PROGRESS_SETTING_Y );
+	if ( IsNIVModeValid(true) == TRUE )
+	{
+		styleArrows( giGIOInventorySettingButton[ 0 ],  giGIOInventorySettingButton[ 1 ],  GIO_INV_SETTING_X,        GIO_INV_SETTING_Y );
+	}
+	if ( iResolution > _640x480 )
+	{
+		styleArrows( giGIOSquadSizeButton[ 0 ],         giGIOSquadSizeButton[ 1 ],         GIO_SQUAD_SIZE_SETTING_X, GIO_SQUAD_SIZE_SETTING_Y );
+	}
+
 	//Reset the exit screen
 	gubGIOExitScreen = GAME_INIT_OPTIONS_SCREEN;
 
@@ -1977,6 +2259,7 @@ BOOLEAN		ExitGIOScreen()
 
 	gfGIOScreenExit = FALSE;
 	gfGIOScreenEntry = TRUE;
+	UIRenderBridgeClearBaseScene();
 
 	return( TRUE );
 }
@@ -2038,26 +2321,28 @@ void HandleGIOScreen()
 
 BOOLEAN		RenderGIOScreen()
 {
-	HVOBJECT	hPixHandle;
+	ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
 
-	RestoreExternBackgroundRect( GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_DIF_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_BR_QUALITY_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_BR_QUALITY_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_BR_QUANTITY_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_PROGRESS_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_PROGRESS_SETTING_Y-3, 120, 20 );	
-	RestoreExternBackgroundRect( GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_INV_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_SQUAD_SIZE_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_IRON_MAN_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_IRON_MAN_SETTING_Y-3, 120, 20 );
+	SetFontShadow( DEFAULT_SHADOW );
 
-	//Get the main background screen graphic and blt it
-	GetVideoObject(&hPixHandle, guiGIOMainBackGroundImage );
+	// Top Hero Header
+	DrawTextToScreen( gzGIOScreenText[ GIO_INITIAL_GAME_SETTINGS ], GIO_MAIN_TITLE_X, (UINT16)(iScreenHeightOffset + 4), GIO_MAIN_TITLE_WIDTH, FONT14ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	DrawTextToScreen( L"\u041a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044f \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u0438  //  \u0410\u0440\u0443\u043b\u044c\u043a\u043e", GIO_MAIN_TITLE_X, (UINT16)(iScreenHeightOffset + 22), GIO_MAIN_TITLE_WIDTH, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	BltVideoObject(FRAME_BUFFER, hPixHandle, 0,xResOffset,yResOffset, VO_BLT_SRCTRANSPARENCY,NULL);
+	// Column Section Headers + Accent Bars
+	{
+		UINT16 c1 = Get16BPPColor( FROMRGB( 255, 174, 52 ) );  if ( c1 == 0x0021 ) c1 = 0x0020;
+		UINT16 c2 = Get16BPPColor( FROMRGB(  46, 224, 255 ) ); if ( c2 == 0x0021 ) c2 = 0x0020;
+		UINT16 c3 = Get16BPPColor( FROMRGB(  62, 245, 132 ) ); if ( c3 == 0x0021 ) c3 = 0x0020;
 
-	//Shade the background
-	ShadowVideoSurfaceRect( FRAME_BUFFER, iScreenWidthOffset, iScreenHeightOffset, iScreenWidthOffset + 640, iScreenHeightOffset + 480 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset - 8,  iScreenHeightOffset + 66, iScreenWidthOffset + 196, iScreenHeightOffset + 67, c1 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 218, iScreenHeightOffset + 66, iScreenWidthOffset + 420, iScreenHeightOffset + 67, c2 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 442, iScreenHeightOffset + 66, iScreenWidthOffset + 648, iScreenHeightOffset + 67, c3 );
 
-	//Display the title
-	DrawTextToScreen( gzGIOScreenText[ GIO_INITIAL_GAME_SETTINGS ], GIO_MAIN_TITLE_X, GIO_MAIN_TITLE_Y, GIO_MAIN_TITLE_WIDTH, GIO_TITLE_FONT, GIO_TITLE_COLOR, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u0421\u041b\u041e\u0416\u041d\u041e\u0421\u0422\u042c \u0418 \u0420\u0415\u0416\u0418\u041c", (UINT16)(iScreenWidthOffset - 16), (UINT16)(iScreenHeightOffset + 52), 220, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u0410\u0420\u0421\u0415\u041d\u0410\u041b \u0418 \u041f\u0420\u041e\u0413\u0420\u0415\u0421\u0421", (UINT16)(iScreenWidthOffset + 210), (UINT16)(iScreenHeightOffset + 52), 218, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u041e\u0422\u0420\u042f\u0414 \u0418 BOBBY RAY", (UINT16)(iScreenWidthOffset + 434), (UINT16)(iScreenHeightOffset + 52), 222, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	}
 
 	//Display the Dif Settings Title Text
 	RenderGIOSmallSelectionFrame( (GIO_DIF_SETTING_X + 36), (GIO_DIF_SETTING_Y - 3) );
@@ -2134,6 +2419,95 @@ BOOLEAN		RenderGIOScreen()
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_SQUAD_SIZE_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_SQUAD_SIZE_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_SQUAD_SIZE_SETTING_Y+6), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	
+	// Live Operation Briefing Side Card (Widescreen Dark OLED Glass)
+	if ( GIOUseSideSummaryPanel() )
+	{
+		const UINT16 cardX = (UINT16)(iScreenWidthOffset + 676);
+		const UINT16 cardW = 252;
+		const UINT16 textX = (UINT16)(iScreenWidthOffset + 686);
+		const UINT16 colW  = 232;
+		const DIFFICULTY_SETTINGS_VALUES& diff = zDiffSetting[ iCurrentDifficulty + 1 ];
+
+		UINT16 accentColor = Get16BPPColor( FROMRGB( 255, 174, 52 ) );
+		if ( iCurrentDifficulty == 0 )      accentColor = Get16BPPColor( FROMRGB(  62, 245, 132 ) );
+		else if ( iCurrentDifficulty == 1 ) accentColor = Get16BPPColor( FROMRGB(  46, 224, 255 ) );
+		else if ( iCurrentDifficulty == 2 ) accentColor = Get16BPPColor( FROMRGB( 255, 174, 52 ) );
+		else                                accentColor = Get16BPPColor( FROMRGB( 255,  76, 92 ) );
+		if ( accentColor == 0x0021 ) accentColor = 0x0020;
+
+		DrawTextToScreen( L"\u0421\u0412\u041e\u0414\u041a\u0410 \u041e\u041f\u0415\u0420\u0410\u0426\u0418\u0418", cardX, (UINT16)(iScreenHeightOffset + 8), cardW, FONT12ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( diff.szDiffName, cardX, (UINT16)(iScreenHeightOffset + 25), cardW, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 680, iScreenHeightOffset + 42, iScreenWidthOffset + 924, iScreenHeightOffset + 43, accentColor );
+
+		auto drawBriefRow = [&]( UINT16 baseTop, UINT16 rowIdx, UINT16 stepY, const CHAR16* label, const CHAR16* val, UINT8 valColor )
+		{
+			const UINT16 y = (UINT16)(baseTop + rowIdx * stepY);
+			DrawTextToScreen( (STR16)label, textX, y, 124, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+			DrawTextToScreen( (STR16)val,   textX, y, colW, FONT10ARIAL, valColor,          FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED );
+		};
+
+		// Subcard 1: Difficulty AI & Economy Telemetry
+		DrawTextToScreen( L"\u041f\u0410\u0420\u0410\u041c\u0415\u0422\u0420\u042b \u0418\u0418 \u0418 \u042d\u041a\u041e\u041d\u041e\u041c\u0418\u041a\u0410", textX, (UINT16)(iScreenHeightOffset + 64), colW, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+		CHAR16 vCash[64], vGarrison[64], vPool[64], vAp[64], vCounter[64];
+		swprintf( vCash,     L"$%d",  diff.iStartingCash );
+		swprintf( vGarrison, L"%d%%", diff.iInitialGarrisonPercentages );
+		if ( diff.bUnlimitedPoolOfTroops )
+			wcscpy( vPool, L"\u0411\u0435\u0437\u043b\u0438\u043c\u0438\u0442" );
+		else
+			swprintf( vPool, L"%d", diff.iQueensInitialPoolOfTroops );
+		swprintf( vAp,      L"%+d", diff.iEnemyAPBonus );
+		swprintf( vCounter, L"%d",  diff.iCounterAttackGroupSize );
+
+		const CHAR16* aiMode = diff.bAggressiveQueenAi
+			? L"\u0410\u0433\u0440\u0435\u0441\u0441\u0438\u0432\u043d\u044b\u0439"
+			: L"\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442";
+
+		const UINT16 statsTop = (UINT16)(iScreenHeightOffset + 86);
+		drawBriefRow( statsTop, 0, 24, L"\u0421\u0442\u0430\u0440\u0442\u043e\u0432\u044b\u0439 \u0431\u044e\u0434\u0436\u0435\u0442:", vCash,     FONT_MCOLOR_LTGREEN );
+		drawBriefRow( statsTop, 1, 24, L"\u0413\u0430\u0440\u043d\u0438\u0437\u043e\u043d\u044b \u0432\u0440\u0430\u0433\u0430:",   vGarrison, FONT_MCOLOR_WHITE );
+		drawBriefRow( statsTop, 2, 24, L"\u0420\u0435\u0437\u0435\u0440\u0432 \u043a\u043e\u0440\u043e\u043b\u0435\u0432\u044b:", vPool,     diff.bUnlimitedPoolOfTroops ? FONT_MCOLOR_LTRED : FONT_MCOLOR_WHITE );
+		drawBriefRow( statsTop, 3, 24, L"\u0411\u043e\u043d\u0443\u0441 \u041e\u0414 \u0432\u0440\u0430\u0433\u0430:",     vAp,       (diff.iEnemyAPBonus > 0) ? FONT_MCOLOR_LTRED : FONT_MCOLOR_LTGREEN );
+		drawBriefRow( statsTop, 4, 24, L"\u0418\u0418 \u043a\u043e\u043d\u0442\u0440\u0443\u0434\u0430\u0440\u043e\u0432:",   aiMode,    diff.bAggressiveQueenAi ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
+		drawBriefRow( statsTop, 5, 24, L"\u041e\u0442\u0440\u044f\u0434\u044b \u0418\u0418:",             vCounter,  FONT_MCOLOR_WHITE );
+
+		// Subcard 2: Campaign & Squad Setup Summary
+		DrawTextToScreen( L"\u041f\u0420\u041e\u0424\u0418\u041b\u042c \u041e\u0422\u0420\u042f\u0414\u0410 \u0418 \u041a\u0410\u041c\u041f\u0410\u041d\u0418\u0418", textX, (UINT16)(iScreenHeightOffset + 260), colW, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+		const CHAR16* styleStr  = (GetCurrentGameStyleButtonSetting() == 0)
+			? L"\u0420\u0435\u0430\u043b\u0438\u0437\u043c"
+			: L"\u0424\u0430\u043d\u0442\u0430\u0441\u0442\u0438\u043a\u0430";
+		const CHAR16* gunStr    = GetCurrentGunButtonSetting()
+			? L"\u0422\u043e\u043d\u043d\u044b \u043f\u0443\u0448\u0435\u043a"
+			: L"\u041e\u0431\u044b\u0447\u043d\u044b\u0439";
+		const CHAR16* traitsStr = GetCurrentTraitsOptionButtonSetting()
+			? L"1.13 \u041d\u043e\u0432\u044b\u0435"
+			: L"\u041a\u043b\u0430\u0441\u0441\u0438\u043a\u0430";
+
+		const CHAR16* saveStr = gzGIOScreenText[ GIO_SAVE_ANYWHERE_TEXT ];
+		if ( iCurrentExtraDifficultySetting == 1 )      saveStr = gzGIOScreenText[ GIO_IRON_MAN_TEXT ];
+		else if ( iCurrentExtraDifficultySetting == 2 ) saveStr = gzGIOScreenText[ GIO_ALMOST_IRON_MAN_TEXT ];
+		else if ( iCurrentExtraDifficultySetting == 3 ) saveStr = gzGIOScreenText[ GIO_EXTREME_IRON_MAN_TEXT ];
+
+		CHAR16 vBr[64];
+		swprintf( vBr, L"%d / %dx", iCurrentBRQualitySetting, iCurrentBRQuantitySetting );
+
+		const UINT16 opsTop = (UINT16)(iScreenHeightOffset + 280);
+		drawBriefRow( opsTop, 0, 19, L"\u0421\u0442\u0438\u043b\u044c \u0438\u0433\u0440\u044b:",       styleStr,  FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 1, 19, L"\u0410\u0440\u0441\u0435\u043d\u0430\u043b:",             gunStr,    GetCurrentGunButtonSetting() ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 2, 19, L"\u041d\u0430\u0432\u044b\u043a\u0438:",             traitsStr, FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 3, 19, L"\u0421\u043d\u0430\u0440\u044f\u0436\u0435\u043d\u0438\u0435:",     gzGIOScreenText[ iCurrentInventorySetting + 54 ], FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 4, 19, L"\u041f\u0440\u043e\u0433\u0440\u0435\u0441\u0441:",         gzGIOScreenText[ iCurrentProgressSetting + 49 ],  FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 5, 19, L"\u0420\u0430\u0437\u043c\u0435\u0440 \u043e\u0442\u0440\u044f\u0434\u0430:", gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_LTGREEN );
+		drawBriefRow( opsTop, 6, 19, L"\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f:",     saveStr,   (iCurrentExtraDifficultySetting > 0) ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 7, 19, L"Bobby Ray:",                                                     vBr,       FONT_MCOLOR_WHITE );
+
+		DrawTextToScreen( L"\u0413\u043e\u0442\u043e\u0432 \u043a \u0432\u044b\u0441\u0430\u0434\u043a\u0435 \u0432 \u041e\u043c\u0435\u0440\u0442\u0443", cardX, (UINT16)(iScreenHeightOffset + 455), cardW, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	}
+
+	BlitBufferToBuffer( FRAME_BUFFER, guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
+	InvalidateRegion( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
+
 	return( TRUE );
 }
 
@@ -2490,15 +2864,9 @@ void ConfirmGioIronManMessageBoxCallBack( UINT8 bExitValue )
 
 void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 {
-
-	HVOBJECT hHandle;
-
-	// get the video object
-	GetVideoObject(&hHandle, guiGIOSMALLFRAME);
-
-	// blt to sX, sY relative to upper left corner
-	BltVideoObject(FRAME_BUFFER, hHandle, 0, sX, sY , VO_BLT_SRCTRANSPARENCY,NULL);
-
+	// Replaced by GPU Dark OLED Glass selection pills & segmented neon meters in PushGIODarkOledPanels()
+	(void)sX;
+	(void)sY;
 	return;
 }
 
@@ -2548,9 +2916,9 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 
 // ---------------------------------
 // Y-Offset for Combo-Controls
-#define		COMBO_Y_OFFSET							58
+#define		COMBO_Y_OFFSET							64
 // Y-Offset for Check-Controls
-#define		CHECK_Y_OFFSET							45
+#define		CHECK_Y_OFFSET							52
 
 #define		CORRECTION_Y_OFFSET						(COMBO_Y_OFFSET - CHECK_Y_OFFSET)
 
@@ -2566,8 +2934,8 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 	FIRST COLUMN
 **********************************/
 
-#define		FIRST_COLUMN_X							iScreenWidthOffset + 10
-#define		FIRST_COLUMN_Y							iScreenHeightOffset + 75
+#define		FIRST_COLUMN_X							iScreenWidthOffset - 14
+#define		FIRST_COLUMN_Y							iScreenHeightOffset + 96
 
 #define		GIO_DIF_SETTING_X						FIRST_COLUMN_X + COMBO_X_OFFSET
 #define		GIO_DIF_SETTING_Y						FIRST_COLUMN_Y
@@ -2589,7 +2957,7 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 	SECOND COLUMN
 **********************************/
 
-#define		SECOND_COLUMN_X							iScreenWidthOffset + 210
+#define		SECOND_COLUMN_X							iScreenWidthOffset + 211
 #define		SECOND_COLUMN_Y							FIRST_COLUMN_Y
 
 #define		GIO_INV_SETTING_X						SECOND_COLUMN_X + COMBO_X_OFFSET
@@ -2608,7 +2976,7 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 	THIRD COLUMN
 **********************************/
 
-#define		THIRD_COLUMN_X							iScreenWidthOffset + 413
+#define		THIRD_COLUMN_X							iScreenWidthOffset + 437
 #define		THIRD_COLUMN_Y							FIRST_COLUMN_Y
 
 #define		GIO_SQUAD_SIZE_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
@@ -2977,6 +3345,231 @@ UINT32	GameInitOptionsScreenInit( void )
 	return (1);
 }
 
+static bool GIOUseSideSummaryPanel( void )
+{
+	return ( (INT32)SCREEN_WIDTH >= (INT32)iScreenWidthOffset + 664 + 276 + 8 );
+}
+
+static bool IsGIOButtonHoveredOrPressed( INT32 btnId )
+{
+	if ( btnId < 0 || btnId >= MAX_BUTTONS || ButtonList[ btnId ] == NULL )
+		return false;
+	const GUI_BUTTON* b = ButtonList[ btnId ];
+	return (b->uiFlags & BUTTON_ENABLED) && ((b->Area.uiFlags & MSYS_MOUSE_IN_AREA) || (b->uiFlags & BUTTON_CLICKED_ON));
+}
+
+static void PushGIOComboGlassAndBar( INT32 x, INT32 y, INT32 leftBtn, INT32 rightBtn,
+                                     float progress, float segments,
+                                     float r, float g, float b )
+{
+	const bool hovered = IsGIOButtonHoveredOrPressed( leftBtn ) || IsGIOButtonHoveredOrPressed( rightBtn );
+	UIPanelDesc pill = {};
+	pill.x = (float)(x + 33);
+	pill.y = (float)(y - 4);
+	pill.w = 150.0f;
+	pill.h = 24.0f;
+	pill.cornerRadius = 6.0f;
+	pill.alpha = hovered ? 0.84f : 0.66f;
+	pill.borderR = r; pill.borderG = g; pill.borderB = b;
+	pill.borderA = hovered ? 0.92f : 0.42f;
+	pill.accentR = r; pill.accentG = g; pill.accentB = b;
+	pill.accentA = hovered ? 0.24f : 0.10f;
+	pill.progress = hovered ? 1.0f : 0.0f;
+	pill.style = (float)(hovered ? UI_STYLE_OLED_ACTIVE : UI_STYLE_OLED_GLASS);
+	UIRenderBridgePushPanel( pill );
+
+	UIPanelDesc bar = {};
+	bar.x = (float)(x + 39);
+	bar.y = (float)(y + 23);
+	bar.w = 138.0f;
+	bar.h = 4.0f;
+	bar.cornerRadius = 2.0f;
+	bar.alpha = 0.86f;
+	bar.borderR = 0.14f; bar.borderG = 0.18f; bar.borderB = 0.24f; bar.borderA = 0.70f;
+	bar.accentR = r; bar.accentG = g; bar.accentB = b; bar.accentA = 0.95f;
+	bar.progress = progress;
+	bar.segments = segments;
+	bar.style = (float)UI_STYLE_OLED_BAR;
+	UIRenderBridgePushPanel( bar );
+}
+
+static void PushGIOToggleGroupGlass( INT32 x, INT32 y, float r, float g, float b )
+{
+	UIPanelDesc grp = {};
+	grp.x = (float)(x - 20);
+	grp.y = (float)(y - 12);
+	grp.w = 184.0f;
+	grp.h = 47.0f;
+	grp.cornerRadius = 7.0f;
+	grp.alpha = 0.56f;
+	grp.borderR = r; grp.borderG = g; grp.borderB = b; grp.borderA = 0.28f;
+	grp.accentR = r; grp.accentG = g; grp.accentB = b; grp.accentA = 0.08f;
+	grp.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( grp );
+}
+
+static void PushGIODarkOledPanels( void )
+{
+	// 1. Top Hero Header Glass Bar
+	UIPanelDesc hero = {};
+	hero.x = (float)(iScreenWidthOffset - 16);
+	hero.y = (float)(iScreenHeightOffset - 4);
+	hero.w = 672.0f;
+	hero.h = 44.0f;
+	hero.cornerRadius = 10.0f;
+	hero.alpha = 0.78f;
+	hero.borderR = 0.24f; hero.borderG = 0.68f; hero.borderB = 0.92f; hero.borderA = 0.72f;
+	hero.accentR = 0.18f; hero.accentG = 0.58f; hero.accentB = 0.88f; hero.accentA = 0.26f;
+	hero.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( hero );
+
+	// 2. Three Modular Column Cards
+	struct ColCardSpec { float x, w, r, g, b; };
+	const ColCardSpec cols[3] = {
+		{ (float)(iScreenWidthOffset - 16), 220.0f, 1.00f, 0.68f, 0.20f }, // Col 1: Difficulty & Mode (Amber)
+		{ (float)(iScreenWidthOffset + 210), 218.0f, 0.18f, 0.88f, 1.00f }, // Col 2: Gear & Progress (Cyan)
+		{ (float)(iScreenWidthOffset + 434), 222.0f, 0.24f, 0.96f, 0.52f }, // Col 3: Squad & Bobby Ray (Emerald)
+	};
+	for ( int c = 0; c < 3; ++c )
+	{
+		UIPanelDesc card = {};
+		card.x = cols[c].x;
+		card.y = (float)(iScreenHeightOffset + 46);
+		card.w = cols[c].w;
+		card.h = 372.0f;
+		card.cornerRadius = 10.0f;
+		card.alpha = 0.74f;
+		card.borderR = cols[c].r; card.borderG = cols[c].g; card.borderB = cols[c].b; card.borderA = 0.48f;
+		card.accentR = cols[c].r; card.accentG = cols[c].g; card.accentB = cols[c].b; card.accentA = 0.16f;
+		card.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( card );
+	}
+
+	// 3. Combo selectors + neon meter bars inside columns
+	// Difficulty color ramp: Novice green -> Exp gold -> Expert orange -> Insane crimson
+	float diffR = 0.22f, diffG = 0.92f, diffB = 0.48f;
+	if ( iCurrentDifficulty == 1 )      { diffR = 0.98f; diffG = 0.78f; diffB = 0.22f; }
+	else if ( iCurrentDifficulty == 2 ) { diffR = 1.00f; diffG = 0.52f; diffB = 0.16f; }
+	else if ( iCurrentDifficulty >= 3 ) { diffR = 1.00f; diffG = 0.24f; diffB = 0.36f; }
+	PushGIOComboGlassAndBar( GIO_DIF_SETTING_X, GIO_DIF_SETTING_Y,
+	                         giGIODifficultyButton[0], giGIODifficultyButton[1],
+	                         (float)(iCurrentDifficulty + 1) / 4.0f, 4.0f, diffR, diffG, diffB );
+
+	PushGIOToggleGroupGlass( GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 1.00f, 0.68f, 0.20f );
+	PushGIOToggleGroupGlass( GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   1.00f, 0.68f, 0.20f );
+
+	float imR = 0.24f, imG = 0.80f, imB = 1.00f;
+	if ( iCurrentExtraDifficultySetting == 1 )      { imR = 1.00f; imG = 0.68f; imB = 0.20f; }
+	else if ( iCurrentExtraDifficultySetting == 2 ) { imR = 1.00f; imG = 0.46f; imB = 0.18f; }
+	else if ( iCurrentExtraDifficultySetting >= 3 ) { imR = 1.00f; imG = 0.22f; imB = 0.34f; }
+	PushGIOComboGlassAndBar( GIO_IRON_MAN_SETTING_X, GIO_IRON_MAN_SETTING_Y,
+	                         giGIOExtraDifficultySettingButton[0], giGIOExtraDifficultySettingButton[1],
+	                         (float)(iCurrentExtraDifficultySetting + 1) / 4.0f, 4.0f, imR, imG, imB );
+
+	if ( IsNIVModeValid(true) == TRUE )
+	{
+		PushGIOComboGlassAndBar( GIO_INV_SETTING_X, GIO_INV_SETTING_Y,
+		                         giGIOInventorySettingButton[0], giGIOInventorySettingButton[1],
+		                         (float)(iCurrentInventorySetting + 1) / 3.0f, 3.0f, 0.18f, 0.88f, 1.00f );
+	}
+	PushGIOComboGlassAndBar( GIO_PROGRESS_SETTING_X, GIO_PROGRESS_SETTING_Y,
+	                         giGIOProgressSettingButton[0], giGIOProgressSettingButton[1],
+	                         (float)(iCurrentProgressSetting + 1) / 5.0f, 5.0f, 0.18f, 0.88f, 1.00f );
+	PushGIOToggleGroupGlass( GIO_GUN_SETTING_X, GIO_GUN_SETTING_Y, 0.18f, 0.88f, 1.00f );
+
+	if ( iResolution > _640x480 )
+	{
+		PushGIOComboGlassAndBar( GIO_SQUAD_SIZE_SETTING_X, GIO_SQUAD_SIZE_SETTING_Y,
+		                         giGIOSquadSizeButton[0], giGIOSquadSizeButton[1],
+		                         (float)(iCurrentSquadSize + 1) / 3.0f, 3.0f, 0.24f, 0.96f, 0.52f );
+	}
+	PushGIOComboGlassAndBar( GIO_BR_QUALITY_SETTING_X, GIO_BR_QUALITY_SETTING_Y,
+	                         giGIOBRQualitySettingButton[0], giGIOBRQualitySettingButton[1],
+	                         (float)iCurrentBRQualitySetting / 10.0f, 10.0f, 0.96f, 0.78f, 0.24f );
+	PushGIOComboGlassAndBar( GIO_BR_QUANTITY_SETTING_X, GIO_BR_QUANTITY_SETTING_Y,
+	                         giGIOBRQuantitySettingButton[0], giGIOBRQuantitySettingButton[1],
+	                         (float)iCurrentBRQuantitySetting / 10.0f, 10.0f, 0.96f, 0.78f, 0.24f );
+
+	// 4. Bottom Action Dock
+	UIPanelDesc dock = {};
+	dock.x = (float)(iScreenWidthOffset - 16);
+	dock.y = (float)(iScreenHeightOffset + 424);
+	dock.w = 672.0f;
+	dock.h = 56.0f;
+	dock.cornerRadius = 10.0f;
+	dock.alpha = 0.78f;
+	dock.borderR = 0.26f; dock.borderG = 0.56f; dock.borderB = 0.80f; dock.borderA = 0.62f;
+	dock.accentR = 0.20f; dock.accentG = 0.50f; dock.accentB = 0.76f; dock.accentA = 0.18f;
+	dock.style = (float)UI_STYLE_OLED_GLASS;
+	UIRenderBridgePushPanel( dock );
+
+	const INT32 actionBtns[3] = { guiGIOCancelButton, guiGIO113FeaturesButton, guiGIODoneButton };
+	const float actionColors[3][3] = {
+		{ 1.00f, 0.36f, 0.36f }, // Cancel
+		{ 0.22f, 0.86f, 1.00f }, // 1.13 Features
+		{ 0.24f, 0.96f, 0.52f }, // Start
+	};
+	for ( int b = 0; b < 3; ++b )
+	{
+		if ( IsGIOButtonHoveredOrPressed( actionBtns[b] ) && ButtonList[ actionBtns[b] ] )
+		{
+			const GUI_BUTTON* btn = ButtonList[ actionBtns[b] ];
+			UIPanelDesc hi = {};
+			hi.x = (float)(btn->Area.RegionTopLeftX - 4);
+			hi.y = (float)(btn->Area.RegionTopLeftY - 3);
+			hi.w = (float)(btn->Area.RegionBottomRightX - btn->Area.RegionTopLeftX + 8);
+			hi.h = (float)(btn->Area.RegionBottomRightY - btn->Area.RegionTopLeftY + 6);
+			hi.cornerRadius = 7.0f;
+			hi.alpha = 0.70f;
+			hi.borderR = actionColors[b][0]; hi.borderG = actionColors[b][1]; hi.borderB = actionColors[b][2]; hi.borderA = 0.95f;
+			hi.accentR = actionColors[b][0]; hi.accentG = actionColors[b][1]; hi.accentB = actionColors[b][2]; hi.accentA = 0.45f;
+			hi.style = (float)UI_STYLE_OLED_ACTIVE;
+			UIRenderBridgePushPanel( hi );
+		}
+	}
+
+	// 5. Wide Screen Live Campaign Briefing Summary Card (Right Side)
+	if ( GIOUseSideSummaryPanel() )
+	{
+		UIPanelDesc brief = {};
+		brief.x = (float)(iScreenWidthOffset + 664);
+		brief.y = (float)(iScreenHeightOffset - 4);
+		brief.w = 276.0f;
+		brief.h = 484.0f;
+		brief.cornerRadius = 11.0f;
+		brief.alpha = 0.78f;
+		brief.borderR = diffR; brief.borderG = diffG; brief.borderB = diffB; brief.borderA = 0.68f;
+		brief.accentR = diffR; brief.accentG = diffG; brief.accentB = diffB; brief.accentA = 0.22f;
+		brief.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( brief );
+
+		// Subtle inner divider card for Difficulty Telemetry
+		UIPanelDesc statsCard = {};
+		statsCard.x = (float)(iScreenWidthOffset + 676);
+		statsCard.y = (float)(iScreenHeightOffset + 56);
+		statsCard.w = 252.0f;
+		statsCard.h = 186.0f;
+		statsCard.cornerRadius = 8.0f;
+		statsCard.alpha = 0.60f;
+		statsCard.borderR = diffR; statsCard.borderG = diffG; statsCard.borderB = diffB; statsCard.borderA = 0.35f;
+		statsCard.accentR = diffR; statsCard.accentG = diffG; statsCard.accentB = diffB; statsCard.accentA = 0.12f;
+		statsCard.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( statsCard );
+
+		UIPanelDesc opsCard = {};
+		opsCard.x = (float)(iScreenWidthOffset + 676);
+		opsCard.y = (float)(iScreenHeightOffset + 252);
+		opsCard.w = 252.0f;
+		opsCard.h = 192.0f;
+		opsCard.cornerRadius = 8.0f;
+		opsCard.alpha = 0.60f;
+		opsCard.borderR = 0.22f; opsCard.borderG = 0.72f; opsCard.borderB = 0.94f; opsCard.borderA = 0.35f;
+		opsCard.accentR = 0.22f; opsCard.accentG = 0.72f; opsCard.accentB = 0.94f; opsCard.accentA = 0.10f;
+		opsCard.style = (float)UI_STYLE_OLED_GLASS;
+		UIRenderBridgePushPanel( opsCard );
+	}
+}
+
 UINT32	GameInitOptionsScreenHandle( void )
 {
 	StartFrameBufferRender();
@@ -2994,6 +3587,10 @@ UINT32	GameInitOptionsScreenHandle( void )
 	GetGIOScreenUserInput();
 
 	HandleGIOScreen();
+
+	UIRenderBridgeSetThemedBackdrop("bg_command_ops", (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT);
+	UIRenderBridgePushModalBackdrop((float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, 0.0f, 0.0f, 0.0f);
+	PushGIODarkOledPanels();
 
 	// render buttons marked dirty
 	MarkButtonsDirty( );
@@ -3047,10 +3644,8 @@ BOOLEAN		EnterGIOScreen()
 
 	SetCurrentCursorFromDatabase( CURSOR_NORMAL );
 
-	// load the Main trade screen backgroiund image
-	// BG: fill the frame buffer with the fullscreen backdrop (BACKDROP.bmp / gradient) so the
-	// screen never shows a black void; the in-game artwork (1024x768) is drawn on top later.
-	SDL3BridgeBackdropToFrameBuffer();
+	ColorFillVideoSurfaceArea( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
+	ColorFillVideoSurfaceArea( guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021 );
 	VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
 
 	if (iResolution >= _640x480 && iResolution < _800x600)
@@ -3416,6 +4011,58 @@ BOOLEAN		EnterGIOScreen()
 #endif
 	
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	// Style & precisely size all bottom buttons, toggles & stepper arrows in Dark OLED Glass
+	SetButtonOLEDStyle( guiGIODoneButton,        TRUE );
+	SetButtonOLEDStyle( guiGIOCancelButton,      TRUE );
+	SetButtonOLEDStyle( guiGIO113FeaturesButton, TRUE );
+	SetButtonPosition( guiGIOCancelButton,      (INT16)(iScreenWidthOffset + 24),  (INT16)(iScreenHeightOffset + 439) );
+	ResizeButton(      guiGIOCancelButton,      114, 26 );
+	SetButtonPosition( guiGIO113FeaturesButton, (INT16)(iScreenWidthOffset + 263), (INT16)(iScreenHeightOffset + 439) );
+	ResizeButton(      guiGIO113FeaturesButton, 114, 26 );
+	SetButtonPosition( guiGIODoneButton,        (INT16)(iScreenWidthOffset + 502), (INT16)(iScreenHeightOffset + 439) );
+	ResizeButton(      guiGIODoneButton,        114, 26 );
+
+	auto styleTogglePair = []( INT32 btnLeft, INT32 btnRight, INT32 baseX, INT32 baseY, INT16 btnW, bool compactFont )
+	{
+		SetButtonOLEDStyle( btnLeft,  TRUE );
+		SetButtonOLEDStyle( btnRight, TRUE );
+		SetButtonPosition( btnLeft,  (INT16)(baseX - (btnW > 74 ? 9 : 5)), (INT16)(baseY + 7) );
+		ResizeButton(      btnLeft,  btnW, 21 );
+		SetButtonPosition( btnRight, (INT16)(baseX + 75),                  (INT16)(baseY + 7) );
+		ResizeButton(      btnRight, btnW, 21 );
+		if ( compactFont )
+		{
+			if ( ButtonList[ btnLeft ] )  ButtonList[ btnLeft ]->usFont  = FONT10ARIAL;
+			if ( ButtonList[ btnRight ] ) ButtonList[ btnRight ]->usFont = FONT10ARIAL;
+		}
+	};
+	styleTogglePair( guiTraitsOptionToggles[ GIO_TRAITS_NEW ],    guiTraitsOptionToggles[ GIO_TRAITS_OLD ],    GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 74, false );
+	styleTogglePair( guiGameStyleToggles[ GIO_SCI_FI ],           guiGameStyleToggles[ GIO_REALISTIC ],        GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   74, false );
+	styleTogglePair( guiGunOptionToggles[ GIO_GUN_NUT ],          guiGunOptionToggles[ GIO_REDUCED_GUNS ],     GIO_GUN_SETTING_X,    GIO_GUN_SETTING_Y,    78, true );
+
+	auto styleArrows = []( INT32 btnL, INT32 btnR, INT32 baseX, INT32 baseY )
+	{
+		SetButtonOLEDArrowStyle( btnL, FALSE );
+		SetButtonOLEDArrowStyle( btnR, TRUE );
+		SetButtonPosition( btnL, (INT16)(baseX + 36),  (INT16)(baseY - 1) );
+		ResizeButton(      btnL, 18, 18 );
+		SetButtonPosition( btnR, (INT16)(baseX + 162), (INT16)(baseY - 1) );
+		ResizeButton(      btnR, 18, 18 );
+	};
+	styleArrows( giGIODifficultyButton[ 0 ],            giGIODifficultyButton[ 1 ],            GIO_DIF_SETTING_X,        GIO_DIF_SETTING_Y );
+	styleArrows( giGIOExtraDifficultySettingButton[ 0 ],giGIOExtraDifficultySettingButton[ 1 ],GIO_IRON_MAN_SETTING_X,   GIO_IRON_MAN_SETTING_Y );
+	styleArrows( giGIOBRQualitySettingButton[ 0 ],      giGIOBRQualitySettingButton[ 1 ],      GIO_BR_QUALITY_SETTING_X, GIO_BR_QUALITY_SETTING_Y );
+	styleArrows( giGIOBRQuantitySettingButton[ 0 ],     giGIOBRQuantitySettingButton[ 1 ],     GIO_BR_QUANTITY_SETTING_X,GIO_BR_QUANTITY_SETTING_Y );
+	styleArrows( giGIOProgressSettingButton[ 0 ],       giGIOProgressSettingButton[ 1 ],       GIO_PROGRESS_SETTING_X,   GIO_PROGRESS_SETTING_Y );
+	if ( IsNIVModeValid(true) == TRUE )
+	{
+		styleArrows( giGIOInventorySettingButton[ 0 ],  giGIOInventorySettingButton[ 1 ],  GIO_INV_SETTING_X,        GIO_INV_SETTING_Y );
+	}
+	if ( iResolution > _640x480 )
+	{
+		styleArrows( giGIOSquadSizeButton[ 0 ],         giGIOSquadSizeButton[ 1 ],         GIO_SQUAD_SIZE_SETTING_X, GIO_SQUAD_SIZE_SETTING_Y );
+	}
 
 	//Reset the exit screen
 	gubGIOExitScreen = GAME_INIT_OPTIONS_SCREEN;
@@ -4297,6 +4944,7 @@ BOOLEAN		ExitGIOScreen()
 
 	gfGIOScreenExit = FALSE;
 	gfGIOScreenEntry = TRUE;
+	UIRenderBridgeClearBaseScene();
 
 	return( TRUE );
 }
@@ -4359,26 +5007,28 @@ void HandleGIOScreen()
 
 BOOLEAN		RenderGIOScreen()
 {
-	HVOBJECT	hPixHandle;
+	ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x0021);
 
-	RestoreExternBackgroundRect( GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_DIF_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_BR_QUALITY_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_BR_QUALITY_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_BR_QUANTITY_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_PROGRESS_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_PROGRESS_SETTING_Y-3, 120, 20 );	
-	RestoreExternBackgroundRect( GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_INV_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_SQUAD_SIZE_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_IRON_MAN_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_IRON_MAN_SETTING_Y-3, 120, 20 );
+	SetFontShadow( DEFAULT_SHADOW );
 
-	//Get the main background screen graphic and blt it
-	GetVideoObject(&hPixHandle, guiGIOMainBackGroundImage );
+	// Top Hero Header
+	DrawTextToScreen( gzGIOScreenText[ GIO_INITIAL_GAME_SETTINGS ], GIO_MAIN_TITLE_X, (UINT16)(iScreenHeightOffset + 4), GIO_MAIN_TITLE_WIDTH, FONT14ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	DrawTextToScreen( L"\u041a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044f \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u0438  //  \u0410\u0440\u0443\u043b\u044c\u043a\u043e", GIO_MAIN_TITLE_X, (UINT16)(iScreenHeightOffset + 22), GIO_MAIN_TITLE_WIDTH, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	BltVideoObject(FRAME_BUFFER, hPixHandle, 0,xResOffset,yResOffset, VO_BLT_SRCTRANSPARENCY,NULL);
+	// Column Section Headers + Accent Bars
+	{
+		UINT16 c1 = Get16BPPColor( FROMRGB( 255, 174, 52 ) );  if ( c1 == 0x0021 ) c1 = 0x0020;
+		UINT16 c2 = Get16BPPColor( FROMRGB(  46, 224, 255 ) ); if ( c2 == 0x0021 ) c2 = 0x0020;
+		UINT16 c3 = Get16BPPColor( FROMRGB(  62, 245, 132 ) ); if ( c3 == 0x0021 ) c3 = 0x0020;
 
-	//Shade the background
-	ShadowVideoSurfaceRect( FRAME_BUFFER, iScreenWidthOffset, iScreenHeightOffset, iScreenWidthOffset + 640, iScreenHeightOffset + 480 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset - 8,  iScreenHeightOffset + 66, iScreenWidthOffset + 196, iScreenHeightOffset + 67, c1 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 218, iScreenHeightOffset + 66, iScreenWidthOffset + 420, iScreenHeightOffset + 67, c2 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 442, iScreenHeightOffset + 66, iScreenWidthOffset + 648, iScreenHeightOffset + 67, c3 );
 
-	//Display the title
-	DrawTextToScreen( gzGIOScreenText[ GIO_INITIAL_GAME_SETTINGS ], GIO_MAIN_TITLE_X, GIO_MAIN_TITLE_Y, GIO_MAIN_TITLE_WIDTH, GIO_TITLE_FONT, GIO_TITLE_COLOR, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u0421\u041b\u041e\u0416\u041d\u041e\u0421\u0422\u042c \u0418 \u0420\u0415\u0416\u0418\u041c", (UINT16)(iScreenWidthOffset - 16), (UINT16)(iScreenHeightOffset + 52), 220, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u0410\u0420\u0421\u0415\u041d\u0410\u041b \u0418 \u041f\u0420\u041e\u0413\u0420\u0415\u0421\u0421", (UINT16)(iScreenWidthOffset + 210), (UINT16)(iScreenHeightOffset + 52), 218, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u041e\u0422\u0420\u042f\u0414 \u0418 BOBBY RAY", (UINT16)(iScreenWidthOffset + 434), (UINT16)(iScreenHeightOffset + 52), 222, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	}
 
 	//Display the Dif Settings Title Text
 	RenderGIOSmallSelectionFrame( (GIO_DIF_SETTING_X + 36), (GIO_DIF_SETTING_Y - 3) );
@@ -4451,6 +5101,95 @@ BOOLEAN		RenderGIOScreen()
 	RenderGIOSmallSelectionFrame( (GIO_SQUAD_SIZE_SETTING_X + 36), (GIO_SQUAD_SIZE_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_SQUAD_SIZE_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_SQUAD_SIZE_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_SQUAD_SIZE_SETTING_Y+6), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+	// Live Operation Briefing Side Card (Widescreen Dark OLED Glass)
+	if ( GIOUseSideSummaryPanel() )
+	{
+		const UINT16 cardX = (UINT16)(iScreenWidthOffset + 676);
+		const UINT16 cardW = 252;
+		const UINT16 textX = (UINT16)(iScreenWidthOffset + 686);
+		const UINT16 colW  = 232;
+		const DIFFICULTY_SETTINGS_VALUES& diff = zDiffSetting[ iCurrentDifficulty + 1 ];
+
+		UINT16 accentColor = Get16BPPColor( FROMRGB( 255, 174, 52 ) );
+		if ( iCurrentDifficulty == 0 )      accentColor = Get16BPPColor( FROMRGB(  62, 245, 132 ) );
+		else if ( iCurrentDifficulty == 1 ) accentColor = Get16BPPColor( FROMRGB(  46, 224, 255 ) );
+		else if ( iCurrentDifficulty == 2 ) accentColor = Get16BPPColor( FROMRGB( 255, 174, 52 ) );
+		else                                accentColor = Get16BPPColor( FROMRGB( 255,  76, 92 ) );
+		if ( accentColor == 0x0021 ) accentColor = 0x0020;
+
+		DrawTextToScreen( L"\u0421\u0412\u041e\u0414\u041a\u0410 \u041e\u041f\u0415\u0420\u0410\u0426\u0418\u0418", cardX, (UINT16)(iScreenHeightOffset + 8), cardW, FONT12ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( diff.szDiffName, cardX, (UINT16)(iScreenHeightOffset + 25), cardW, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 680, iScreenHeightOffset + 42, iScreenWidthOffset + 924, iScreenHeightOffset + 43, accentColor );
+
+		auto drawBriefRow = [&]( UINT16 baseTop, UINT16 rowIdx, UINT16 stepY, const CHAR16* label, const CHAR16* val, UINT8 valColor )
+		{
+			const UINT16 y = (UINT16)(baseTop + rowIdx * stepY);
+			DrawTextToScreen( (STR16)label, textX, y, 124, FONT10ARIAL, FONT_MCOLOR_LTGRAY, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED );
+			DrawTextToScreen( (STR16)val,   textX, y, colW, FONT10ARIAL, valColor,          FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED );
+		};
+
+		// Subcard 1: Difficulty AI & Economy Telemetry
+		DrawTextToScreen( L"\u041f\u0410\u0420\u0410\u041c\u0415\u0422\u0420\u042b \u0418\u0418 \u0418 \u042d\u041a\u041e\u041d\u041e\u041c\u0418\u041a\u0410", textX, (UINT16)(iScreenHeightOffset + 64), colW, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+		CHAR16 vCash[64], vGarrison[64], vPool[64], vAp[64], vCounter[64];
+		swprintf( vCash,     L"$%d",  diff.iStartingCash );
+		swprintf( vGarrison, L"%d%%", diff.iInitialGarrisonPercentages );
+		if ( diff.bUnlimitedPoolOfTroops )
+			wcscpy( vPool, L"\u0411\u0435\u0437\u043b\u0438\u043c\u0438\u0442" );
+		else
+			swprintf( vPool, L"%d", diff.iQueensInitialPoolOfTroops );
+		swprintf( vAp,      L"%+d", diff.iEnemyAPBonus );
+		swprintf( vCounter, L"%d",  diff.iCounterAttackGroupSize );
+
+		const CHAR16* aiMode = diff.bAggressiveQueenAi
+			? L"\u0410\u0433\u0440\u0435\u0441\u0441\u0438\u0432\u043d\u044b\u0439"
+			: L"\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442";
+
+		const UINT16 statsTop = (UINT16)(iScreenHeightOffset + 86);
+		drawBriefRow( statsTop, 0, 24, L"\u0421\u0442\u0430\u0440\u0442\u043e\u0432\u044b\u0439 \u0431\u044e\u0434\u0436\u0435\u0442:", vCash,     FONT_MCOLOR_LTGREEN );
+		drawBriefRow( statsTop, 1, 24, L"\u0413\u0430\u0440\u043d\u0438\u0437\u043e\u043d\u044b \u0432\u0440\u0430\u0433\u0430:",   vGarrison, FONT_MCOLOR_WHITE );
+		drawBriefRow( statsTop, 2, 24, L"\u0420\u0435\u0437\u0435\u0440\u0432 \u043a\u043e\u0440\u043e\u043b\u0435\u0432\u044b:", vPool,     diff.bUnlimitedPoolOfTroops ? FONT_MCOLOR_LTRED : FONT_MCOLOR_WHITE );
+		drawBriefRow( statsTop, 3, 24, L"\u0411\u043e\u043d\u0443\u0441 \u041e\u0414 \u0432\u0440\u0430\u0433\u0430:",     vAp,       (diff.iEnemyAPBonus > 0) ? FONT_MCOLOR_LTRED : FONT_MCOLOR_LTGREEN );
+		drawBriefRow( statsTop, 4, 24, L"\u0418\u0418 \u043a\u043e\u043d\u0442\u0440\u0443\u0434\u0430\u0440\u043e\u0432:",   aiMode,    diff.bAggressiveQueenAi ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
+		drawBriefRow( statsTop, 5, 24, L"\u041e\u0442\u0440\u044f\u0434\u044b \u0418\u0418:",             vCounter,  FONT_MCOLOR_WHITE );
+
+		// Subcard 2: Campaign & Squad Setup Summary
+		DrawTextToScreen( L"\u041f\u0420\u041e\u0424\u0418\u041b\u042c \u041e\u0422\u0420\u042f\u0414\u0410 \u0418 \u041a\u0410\u041c\u041f\u0410\u041d\u0418\u0418", textX, (UINT16)(iScreenHeightOffset + 260), colW, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+		const CHAR16* styleStr  = (GetCurrentGameStyleButtonSetting() == 0)
+			? L"\u0420\u0435\u0430\u043b\u0438\u0437\u043c"
+			: L"\u0424\u0430\u043d\u0442\u0430\u0441\u0442\u0438\u043a\u0430";
+		const CHAR16* gunStr    = GetCurrentGunButtonSetting()
+			? L"\u0422\u043e\u043d\u043d\u044b \u043f\u0443\u0448\u0435\u043a"
+			: L"\u041e\u0431\u044b\u0447\u043d\u044b\u0439";
+		const CHAR16* traitsStr = GetCurrentTraitsOptionButtonSetting()
+			? L"1.13 \u041d\u043e\u0432\u044b\u0435"
+			: L"\u041a\u043b\u0430\u0441\u0441\u0438\u043a\u0430";
+
+		const CHAR16* saveStr = gzGIOScreenText[ GIO_SAVE_ANYWHERE_TEXT ];
+		if ( iCurrentExtraDifficultySetting == 1 )      saveStr = gzGIOScreenText[ GIO_IRON_MAN_TEXT ];
+		else if ( iCurrentExtraDifficultySetting == 2 ) saveStr = gzGIOScreenText[ GIO_ALMOST_IRON_MAN_TEXT ];
+		else if ( iCurrentExtraDifficultySetting == 3 ) saveStr = gzGIOScreenText[ GIO_EXTREME_IRON_MAN_TEXT ];
+
+		CHAR16 vBr[64];
+		swprintf( vBr, L"%d / %dx", iCurrentBRQualitySetting, iCurrentBRQuantitySetting );
+
+		const UINT16 opsTop = (UINT16)(iScreenHeightOffset + 280);
+		drawBriefRow( opsTop, 0, 19, L"\u0421\u0442\u0438\u043b\u044c \u0438\u0433\u0440\u044b:",       styleStr,  FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 1, 19, L"\u0410\u0440\u0441\u0435\u043d\u0430\u043b:",             gunStr,    GetCurrentGunButtonSetting() ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 2, 19, L"\u041d\u0430\u0432\u044b\u043a\u0438:",             traitsStr, FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 3, 19, L"\u0421\u043d\u0430\u0440\u044f\u0436\u0435\u043d\u0438\u0435:",     gzGIOScreenText[ iCurrentInventorySetting + 54 ], FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 4, 19, L"\u041f\u0440\u043e\u0433\u0440\u0435\u0441\u0441:",         gzGIOScreenText[ iCurrentProgressSetting + 49 ],  FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 5, 19, L"\u0420\u0430\u0437\u043c\u0435\u0440 \u043e\u0442\u0440\u044f\u0434\u0430:", gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_LTGREEN );
+		drawBriefRow( opsTop, 6, 19, L"\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f:",     saveStr,   (iCurrentExtraDifficultySetting > 0) ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
+		drawBriefRow( opsTop, 7, 19, L"Bobby Ray:",                                                     vBr,       FONT_MCOLOR_WHITE );
+
+		DrawTextToScreen( L"\u0413\u043e\u0442\u043e\u0432 \u043a \u0432\u044b\u0441\u0430\u0434\u043a\u0435 \u0432 \u041e\u043c\u0435\u0440\u0442\u0443", cardX, (UINT16)(iScreenHeightOffset + 455), cardW, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+	}
+
+	BlitBufferToBuffer( FRAME_BUFFER, guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
+	InvalidateRegion( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
 
 	return( TRUE );
 }
@@ -4779,15 +5518,9 @@ void ConfirmGioIronManMessageBoxCallBack( UINT8 bExitValue )
 
 void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 {
-
-	HVOBJECT hHandle;
-
-	// get the video object
-	GetVideoObject(&hHandle, guiGIOSMALLFRAME);
-
-	// blt to sX, sY relative to upper left corner
-	BltVideoObject(FRAME_BUFFER, hHandle, 0, sX, sY , VO_BLT_SRCTRANSPARENCY,NULL);
-
+	// Replaced by GPU Dark OLED Glass selection pills & segmented neon meters in PushGIODarkOledPanels()
+	(void)sX;
+	(void)sY;
 	return;
 }
 

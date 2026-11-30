@@ -157,7 +157,8 @@ BOOLEAN				gfDontUseDDBlits	= TRUE;
 
 // There were TWO of them??!?! -- DB
 //CHAR8				gzCommandLine[ 1024 ];
-CHAR8				gzCommandLine[1024];		// Command line given
+CHAR8				gzCommandLine[1024];		// Command line given
+
 
 CHAR8				gzErrorMsg[2048]="";
 BOOLEAN				gfIgnoreMessages=FALSE;
@@ -905,7 +906,8 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPSTR pCommandL
 
 	// Copy commandline!
 	strncpy( gzCommandLine, pCommandLine, sizeof(gzCommandLine)-1);
-	gzCommandLine[sizeof(gzCommandLine)-1]='\0';
+	gzCommandLine[sizeof(gzCommandLine)-1]='\0';
+
 
 	//Process the command line BEFORE initialization
 	ProcessJa2CommandLineBeforeInitialization( pCommandLine );
@@ -1051,7 +1053,9 @@ void SGPExit(void)
 
 // Wizardry only
 
+	DebugConsole_Flush();
 	ShutdownStandardGamingPlatform();
+	DebugConsole_Shutdown();
 //	ShowCursor(TRUE);
 	// A recorded crash says more than "unable to recover", and names the report the
 	// player has to send us, so it replaces the generic box rather than adding to it.
@@ -1190,6 +1194,11 @@ void GetRuntimeSettings( )
 	iResolution = (int)oProps.getIntProperty("Ja2 Settings","EDITOR_SCREEN_RESOLUTION", -1); 
 #endif
 
+	if ( !bScreenModeCmdLine )
+	{
+		iScreenMode = bCncDdraw ? 0 : (int)oProps.getIntProperty("Ja2 Settings","SCREEN_MODE_WINDOWED", iScreenMode);
+	}
+
 	int	iResX;
 	int iResY;
 
@@ -1295,14 +1304,67 @@ void GetRuntimeSettings( )
 			iResX = 2560;
 			iResY = 1600;
 			break;
+		case _3440x1440:
+			iResX = 3440;
+			iResY = 1440;
+			break;
+		case _2560x1080:
+			iResX = 2560;
+			iResY = 1080;
+			break;
 		case _CustomRes:
-			iResX = max( (int)oProps.getIntProperty(L"Ja2 Settings", L"CUSTOM_SCREEN_RESOLUTION_X", -1), 640 );
-			iResY = max( (int)oProps.getIntProperty(L"Ja2 Settings", L"CUSTOM_SCREEN_RESOLUTION_Y", -1), 480 );
+			iResX = (int)oProps.getIntProperty(L"Ja2 Settings", L"CUSTOM_SCREEN_RESOLUTION_X", 0);
+			iResY = (int)oProps.getIntProperty(L"Ja2 Settings", L"CUSTOM_SCREEN_RESOLUTION_Y", 0);
+
+			if (iResX <= 0 || iResY <= 0)
+			{
+				// Auto-Native HiDPI: keep native monitor aspect ratio at classic 768p tactical scale
+				// (e.g. 3440x1440 -> 1840x768, 16px-aligned) while swapchain/shaders render at full monitor res.
+				int monW = GetSystemMetrics(SM_CXSCREEN);
+				int monH = GetSystemMetrics(SM_CYSCREEN);
+				if (monW <= 0) monW = 1920;
+				if (monH <= 0) monH = 1080;
+
+				if (iScreenMode == 1)
+				{
+					RECT wa = { 0, 0, monW, monH };
+					if (SystemParametersInfoA(SPI_GETWORKAREA, 0, &wa, 0))
+					{
+						int waW = (int)(wa.right - wa.left) - 16;
+						int waH = (int)(wa.bottom - wa.top) - 48;
+						if (waW >= 1024 && waH >= 700)
+						{
+							monW = waW;
+							monH = waH;
+						}
+					}
+				}
+				if (monH > 840)
+				{
+					const int targetH = 768;
+					iResY = targetH;
+					iResX = (((int)(((double)monW * (double)targetH) / (double)monH + 0.5)) + 8) & ~15;
+				}
+				else
+				{
+					iResX = (monW + 8) & ~15;
+					iResY = monH & ~1;
+				}
+				if (iResX < 640) iResX = 640;
+				if (iResY < 480) iResY = 480;
+			}
+			else
+			{
+				iResX = max(iResX, 640);
+				iResY = max(iResY, 480);
+			}
 
 			if (iResX < 800 || iResY < 600)
 				iResolution = _640x480;
-			else if (iResX < 1024 || iResY < 768)
+			else if (iResX < 1024 || iResY < 720)
 				iResolution = _800x600;
+			else if (iResY == 720 && iResX >= 1280)
+				iResolution = _1280x720;
 			else
 				iResolution = _1024x768;
 
@@ -1314,18 +1376,12 @@ void GetRuntimeSettings( )
 			break;
 	}
 
-	if (iWindowedMode == 1 && iMaximize == 1)
-	{
-		if ((iResX - 16) >= 1024)
-			iResX = iResX - 16;
-
-		if ((iResY - 70) >= 768)
-			iResY = iResY - 70;
-	}
-
-
 	SCREEN_WIDTH = iResX;
 	SCREEN_HEIGHT = iResY;
+	giUIProfile = (((double)SCREEN_WIDTH / (double)max(1, SCREEN_HEIGHT)) >= 2.05) ? UI_PROFILE_ULTRAWIDE : UI_PROFILE_STANDARD;
+	DBGC(0, "[INIT] Unified 1:1 canvas=window=%dx%d windowed=%d ui_profile=%s",
+	     SCREEN_WIDTH, SCREEN_HEIGHT, iScreenMode,
+	     (giUIProfile == UI_PROFILE_ULTRAWIDE) ? "ULTRAWIDE(21:9)" : "STANDARD(16:9/16:10)");
 
 	iScreenWidthOffset = (SCREEN_WIDTH - 640) / 2;
 	iScreenHeightOffset = (SCREEN_HEIGHT - 480) / 2;
@@ -1349,12 +1405,7 @@ void GetRuntimeSettings( )
 	xResSize = (SCREEN_WIDTH - 2 * xResOffset);		// one of the following: 1024 or 800 or 640
 	yResSize = (SCREEN_HEIGHT - 2 * yResOffset);	// one of the follownig: 768 or 600 or 480
 
-	/* Sergeant_Kolja. 2007-02-20: runtime Windowed mode instead of compile-time */
-	/* 1 for Windowed, 0 for Fullscreen */
-	if( !bScreenModeCmdLine )
-	{
-		iScreenMode = bCncDdraw ? 0 : (int)oProps.getIntProperty("Ja2 Settings","SCREEN_MODE_WINDOWED", iScreenMode);
-	}
+
 
 	// WANNE: Should we play the intro?
 	iPlayIntro = (int)oProps.getIntProperty("Ja2 Settings","PLAY_INTRO", iPlayIntro);
@@ -1586,6 +1637,7 @@ static LONG __stdcall SGPExceptionFilter(int exceptionCount, EXCEPTION_POINTERS*
 		{
 			SGP_LogCrashStack();
 		}
+		DebugConsole_Flush();
 	}
 	return EXCEPTION_EXECUTE_HANDLER;
 }

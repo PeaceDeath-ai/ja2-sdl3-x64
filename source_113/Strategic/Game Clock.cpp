@@ -305,6 +305,7 @@ BOOLEAN HasTimeCompressOccured( void )
 //
 void RenderClock( INT16 sX, INT16 sY )
 {
+	SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
 	SetFont( CLOCKFONT );
 	SetFontBackground( FONT_MCOLOR_BLACK );
 
@@ -321,7 +322,11 @@ void RenderClock( INT16 sX, INT16 sY )
 #endif
 
 	// Are we in combat?
-	if ( gTacticalStatus.uiFlags & INCOMBAT )
+	if ( gfPauseDueToPlayerGamePause == TRUE )
+	{
+		SetFontForeground( FONT_MCOLOR_LTYELLOW );
+	}
+	else if ( gTacticalStatus.uiFlags & INCOMBAT )
 	{
 		SetFontForeground( FONT_FCOLOR_NICERED );
 	}

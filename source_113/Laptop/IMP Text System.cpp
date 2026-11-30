@@ -7,6 +7,7 @@
 	#include "IMP Personality Quiz.h"
 	#include "IMP Personality Finish.h"
 	#include "IMP Attribute Selection.h"
+	#include "IMP Skill Trait.h"
 	#include "IMP MainPage.h"
 	// added by SANDRO
 	#include "IMP Confirm.h"
@@ -227,9 +228,9 @@ void PrintImpText( void )
 			if ( gGameOptions.fNewTraitSystem )
 			{
 				CHAR16 sString[400];
-				swprintf( sString, pSkillTraitBeginIMPStrings[ 2 ], gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP );
+				swprintf( sString, pSkillTraitBeginIMPStrings[ 2 ], GetIMPMaxMajorTraits() );
 				DisplayWrappedString( LAPTOP_SCREEN_UL_X + 130, LAPTOP_SCREEN_WEB_UL_Y + 57,  ( 456 - 200 ), 2, FONT12ARIAL, FONT_WHITE, sString,FONT_BLACK,FALSE,CENTER_JUSTIFIED);
-				swprintf( sString, pSkillTraitBeginIMPStrings[ 3 ], gSkillTraitValues.ubMaxNumberOfTraitsForIMP, gSkillTraitValues.ubMaxNumberOfTraitsForIMP, gSkillTraitValues.ubMaxNumberOfTraitsForIMP -2 );
+				swprintf( sString, pSkillTraitBeginIMPStrings[ 3 ], GetIMPMaxTotalTraits(), GetIMPMaxTotalTraits(), GetIMPMaxTotalTraits() - 2 );
 				DisplayWrappedString( LAPTOP_SCREEN_UL_X + 130, LAPTOP_SCREEN_WEB_UL_Y + 155,  ( 456 - 200 ), 2, FONT12ARIAL, FONT_WHITE, sString,FONT_BLACK,FALSE,CENTER_JUSTIFIED);
 			}
 			else
