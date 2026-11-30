@@ -190,11 +190,13 @@ You are permitted to make file changes, run shell commands, and utilize your ars
   - 4: `Roof` (крыши: заякорены на `elev_val + WALL_HEIGHT`, где `WALL_HEIGHT = 50`, наклон `spr.h`)
 - **Sun Grid (Окклюзия солнца):**
   - Никаких тяжелых теневых карт (shadow maps) на все 160x160 тайлов.
-  - Построение сетки высот `top_z` и типов `solid` (Wall/Roof).
+  - `RebuildAndUploadSunGrid()` строит сетку высот `top_z` и стен `wall_z` из `gpWorldLevelData`, затем **суперсэмплит 160×160 → 320×320** с билинейной интерполяцией и 3×3 гауссовым сглаживанием (убирает лестницы по краям крыш/диагональных стен).
   - Направленный маршинг луча солнца по азимуту с шагом в пол-тайла: луч поднимается на `tan(elevation)` на единицу длины. Сравнение высоты луча с `top_z` препятствия дает коэффициент затенения солнца `sun_vis`.
+  - В шейдере `ComputeSunVisibility()` считает 5-лучевое ядро солнечного диска (центр + перпендикуляр + радиальные смещения со слегка разными `tanElev`) с дизерингом `ignNoise`, чтобы убрать полосатость шагов и ступеньки сетки.
 - **Динамический свет (GPU Point Lights):**
-  - Шейдеры `world_ps.hlsl` и `world_direct_ps.hlsl` поддерживают `LightConstants`: до 16 точечных источников (`pos`, `radius`, `intensity`, `color`), фоновое освещение `ambient_light` и ACES filmic tonemapping.
-  - Сборка света из тактического мира: `LightCollectGPULights()` в `lighting.cpp` транслирует активные факелы, фонари и вспышки оружия в экранные координаты для GPU.
+  - Шейдеры `world_ps.hlsl` и `world_direct_ps.hlsl` поддерживают `cbuffer LightConstants`: **до 48 точечных источников** (`GPULightData`: `pos`, `radius`, `intensity`, `color`), 4-компонентный `ambient_light`, `weather_params` (time/cloudCover/weatherKind+lightning), `sun_params`, `cam_params`, `sun_color`. C++-зеркало в `GPURenderer.cpp` — `sizeof(LightConstants) == 1616` (static_assert).
+  - `LightCollectGPULights()` в `lighting.cpp` (резерв 6 слотов из 48 под вспышки) транслирует активные `LightSprites` (уличные фонари, настольные/настенные лампы), центроиды целых крытых комнат без `.LHT` (`SectorLampLight`, мягкий тёплый свет), а также динамические вспышки выстрелов и взрывов в экранные координаты для GPU; viewport-culling и дедупликация на CPU.
+  - `PointLightVisible()` в шейдере делает попиксельный raymarch по `sun_grid_tex`, блокируя свет за стенами/крышами (`h >= 42`) с мягкой полутенью.
 
 ---
 
@@ -264,7 +266,7 @@ You are permitted to make file changes, run shell commands, and utilize your ars
      - В `renderworld.cpp` при вызове `WorldRenderBridgePush` вместо `pNode->ubShadeLevel` (который нёс квадратные патчи 40×20 от CPU-освещения `LightDraw` 1999 года) передаётся `max(pNode->ubNaturalShadeLevel, pNode->ubShadeLevel)`. Логика стелса и AI (`LightTrueLevel` / `ubShadeLevel`) не затронута.
      - В `world_ps.hlsl` и `world_direct_ps.hlsl` вынесена функция `ScreenToGrid(float2 px)` и добавлен попиксельный raymarch `PointLightVisible(float2 pixelGrid, float2 lightScreenPos, float gridSize)` (3–12 шагов по `sun_grid_tex` с отступом `0.65` клетки по краям; блокировка при высоте препятствия `h >= 42.0f` с мягкой полутенью `0.18f` / `0.0f`), умножающий вклад каждого точечного источника на коэффициент видимости.
    - **Облака выше камеры, трассировка солнечных лучей, день/ночь и живая погода (`GPURenderer.cpp`, `lighting.cpp`, `world_ps.hlsl`, `world_direct_ps.hlsl`, `effect_ps.hlsl`):**
-     - В `LightConstants` (`fPadding[3]` / `weather_params`) без изменения размера буфера (592 байта) передаются `timeSec`, `cloudCover` и `weatherKind + lightningFlash`, синхронизированные с `SectorInfo[...].usWeather` (`NORMAL`, `RAIN`, `THUNDERSHOWERS`, `SANDSTORM`).
+     - В `LightConstants` (поле `weather_params`; актуальный размер структуры — 1616 байт с учётом 48 источников) передаются `timeSec`, `cloudCover` и `weatherKind + lightningFlash`, синхронизированные с `SectorInfo[...].usWeather` (`NORMAL`, `RAIN`, `THUNDERSHOWERS`, `SANDSTORM`).
      - В `world_ps.hlsl` и `world_direct_ps.hlsl` добавлен процедурный 3-октавный слой облачности над камерой (`ComputeCloudTransmission`), отбрасывающий движущиеся тени в мировых координатах, и объёмная трассировка солнечных лучей (`ComputeSunShafts`) по `sun_grid_tex` и просветам облаков.
      - Разделена атмосфера Дня и Ночи: днём — тёплый солнечный контраст (`1.18x`) и прохладные тени неба (`0.74, 0.84, 1.06`); ночью — глубокий холодный лунный color grading (контрастирующий с тёплыми окнами и фонарями).
      - В `effect_ps.hlsl` (`Type 5`) и `lighting.cpp` добавлены атмосферные частицы погоды: диагональный дождь, песчаная буря с волнами пыли и вспышки молний в грозу (привязаны к мировому смещению камеры и жёстко обрезаны над UI).
@@ -298,4 +300,21 @@ You are permitted to make file changes, run shell commands, and utilize your ars
 5. **Следующие шаги для OpenCode:**
    - Запустить игру в секторе A9 (Омерта), визуально откалибровать силу/контраст Sun Grid теней, HDR Bloom, рефракцию ударной волны, обломки Jolt и пробитие крыш/дверей.
    - Подкрутить при необходимости баланс `gunChip` (урон от пуль по дверям/мебели) и масштаб `elevPx` / `fSizePx` для 3D-обломков.
+
+---
+
+### 7.5. Синхронизация с `origin/main` и состояние на 30 ноября 2026
+
+- **Репозиторий:** `https://github.com/PeaceDeath-ai/ja2-sdl3-x64` (публичный, основная ветка `main`).
+- **Локальная ветка `maps-base-616d8e4dd`** указывает на тот же коммит, что и `origin/main`: `1fb57c3b5 docs: add OPENCODE_HANDOFF.md for session transition`. Рабочее дерево чистое по отслеживаемым файлам (untracked — только `gamedir/Base/faces/*.STI` и `MercEdt/*.EDT` ассеты).
+- **`OPENCODE_HANDOFF.md`** в корне фиксирует контекст перехода между сессиями: фикс heap-corruption, баланс IMP, публикация репозитория, HD-ассеты.
+- **Что нового в 5 коммитах после `8b8bb3ce5` (аудио/карты):**
+  1. `dfe170592` — HDR/Bloom/SunGrid/Jolt-графика, фикс `TILES_OBSCURED`/ambient/x64 (уже подробно расписан в 7.4).
+  2. `5cf2fb1b7` — новые Suno-треки в `Music Control.cpp`, правило авто-коммита.
+  3. `25cd0bcff` — GPU-предметы с RGB565-контуром, чанковый WAV-стриминг, x64-фиксы, GPU-палитра, суточный цикл на карте Арулько.
+  4. `c569e83ac` — система 50 ОД, единые анимированные HD-курсоры, подсвеченный указатель тайла, фикс заморозки TGA-записи.
+  5. `54095a922` — крупный SDL3/x64/GPU-оверхол: HUD, IMP-черты, HD-курсоры `CURSORS_HD_THEMES`, 50 ОД, фикс heap corruption (`FillRect16BPP` полуоткрытые интервалы + клиппинг `VideoSurface.cpp` + миникарта), HD-бэкдропы `BACKDROPS_HD`, UI-ассеты `Interface/*.STI`.
+- **Документация репозитория:** `README.md` (обзор + дорожная карта), `ARCHITECTURE.md`, `PLAN_GPU.md`, `X64_SDL3_AUDIT.md`, `OPENCODE_HANDOFF.md`.
+- **Сборка:** `cmake -S source_113 -B build_msvc -G "Visual Studio 17 2022" -A x64`, затем `MSBuild.exe build_msvc\JA2.vcxproj /p:Configuration=Debug /p:Platform=x64 /m`. MSBuild лежит в `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe` (не в `Program Files\...\Community`).
+- **Деплой:** `build_msvc\Debug\JA2.exe` (+ `.pdb`) копируется в `source_113\gamedir\`; запуск игры — из `gamedir`.
 
