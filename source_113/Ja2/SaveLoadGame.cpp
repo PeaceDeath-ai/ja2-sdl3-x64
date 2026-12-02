@@ -9067,6 +9067,13 @@ BOOLEAN LoadGeneralInfo( HWFILE hFile )
 
 	gMusicModeToPlay = sGeneralInfo.ubMusicMode;
 
+	// The death sting is a one-shot reaction to a lost battle, not an ambience to restore.
+	// A save made right after a wipe used to resurrect it on the strategic map forever.
+	if ( gMusicModeToPlay == MUSIC_TACTICAL_DEATH )
+	{
+		gMusicModeToPlay = MUSIC_TACTICAL_NOTHING;
+	}
+
 	guiCurrentUniqueSoldierId = sGeneralInfo.uiCurrentUniqueSoldierId;
 
 	guiScreenToGotoAfterLoadingSavedGame = sGeneralInfo.uiCurrentScreen;

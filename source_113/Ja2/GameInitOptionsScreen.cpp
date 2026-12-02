@@ -49,13 +49,13 @@
 #define		GIO_TOGGLE_TEXT_COLOR					FONT_MCOLOR_WHITE
 
 //buttons
-#define		GIO_CANCEL_X							iScreenWidthOffset + ((320 - 115) / 2)  
+#define		GIO_CANCEL_X							iScreenWidthOffset + ((320 - 115) / 2)
 
 #define		GIO_113FEATURES_X						iScreenWidthOffset + 263
 
 #define		GIO_BTN_START_X							iScreenWidthOffset + 320 + 105
 #define		GIO_BTN_START_Y							iScreenHeightOffset + 435
- 
+
 
 //main title
 #define		GIO_MAIN_TITLE_X						0
@@ -85,6 +85,12 @@
 
 #define		CHECK_WIDTH								(GIO_OFFSET_TO_TOGGLE_BOX - GIO_OFFSET_TO_TEXT)
 #define		COMBO_WIDTH								(GIO_OFFSET_TO_TOGGLE_BOX - GIO_OFFSET_TO_TEXT)
+
+// Shared scope switch (see the JA2 branch below): hide every legacy toggle, keep only the
+// difficulty, squad size and Bobby Ray selectors. Code stays in place for both branches.
+#ifndef GIO_SHOW_ADVANCED_SETTINGS
+#define		GIO_SHOW_ADVANCED_SETTINGS				0
+#endif
 
 
 /*********************************
@@ -148,11 +154,11 @@
 #define		GIO_SQUAD_SIZE_SETTING_Y				THIRD_COLUMN_Y
 #define		GIO_SQUAD_SIZE_SETTING_WIDTH			COMBO_WIDTH
 
-#define		GIO_BR_QUALITY_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
-#define		GIO_BR_QUALITY_SETTING_Y				GIO_SQUAD_SIZE_SETTING_Y + COMBO_Y_OFFSET
+#define		GIO_BR_QUALITY_SETTING_X				SECOND_COLUMN_X + COMBO_X_OFFSET
+#define		GIO_BR_QUALITY_SETTING_Y				SECOND_COLUMN_Y
 #define		GIO_BR_QUALITY_SETTING_WIDTH			COMBO_WIDTH
 
-#define		GIO_BR_QUANTITY_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
+#define		GIO_BR_QUANTITY_SETTING_X				SECOND_COLUMN_X + COMBO_X_OFFSET
 #define		GIO_BR_QUANTITY_SETTING_Y				GIO_BR_QUALITY_SETTING_Y + COMBO_Y_OFFSET
 #define		GIO_BR_QUANTITY_SETTING_WIDTH			COMBO_WIDTH
 
@@ -246,7 +252,7 @@
 #define		JA2SP_UB_RANDOM_MANUEL_TEXT				"RANDOM_MANUEL_TEXT"
 
 DIFFICULTY_SETTINGS_VALUES zDiffSetting[MAX_DIF_LEVEL];
-UINT8 MaxDifficultySettingsValues; 
+UINT8 MaxDifficultySettingsValues;
 
 enum
 {
@@ -260,7 +266,7 @@ enum
 enum
 {
 	GIO_TEXT_OFF,
-	GIO_TEXT_ON,	
+	GIO_TEXT_ON,
 
 	NUM_TEXT_STYLES,
 };
@@ -268,7 +274,7 @@ enum
 enum
 {
 	GIO_REALISTIC,
-	GIO_SCI_FI,	
+	GIO_SCI_FI,
 
 	NUM_GAME_STYLES,
 };
@@ -520,9 +526,9 @@ BOOLEAN SpIniExists()
 {
 	BOOLEAN exists = TRUE;
 
-	if(!getVFS()->fileExists(JA2SP_INI_FILENAME))	
-		exists = FALSE;		
-	
+	if(!getVFS()->fileExists(JA2SP_INI_FILENAME))
+		exists = FALSE;
+
 	return exists;
 }
 
@@ -541,10 +547,10 @@ UINT32	GameInitOptionsScreenInit( void )
 	gGameOptions.ubDifficultyLevel =  ((UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_DIFFICULTY_LEVEL, 1)) + 1;
 
 	// Bobby Ray Quality (Default: Great = 2)
-	gGameOptions.ubBobbyRayQuality = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUALITY, 2);		 
+	gGameOptions.ubBobbyRayQuality = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUALITY, 2);
 
 	// Bobby Ray Quantity (Default: Great = 2)
-	gGameOptions.ubBobbyRayQuantity = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUANTITY, 2);	 
+	gGameOptions.ubBobbyRayQuantity = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUANTITY, 2);
 
 	// Progress Speed of Item Choices (Default: Normal)
 	gGameOptions.ubProgressSpeedOfItemsChoices =  (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_PROGRESS_SPEED_OF_ITEM_CHOICES, ITEM_PROGRESS_NORMAL);
@@ -558,7 +564,7 @@ UINT32	GameInitOptionsScreenInit( void )
 
 	// Inventory Attachments (Default: New/New = 2)
 	UINT8 ubInventoryAttachmentSystem = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_INVENTORY_ATTACHMENTS, 0);
-	
+
 	// NIV is not allowed
 	if (!IsNIVModeValid(true))
 		ubInventoryAttachmentSystem = 0;
@@ -587,16 +593,16 @@ UINT32	GameInitOptionsScreenInit( void )
 
 	// Extra Difficulty (Default: Save Anytime = 0)
 	gGameOptions.fIronManMode =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_EXTRA_DIFFICULTY, 0);
-	
+
 	// Available Arsenal (Default: Tons of Guns = 1)
 	gGameOptions.fGunNut =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_AVAILABLE_ARSENAL, 1);
-	
+
 	// tex and john
-	gGameUBOptions.fTexAndJohn =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_UB_RPC_TEX_AND_JOHN, 0);	
-	
+	gGameUBOptions.fTexAndJohn =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_UB_RPC_TEX_AND_JOHN, 0);
+
 	// Random Manuel Text
-	gGameUBOptions.fRandomManuelText =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_UB_RANDOM_MANUEL_TEXT, 0);	
-	
+	gGameUBOptions.fRandomManuelText =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_UB_RANDOM_MANUEL_TEXT, 0);
+
 	// Squad size (Default: 6)
 	UINT8 ubSquadSize = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_SQUAD_SIZE, 6);
 
@@ -604,7 +610,7 @@ UINT32	GameInitOptionsScreenInit( void )
 		ubSquadSize = 6;
 
 	gGameOptions.ubSquadSize = ubSquadSize;
-	
+
 	gGameOptions.fAirStrikes =  FALSE;
 	gGameOptions.fTurnTimeLimit	= FALSE;
 
@@ -613,7 +619,8 @@ UINT32	GameInitOptionsScreenInit( void )
 
 static bool GIOUseSideSummaryPanel( void )
 {
-	return ( (INT32)SCREEN_WIDTH >= (INT32)iScreenWidthOffset + 664 + 276 + 8 );
+	// Simplified new-game screen: two main sections, no side summary card.
+	return false;
 }
 
 static bool IsGIOButtonHoveredOrPressed( INT32 btnId )
@@ -689,14 +696,13 @@ static void PushGIODarkOledPanels( void )
 	hero.style = (float)UI_STYLE_OLED_GLASS;
 	UIRenderBridgePushPanel( hero );
 
-	// 2. Three Modular Column Cards
+	// 2. Two Modular Column Cards
 	struct ColCardSpec { float x, w, r, g, b; };
-	const ColCardSpec cols[3] = {
-		{ (float)(iScreenWidthOffset - 16), 220.0f, 1.00f, 0.68f, 0.20f }, // Col 1: Difficulty & Mode (Amber)
-		{ (float)(iScreenWidthOffset + 210), 218.0f, 0.18f, 0.88f, 1.00f }, // Col 2: Gear & Progress (Cyan)
-		{ (float)(iScreenWidthOffset + 434), 222.0f, 0.24f, 0.96f, 0.52f }, // Col 3: Squad & Bobby Ray (Emerald)
+	const ColCardSpec cols[2] = {
+		{ (float)(iScreenWidthOffset + 4), 324.0f, 1.00f, 0.68f, 0.20f },   // Col 1: Difficulty (Amber)
+		{ (float)(iScreenWidthOffset + 344), 312.0f, 0.24f, 0.96f, 0.52f }, // Col 2: Squad + Bobby Ray (Emerald)
 	};
-	for ( int c = 0; c < 3; ++c )
+	for ( int c = 0; c < 2; ++c )
 	{
 		UIPanelDesc card = {};
 		card.x = cols[c].x;
@@ -721,6 +727,7 @@ static void PushGIODarkOledPanels( void )
 	                         giGIODifficultyButton[0], giGIODifficultyButton[1],
 	                         (float)(iCurrentDifficulty + 1) / 4.0f, 4.0f, diffR, diffG, diffB );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	PushGIOToggleGroupGlass( GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 1.00f, 0.68f, 0.20f );
 	PushGIOToggleGroupGlass( GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   1.00f, 0.68f, 0.20f );
 
@@ -742,6 +749,7 @@ static void PushGIODarkOledPanels( void )
 	                         giGIOProgressSettingButton[0], giGIOProgressSettingButton[1],
 	                         (float)(iCurrentProgressSetting + 1) / 5.0f, 5.0f, 0.18f, 0.88f, 1.00f );
 	PushGIOToggleGroupGlass( GIO_GUN_SETTING_X, GIO_GUN_SETTING_Y, 0.18f, 0.88f, 1.00f );
+#endif
 
 	if ( iResolution > _640x480 )
 	{
@@ -826,7 +834,11 @@ static void PushGIODarkOledPanels( void )
 		opsCard.x = (float)(iScreenWidthOffset + 676);
 		opsCard.y = (float)(iScreenHeightOffset + 252);
 		opsCard.w = 252.0f;
+#if GIO_SHOW_ADVANCED_SETTINGS
 		opsCard.h = 192.0f;
+#else
+		opsCard.h = 92.0f;
+#endif
 		opsCard.cornerRadius = 8.0f;
 		opsCard.alpha = 0.60f;
 		opsCard.borderR = 0.22f; opsCard.borderG = 0.72f; opsCard.borderB = 0.94f; opsCard.borderA = 0.35f;
@@ -904,7 +916,7 @@ UINT32	GameInitOptionsScreenShutdown( void )
 BOOLEAN		EnterGIOScreen()
 {
 	VOBJECT_DESC	VObjectDesc, VObjectDesc2;
-	
+
 	if( gfGIOButtonsAllocated )
 		return( TRUE );
 
@@ -973,16 +985,17 @@ BOOLEAN		EnterGIOScreen()
 	giGIODifficultyButton[ 1 ] = QuickCreateButton( giGIODifficultyButtonImage[ 1 ], GIO_DIF_SETTING_X + 158, GIO_DIF_SETTING_Y ,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
 										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)BtnGIODifficultySelectionRightCallback );
-	
+
 	// set user data
 	MSYS_SetBtnUserData(giGIODifficultyButton[0],0, 0 );
 	MSYS_SetBtnUserData(giGIODifficultyButton[1],0, 1 );
 
 	iCurrentDifficulty = max( 0, gGameOptions.ubDifficultyLevel - 1);
-	
+
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// OLD/NEW TARITS SETTING
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ] = LoadButtonImage( "INTERFACE\\GIOCheckButton.sti" ,-1,0,-1,2,-1 );
 	guiTraitsOptionToggles[ GIO_TRAITS_OLD ] = CreateIconAndTextButton( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], gzGIOScreenText[ GIO_TRAITS_OLD_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -1008,11 +1021,13 @@ BOOLEAN		EnterGIOScreen()
 		ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_NEW ] ]->uiFlags |= BUTTON_CLICKED_ON;
 	else
 		ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_OLD ] ]->uiFlags |= BUTTON_CLICKED_ON;
+#endif
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// GAME SETTING ( realistic, sci fi )
 
-	
+
+#if GIO_SHOW_ADVANCED_SETTINGS
 	guiGameTextTogglesImage[ GIO_TEXT_OFF ] = 	UseLoadedButtonImage( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], -1,1,-1,3,-1 );
 	guiGameTextToggles[ GIO_TEXT_OFF ] = CreateIconAndTextButton( guiGameTextTogglesImage[ GIO_TEXT_OFF ], gzGIOScreenText[ GIO_REALISTIC_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -1036,9 +1051,10 @@ BOOLEAN		EnterGIOScreen()
 
 	if( gGameUBOptions.fRandomManuelText )
 		ButtonList[ guiGameTextToggles[ GIO_TEXT_ON ] ]->uiFlags |= BUTTON_CLICKED_ON;
-	else 
-		ButtonList[ guiGameTextToggles[ GIO_TEXT_OFF ] ]->uiFlags |= BUTTON_CLICKED_ON;		
-	
+	else
+		ButtonList[ guiGameTextToggles[ GIO_TEXT_OFF ] ]->uiFlags |= BUTTON_CLICKED_ON;
+#endif
+
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// IRON MAN SETTING
 
@@ -1066,11 +1082,12 @@ BOOLEAN		EnterGIOScreen()
 	//if( gGameOptions.fIronManMode )
 	//	ButtonList[ guiGameSaveToggles[ GIO_IRON_MAN ] ]->uiFlags |= BUTTON_CLICKED_ON;
 	//else
-	//	ButtonList[ guiGameSaveToggles[ GIO_CAN_SAVE ] ]->uiFlags |= BUTTON_CLICKED_ON;	
+	//	ButtonList[ guiGameSaveToggles[ GIO_CAN_SAVE ] ]->uiFlags |= BUTTON_CLICKED_ON;
 
 	giGIOExtraDifficultySettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
 	giGIOExtraDifficultySettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	// left button - decrement Extra Difficulty
 	giGIOExtraDifficultySettingButton[ 0 ] = QuickCreateButton( giGIOExtraDifficultySettingButtonImage[ 0 ], GIO_IRON_MAN_SETTING_X + 39, GIO_IRON_MAN_SETTING_Y ,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
@@ -1084,13 +1101,14 @@ BOOLEAN		EnterGIOScreen()
 	// set user data
 	MSYS_SetBtnUserData(giGIOExtraDifficultySettingButton[0],0, 0 );
 	MSYS_SetBtnUserData(giGIOExtraDifficultySettingButton[1],0, 1 );
+#endif
 
 	iCurrentExtraDifficultySetting = gGameOptions.ubIronManMode;
 
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// NUMBER OF TERRORISTS SETTING
-		
+
 	guiRpcOptionTogglesImage[ GIO_TEX_JOHN_RANDOM ] = 	UseLoadedButtonImage( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], -1,1,-1,3,-1 );
 	guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ] = CreateIconAndTextButton( guiRpcOptionTogglesImage[ GIO_TEX_JOHN_RANDOM ], gzGIOScreenText[ GIO_TERRORISTS_RANDOM_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -1098,15 +1116,15 @@ BOOLEAN		EnterGIOScreen()
 													TEXT_CJUSTIFIED,
 													(GIO_TERRORISTS_SETTING_X), (GIO_TERRORISTS_SETTING_Y + 10), BUTTON_TOGGLE, MSYS_PRIORITY_HIGH,
 													DEFAULT_MOVE_CALLBACK, BtnGIORpcRandomCallback);
-	
+
 	guiRpcOptionTogglesImage[ GIO_TEX_AND_JOHN ] = UseLoadedButtonImage( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], -1,1,-1,3,-1 );
 	guiRpcOptionToggles[ GIO_TEX_AND_JOHN ] = CreateIconAndTextButton( guiRpcOptionTogglesImage[ GIO_TEX_AND_JOHN ],  gzGIOScreenText[ GIO_TERRORISTS_ALL_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
 													TEXT_CJUSTIFIED,
 													(GIO_TERRORISTS_SETTING_X + 74), (GIO_TERRORISTS_SETTING_Y + 10), BUTTON_TOGGLE, MSYS_PRIORITY_HIGH,
-													DEFAULT_MOVE_CALLBACK, BtnGIORpcAllCallback );	
-																								
+													DEFAULT_MOVE_CALLBACK, BtnGIORpcAllCallback );
+
 	SpecifyButtonSoundScheme( guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ], BUTTON_SOUND_SCHEME_BIGSWITCH3 );
 	SpecifyButtonSoundScheme( guiRpcOptionToggles[ GIO_TEX_AND_JOHN ], BUTTON_SOUND_SCHEME_BIGSWITCH3 );
 	MSYS_SetBtnUserData(guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ],0, 0 );
@@ -1114,12 +1132,12 @@ BOOLEAN		EnterGIOScreen()
 
 	if( gGameUBOptions.fTexAndJohn )
 		ButtonList[ guiRpcOptionToggles[ GIO_TEX_AND_JOHN ] ]->uiFlags |= BUTTON_CLICKED_ON;
-	else 
-		ButtonList[ guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ] ]->uiFlags |= BUTTON_CLICKED_ON;		
-	
+	else
+		ButtonList[ guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ] ]->uiFlags |= BUTTON_CLICKED_ON;
+
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// BOBBY RAY SETTING
-	
+
 	giGIOBRQualitySettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
 	giGIOBRQualitySettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
 
@@ -1158,10 +1176,11 @@ BOOLEAN		EnterGIOScreen()
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// ITEM PROGRESS SETTING
-	
+
 	giGIOProgressSettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
 	giGIOProgressSettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	// left button - decrement BR level
 	giGIOProgressSettingButton[ 0 ] = QuickCreateButton( giGIOProgressSettingButtonImage[ 0 ], GIO_PROGRESS_SETTING_X + 39, GIO_PROGRESS_SETTING_Y ,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
@@ -1175,6 +1194,7 @@ BOOLEAN		EnterGIOScreen()
 	// set user data
 	MSYS_SetBtnUserData(giGIOProgressSettingButton[0],0, 0 );
 	MSYS_SetBtnUserData(giGIOProgressSettingButton[1],0, 1 );
+#endif
 
 	// set initial value
 	iCurrentProgressSetting = gGameOptions.ubProgressSpeedOfItemsChoices;
@@ -1183,7 +1203,8 @@ BOOLEAN		EnterGIOScreen()
 	// OLD/NEW INVENTORY SETTING
 
 	if (IsNIVModeValid(true) == TRUE )
-	{		
+	{
+#if GIO_SHOW_ADVANCED_SETTINGS
 		giGIOInventorySettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ],-1,0,-1,1,-1 );
 		giGIOInventorySettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ],-1,2,-1,3,-1 );
 
@@ -1201,6 +1222,7 @@ BOOLEAN		EnterGIOScreen()
 		// set user data
 		MSYS_SetBtnUserData(giGIOInventorySettingButton[0],0, 0 );
 		MSYS_SetBtnUserData(giGIOInventorySettingButton[1],0, 1 );
+#endif
 
 		if (UsingNewInventorySystem()==true &&
 			UsingNewAttachmentSystem()==true)
@@ -1225,6 +1247,7 @@ BOOLEAN		EnterGIOScreen()
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// GUN SETTING
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	guiGunOptionTogglesImage[ GIO_REDUCED_GUNS ] = UseLoadedButtonImage( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], -1,1,-1,3,-1 );
 	guiGunOptionToggles[ GIO_REDUCED_GUNS ] = CreateIconAndTextButton( guiGunOptionTogglesImage[ GIO_REDUCED_GUNS ], gzGIOScreenText[ GIO_REDUCED_GUNS_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -1250,6 +1273,7 @@ BOOLEAN		EnterGIOScreen()
 		ButtonList[ guiGunOptionToggles[ GIO_GUN_NUT ] ]->uiFlags |= BUTTON_CLICKED_ON;
 	else
 		ButtonList[ guiGunOptionToggles[ GIO_REDUCED_GUNS ] ]->uiFlags |= BUTTON_CLICKED_ON;
+#endif
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// SQUAD SIZE
@@ -1267,11 +1291,11 @@ BOOLEAN		EnterGIOScreen()
 		giGIOSquadSizeButton[ 1 ] = QuickCreateButton( giGIOSquadSizeButtonImage[ 1 ], GIO_SQUAD_SIZE_SETTING_X + 158, GIO_SQUAD_SIZE_SETTING_Y ,
 											BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
 											BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)BtnGIOSquadSizeSelectionRightCallback );
-		
+
 		// set user data
 		MSYS_SetBtnUserData(giGIOSquadSizeButton[0],0, 0 );
 		MSYS_SetBtnUserData(giGIOSquadSizeButton[1],0, 1 );
-		
+
 		switch (gGameOptions.ubSquadSize)
 		{
 			case 6:
@@ -1287,7 +1311,7 @@ BOOLEAN		EnterGIOScreen()
 	}
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
-	
+
 	// Style & precisely size all bottom buttons, toggles & stepper arrows in Dark OLED Glass
 	SetButtonOLEDStyle( guiGIODoneButton,        TRUE );
 	SetButtonOLEDStyle( guiGIOCancelButton,      TRUE );
@@ -1313,9 +1337,11 @@ BOOLEAN		EnterGIOScreen()
 			if ( ButtonList[ btnRight ] ) ButtonList[ btnRight ]->usFont = FONT10ARIAL;
 		}
 	};
+#if GIO_SHOW_ADVANCED_SETTINGS
 	styleTogglePair( guiTraitsOptionToggles[ GIO_TRAITS_NEW ],    guiTraitsOptionToggles[ GIO_TRAITS_OLD ],    GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 74, false );
 	styleTogglePair( guiGameStyleToggles[ GIO_SCI_FI ],           guiGameStyleToggles[ GIO_REALISTIC ],        GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   74, false );
 	styleTogglePair( guiGunOptionToggles[ GIO_GUN_NUT ],          guiGunOptionToggles[ GIO_REDUCED_GUNS ],     GIO_GUN_SETTING_X,    GIO_GUN_SETTING_Y,    78, true );
+#endif
 
 	auto styleArrows = []( INT32 btnL, INT32 btnR, INT32 baseX, INT32 baseY )
 	{
@@ -1327,14 +1353,20 @@ BOOLEAN		EnterGIOScreen()
 		ResizeButton(      btnR, 18, 18 );
 	};
 	styleArrows( giGIODifficultyButton[ 0 ],            giGIODifficultyButton[ 1 ],            GIO_DIF_SETTING_X,        GIO_DIF_SETTING_Y );
+#if GIO_SHOW_ADVANCED_SETTINGS
 	styleArrows( giGIOExtraDifficultySettingButton[ 0 ],giGIOExtraDifficultySettingButton[ 1 ],GIO_IRON_MAN_SETTING_X,   GIO_IRON_MAN_SETTING_Y );
+#endif
 	styleArrows( giGIOBRQualitySettingButton[ 0 ],      giGIOBRQualitySettingButton[ 1 ],      GIO_BR_QUALITY_SETTING_X, GIO_BR_QUALITY_SETTING_Y );
 	styleArrows( giGIOBRQuantitySettingButton[ 0 ],     giGIOBRQuantitySettingButton[ 1 ],     GIO_BR_QUANTITY_SETTING_X,GIO_BR_QUANTITY_SETTING_Y );
+#if GIO_SHOW_ADVANCED_SETTINGS
 	styleArrows( giGIOProgressSettingButton[ 0 ],       giGIOProgressSettingButton[ 1 ],       GIO_PROGRESS_SETTING_X,   GIO_PROGRESS_SETTING_Y );
+#endif
+#if GIO_SHOW_ADVANCED_SETTINGS
 	if ( IsNIVModeValid(true) == TRUE )
 	{
 		styleArrows( giGIOInventorySettingButton[ 0 ],  giGIOInventorySettingButton[ 1 ],  GIO_INV_SETTING_X,        GIO_INV_SETTING_Y );
 	}
+#endif
 	if ( iResolution > _640x480 )
 	{
 		styleArrows( giGIOSquadSizeButton[ 0 ],         giGIOSquadSizeButton[ 1 ],         GIO_SQUAD_SIZE_SETTING_X, GIO_SQUAD_SIZE_SETTING_Y );
@@ -1403,8 +1435,8 @@ void BtnGIODifficultySelectionRightCallback( GUI_BUTTON *btn,INT32 reason )
 		return;
 
 	if( reason & MSYS_CALLBACK_REASON_LBUTTON_REPEAT )
-	{	
-		if ( iCurrentDifficulty < MaxDifficultySettingsValues /*NUM_DIFF_SETTINGS*/ - 2 ) 
+	{
+		if ( iCurrentDifficulty < MaxDifficultySettingsValues /*NUM_DIFF_SETTINGS*/ - 2 )
 		{
 			PlayButtonSound( giGIODifficultyButton[1], BUTTON_SOUND_CLICKED_ON );
 
@@ -1420,7 +1452,7 @@ void BtnGIODifficultySelectionRightCallback( GUI_BUTTON *btn,INT32 reason )
 	{
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
 
-		if ( iCurrentDifficulty  < MaxDifficultySettingsValues /*NUM_DIFF_SETTINGS*/ - 2 )  //2	
+		if ( iCurrentDifficulty  < MaxDifficultySettingsValues /*NUM_DIFF_SETTINGS*/ - 2 )  //2
 		{
 			PlayButtonSound( giGIODifficultyButton[1], BUTTON_SOUND_CLICKED_ON );
 
@@ -1893,7 +1925,7 @@ void BtnGIOOldTraitsCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_NEW ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiTraitsOptionToggles[ GIO_TRAITS_OLD ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -1916,7 +1948,7 @@ void BtnGIONewTraitsCallback(GUI_BUTTON *btn,INT32 reason)
 
 			ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_OLD ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 			btn->uiFlags|=(BUTTON_CLICKED_ON);
-				
+
 			PlayButtonSound( guiTraitsOptionToggles[ GIO_TRAITS_NEW ], BUTTON_SOUND_CLICKED_ON );
 		}
 	}
@@ -1941,7 +1973,7 @@ void BtnGIOOffStyleCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameTextToggles[ GIO_TEXT_ON ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameTextToggles[ GIO_TEXT_OFF ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -1956,7 +1988,7 @@ void BtnGIOOnStyleCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameTextToggles[ GIO_TEXT_OFF ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameTextToggles[ GIO_TEXT_ON ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -1972,7 +2004,7 @@ void BtnGIOIronManOffCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameSaveToggles[ GIO_IRON_MAN ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameStyleToggles[ GIO_CAN_SAVE ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -1987,7 +2019,7 @@ void BtnGIOIronManOnCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameSaveToggles[ GIO_CAN_SAVE ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameStyleToggles[ GIO_IRON_MAN ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -2003,7 +2035,7 @@ void BtnGIORpcRandomCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiRpcOptionToggles[ GIO_TEX_AND_JOHN ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -2018,7 +2050,7 @@ void BtnGIORpcAllCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiRpcOptionToggles[ GIO_TEX_JOHN_RANDOM ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiRpcOptionToggles[ GIO_TEX_AND_JOHN ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -2034,7 +2066,7 @@ void BtnGIOGunSettingReducedCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGunOptionToggles[ GIO_GUN_NUT ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGunOptionToggles[ GIO_REDUCED_GUNS ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -2049,7 +2081,7 @@ void BtnGIOGunSettingToGCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGunOptionToggles[ GIO_REDUCED_GUNS ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGunOptionToggles[ GIO_GUN_NUT ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -2060,7 +2092,7 @@ void BtnGIOSquadSizeSelectionLeftCallback( GUI_BUTTON *btn,INT32 reason )
 		return;
 
 	if( reason & MSYS_CALLBACK_REASON_LBUTTON_REPEAT )
-	{		
+	{
 		if ( iCurrentSquadSize > GIO_SQUAD_SIZE_6 )
 		{
 			PlayButtonSound( giGIOSquadSizeButton[0], BUTTON_SOUND_CLICKED_ON );
@@ -2175,7 +2207,7 @@ BOOLEAN		ExitGIOScreen()
 	RemoveButton( giGIODifficultyButton[1] );
 	UnloadButtonImage( giGIODifficultyButtonImage[0] );
 	UnloadButtonImage( giGIODifficultyButtonImage[1] );
-	
+
 	// Destroy BR setting buttons
 	RemoveButton( giGIOBRQualitySettingButton[0] );
 	RemoveButton( giGIOBRQualitySettingButton[1] );
@@ -2192,7 +2224,7 @@ BOOLEAN		ExitGIOScreen()
 	RemoveButton( giGIOProgressSettingButton[1] );
 	UnloadButtonImage( giGIOProgressSettingButtonImage[0] );
 	UnloadButtonImage( giGIOProgressSettingButtonImage[1] );
-	
+
 	// Destroy Traits setting buttons
 	for( cnt=0; cnt<NUM_TRAIT_OPTIONS; cnt++)
 	{
@@ -2200,13 +2232,13 @@ BOOLEAN		ExitGIOScreen()
 		UnloadButtonImage( guiTraitsOptionTogglesImage[ cnt ] );
 	}
 
-	// Destroy Game setting buttons	
+	// Destroy Game setting buttons
 	for( cnt=0; cnt<NUM_TEXT_STYLES; cnt++)
 	{
 		RemoveButton( guiGameTextToggles[ cnt ] );
 		UnloadButtonImage( guiGameTextTogglesImage[ cnt ] );
 	}
-	
+
 	// Destroy Iron Man setting buttons
 	//for( cnt=0; cnt<NUM_SAVE_OPTIONS; cnt++)
 	//{
@@ -2223,7 +2255,7 @@ BOOLEAN		ExitGIOScreen()
 	{
 		RemoveButton( guiRpcOptionToggles[ cnt ] );
 		UnloadButtonImage( guiRpcOptionTogglesImage[ cnt ] );
-	}		
+	}
 
 	// Destroy Inventory setting buttons
 	if(IsNIVModeValid(true) == TRUE)
@@ -2234,7 +2266,7 @@ BOOLEAN		ExitGIOScreen()
 		UnloadButtonImage( giGIOInventorySettingButtonImage[0] );
 		UnloadButtonImage( giGIOInventorySettingButtonImage[1] );
 	}
-	
+
 	// Destroy Gun setting buttons
 	for( cnt=0; cnt<NUM_GUN_OPTIONS; cnt++)
 	{
@@ -2250,7 +2282,7 @@ BOOLEAN		ExitGIOScreen()
 		UnloadButtonImage( giGIOSquadSizeButtonImage[0] );
 		UnloadButtonImage( giGIOSquadSizeButtonImage[1] );
 	}
-				
+
 	gfGIOButtonsAllocated = FALSE;
 
 	//If we are starting the game stop playing the music
@@ -2274,7 +2306,7 @@ void HandleGIOScreen()
 				gubGIOExitScreen = MAINMENU_SCREEN;
 				gfGIOScreenExit	= TRUE;
 				break;
-			
+
 			case MP_LOAD:
 				gubGIOExitScreen = SAVE_LOAD_SCREEN;
 				gfSaveGame = FALSE;
@@ -2335,6 +2367,7 @@ BOOLEAN		RenderGIOScreen()
 		UINT16 c2 = Get16BPPColor( FROMRGB(  46, 224, 255 ) ); if ( c2 == 0x0021 ) c2 = 0x0020;
 		UINT16 c3 = Get16BPPColor( FROMRGB(  62, 245, 132 ) ); if ( c3 == 0x0021 ) c3 = 0x0020;
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset - 8,  iScreenHeightOffset + 66, iScreenWidthOffset + 196, iScreenHeightOffset + 67, c1 );
 		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 218, iScreenHeightOffset + 66, iScreenWidthOffset + 420, iScreenHeightOffset + 67, c2 );
 		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 442, iScreenHeightOffset + 66, iScreenWidthOffset + 648, iScreenHeightOffset + 67, c3 );
@@ -2342,14 +2375,21 @@ BOOLEAN		RenderGIOScreen()
 		DrawTextToScreen( L"\u0421\u041b\u041e\u0416\u041d\u041e\u0421\u0422\u042c \u0418 \u0420\u0415\u0416\u0418\u041c", (UINT16)(iScreenWidthOffset - 16), (UINT16)(iScreenHeightOffset + 52), 220, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 		DrawTextToScreen( L"\u0410\u0420\u0421\u0415\u041d\u0410\u041b \u0418 \u041f\u0420\u041e\u0413\u0420\u0415\u0421\u0421", (UINT16)(iScreenWidthOffset + 210), (UINT16)(iScreenHeightOffset + 52), 218, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 		DrawTextToScreen( L"\u041e\u0422\u0420\u042f\u0414 \u0418 BOBBY RAY", (UINT16)(iScreenWidthOffset + 434), (UINT16)(iScreenHeightOffset + 52), 222, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+#else
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 12,  iScreenHeightOffset + 66, iScreenWidthOffset + 320, iScreenHeightOffset + 67, c1 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 352, iScreenHeightOffset + 66, iScreenWidthOffset + 648, iScreenHeightOffset + 67, c3 );
+
+		DrawTextToScreen( L"\u0421\u041b\u041e\u0416\u041d\u041e\u0421\u0422\u042c", (UINT16)(iScreenWidthOffset + 4), (UINT16)(iScreenHeightOffset + 52), 324, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u041e\u0422\u0420\u042f\u0414 \u0418 BOBBY RAY", (UINT16)(iScreenWidthOffset + 344), (UINT16)(iScreenHeightOffset + 52), 312, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+#endif
 	}
 
 	//Display the Dif Settings Title Text
 	RenderGIOSmallSelectionFrame( (GIO_DIF_SETTING_X + 36), (GIO_DIF_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_DIF_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_DIF_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_DIF_LEVEL_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	
+
 	DisplayWrappedString( (UINT16)(GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_DIF_SETTING_Y+6), GIO_DIF_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, zDiffSetting[ iCurrentDifficulty + 1].szDiffName, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	
+
 	// Display BR Setting texts
 	CHAR16 qualityText[256], quantityText[256];
 
@@ -2409,16 +2449,16 @@ BOOLEAN		RenderGIOScreen()
 	// Display Inventory Settings text
 	RenderGIOSmallSelectionFrame( (GIO_INV_SETTING_X + 36), (GIO_INV_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_INV_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_INV_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_INV_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	DisplayWrappedString( (UINT16)(GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_INV_SETTING_Y+5), GIO_INV_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentInventorySetting + 54 ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );	
+	DisplayWrappedString( (UINT16)(GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_INV_SETTING_Y+5), GIO_INV_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentInventorySetting + 54 ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
 	//Display the Gun Settings Title Text
 	DisplayWrappedString( (GIO_GUN_SETTING_X - 6), (UINT16)(GIO_GUN_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE), GIO_GUN_SETTING_WIDTH + 14, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_GUN_OPTIONS_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	//Display the Squad size Title Text	
+	//Display the Squad size Title Text
 	RenderGIOSmallSelectionFrame( (GIO_SQUAD_SIZE_SETTING_X + 36), (GIO_SQUAD_SIZE_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_SQUAD_SIZE_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_SQUAD_SIZE_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_SQUAD_SIZE_SETTING_Y+6), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	
+
 	// Live Operation Briefing Side Card (Widescreen Dark OLED Glass)
 	if ( GIOUseSideSummaryPanel() )
 	{
@@ -2474,6 +2514,11 @@ BOOLEAN		RenderGIOScreen()
 		// Subcard 2: Campaign & Squad Setup Summary
 		DrawTextToScreen( L"\u041f\u0420\u041e\u0424\u0418\u041b\u042c \u041e\u0422\u0420\u042f\u0414\u0410 \u0418 \u041a\u0410\u041c\u041f\u0410\u041d\u0418\u0418", textX, (UINT16)(iScreenHeightOffset + 260), colW, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
+		CHAR16 vBr[64];
+		swprintf( vBr, L"%d / %dx", iCurrentBRQualitySetting, iCurrentBRQuantitySetting );
+
+		const UINT16 opsTop = (UINT16)(iScreenHeightOffset + 280);
+#if GIO_SHOW_ADVANCED_SETTINGS
 		const CHAR16* styleStr  = (GetCurrentGameStyleButtonSetting() == 0)
 			? L"\u0420\u0435\u0430\u043b\u0438\u0437\u043c"
 			: L"\u0424\u0430\u043d\u0442\u0430\u0441\u0442\u0438\u043a\u0430";
@@ -2489,10 +2534,6 @@ BOOLEAN		RenderGIOScreen()
 		else if ( iCurrentExtraDifficultySetting == 2 ) saveStr = gzGIOScreenText[ GIO_ALMOST_IRON_MAN_TEXT ];
 		else if ( iCurrentExtraDifficultySetting == 3 ) saveStr = gzGIOScreenText[ GIO_EXTREME_IRON_MAN_TEXT ];
 
-		CHAR16 vBr[64];
-		swprintf( vBr, L"%d / %dx", iCurrentBRQualitySetting, iCurrentBRQuantitySetting );
-
-		const UINT16 opsTop = (UINT16)(iScreenHeightOffset + 280);
 		drawBriefRow( opsTop, 0, 19, L"\u0421\u0442\u0438\u043b\u044c \u0438\u0433\u0440\u044b:",       styleStr,  FONT_MCOLOR_WHITE );
 		drawBriefRow( opsTop, 1, 19, L"\u0410\u0440\u0441\u0435\u043d\u0430\u043b:",             gunStr,    GetCurrentGunButtonSetting() ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
 		drawBriefRow( opsTop, 2, 19, L"\u041d\u0430\u0432\u044b\u043a\u0438:",             traitsStr, FONT_MCOLOR_WHITE );
@@ -2501,6 +2542,10 @@ BOOLEAN		RenderGIOScreen()
 		drawBriefRow( opsTop, 5, 19, L"\u0420\u0430\u0437\u043c\u0435\u0440 \u043e\u0442\u0440\u044f\u0434\u0430:", gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_LTGREEN );
 		drawBriefRow( opsTop, 6, 19, L"\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f:",     saveStr,   (iCurrentExtraDifficultySetting > 0) ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
 		drawBriefRow( opsTop, 7, 19, L"Bobby Ray:",                                                     vBr,       FONT_MCOLOR_WHITE );
+#else
+		drawBriefRow( opsTop, 0, 24, L"\u0420\u0430\u0437\u043c\u0435\u0440 \u043e\u0442\u0440\u044f\u0434\u0430:", gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_LTGREEN );
+		drawBriefRow( opsTop, 1, 24, L"Bobby Ray:",                                                     vBr,       FONT_MCOLOR_WHITE );
+#endif
 
 		DrawTextToScreen( L"\u0413\u043e\u0442\u043e\u0432 \u043a \u0432\u044b\u0441\u0430\u0434\u043a\u0435 \u0432 \u041e\u043c\u0435\u0440\u0442\u0443", cardX, (UINT16)(iScreenHeightOffset + 455), cardW, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	}
@@ -2707,14 +2752,14 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 {
 	// loop through and get the status of all the buttons
 	gGameOptions.fGunNut = GetCurrentGunButtonSetting();
-		
-	gGameOptions.ubGameStyle = FALSE; 
+
+	gGameOptions.ubGameStyle = FALSE;
 	gGameUBOptions.fRandomManuelText = GetCurrentTextStyleButtonSetting();
-	
-	gGameOptions.ubDifficultyLevel = min( MaxDifficultySettingsValues-1, ( max( 1, (iCurrentDifficulty + 1)) )); 
-	
+
+	gGameOptions.ubDifficultyLevel = min( MaxDifficultySettingsValues-1, ( max( 1, (iCurrentDifficulty + 1)) ));
+
 	gGameOptions.fTurnTimeLimit = FALSE;
-		
+
 	// iron man
 	gGameOptions.fIronManMode = (BOOLEAN)iCurrentExtraDifficultySetting;//GetCurrentGameSaveButtonSetting();
 	gGameOptions.ubIronManMode = iCurrentExtraDifficultySetting;//GetCurrentGameSaveButtonSetting();
@@ -2725,7 +2770,7 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	// CHRISL:
 	if(IsNIVModeValid(true) == TRUE)
 	{
-		switch ( iCurrentInventorySetting)				
+		switch ( iCurrentInventorySetting)
 		{
 			case GIO_INV_OLD:
 				gGameOptions.ubInventorySystem = INVENTORY_OLD;
@@ -2762,14 +2807,14 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 
 	// SANDRO - added following:
 	gGameOptions.fNewTraitSystem = GetCurrentTraitsOptionButtonSetting();
-		
+
 	gGameUBOptions.fTexAndJohn = GetCurrentTexAndJohnButtonSetting();
-	
+
 	gGameOptions.ubProgressSpeedOfItemsChoices = min( GIO_PROGRESS_VERY_FAST, iCurrentProgressSetting );
-	
+
 	DBGC(0, "[GIO] Done clicked -> exiting to INIT_SCREEN for InitNewGame()");
 	gubGIOExitScreen = INIT_SCREEN;
-	
+
 	//set the fact that we should do the intro videos
 //	gbIntroScreenMode = INTRO_BEGINNING;
 #ifdef JA2TESTVERSION
@@ -2785,7 +2830,7 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	}
 	else
 #endif
-			
+
 	ExitGIOScreen();
 
 	gFadeInDoneCallback = DoneFadeInForExitGameInitOptionScreen;
@@ -2826,8 +2871,12 @@ void	ConfirmGioDifSettingMessageBoxCallBack( UINT8 bExitValue )
 
 BOOLEAN DisplayMessageToUserAboutIronManMode()
 {
+#if !GIO_SHOW_ADVANCED_SETTINGS
+	// Save/iron-man selector is hidden in the simplified screen; do not block the flow.
+	return( FALSE );
+#else
 	// Madd
-	//UINT8 ubIronManMode = GetCurrentGameSaveButtonSetting(); //FALSE; 
+	//UINT8 ubIronManMode = GetCurrentGameSaveButtonSetting(); //FALSE;
 	UINT8 ubIronManMode = iCurrentExtraDifficultySetting;
 
 	//if the user has selected IRON MAN mode
@@ -2847,6 +2896,7 @@ BOOLEAN DisplayMessageToUserAboutIronManMode()
 	}
 
 	return( FALSE );
+#endif
 }
 
 void ConfirmGioIronManMessageBoxCallBack( UINT8 bExitValue )
@@ -2893,13 +2943,13 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 #define		GIO_TOGGLE_TEXT_COLOR					FONT_MCOLOR_WHITE
 
 //buttons
-#define		GIO_CANCEL_X							iScreenWidthOffset + ((320 - 115) / 2)  
+#define		GIO_CANCEL_X							iScreenWidthOffset + ((320 - 115) / 2)
 
 #define		GIO_113FEATURES_X						iScreenWidthOffset + 263
 
 #define		GIO_BTN_START_X							iScreenWidthOffset + 320 + 105
 #define		GIO_BTN_START_Y							iScreenHeightOffset + 435
- 
+
 
 //main title
 #define		GIO_MAIN_TITLE_X						0
@@ -2929,13 +2979,21 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 #define		CHECK_WIDTH								(GIO_OFFSET_TO_TOGGLE_BOX - GIO_OFFSET_TO_TEXT)
 #define		COMBO_WIDTH								(GIO_OFFSET_TO_TOGGLE_BOX - GIO_OFFSET_TO_TEXT)
 
+// ---------------------------------------------------------------------------------------------
+// Screen scope: only the difficulty, squad size and Bobby Ray stock selectors are exposed.
+// The legacy toggles (traits, game style, save mode, terrorists, inventory, item progress and
+// arsenal) remain fully implemented below but are compiled out of the layout. Flip this to 1
+// to restore the whole classic panel without adding any deleted code back.
+// ---------------------------------------------------------------------------------------------
+#define		GIO_SHOW_ADVANCED_SETTINGS				0
+
 
 /*********************************
 	FIRST COLUMN
 **********************************/
 
-#define		FIRST_COLUMN_X							iScreenWidthOffset - 14
-#define		FIRST_COLUMN_Y							iScreenHeightOffset + 96
+#define		FIRST_COLUMN_X							iScreenWidthOffset + 60
+#define		FIRST_COLUMN_Y							iScreenHeightOffset + 110
 
 #define		GIO_DIF_SETTING_X						FIRST_COLUMN_X + COMBO_X_OFFSET
 #define		GIO_DIF_SETTING_Y						FIRST_COLUMN_Y
@@ -2957,7 +3015,7 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 	SECOND COLUMN
 **********************************/
 
-#define		SECOND_COLUMN_X							iScreenWidthOffset + 211
+#define		SECOND_COLUMN_X							iScreenWidthOffset + 400
 #define		SECOND_COLUMN_Y							FIRST_COLUMN_Y
 
 #define		GIO_INV_SETTING_X						SECOND_COLUMN_X + COMBO_X_OFFSET
@@ -2979,17 +3037,17 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 #define		THIRD_COLUMN_X							iScreenWidthOffset + 437
 #define		THIRD_COLUMN_Y							FIRST_COLUMN_Y
 
-#define		GIO_SQUAD_SIZE_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
-#define		GIO_SQUAD_SIZE_SETTING_Y				THIRD_COLUMN_Y
-#define		GIO_SQUAD_SIZE_SETTING_WIDTH			COMBO_WIDTH
-
-#define		GIO_BR_QUALITY_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
-#define		GIO_BR_QUALITY_SETTING_Y				GIO_SQUAD_SIZE_SETTING_Y + COMBO_Y_OFFSET
+#define		GIO_BR_QUALITY_SETTING_X				SECOND_COLUMN_X + COMBO_X_OFFSET
+#define		GIO_BR_QUALITY_SETTING_Y				SECOND_COLUMN_Y
 #define		GIO_BR_QUALITY_SETTING_WIDTH			COMBO_WIDTH
 
-#define		GIO_BR_QUANTITY_SETTING_X				THIRD_COLUMN_X + COMBO_X_OFFSET
+#define		GIO_BR_QUANTITY_SETTING_X				SECOND_COLUMN_X + COMBO_X_OFFSET
 #define		GIO_BR_QUANTITY_SETTING_Y				GIO_BR_QUALITY_SETTING_Y + COMBO_Y_OFFSET
 #define		GIO_BR_QUANTITY_SETTING_WIDTH			COMBO_WIDTH
+
+#define		GIO_SQUAD_SIZE_SETTING_X				SECOND_COLUMN_X + COMBO_X_OFFSET
+#define		GIO_SQUAD_SIZE_SETTING_Y				GIO_BR_QUANTITY_SETTING_Y + COMBO_Y_OFFSET
+#define		GIO_SQUAD_SIZE_SETTING_WIDTH			COMBO_WIDTH
 
 // INI File
 #define		JA2SP_INI_FILENAME						"ja2_sp.ini"
@@ -3010,7 +3068,7 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 #define		JA2SP_SQUAD_SIZE						"SQUAD_SIZE"
 
 DIFFICULTY_SETTINGS_VALUES zDiffSetting[MAX_DIF_LEVEL];
-UINT8 MaxDifficultySettingsValues; 
+UINT8 MaxDifficultySettingsValues;
 
 enum
 {
@@ -3024,7 +3082,7 @@ enum
 enum
 {
 	GIO_REALISTIC,
-	GIO_SCI_FI,	
+	GIO_SCI_FI,
 
 	NUM_GAME_STYLES,
 };
@@ -3256,9 +3314,9 @@ BOOLEAN SpIniExists()
 {
 	BOOLEAN exists = TRUE;
 
-	if(!getVFS()->fileExists(JA2SP_INI_FILENAME))	
-		exists = FALSE;		
-	
+	if(!getVFS()->fileExists(JA2SP_INI_FILENAME))
+		exists = FALSE;
+
 	return exists;
 }
 
@@ -3277,11 +3335,11 @@ UINT32	GameInitOptionsScreenInit( void )
 	gGameOptions.ubDifficultyLevel =  ((UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_DIFFICULTY_LEVEL, 1)) + 1;
 
 	// Bobby Ray Quality (Default: Great = 2)
-	gGameOptions.ubBobbyRayQuality = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUALITY, 2);		 
+	gGameOptions.ubBobbyRayQuality = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUALITY, 2);
 
 	// Bobby Ray Quantity (Default: Great = 2)
-	gGameOptions.ubBobbyRayQuantity = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUANTITY, 2);	 
-	
+	gGameOptions.ubBobbyRayQuantity = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUANTITY, 2);
+
 	// Progress Speed of Item Choices (Default: Normal)
 	gGameOptions.ubProgressSpeedOfItemsChoices =  (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_PROGRESS_SPEED_OF_ITEM_CHOICES, ITEM_PROGRESS_NORMAL);
 
@@ -3294,7 +3352,7 @@ UINT32	GameInitOptionsScreenInit( void )
 
 	// Inventory Attachments (Default: New/New = 2)
 	UINT8 ubInventoryAttachmentSystem = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_INVENTORY_ATTACHMENTS, 2);
-	
+
 	// NIV is not allowed
 	if (!IsNIVModeValid(true))
 		ubInventoryAttachmentSystem = 0;
@@ -3320,22 +3378,22 @@ UINT32	GameInitOptionsScreenInit( void )
 
 	// Game Style (Default: Sci Fi = 0)
 	gGameOptions.ubGameStyle =  (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_GAME_STYLE, STYLE_SCIFI);
-	
+
 	// Extra Difficulty (Default: Save Anytime = 0)
 	gGameOptions.fIronManMode =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_EXTRA_DIFFICULTY, 0);
 	gGameOptions.ubIronManMode =  (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_EXTRA_DIFFICULTY, 0);
 
 	// Available Arsenal (Default: Tons of Guns = 1)
 	gGameOptions.fGunNut =  (BOOLEAN)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_AVAILABLE_ARSENAL, 1);
-	
+
 	// Squad size (Default: 8)
 	UINT8 ubSquadSize = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_SQUAD_SIZE, 8);
-	
+
 	if (iResolution >= _640x480 && iResolution < _800x600)
 		ubSquadSize = 6;
 
 	gGameOptions.ubSquadSize = ubSquadSize;
-	
+
 	// Air strikes
 	gGameOptions.fAirStrikes =  FALSE;
 
@@ -3347,7 +3405,8 @@ UINT32	GameInitOptionsScreenInit( void )
 
 static bool GIOUseSideSummaryPanel( void )
 {
-	return ( (INT32)SCREEN_WIDTH >= (INT32)iScreenWidthOffset + 664 + 276 + 8 );
+	// Simplified new-game screen: two main sections, no side summary card.
+	return false;
 }
 
 static bool IsGIOButtonHoveredOrPressed( INT32 btnId )
@@ -3423,14 +3482,13 @@ static void PushGIODarkOledPanels( void )
 	hero.style = (float)UI_STYLE_OLED_GLASS;
 	UIRenderBridgePushPanel( hero );
 
-	// 2. Three Modular Column Cards
+	// 2. Two Modular Column Cards
 	struct ColCardSpec { float x, w, r, g, b; };
-	const ColCardSpec cols[3] = {
-		{ (float)(iScreenWidthOffset - 16), 220.0f, 1.00f, 0.68f, 0.20f }, // Col 1: Difficulty & Mode (Amber)
-		{ (float)(iScreenWidthOffset + 210), 218.0f, 0.18f, 0.88f, 1.00f }, // Col 2: Gear & Progress (Cyan)
-		{ (float)(iScreenWidthOffset + 434), 222.0f, 0.24f, 0.96f, 0.52f }, // Col 3: Squad & Bobby Ray (Emerald)
+	const ColCardSpec cols[2] = {
+		{ (float)(iScreenWidthOffset + 4), 324.0f, 1.00f, 0.68f, 0.20f },   // Col 1: Difficulty (Amber)
+		{ (float)(iScreenWidthOffset + 344), 312.0f, 0.24f, 0.96f, 0.52f }, // Col 2: Squad + Bobby Ray (Emerald)
 	};
-	for ( int c = 0; c < 3; ++c )
+	for ( int c = 0; c < 2; ++c )
 	{
 		UIPanelDesc card = {};
 		card.x = cols[c].x;
@@ -3455,6 +3513,7 @@ static void PushGIODarkOledPanels( void )
 	                         giGIODifficultyButton[0], giGIODifficultyButton[1],
 	                         (float)(iCurrentDifficulty + 1) / 4.0f, 4.0f, diffR, diffG, diffB );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	PushGIOToggleGroupGlass( GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 1.00f, 0.68f, 0.20f );
 	PushGIOToggleGroupGlass( GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   1.00f, 0.68f, 0.20f );
 
@@ -3476,6 +3535,7 @@ static void PushGIODarkOledPanels( void )
 	                         giGIOProgressSettingButton[0], giGIOProgressSettingButton[1],
 	                         (float)(iCurrentProgressSetting + 1) / 5.0f, 5.0f, 0.18f, 0.88f, 1.00f );
 	PushGIOToggleGroupGlass( GIO_GUN_SETTING_X, GIO_GUN_SETTING_Y, 0.18f, 0.88f, 1.00f );
+#endif
 
 	if ( iResolution > _640x480 )
 	{
@@ -3560,7 +3620,11 @@ static void PushGIODarkOledPanels( void )
 		opsCard.x = (float)(iScreenWidthOffset + 676);
 		opsCard.y = (float)(iScreenHeightOffset + 252);
 		opsCard.w = 252.0f;
+#if GIO_SHOW_ADVANCED_SETTINGS
 		opsCard.h = 192.0f;
+#else
+		opsCard.h = 92.0f;
+#endif
 		opsCard.cornerRadius = 8.0f;
 		opsCard.alpha = 0.60f;
 		opsCard.borderR = 0.22f; opsCard.borderG = 0.72f; opsCard.borderB = 0.94f; opsCard.borderA = 0.35f;
@@ -3638,7 +3702,7 @@ UINT32	GameInitOptionsScreenShutdown( void )
 BOOLEAN		EnterGIOScreen()
 {
 	VOBJECT_DESC	VObjectDesc, VObjectDesc2;
-	
+
 	if( gfGIOButtonsAllocated )
 		return( TRUE );
 
@@ -3708,7 +3772,7 @@ BOOLEAN		EnterGIOScreen()
 	giGIODifficultyButton[ 1 ] = QuickCreateButton( giGIODifficultyButtonImage[ 1 ], GIO_DIF_SETTING_X + 158, GIO_DIF_SETTING_Y ,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
 										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)BtnGIODifficultySelectionRightCallback );
-	
+
 	// set user data
 	MSYS_SetBtnUserData(giGIODifficultyButton[0],0, 0 );
 	MSYS_SetBtnUserData(giGIODifficultyButton[1],0, 1 );
@@ -3718,6 +3782,7 @@ BOOLEAN		EnterGIOScreen()
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// OLD/NEW TARITS SETTING
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ] = LoadButtonImage( "INTERFACE\\GIOCheckButton.sti" ,-1,0,-1,2,-1 );
 	guiTraitsOptionToggles[ GIO_TRAITS_OLD ] = CreateIconAndTextButton( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], gzGIOScreenText[ GIO_TRAITS_OLD_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -3743,10 +3808,12 @@ BOOLEAN		EnterGIOScreen()
 		ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_NEW ] ]->uiFlags |= BUTTON_CLICKED_ON;
 	else
 		ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_OLD ] ]->uiFlags |= BUTTON_CLICKED_ON;
+#endif
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// GAME SETTING ( realistic, sci fi )
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	guiGameStyleTogglesImage[ GIO_REALISTIC ] = 	UseLoadedButtonImage( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], -1,1,-1,3,-1 );
 	guiGameStyleToggles[ GIO_REALISTIC ] = CreateIconAndTextButton( guiGameStyleTogglesImage[ GIO_REALISTIC ], gzGIOScreenText[ GIO_REALISTIC_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -3770,8 +3837,9 @@ BOOLEAN		EnterGIOScreen()
 
 	if( gGameOptions.ubGameStyle == STYLE_SCIFI )
 		ButtonList[ guiGameStyleToggles[ GIO_SCI_FI ] ]->uiFlags |= BUTTON_CLICKED_ON;
-	else 
-		ButtonList[ guiGameStyleToggles[ GIO_REALISTIC ] ]->uiFlags |= BUTTON_CLICKED_ON;		
+	else
+		ButtonList[ guiGameStyleToggles[ GIO_REALISTIC ] ]->uiFlags |= BUTTON_CLICKED_ON;
+#endif
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// IRON MAN SETTING
@@ -3800,11 +3868,12 @@ BOOLEAN		EnterGIOScreen()
 	//if( gGameOptions.fIronManMode )
 	//	ButtonList[ guiGameSaveToggles[ GIO_IRON_MAN ] ]->uiFlags |= BUTTON_CLICKED_ON;
 	//else
-	//	ButtonList[ guiGameSaveToggles[ GIO_CAN_SAVE ] ]->uiFlags |= BUTTON_CLICKED_ON;	
+	//	ButtonList[ guiGameSaveToggles[ GIO_CAN_SAVE ] ]->uiFlags |= BUTTON_CLICKED_ON;
 
 	giGIOExtraDifficultySettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
 	giGIOExtraDifficultySettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	// left button - decrement Extra Difficulty
 	giGIOExtraDifficultySettingButton[ 0 ] = QuickCreateButton( giGIOExtraDifficultySettingButtonImage[ 0 ], GIO_IRON_MAN_SETTING_X + 39, GIO_IRON_MAN_SETTING_Y ,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
@@ -3818,12 +3887,13 @@ BOOLEAN		EnterGIOScreen()
 	// set user data
 	MSYS_SetBtnUserData(giGIOExtraDifficultySettingButton[0],0, 0 );
 	MSYS_SetBtnUserData(giGIOExtraDifficultySettingButton[1],0, 1 );
+#endif
 
 	iCurrentExtraDifficultySetting = gGameOptions.ubIronManMode;
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// BOBBY RAY SETTING
-	
+
 	giGIOBRQualitySettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
 	giGIOBRQualitySettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
 
@@ -3861,10 +3931,11 @@ BOOLEAN		EnterGIOScreen()
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// ITEM PROGRESS SETTING
-	
+
 	giGIOProgressSettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
 	giGIOProgressSettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	// left button - decrement BR level
 	giGIOProgressSettingButton[ 0 ] = QuickCreateButton( giGIOProgressSettingButtonImage[ 0 ], GIO_PROGRESS_SETTING_X + 39, GIO_PROGRESS_SETTING_Y ,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
@@ -3878,6 +3949,7 @@ BOOLEAN		EnterGIOScreen()
 	// set user data
 	MSYS_SetBtnUserData(giGIOProgressSettingButton[0],0, 0 );
 	MSYS_SetBtnUserData(giGIOProgressSettingButton[1],0, 1 );
+#endif
 
 	// set initial value
 	iCurrentProgressSetting = gGameOptions.ubProgressSpeedOfItemsChoices;
@@ -3886,7 +3958,8 @@ BOOLEAN		EnterGIOScreen()
 	// OLD/NEW INVENTORY SETTING
 
 	if (IsNIVModeValid(true) == TRUE )
-	{		
+	{
+#if GIO_SHOW_ADVANCED_SETTINGS
 		giGIOInventorySettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ],-1,0,-1,1,-1 );
 		giGIOInventorySettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ],-1,2,-1,3,-1 );
 
@@ -3904,6 +3977,7 @@ BOOLEAN		EnterGIOScreen()
 		// set user data
 		MSYS_SetBtnUserData(giGIOInventorySettingButton[0],0, 0 );
 		MSYS_SetBtnUserData(giGIOInventorySettingButton[1],0, 1 );
+#endif
 
 		if (UsingNewInventorySystem()==true &&
 			UsingNewAttachmentSystem()==true)
@@ -3924,10 +3998,11 @@ BOOLEAN		EnterGIOScreen()
 			}
 		}
 	}
-	
+
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// GUN SETTING
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	guiGunOptionTogglesImage[ GIO_REDUCED_GUNS ] = UseLoadedButtonImage( guiTraitsOptionTogglesImage[ GIO_TRAITS_OLD ], -1,1,-1,3,-1 );
 	guiGunOptionToggles[ GIO_REDUCED_GUNS ] = CreateIconAndTextButton( guiGunOptionTogglesImage[ GIO_REDUCED_GUNS ], gzGIOScreenText[ GIO_REDUCED_GUNS_TEXT ], GIO_TOGGLE_TEXT_FONT,
 													GIO_TOGGLE_TEXT_COLOR, NO_SHADOW,
@@ -3953,6 +4028,7 @@ BOOLEAN		EnterGIOScreen()
 		ButtonList[ guiGunOptionToggles[ GIO_GUN_NUT ] ]->uiFlags |= BUTTON_CLICKED_ON;
 	else
 		ButtonList[ guiGunOptionToggles[ GIO_REDUCED_GUNS ] ]->uiFlags |= BUTTON_CLICKED_ON;
+#endif
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// SQUAD SIZE
@@ -3970,11 +4046,11 @@ BOOLEAN		EnterGIOScreen()
 		giGIOSquadSizeButton[ 1 ] = QuickCreateButton( giGIOSquadSizeButtonImage[ 1 ], GIO_SQUAD_SIZE_SETTING_X + 158, GIO_SQUAD_SIZE_SETTING_Y ,
 											BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
 											BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)BtnGIOSquadSizeSelectionRightCallback );
-		
+
 		// set user data
 		MSYS_SetBtnUserData(giGIOSquadSizeButton[0],0, 0 );
 		MSYS_SetBtnUserData(giGIOSquadSizeButton[1],0, 1 );
-		
+
 		switch (gGameOptions.ubSquadSize)
 		{
 			case 6:
@@ -3992,24 +4068,24 @@ BOOLEAN		EnterGIOScreen()
 #ifdef JA113DEMO
 		DisableButton (giGIOSquadSizeButton[ 0 ]);
 		DisableButton (giGIOSquadSizeButton[ 1 ]);
-				
+
 		DisableButton (giGIOBRQualitySettingButton[ 0 ]);
 		DisableButton (giGIOBRQualitySettingButton[ 1 ]);
-		
+
 		DisableButton (giGIOBRQuantitySettingButton[ 0 ]);
 		DisableButton (giGIOBRQuantitySettingButton[ 1 ]);
 
 		//DisableButton (guiFastBROptionToggles[ 0 ]);
 		//DisableButton (guiFastBROptionToggles[ 1 ]);
-		
+
 		//DisableButton (guiWeaponCachesOptionToggles[ 0 ]);
 		//DisableButton (guiWeaponCachesOptionToggles[ 1 ]);
-		
+
 		//DisableButton (guiTerroristsOptionToggles[ 0 ]);
 		//DisableButton (guiTerroristsOptionToggles[ 1 ]);
-	
+
 #endif
-	
+
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	// Style & precisely size all bottom buttons, toggles & stepper arrows in Dark OLED Glass
@@ -4037,9 +4113,11 @@ BOOLEAN		EnterGIOScreen()
 			if ( ButtonList[ btnRight ] ) ButtonList[ btnRight ]->usFont = FONT10ARIAL;
 		}
 	};
+#if GIO_SHOW_ADVANCED_SETTINGS
 	styleTogglePair( guiTraitsOptionToggles[ GIO_TRAITS_NEW ],    guiTraitsOptionToggles[ GIO_TRAITS_OLD ],    GIO_TRAITS_SETTING_X, GIO_TRAITS_SETTING_Y, 74, false );
 	styleTogglePair( guiGameStyleToggles[ GIO_SCI_FI ],           guiGameStyleToggles[ GIO_REALISTIC ],        GIO_GAME_SETTING_X,   GIO_GAME_SETTING_Y,   74, false );
 	styleTogglePair( guiGunOptionToggles[ GIO_GUN_NUT ],          guiGunOptionToggles[ GIO_REDUCED_GUNS ],     GIO_GUN_SETTING_X,    GIO_GUN_SETTING_Y,    78, true );
+#endif
 
 	auto styleArrows = []( INT32 btnL, INT32 btnR, INT32 baseX, INT32 baseY )
 	{
@@ -4051,14 +4129,20 @@ BOOLEAN		EnterGIOScreen()
 		ResizeButton(      btnR, 18, 18 );
 	};
 	styleArrows( giGIODifficultyButton[ 0 ],            giGIODifficultyButton[ 1 ],            GIO_DIF_SETTING_X,        GIO_DIF_SETTING_Y );
+#if GIO_SHOW_ADVANCED_SETTINGS
 	styleArrows( giGIOExtraDifficultySettingButton[ 0 ],giGIOExtraDifficultySettingButton[ 1 ],GIO_IRON_MAN_SETTING_X,   GIO_IRON_MAN_SETTING_Y );
+#endif
 	styleArrows( giGIOBRQualitySettingButton[ 0 ],      giGIOBRQualitySettingButton[ 1 ],      GIO_BR_QUALITY_SETTING_X, GIO_BR_QUALITY_SETTING_Y );
 	styleArrows( giGIOBRQuantitySettingButton[ 0 ],     giGIOBRQuantitySettingButton[ 1 ],     GIO_BR_QUANTITY_SETTING_X,GIO_BR_QUANTITY_SETTING_Y );
+#if GIO_SHOW_ADVANCED_SETTINGS
 	styleArrows( giGIOProgressSettingButton[ 0 ],       giGIOProgressSettingButton[ 1 ],       GIO_PROGRESS_SETTING_X,   GIO_PROGRESS_SETTING_Y );
+#endif
+#if GIO_SHOW_ADVANCED_SETTINGS
 	if ( IsNIVModeValid(true) == TRUE )
 	{
 		styleArrows( giGIOInventorySettingButton[ 0 ],  giGIOInventorySettingButton[ 1 ],  GIO_INV_SETTING_X,        GIO_INV_SETTING_Y );
 	}
+#endif
 	if ( iResolution > _640x480 )
 	{
 		styleArrows( giGIOSquadSizeButton[ 0 ],         giGIOSquadSizeButton[ 1 ],         GIO_SQUAD_SIZE_SETTING_X, GIO_SQUAD_SIZE_SETTING_Y );
@@ -4144,7 +4228,7 @@ void BtnGIODifficultySelectionRightCallback( GUI_BUTTON *btn,INT32 reason )
 	{
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
 
-		if ( iCurrentDifficulty  < MaxDifficultySettingsValues /*NUM_DIFF_SETTINGS*/ - 1 )  //2	
+		if ( iCurrentDifficulty  < MaxDifficultySettingsValues /*NUM_DIFF_SETTINGS*/ - 1 )  //2
 		{
 			PlayButtonSound( giGIODifficultyButton[1], BUTTON_SOUND_CLICKED_ON );
 
@@ -4616,7 +4700,7 @@ void BtnGIOOldTraitsCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_NEW ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiTraitsOptionToggles[ GIO_TRAITS_OLD ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4639,7 +4723,7 @@ void BtnGIONewTraitsCallback(GUI_BUTTON *btn,INT32 reason)
 
 			ButtonList[ guiTraitsOptionToggles[ GIO_TRAITS_OLD ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 			btn->uiFlags|=(BUTTON_CLICKED_ON);
-				
+
 			PlayButtonSound( guiTraitsOptionToggles[ GIO_TRAITS_NEW ], BUTTON_SOUND_CLICKED_ON );
 		}
 	}
@@ -4664,7 +4748,7 @@ void BtnGIORealisticStyleCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameStyleToggles[ GIO_SCI_FI ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameStyleToggles[ GIO_REALISTIC ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4679,7 +4763,7 @@ void BtnGIOScifiStyleCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameStyleToggles[ GIO_REALISTIC ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameStyleToggles[ GIO_SCI_FI ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4695,7 +4779,7 @@ void BtnGIOIronManOffCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameSaveToggles[ GIO_IRON_MAN ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameStyleToggles[ GIO_CAN_SAVE ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4710,7 +4794,7 @@ void BtnGIOIronManOnCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGameSaveToggles[ GIO_CAN_SAVE ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGameStyleToggles[ GIO_IRON_MAN ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4726,7 +4810,7 @@ void BtnGIOGunSettingReducedCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGunOptionToggles[ GIO_GUN_NUT ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGunOptionToggles[ GIO_REDUCED_GUNS ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4741,7 +4825,7 @@ void BtnGIOGunSettingToGCallback(GUI_BUTTON *btn,INT32 reason)
 
 		ButtonList[ guiGunOptionToggles[ GIO_REDUCED_GUNS ] ]->uiFlags &= ~BUTTON_CLICKED_ON;
 		btn->uiFlags|=(BUTTON_CLICKED_ON);
-			
+
 		PlayButtonSound( guiGunOptionToggles[ GIO_GUN_NUT ], BUTTON_SOUND_CLICKED_ON );
 	}
 }
@@ -4752,7 +4836,7 @@ void BtnGIOSquadSizeSelectionLeftCallback( GUI_BUTTON *btn,INT32 reason )
 		return;
 
 	if( reason & MSYS_CALLBACK_REASON_LBUTTON_REPEAT )
-	{		
+	{
 		if ( iCurrentSquadSize > GIO_SQUAD_SIZE_6 )
 		{
 			PlayButtonSound( giGIOSquadSizeButton[0], BUTTON_SOUND_CLICKED_ON );
@@ -4867,7 +4951,7 @@ BOOLEAN		ExitGIOScreen()
 	RemoveButton( giGIODifficultyButton[1] );
 	UnloadButtonImage( giGIODifficultyButtonImage[0] );
 	UnloadButtonImage( giGIODifficultyButtonImage[1] );
-	
+
 	// Destroy BR setting buttons
 	RemoveButton( giGIOBRQualitySettingButton[0] );
 	RemoveButton( giGIOBRQualitySettingButton[1] );
@@ -4879,12 +4963,13 @@ BOOLEAN		ExitGIOScreen()
 	UnloadButtonImage( giGIOBRQuantitySettingButtonImage[0] );
 	UnloadButtonImage( giGIOBRQuantitySettingButtonImage[1] );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	// Destroy Progress setting buttons
 	RemoveButton( giGIOProgressSettingButton[0] );
 	RemoveButton( giGIOProgressSettingButton[1] );
 	UnloadButtonImage( giGIOProgressSettingButtonImage[0] );
 	UnloadButtonImage( giGIOProgressSettingButtonImage[1] );
-	
+
 	// Destroy Traits setting buttons
 	for( cnt=0; cnt<NUM_TRAIT_OPTIONS; cnt++)
 	{
@@ -4900,11 +4985,6 @@ BOOLEAN		ExitGIOScreen()
 	}
 
 	// Destroy Iron Man setting buttons
-	//for( cnt=0; cnt<NUM_SAVE_OPTIONS; cnt++)
-	//{
-	//	RemoveButton( guiGameSaveToggles[ cnt ] );
-	//	UnloadButtonImage( guiGameSaveTogglesImage[ cnt ] );
-	//}
 	RemoveButton( giGIOExtraDifficultySettingButton[0] );
 	RemoveButton( giGIOExtraDifficultySettingButton[1] );
 	UnloadButtonImage( giGIOExtraDifficultySettingButtonImage[0] );
@@ -4919,13 +4999,14 @@ BOOLEAN		ExitGIOScreen()
 		UnloadButtonImage( giGIOInventorySettingButtonImage[0] );
 		UnloadButtonImage( giGIOInventorySettingButtonImage[1] );
 	}
-	
+
 	// Destroy Gun setting buttons
 	for( cnt=0; cnt<NUM_GUN_OPTIONS; cnt++)
 	{
 		RemoveButton( guiGunOptionToggles[ cnt ] );
 		UnloadButtonImage( guiGunOptionTogglesImage[ cnt ] );
 	}
+#endif
 
 	// Destroy Squad size setting buttons
 	if (iResolution > _640x480)
@@ -4935,7 +5016,7 @@ BOOLEAN		ExitGIOScreen()
 		UnloadButtonImage( giGIOSquadSizeButtonImage[0] );
 		UnloadButtonImage( giGIOSquadSizeButtonImage[1] );
 	}
-		
+
 	gfGIOButtonsAllocated = FALSE;
 
 	//If we are starting the game stop playing the music
@@ -4960,7 +5041,7 @@ void HandleGIOScreen()
 				gubGIOExitScreen = MAINMENU_SCREEN;
 				gfGIOScreenExit	= TRUE;
 				break;
-			
+
 			case MP_LOAD:
 				gubGIOExitScreen = SAVE_LOAD_SCREEN;
 				gfSaveGame = FALSE;
@@ -5021,6 +5102,7 @@ BOOLEAN		RenderGIOScreen()
 		UINT16 c2 = Get16BPPColor( FROMRGB(  46, 224, 255 ) ); if ( c2 == 0x0021 ) c2 = 0x0020;
 		UINT16 c3 = Get16BPPColor( FROMRGB(  62, 245, 132 ) ); if ( c3 == 0x0021 ) c3 = 0x0020;
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset - 8,  iScreenHeightOffset + 66, iScreenWidthOffset + 196, iScreenHeightOffset + 67, c1 );
 		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 218, iScreenHeightOffset + 66, iScreenWidthOffset + 420, iScreenHeightOffset + 67, c2 );
 		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 442, iScreenHeightOffset + 66, iScreenWidthOffset + 648, iScreenHeightOffset + 67, c3 );
@@ -5028,14 +5110,21 @@ BOOLEAN		RenderGIOScreen()
 		DrawTextToScreen( L"\u0421\u041b\u041e\u0416\u041d\u041e\u0421\u0422\u042c \u0418 \u0420\u0415\u0416\u0418\u041c", (UINT16)(iScreenWidthOffset - 16), (UINT16)(iScreenHeightOffset + 52), 220, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 		DrawTextToScreen( L"\u0410\u0420\u0421\u0415\u041d\u0410\u041b \u0418 \u041f\u0420\u041e\u0413\u0420\u0415\u0421\u0421", (UINT16)(iScreenWidthOffset + 210), (UINT16)(iScreenHeightOffset + 52), 218, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 		DrawTextToScreen( L"\u041e\u0422\u0420\u042f\u0414 \u0418 BOBBY RAY", (UINT16)(iScreenWidthOffset + 434), (UINT16)(iScreenHeightOffset + 52), 222, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+#else
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 12,  iScreenHeightOffset + 66, iScreenWidthOffset + 320, iScreenHeightOffset + 67, c1 );
+		ColorFillVideoSurfaceArea( FRAME_BUFFER, iScreenWidthOffset + 352, iScreenHeightOffset + 66, iScreenWidthOffset + 648, iScreenHeightOffset + 67, c3 );
+
+		DrawTextToScreen( L"\u0421\u041b\u041e\u0416\u041d\u041e\u0421\u0422\u042c", (UINT16)(iScreenWidthOffset + 4), (UINT16)(iScreenHeightOffset + 52), 324, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+		DrawTextToScreen( L"\u041e\u0422\u0420\u042f\u0414 \u0418 BOBBY RAY", (UINT16)(iScreenWidthOffset + 344), (UINT16)(iScreenHeightOffset + 52), 312, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+#endif
 	}
 
 	//Display the Dif Settings Title Text
 	RenderGIOSmallSelectionFrame( (GIO_DIF_SETTING_X + 36), (GIO_DIF_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_DIF_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_DIF_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_DIF_LEVEL_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	
+
 	DisplayWrappedString( (UINT16)(GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_DIF_SETTING_Y+6), GIO_DIF_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, zDiffSetting[ iCurrentDifficulty + 1].szDiffName, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	
+
 	// Display BR Setting texts
 	CHAR16 qualityText[256], quantityText[256];
 
@@ -5065,6 +5154,7 @@ BOOLEAN		RenderGIOScreen()
 	DisplayWrappedString( (UINT16)(GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_BR_QUANTITY_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_BR_QUANTITY_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_BR_QUANTITY_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_BR_QUANTITY_SETTING_Y+6), GIO_BR_QUANTITY_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, quantityText, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
+#if GIO_SHOW_ADVANCED_SETTINGS
 	// Display Progress Setting texts
 	RenderGIOSmallSelectionFrame( (GIO_PROGRESS_SETTING_X + 36), (GIO_PROGRESS_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_PROGRESS_SETTING_X+GIO_OFFSET_TO_TEXT - 6), (UINT16)(GIO_PROGRESS_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_PROGRESS_SETTING_WIDTH + 14, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_PROGRESS_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
@@ -5092,12 +5182,13 @@ BOOLEAN		RenderGIOScreen()
 	// Display Inventory Settings text
 	RenderGIOSmallSelectionFrame( (GIO_INV_SETTING_X + 36), (GIO_INV_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_INV_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_INV_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_INV_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	DisplayWrappedString( (UINT16)(GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_INV_SETTING_Y+5), GIO_INV_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentInventorySetting + 54 ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );	
+	DisplayWrappedString( (UINT16)(GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_INV_SETTING_Y+5), GIO_INV_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentInventorySetting + 54 ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
 	//Display the Gun Settings Title Text
 	DisplayWrappedString( (GIO_GUN_SETTING_X - 6), (UINT16)(GIO_GUN_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE), GIO_GUN_SETTING_WIDTH + 14, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_GUN_OPTIONS_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+#endif
 
-	//Display the Squad size Title Text	
+	//Display the Squad size Title Text
 	RenderGIOSmallSelectionFrame( (GIO_SQUAD_SIZE_SETTING_X + 36), (GIO_SQUAD_SIZE_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_SQUAD_SIZE_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_SQUAD_SIZE_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_SQUAD_SIZE_SETTING_Y+6), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
@@ -5157,6 +5248,11 @@ BOOLEAN		RenderGIOScreen()
 		// Subcard 2: Campaign & Squad Setup Summary
 		DrawTextToScreen( L"\u041f\u0420\u041e\u0424\u0418\u041b\u042c \u041e\u0422\u0420\u042f\u0414\u0410 \u0418 \u041a\u0410\u041c\u041f\u0410\u041d\u0418\u0418", textX, (UINT16)(iScreenHeightOffset + 260), colW, FONT10ARIAL, FONT_MCOLOR_WHITE, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
+		CHAR16 vBr[64];
+		swprintf( vBr, L"%d / %dx", iCurrentBRQualitySetting, iCurrentBRQuantitySetting );
+
+		const UINT16 opsTop = (UINT16)(iScreenHeightOffset + 280);
+#if GIO_SHOW_ADVANCED_SETTINGS
 		const CHAR16* styleStr  = (GetCurrentGameStyleButtonSetting() == 0)
 			? L"\u0420\u0435\u0430\u043b\u0438\u0437\u043c"
 			: L"\u0424\u0430\u043d\u0442\u0430\u0441\u0442\u0438\u043a\u0430";
@@ -5172,10 +5268,6 @@ BOOLEAN		RenderGIOScreen()
 		else if ( iCurrentExtraDifficultySetting == 2 ) saveStr = gzGIOScreenText[ GIO_ALMOST_IRON_MAN_TEXT ];
 		else if ( iCurrentExtraDifficultySetting == 3 ) saveStr = gzGIOScreenText[ GIO_EXTREME_IRON_MAN_TEXT ];
 
-		CHAR16 vBr[64];
-		swprintf( vBr, L"%d / %dx", iCurrentBRQualitySetting, iCurrentBRQuantitySetting );
-
-		const UINT16 opsTop = (UINT16)(iScreenHeightOffset + 280);
 		drawBriefRow( opsTop, 0, 19, L"\u0421\u0442\u0438\u043b\u044c \u0438\u0433\u0440\u044b:",       styleStr,  FONT_MCOLOR_WHITE );
 		drawBriefRow( opsTop, 1, 19, L"\u0410\u0440\u0441\u0435\u043d\u0430\u043b:",             gunStr,    GetCurrentGunButtonSetting() ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
 		drawBriefRow( opsTop, 2, 19, L"\u041d\u0430\u0432\u044b\u043a\u0438:",             traitsStr, FONT_MCOLOR_WHITE );
@@ -5184,6 +5276,10 @@ BOOLEAN		RenderGIOScreen()
 		drawBriefRow( opsTop, 5, 19, L"\u0420\u0430\u0437\u043c\u0435\u0440 \u043e\u0442\u0440\u044f\u0434\u0430:", gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_LTGREEN );
 		drawBriefRow( opsTop, 6, 19, L"\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f:",     saveStr,   (iCurrentExtraDifficultySetting > 0) ? FONT_MCOLOR_LTYELLOW : FONT_MCOLOR_WHITE );
 		drawBriefRow( opsTop, 7, 19, L"Bobby Ray:",                                                     vBr,       FONT_MCOLOR_WHITE );
+#else
+		drawBriefRow( opsTop, 0, 24, L"\u0420\u0430\u0437\u043c\u0435\u0440 \u043e\u0442\u0440\u044f\u0434\u0430:", gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_LTGREEN );
+		drawBriefRow( opsTop, 1, 24, L"Bobby Ray:",                                                     vBr,       FONT_MCOLOR_WHITE );
+#endif
 
 		DrawTextToScreen( L"\u0413\u043e\u0442\u043e\u0432 \u043a \u0432\u044b\u0441\u0430\u0434\u043a\u0435 \u0432 \u041e\u043c\u0435\u0440\u0442\u0443", cardX, (UINT16)(iScreenHeightOffset + 455), cardW, FONT10ARIAL, FONT_MCOLOR_LTGREEN, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	}
@@ -5304,6 +5400,10 @@ void MPBtnGIOCancelCallback(GUI_BUTTON *btn,INT32 reason)
 
 UINT8	GetCurrentTraitsOptionButtonSetting()
 {
+#if !GIO_SHOW_ADVANCED_SETTINGS
+	// Hidden from the simplified new-game screen: always use the 1.13 trait system.
+	return( GIO_TRAITS_NEW );
+#else
 	UINT8	cnt;
 
 	for( cnt=0; cnt<NUM_TRAIT_OPTIONS; cnt++)
@@ -5314,10 +5414,15 @@ UINT8	GetCurrentTraitsOptionButtonSetting()
 		}
 	}
 	return( 0 );
+#endif
 }
 
 UINT8	GetCurrentGameStyleButtonSetting()
 {
+#if !GIO_SHOW_ADVANCED_SETTINGS
+	// Hidden from the simplified new-game screen: keep realistic style by default.
+	return( 0 );
+#else
 	UINT8	cnt;
 
 	for( cnt=0; cnt<NUM_GAME_STYLES; cnt++)
@@ -5328,10 +5433,15 @@ UINT8	GetCurrentGameStyleButtonSetting()
 		}
 	}
 	return( 0 );
+#endif
 }
 
 UINT8	GetCurrentGameSaveButtonSetting()
 {
+#if !GIO_SHOW_ADVANCED_SETTINGS
+	// Hidden from the simplified new-game screen: normal saves, no iron-man forcing.
+	return( 0 );
+#else
 	UINT8	cnt;
 
 	for( cnt=0; cnt<NUM_SAVE_OPTIONS; cnt++)
@@ -5342,10 +5452,15 @@ UINT8	GetCurrentGameSaveButtonSetting()
 		}
 	}
 	return( 0 );
+#endif
 }
 
 UINT8	GetCurrentGunButtonSetting()
 {
+#if !GIO_SHOW_ADVANCED_SETTINGS
+	// Hidden from the simplified new-game screen: Gun Nut / "tons of guns" arsenal.
+	return( GIO_GUN_NUT );
+#else
 	UINT8	cnt;
 
 	for( cnt=0; cnt<NUM_GUN_OPTIONS; cnt++)
@@ -5356,6 +5471,7 @@ UINT8	GetCurrentGunButtonSetting()
 		}
 	}
 	return( 0 );
+#endif
 }
 
 UINT8	GetCurrentTimedTurnsButtonSetting()
@@ -5377,11 +5493,11 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	// loop through and get the status of all the buttons
 	gGameOptions.fGunNut = GetCurrentGunButtonSetting();
 	gGameOptions.ubGameStyle = GetCurrentGameStyleButtonSetting();
-	
+
 	gGameOptions.ubDifficultyLevel = min( MaxDifficultySettingsValues, ( max( 1, (iCurrentDifficulty + 1)) ));
-	
+
 	gGameOptions.fTurnTimeLimit = FALSE;
-		
+
 	// iron man
 	gGameOptions.fIronManMode = (BOOLEAN)iCurrentExtraDifficultySetting;//GetCurrentGameSaveButtonSetting();
 	gGameOptions.ubIronManMode = iCurrentExtraDifficultySetting;//GetCurrentGameSaveButtonSetting();
@@ -5392,7 +5508,7 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	// CHRISL:
 	if(IsNIVModeValid(true) == TRUE)
 	{
-		switch ( iCurrentInventorySetting)				
+		switch ( iCurrentInventorySetting)
 		{
 			case GIO_INV_OLD:
 				gGameOptions.ubInventorySystem = INVENTORY_OLD;
@@ -5421,11 +5537,11 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 			gGameOptions.ubSquadSize = 10;
 			break;
 	}
-	
+
 	// SANDRO - added following:
 	gGameOptions.fNewTraitSystem = GetCurrentTraitsOptionButtonSetting();
 	gGameOptions.ubProgressSpeedOfItemsChoices = min( GIO_PROGRESS_VERY_FAST, iCurrentProgressSetting );
-	
+
 	gubGIOExitScreen = INTRO_SCREEN;
 
 #ifdef JA2TESTVERSION
@@ -5480,8 +5596,12 @@ void	ConfirmGioDifSettingMessageBoxCallBack( UINT8 bExitValue )
 
 BOOLEAN DisplayMessageToUserAboutIronManMode()
 {
+#if !GIO_SHOW_ADVANCED_SETTINGS
+	// Save/iron-man selector is hidden in the simplified screen; do not block the flow.
+	return( FALSE );
+#else
 	// Madd
-	//UINT8 ubIronManMode = GetCurrentGameSaveButtonSetting(); //FALSE; 
+	//UINT8 ubIronManMode = GetCurrentGameSaveButtonSetting(); //FALSE;
 	UINT8 ubIronManMode = iCurrentExtraDifficultySetting;
 
 	//if the user has selected IRON MAN mode
@@ -5501,6 +5621,7 @@ BOOLEAN DisplayMessageToUserAboutIronManMode()
 	}
 
 	return( FALSE );
+#endif
 }
 
 void ConfirmGioIronManMessageBoxCallBack( UINT8 bExitValue )

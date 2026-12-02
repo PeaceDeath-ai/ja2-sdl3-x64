@@ -120,6 +120,9 @@ static Uint32                    g_worldDepthH     = 0;      // attachment was m
 static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
+// Set when the palette grid hit its hard cap and sprites had to be dropped. Recycled at the
+// end of the frame so the world never stays permanently full of black holes.
+static bool                      g_paletteGridExhausted = false;
 static UINT32                    g_worldPaletteCap = kWorldPaletteCapMin;
 
 struct WorldDrawBatch
@@ -495,6 +498,11 @@ void UIRenderBridgeClearBaseScene()
     g_activeThemedScreenH = 0.0f;
 }
 
+void UIRenderBridgeClearWorldSnapshot()
+{
+    g_hasWorldSnap = false;
+}
+
 void UIRenderBridgeSetCanvasFocus(int focusX, int focusY, int focusW, int focusH)
 {
     g_uiFocusX = focusX;
@@ -519,6 +527,10 @@ bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float scre
     SDL_Surface* srf = GetOrLoadThemedBackdropSurface(name);
     if (!srf || !srf->pixels || srf->w <= 0 || srf->h <= 0)
         return false;
+
+    // A themed wallpaper means this screen owns its own background; the cached tactical frame
+    // is stale here and must never bleed through the 0x0021 sentinel holes.
+    g_hasWorldSnap = false;
 
     const float scale = (std::max)(screenW / (float)srf->w, screenH / (float)srf->h);
     const float dstW = (float)srf->w * scale;
@@ -2156,6 +2168,7 @@ UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
         {
             DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes), palette dropped",
                  g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
+            g_paletteGridExhausted = true;
             return kWorldPaletteFail;
         }
     }
@@ -2253,6 +2266,7 @@ UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable)
         {
             DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes), merc palette dropped",
                  g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
+            g_paletteGridExhausted = true;
             return kWorldPaletteFail;
         }
     }
@@ -2826,9 +2840,10 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         }
         SDL_SetGPUScissor(rp, &fullScissor);
     }
-    else if (bCanvasHasWorldSentinel && g_worldSnapTex)
+    else if (bCanvasHasWorldSentinel && g_worldSnapTex && !bHasCustomBase)
     {
-        // Tactical UI pause / modal dialog: preserve the last GPU world frame under the dialog
+        // Tactical UI pause / modal dialog: preserve the last GPU world frame under the dialog.
+        // Never do this when a custom base scene (strategic wallpaper / menu art) owns the screen.
         float fullSnap[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
         SDL_SetGPUScissor(rp, bUseSplitOLED ? &fullScissor : &worldScissor);
         SDL_BindGPUGraphicsPipeline(rp, g_pipe);
@@ -3016,6 +3031,20 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             SDL_DrawGPUPrimitives(trp, 4, 1, 0, 0);
             SDL_EndGPURenderPass(trp);
         }
+    }
+
+    // Palette grid exhaustion recovery: once the grid hits its hard cap every further world
+    // sprite is silently dropped, and the lower screen band (where the CPU canvas holds the
+    // 0x0021 sentinel) turns into black holes. Recycle the grid after this frame's instances
+    // are drawn, so the next frame re-registers only what it actually needs.
+    if (g_paletteGridExhausted)
+    {
+        g_paletteGridExhausted = false;
+        g_worldPaletteRows = 0;
+        s_PaletteSlotByHandle.clear();
+        s_ShadeTableSlots.clear();
+        g_paletteDirty = true;
+        DBGC(0, "[GPU/World] palette grid recycled after exhaustion");
     }
 
     // Take a fence on this submission and hand it to the atlas retire list.

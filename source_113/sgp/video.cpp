@@ -704,7 +704,11 @@ static BOOLEAN SDL3BridgeInit(void)
 	SDL_WindowFlags winFlags = SDL_WINDOW_RESIZABLE;
 	if (iScreenMode != 1)
 	{
-		winFlags |= SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP;
+		// Borderless window that covers the monitor. NOT always-on-top: the game must
+		// yield to other windows (chat, Explorer) so screenshots and files can be
+		// dragged in while it runs. Borderless + resizable still behaves like a
+		// desktop-fullscreen window without grabbing the display exclusively.
+		winFlags |= SDL_WINDOW_BORDERLESS;
 	}
 
 	g_pSDL3BridgeWindow = SDL_CreateWindow("Jagged Alliance 2 - 1.13 (SDL3 x64)", SCREEN_WIDTH, SCREEN_HEIGHT, winFlags);

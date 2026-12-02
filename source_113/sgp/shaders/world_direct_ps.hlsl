@@ -341,7 +341,9 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         uint count = min(num_lights, 48u);
         for (uint i = 0u; i < count; ++i) {
             if (isRoofFrag && lights[i].color.a < 0.75f) continue;
-            float dist = distance(input.pos.xy, lights[i].pos);
+            // Distance in logical canvas pixels, matching the light centre space
+            // (SV_Position is swapchain-scaled and misplaces the halo).
+            float dist = distance(input.pixelPos, lights[i].pos);
             if (dist < lights[i].radius && lights[i].radius > 0.0f) {
                 float normD = dist / lights[i].radius;
                 float atten = pow(saturate(1.0f - normD), 2.15f);

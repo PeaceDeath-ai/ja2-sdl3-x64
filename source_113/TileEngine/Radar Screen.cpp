@@ -57,6 +57,10 @@ INT16			gsRadarX;
 INT16			gsRadarY;
 UINT32		gusRadarImage;
 BOOLEAN		fImageLoaded = FALSE;
+// Name of the radar bitmap currently resident. The strategic bottom bar force-renders every
+// frame; without this guard each frame deletes and recreates the VObject plus two shade
+// palettes, leaking atlas slots until sector loading dies.
+static CHAR8	zLoadedRadarMapName[ 260 ] = { 0 };
 BOOLEAN	fRenderRadarScreen = TRUE;
 INT16			sSelectedSquadLine = -1;
 
@@ -154,6 +158,13 @@ BOOLEAN LoadRadarScreenBitmap(CHAR8 * aFilename )
 
 	strcpy( zFilename, aFilename );
 
+	// Same bitmap already resident: skip the reload. The strategic bottom bar force-renders
+	// every frame and would otherwise churn a VObject + two shade palettes per frame.
+	if ( fImageLoaded && strcmp( zLoadedRadarMapName, aFilename ) == 0 )
+	{
+		return( TRUE );
+	}
+
 	// If we have loaded, remove old one
 	if ( fImageLoaded )
 	{
@@ -161,6 +172,7 @@ BOOLEAN LoadRadarScreenBitmap(CHAR8 * aFilename )
 
 		fImageLoaded = FALSE;
 	}
+	zLoadedRadarMapName[ 0 ] = '\0';
 
 /* ARM - Restriction removed Nov.29/98.	Must be able to view different radar maps from map screen while underground!
 	// If we are in a cave or basement..... dont get a new one...
@@ -183,6 +195,8 @@ BOOLEAN LoadRadarScreenBitmap(CHAR8 * aFilename )
 		CHECKF(AddVideoObject(&VObjectDesc, &gusRadarImage));
 
 		fImageLoaded = TRUE;
+		strncpy( zLoadedRadarMapName, aFilename, sizeof( zLoadedRadarMapName ) - 1 );
+		zLoadedRadarMapName[ sizeof( zLoadedRadarMapName ) - 1 ] = '\0';
 
 		if( GetVideoObject( &hVObject, gusRadarImage ) )
 		{
@@ -232,6 +246,7 @@ void ClearOutRadarMapImage( void )
 		DeleteVideoObjectFromIndex( gusRadarImage );
 		fImageLoaded = FALSE;
 	}
+	zLoadedRadarMapName[ 0 ] = '\0';
 	if ( guiRadarSrcSurface != 0 )
 	{
 		DeleteVideoSurfaceFromIndex( guiRadarSrcSurface );

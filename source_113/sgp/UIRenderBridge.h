@@ -34,6 +34,11 @@ void UIRenderBridgePushPanel(const UIPanelDesc& panel);
 void UIRenderBridgeSetBaseScene(const void* pBGRA, int srcW, int srcH, int srcPitch,
                                 float dstX, float dstY, float dstW, float dstH);
 void UIRenderBridgeClearBaseScene();
+
+// Drop the cached tactical world snapshot. Non-tactical screens (strategic map, menus, laptop)
+// must call this so the last rendered sector frame can never resurrect behind their wallpaper.
+void UIRenderBridgeClearWorldSnapshot();
+
 bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float screenH);
 bool UIRenderBridgeBlitThemedBackdropToSurface(const char* name, unsigned int uiDestSurface);
 void UIRenderBridgePushModalBackdrop(float screenW, float screenH,

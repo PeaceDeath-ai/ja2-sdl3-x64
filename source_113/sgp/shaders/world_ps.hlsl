@@ -429,7 +429,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         uint count = min(num_lights, 48u);
         for (uint i = 0u; i < count; ++i) {
             if (isRoofFrag && lights[i].color.a < 0.75f) continue; // indoor lights never leak onto roofs
-            float dist = distance(input.pos.xy, lights[i].pos);
+            // Measure distance in the SAME space as the light centre: logical game-canvas
+            // pixels (pixelPos), NOT SV_Position. SV_Position lives in swapchain pixels,
+            // which are scaled by the letterbox rect (e.g. 3440x1440 vs a 1840x768 canvas),
+            // so using it here shifted and shrank every light halo as the camera moved.
+            float dist = distance(input.pixelPos, lights[i].pos);
             if (dist < lights[i].radius && lights[i].radius > 0.0f) {
                 float normD = dist / lights[i].radius;
                 float atten = pow(saturate(1.0f - normD), 2.15f);

@@ -7104,6 +7104,10 @@ UINT32 MapScreenHandle(void)
 	// execute dirty
 	ExecuteBaseDirtyRectQueue( );
 
+	// Strategic map is a non-tactical screen: drop the cached tactical frame so it can never
+	// bleed through the 0x0021 sentinel holes around the map (dead-sector ghost behind wallpaper).
+	UIRenderBridgeClearWorldSnapshot();
+
 	// Render classic 1024x768 strategic layout framed inside our Dark OLED glass chassis & dynamic wallpaper
 	if ( isWidescreenUI() )
 	{
