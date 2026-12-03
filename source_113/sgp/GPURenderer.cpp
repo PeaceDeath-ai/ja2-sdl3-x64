@@ -120,6 +120,12 @@ static Uint32                    g_worldDepthH     = 0;      // attachment was m
 static bool                      g_worldReady      = false;
 static bool                      g_worldLogged     = false;  // one-shot "no page" warning
 static UINT32                    g_worldPaletteRows= 0;
+// Different VObjects come and go constantly (sector loads, radar maps, item art). Without a
+// free-list every one of them permanently burned another 16-row block until the grid hit its
+// cap and sprites were silently dropped. Deleted VObjects return their block here and the next
+// registration reuses it, so the high-water mark tracks the number of LIVE palettes, not the
+// number ever created.
+static std::vector<UINT16>       s_freePaletteSlots;
 // Set when the palette grid hit its hard cap and sprites had to be dropped. Recycled at the
 // end of the frame so the world never stays permanently full of black holes.
 static bool                      g_paletteGridExhausted = false;
@@ -656,8 +662,10 @@ static void FlushPaletteGridIfDirty()
     SDL_EndGPUCopyPass(cp);
     if (!SDL_SubmitGPUCommandBuffer(cmd)) { DBGC(0, "[GPU/World] palette flush submit: %s", SDL_GetError()); return; }
     // No retire here on purpose: g_worldPaletteXfer outlives the upload and is
-    // released only by ShutdownWorld. The map above cycles, so SDL rotates to a
-    // free region and the GPU still reads valid data without any wait.
+    // released only by ShutdownWorld. cycle=true is harmless rather than clever here -
+    // the copy covers the whole buffer, so SDL can only hand back the same region; it
+    // does not buy double buffering. Safety comes from the palette grid being flushed
+    // once per frame before any world draw that samples it.
 }
 
 // Defined further down, next to the rest of the world pass.
@@ -1519,6 +1527,7 @@ static void ShutdownWorld()
     }
     g_worldReady       = false;
     g_worldPaletteRows = 0;
+    s_freePaletteSlots.clear();
     g_worldBatches.clear();
     g_worldInstances.clear();
     g_gpuEffects.clear();
@@ -1949,7 +1958,7 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
                           float fDepthNDC, UINT8 ubShade, UINT16 usPaletteSlot,
                           UINT8 ubDamageLevel, UINT8 ubElevation, UINT32 uiOutline)
 {
-    if (!g_worldReady || !g_worldEnabled) return false;
+    if (!g_worldReady || !(g_worldEnabled || g_worldSolo)) return false;
     if (desc.pTexture == nullptr || desc.usWidth == 0 || desc.usHeight == 0) { ++g_dbgPushNullTex; return false; }
 
     // The 16bpp direct pool has its own pixel stage (world_direct_ps.hlsl), which
@@ -2083,7 +2092,16 @@ static bool GrowPaletteGrid(UINT32 uiNewCap)
     g_paletteCPU.resize((size_t)(256u * uiNewCap * 2u), 0xFF);
 
     if (!UploadPaletteGrid()) {
-        g_worldPaletteCap = uiOldCap;   // grid is still consistent, just not bigger
+        // Atomic rollback. The previous code restored only the capacity, leaving the globals
+        // pointing at the new resources, the old texture/xfer leaked and the CPU mirror sized
+        // for a grid nobody owned. Put the old pair back and free the new one instead.
+        g_worldPaletteXfer = pOldXfer;
+        g_worldPaletteTex  = pOldTex;
+        g_worldPaletteCap  = uiOldCap;
+        g_paletteCPU.resize((size_t)(256u * uiOldCap * 2u));
+        SDL_ReleaseGPUTransferBuffer(g_dev, pNewXfer);
+        SDL_ReleaseGPUTexture(g_dev, pNewTex);
+        DBGC(0, "[GPU/World] palette grid growth rolled back to %u rows", uiOldCap);
         return false;
     }
 
@@ -2157,23 +2175,51 @@ static void WriteVObjectPaletteToGrid(HVOBJECT hVObject, UINT32 uiBaseRow)
     g_paletteDirty = true;
 }
 
-UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
+// Hand out one 16-row palette block. Recycled blocks win, otherwise the linear high-water mark
+// grows. Growing is attempted only when no recycled block exists, so a steady-state scene that
+// reuses the same VObject set never touches the GPU.
+static UINT16 AllocatePaletteSlot()
 {
-    if (!g_worldReady || !hVObject) return kWorldPaletteFail;
-    // One palette = kWorldShadeLevels rows, so capacity is checked in whole blocks.
+    // Once the grid has hit its hard cap this frame, every further request is doomed. Bail out
+    // before touching the GPU: a failed GrowPaletteGrid creates and uploads a throwaway texture,
+    // and a busy sector can ask hundreds of times per frame. The flag is cleared in
+    // GPURendererPresent after the frame's instances have been drawn.
+    if (g_paletteGridExhausted)
+        return kWorldPaletteFail;
+
+    if (!s_freePaletteSlots.empty())
+    {
+        const UINT16 usSlot = s_freePaletteSlots.back();
+        s_freePaletteSlots.pop_back();
+        return usSlot;
+    }
+
     if (g_worldPaletteRows + kWorldShadeLevels > g_worldPaletteCap)
     {
         if (g_worldPaletteCap >= kWorldPaletteCapMax ||
             !GrowPaletteGrid(g_worldPaletteCap * 2u))
         {
-            DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes), palette dropped",
-                 g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
             g_paletteGridExhausted = true;
+            DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes); sprites fall back to the CPU for the rest of the frame",
+                 g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
             return kWorldPaletteFail;
         }
     }
 
-    const UINT32 uiBaseRow = g_worldPaletteRows;
+    const UINT16 usSlot = (UINT16)(g_worldPaletteRows / kWorldShadeLevels);
+    g_worldPaletteRows += kWorldShadeLevels;
+    return usSlot;
+}
+
+UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
+{
+    if (!g_worldReady || !hVObject) return kWorldPaletteFail;
+
+    const UINT16 usSlot = AllocatePaletteSlot();
+    if (usSlot == kWorldPaletteFail)
+    {
+        return kWorldPaletteFail;
+    }
 
     // CPU-side only. Registering a palette happens once per VObject and a sector
     // load does hundreds of them at once, so this path must contain ZERO GPU calls:
@@ -2183,10 +2229,8 @@ UINT16 GPURendererWorldRegisterPalette(HVOBJECT hVObject)
     // build them, and the world pass rejects those separately by atlas format. Fall
     // back to the un-shaded palette across all 16 rows so the sprite still draws in
     // its true colour instead of vanishing.
-    WriteVObjectPaletteToGrid(hVObject, uiBaseRow);
-
-    g_worldPaletteRows += kWorldShadeLevels;
-    return (UINT16)(uiBaseRow / kWorldShadeLevels);   // slot, not row
+    WriteVObjectPaletteToGrid(hVObject, (UINT32)usSlot * kWorldShadeLevels);
+    return usSlot;
 }
 
 // "Is the world pass going to draw this frame?" - NOT "is g_worldEnabled set?".
@@ -2243,9 +2287,26 @@ void GPURendererWorldLogStats()
 
 void GPURendererWorldReleasePalette(HVOBJECT hVObject)
 {
-    if (hVObject)
+    if (!hVObject)
+        return;
+
+    auto it = s_PaletteSlotByHandle.find(hVObject);
+    if (it != s_PaletteSlotByHandle.end())
     {
-        s_PaletteSlotByHandle.erase(hVObject);
+        const UINT16 usSlot = it->second;
+        s_PaletteSlotByHandle.erase(it);
+        if (usSlot != kWorldPaletteFail)
+            s_freePaletteSlots.push_back(usSlot);
+    }
+
+    // The shade-table cache is keyed by raw pShades[] pointers, and DestroyObjectPaletteTables
+    // frees those right after this call. Leaving the keys behind means a future VObject that
+    // happens to land on the same address inherits a stale slot and renders with someone else's
+    // colours. Only the first 16 tables are ever populated (MAX_SHADE_LEVEL 15).
+    for (UINT32 s = 0; s < 16u; ++s)
+    {
+        if (hVObject->pShades[s])
+            s_ShadeTableSlots.erase(hVObject->pShades[s]);
     }
 }
 
@@ -2259,29 +2320,19 @@ UINT16 GPURendererWorldRegisterShadeTable(const UINT16* pShadeTable)
         return it->second;
     }
 
-    if (g_worldPaletteRows + kWorldShadeLevels > g_worldPaletteCap)
+    const UINT16 usSlot = AllocatePaletteSlot();
+    if (usSlot == kWorldPaletteFail)
     {
-        if (g_worldPaletteCap >= kWorldPaletteCapMax ||
-            !GrowPaletteGrid(g_worldPaletteCap * 2u))
-        {
-            DBGC(0, "[GPU/World] shade grid exhausted (%u rows = %u palettes), merc palette dropped",
-                 g_worldPaletteCap, g_worldPaletteCap / kWorldShadeLevels);
-            g_paletteGridExhausted = true;
-            return kWorldPaletteFail;
-        }
+        return kWorldPaletteFail;
     }
 
-    const UINT32 uiBaseRow = g_worldPaletteRows;
-    g_worldPaletteRows += kWorldShadeLevels;
-
-    UINT16* dst = (UINT16*)g_paletteCPU.data() + (size_t)uiBaseRow * 256u;
+    UINT16* dst = (UINT16*)g_paletteCPU.data() + (size_t)usSlot * kWorldShadeLevels * 256u;
     for (UINT32 s = 0; s < kWorldShadeLevels; ++s)
     {
         memcpy(dst + (size_t)s * 256u, pShadeTable, 256u * sizeof(UINT16));
     }
     g_paletteDirty = true;
 
-    const UINT16 usSlot = (UINT16)(uiBaseRow / kWorldShadeLevels);
     s_ShadeTableSlots[pShadeTable] = usSlot;
     return usSlot;
 }
@@ -2965,8 +3016,15 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         }
     }
 
-    // Snapshot complete live tactical HDR scene so modal dialogs (ESC / Save / Load) preserve the sector behind them
-    if (!constWorld.empty() && g_worldSnapTex)
+    // Snapshot the live tactical HDR scene so modal dialogs (ESC / Save / Load) keep the sector
+    // behind them. A full 3440x1440 RGBA16F copy is ~40 MB of PCIe traffic, and doing it on every
+    // tactical frame was pure waste: the snapshot is only ever consumed once a modal actually
+    // opens, and a few frames of staleness behind a dialog are invisible. Refresh it on the first
+    // frame and then every kWorldSnapInterval frames.
+    static constexpr Uint32 kWorldSnapInterval = 8u;
+    static Uint32 s_worldSnapTick = 0u;
+    const bool bWorldSnapDue = (!g_hasWorldSnap) || ((s_worldSnapTick++ % kWorldSnapInterval) == 0u);
+    if (!constWorld.empty() && g_worldSnapTex && bWorldSnapDue)
     {
         SDL_GPUCopyPass* scp = SDL_BeginGPUCopyPass(cmd);
         if (scp) {
@@ -3041,6 +3099,9 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     {
         g_paletteGridExhausted = false;
         g_worldPaletteRows = 0;
+        // The pool must die with the high-water mark: recycled indices below it would collide
+        // with the linear allocator starting again from slot 0.
+        s_freePaletteSlots.clear();
         s_PaletteSlotByHandle.clear();
         s_ShadeTableSlots.clear();
         g_paletteDirty = true;

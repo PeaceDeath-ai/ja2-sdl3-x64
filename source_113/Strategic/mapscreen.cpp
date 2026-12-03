@@ -12276,9 +12276,11 @@ void BlitBackgroundToSaveBuffer( void )
 	}
 	
 	// Headrock: Moved the following line here from the marker below, so that the Inventory Bottom panel
-	// renders underneath the character info panel (and so doesn't truncate the large open inventory). We may
-	// need to put TRUE here if there's any problem, but I doubt it.
-	RenderMapScreenInterfaceBottom( TRUE );
+	// renders underneath the character info panel (and so doesn't truncate the large open inventory).
+	// Forcing the full render here defeated fMapScreenBottomDirty entirely and rebuilt the whole strip
+	// (bitmap blits + message list) on every single map-screen frame. The dirty flag is already raised
+	// by ScreenMsg, the game clock and every assignment handler, so the cached path is authoritative.
+	RenderMapScreenInterfaceBottom( FALSE );
  
 	if( fDisableDueToBattleRoster == FALSE )
 	{

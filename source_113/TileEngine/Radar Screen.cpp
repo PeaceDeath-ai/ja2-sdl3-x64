@@ -59,8 +59,15 @@ UINT32		gusRadarImage;
 BOOLEAN		fImageLoaded = FALSE;
 // Name of the radar bitmap currently resident. The strategic bottom bar force-renders every
 // frame; without this guard each frame deletes and recreates the VObject plus two shade
-// palettes, leaking atlas slots until sector loading dies.
+// palettes, leaking atlas slots until sector loading dies. The day/night shading modes are part
+// of the key: changing them in the options must rebuild pShades[0]/pShades[1] immediately.
 static CHAR8	zLoadedRadarMapName[ 260 ] = { 0 };
+static INT32	zLoadedRadarModeDay   = -1;
+static INT32	zLoadedRadarModeNight = -1;
+// A missing/broken .STI used to be retried on every frame because the panel is force-rendered.
+// Remember the failure so a corrupt file cannot spam the VFS and the debug log.
+static BOOLEAN	fRadarLoadFailed = FALSE;
+static CHAR8	zFailedRadarMapName[ 260 ] = { 0 };
 BOOLEAN	fRenderRadarScreen = TRUE;
 INT16			sSelectedSquadLine = -1;
 
@@ -156,13 +163,26 @@ BOOLEAN LoadRadarScreenBitmap(CHAR8 * aFilename )
 	INT32			cnt;
 	HVOBJECT		hVObject;
 
-	strcpy( zFilename, aFilename );
+	if ( !aFilename || !aFilename[ 0 ] )
+		return( FALSE );
 
-	// Same bitmap already resident: skip the reload. The strategic bottom bar force-renders
-	// every frame and would otherwise churn a VObject + two shade palettes per frame.
-	if ( fImageLoaded && strcmp( zLoadedRadarMapName, aFilename ) == 0 )
+	snprintf( zFilename, sizeof( zFilename ), "%s", aFilename );
+
+	// Same bitmap and same shading modes already resident: skip the reload. The strategic
+	// bottom bar force-renders every frame and would otherwise churn a VObject + two shade
+	// palettes per frame.
+	if ( fImageLoaded &&
+	     strcmp( zLoadedRadarMapName, aFilename ) == 0 &&
+	     zLoadedRadarModeDay   == (INT32)gGameExternalOptions.ubRadarMapModeDay &&
+	     zLoadedRadarModeNight == (INT32)gGameExternalOptions.ubRadarMapModeNight )
 	{
 		return( TRUE );
+	}
+
+	// Known-bad bitmap: do not hammer the VFS once per frame.
+	if ( fRadarLoadFailed && strcmp( zFailedRadarMapName, aFilename ) == 0 )
+	{
+		return( FALSE );
 	}
 
 	// If we have loaded, remove old one
@@ -190,13 +210,23 @@ BOOLEAN LoadRadarScreenBitmap(CHAR8 * aFilename )
 
 		// Grab the Map image
 		VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
-		sprintf( VObjectDesc.ImageFile, "RADARMAPS\\%s.STI", zFilename );
+		snprintf( VObjectDesc.ImageFile, sizeof( VObjectDesc.ImageFile ), "RADARMAPS\\%s.STI", zFilename );
 
-		CHECKF(AddVideoObject(&VObjectDesc, &gusRadarImage));
+		// Explicit check instead of CHECKF: a broken .STI must be remembered, not retried on
+		// every frame by the force-rendered strategic bottom bar.
+		if ( !AddVideoObject( &VObjectDesc, &gusRadarImage ) )
+		{
+			fRadarLoadFailed = TRUE;
+			snprintf( zFailedRadarMapName, sizeof( zFailedRadarMapName ), "%s", aFilename );
+			return( FALSE );
+		}
+		fRadarLoadFailed = FALSE;
 
 		fImageLoaded = TRUE;
 		strncpy( zLoadedRadarMapName, aFilename, sizeof( zLoadedRadarMapName ) - 1 );
 		zLoadedRadarMapName[ sizeof( zLoadedRadarMapName ) - 1 ] = '\0';
+		zLoadedRadarModeDay   = (INT32)gGameExternalOptions.ubRadarMapModeDay;
+		zLoadedRadarModeNight = (INT32)gGameExternalOptions.ubRadarMapModeNight;
 
 		if( GetVideoObject( &hVObject, gusRadarImage ) )
 		{
@@ -247,6 +277,10 @@ void ClearOutRadarMapImage( void )
 		fImageLoaded = FALSE;
 	}
 	zLoadedRadarMapName[ 0 ] = '\0';
+	zLoadedRadarModeDay   = -1;
+	zLoadedRadarModeNight = -1;
+	fRadarLoadFailed = FALSE;
+	zFailedRadarMapName[ 0 ] = '\0';
 	if ( guiRadarSrcSurface != 0 )
 	{
 		DeleteVideoSurfaceFromIndex( guiRadarSrcSurface );

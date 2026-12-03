@@ -9067,6 +9067,13 @@ BOOLEAN LoadGeneralInfo( HWFILE hFile )
 
 	gMusicModeToPlay = sGeneralInfo.ubMusicMode;
 
+	// A save written by another build (or a corrupt one) can carry a mode outside the enum.
+	// Clamp it before the music manager uses it as a table index (BOOLEAN is unsigned).
+	if ( gMusicModeToPlay > MUSIC_TACTICAL_CIV_GROUP_BATTLE )
+	{
+		gMusicModeToPlay = MUSIC_TACTICAL_NOTHING;
+	}
+
 	// The death sting is a one-shot reaction to a lost battle, not an ambience to restore.
 	// A save made right after a wipe used to resurrect it on the strategic map forever.
 	if ( gMusicModeToPlay == MUSIC_TACTICAL_DEATH )
