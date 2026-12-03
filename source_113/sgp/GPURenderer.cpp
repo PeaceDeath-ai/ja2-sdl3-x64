@@ -1601,47 +1601,46 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
         return sum / norm;
     };
 
-    // 3 large broad atmospheric cloud fronts separated by clean open sunlight
+    // 10 golden-ratio distributed cumulus fronts separated by open sunlit clearings
     struct CloudNode {
         float cx, cy;
         float ca, sa;
         float invRx2, invRyTop2, invRyBase2;
         float weight, baseBias;
     };
-    struct FrontSpec { float cx, cy, ang, scale; UINT32 nodes; };
-    const FrontSpec fronts[3] = {
-        { 0.24f, 0.28f,  0.34f, 1.35f, 8u }, // Dominant wide cumulus bank
-        { 0.74f, 0.72f, -0.18f, 1.15f, 7u }, // Secondary broad ridge
-        { 0.78f, 0.22f,  0.48f, 0.78f, 5u }, // Drifting elongated flank
-    };
-
     std::vector<CloudNode> nodes;
-    for (UINT32 f = 0; f < 3u; ++f) {
-        const FrontSpec& fr = fronts[f];
-        float ca = cosf(fr.ang);
-        float sa = sinf(fr.ang);
-        for (UINT32 n = 0; n < fr.nodes; ++n) {
+    constexpr UINT32 kNumFronts = 10u;
+    constexpr UINT32 kNodesPerFront = 5u;
+    nodes.reserve(kNumFronts * kNodesPerFront);
+    for (UINT32 f = 0; f < kNumFronts; ++f) {
+        const float fcx    = wrap01(0.17f + (float)f * 0.61803399f + (rand01(f, 11u) - 0.5f) * 0.06f);
+        const float fcy    = wrap01(((float)f + 0.5f) / (float)kNumFronts + (rand01(f, 23u) - 0.5f) * 0.06f);
+        const float fang   = 0.25f + (rand01(f, 37u) - 0.5f) * 0.65f;
+        const float fscale = 0.78f + rand01(f, 41u) * 0.40f;
+        const float ca = cosf(fang);
+        const float sa = sinf(fang);
+        for (UINT32 n = 0; n < kNodesPerFront; ++n) {
             UINT32 id = f * 32u + n;
-            float tSpine = ((float)n / (float)(fr.nodes - 1u)) - 0.5f;
-            float archY  = (0.25f - tSpine * tSpine) * 0.09f * fr.scale;
-            float lx = tSpine * 0.30f * fr.scale + (rand01(id, 17u) - 0.5f) * 0.06f * fr.scale;
-            float ly = -archY + (rand01(id, 29u) - 0.5f) * 0.05f * fr.scale;
+            float tSpine = ((float)n / (float)(kNodesPerFront - 1u)) - 0.5f;
+            float archY  = (0.25f - tSpine * tSpine) * 0.08f * fscale;
+            float lx = tSpine * 0.22f * fscale + (rand01(id, 17u) - 0.5f) * 0.04f * fscale;
+            float ly = -archY + (rand01(id, 29u) - 0.5f) * 0.04f * fscale;
 
-            float taper = 1.0f - fabsf(tSpine) * 0.62f;
-            float rx     = (0.068f + rand01(id, 43u) * 0.052f) * fr.scale * (0.72f + 0.45f * taper);
-            float ryTop  = rx * (0.68f + rand01(id, 59u) * 0.34f);
-            float ryBase = rx * (0.44f + rand01(id, 71u) * 0.16f);
+            float taper = 1.0f - fabsf(tSpine) * 0.55f;
+            float rx     = (0.054f + rand01(id, 43u) * 0.036f) * fscale * (0.75f + 0.40f * taper);
+            float ryTop  = rx * (0.70f + rand01(id, 59u) * 0.30f);
+            float ryBase = rx * (0.48f + rand01(id, 71u) * 0.16f);
 
-            float ang = fr.ang + (rand01(id, 83u) - 0.5f) * 0.45f;
+            float ang = fang + (rand01(id, 83u) - 0.5f) * 0.45f;
             CloudNode cn;
-            cn.cx = wrap01(fr.cx + lx * ca - ly * sa);
-            cn.cy = wrap01(fr.cy + lx * sa + ly * ca);
+            cn.cx = wrap01(fcx + lx * ca - ly * sa);
+            cn.cy = wrap01(fcy + lx * sa + ly * ca);
             cn.ca = cosf(ang);
             cn.sa = sinf(ang);
             cn.invRx2     = 1.0f / (rx * rx);
             cn.invRyTop2  = 1.0f / (ryTop * ryTop);
             cn.invRyBase2 = 1.0f / (ryBase * ryBase);
-            cn.weight     = (0.65f + 0.45f * taper) * (0.85f + 0.25f * rand01(id, 97u));
+            cn.weight     = (0.70f + 0.40f * taper) * (0.85f + 0.25f * rand01(id, 97u));
             cn.baseBias   = smooth01(-0.04f, 0.05f, ly);
             nodes.push_back(cn);
         }
@@ -1649,19 +1648,19 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
 
     struct CirrusBand { float cx, cy, ca, sa, invLen2, invWid2, weight; };
     std::vector<CirrusBand> cirrus;
-    for (UINT32 c = 0; c < 3u; ++c) {
+    for (UINT32 c = 0; c < 6u; ++c) {
         UINT32 id = 900u + c;
-        float ang = 0.25f + (rand01(id, 13u) - 0.5f) * 0.28f;
-        float len = 0.24f + rand01(id, 31u) * 0.12f;
-        float wid = 0.045f + rand01(id, 47u) * 0.025f;
+        float ang = 0.25f + (rand01(id, 13u) - 0.5f) * 0.35f;
+        float len = 0.20f + rand01(id, 31u) * 0.12f;
+        float wid = 0.040f + rand01(id, 47u) * 0.025f;
         CirrusBand cb;
-        cb.cx = wrap01(0.18f + (float)c * 0.31f);
-        cb.cy = wrap01(0.22f + (float)c * 0.29f);
+        cb.cx = wrap01(0.13f + (float)c * 0.61803399f);
+        cb.cy = wrap01(((float)c + 0.5f) / 6.0f);
         cb.ca = cosf(ang);
         cb.sa = sinf(ang);
         cb.invLen2 = 1.0f / (len * len);
         cb.invWid2 = 1.0f / (wid * wid);
-        cb.weight  = 0.70f + rand01(id, 89u) * 0.30f;
+        cb.weight  = 0.72f + rand01(id, 89u) * 0.28f;
         cirrus.push_back(cb);
     }
 
@@ -1675,9 +1674,9 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
         for (Uint32 x = 0; x < size; ++x) {
             const float u = ((float)x + 0.5f) * invSize;
 
-            // Low-frequency organic warp bends fronts naturally without high-frequency ground speckle
-            float wx1 = (fbmAniso(u, v, 2, 2, 3, 0.48f, 1201u) - 0.5f) * 0.165f;
-            float wy1 = (fbmAniso(u, v, 2, 2, 3, 0.48f, 2417u) - 0.5f) * 0.125f;
+            // Organic domain warp bends cloud silhouettes without noisy ground speckle
+            float wx1 = (fbmAniso(u, v, 3, 3, 3, 0.48f, 1201u) - 0.5f) * 0.120f;
+            float wy1 = (fbmAniso(u, v, 3, 3, 3, 0.48f, 2417u) - 0.5f) * 0.100f;
             float wu  = wrap01(u + wx1);
             float wv  = wrap01(v + wy1);
 
@@ -1692,23 +1691,24 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
                 float ry = -dx * cn.sa + dy * cn.ca;
                 float invRy2 = (ry > 0.0f) ? cn.invRyBase2 : cn.invRyTop2;
                 float d2 = rx * rx * cn.invRx2 + ry * ry * invRy2;
-                if (d2 < 3.0f) {
-                    float g = expf(-d2 * 1.15f) * cn.weight;
+                if (d2 < 4.5f) {
+                    float g = expf(-d2 * 0.90f) * cn.weight;
                     acc += g;
                     float lowerPull = (ry > -0.01f) ? smooth01(-0.02f, 0.05f, ry) : 0.0f;
                     baseAcc += g * (0.35f + 0.65f * fmaxf(cn.baseBias, lowerPull));
                 }
             }
-            float maskField = 1.0f - expf(-acc * 0.95f);
+            float maskField = 1.0f - expf(-acc * 0.88f);
 
-            // Broad internal thickness waves (no small mottled spots)
-            float broadThickness = fbmAniso(wu, wv, 3, 3, 2, 0.46f, 6143u);
-            float lowDensity     = maskField * (0.78f + 0.28f * broadThickness);
+            // Broad internal thickness + soft overcast skirt so higher cloudCover naturally closes clearings
+            float broadThickness = fbmAniso(wu, wv, 3, 3, 2, 0.48f, 6143u);
+            float skirt = (broadThickness > 0.36f) ? ((broadThickness - 0.36f) * 0.26f) : 0.0f;
+            float lowDensity     = maskField * (0.74f + 0.30f * broadThickness) + skirt;
             if (lowDensity > 1.0f) lowDensity = 1.0f;
-            lowDensity = smooth01(0.05f, 0.94f, lowDensity);
+            lowDensity = smooth01(0.05f, 0.86f, lowDensity);
 
             float normBase = (acc > 0.001f) ? (baseAcc / acc) : 0.0f;
-            float coreVal  = smooth01(0.24f, 0.88f, maskField) * (0.45f + 0.55f * normBase) * (0.72f + 0.28f * (1.0f - broadThickness));
+            float coreVal  = smooth01(0.22f, 0.86f, maskField) * (0.45f + 0.55f * normBase) * (0.72f + 0.28f * (1.0f - broadThickness));
             if (coreVal > 1.0f) coreVal = 1.0f;
 
             // Soft high-altitude veil waves
@@ -1725,11 +1725,11 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
                 float rx =  dx * cb.ca + dy * cb.sa;
                 float ry = -dx * cb.sa + dy * cb.ca;
                 float d2 = rx * rx * cb.invLen2 + ry * ry * cb.invWid2;
-                if (d2 < 3.0f) {
-                    hAcc += expf(-d2 * 1.10f) * cb.weight;
+                if (d2 < 3.5f) {
+                    hAcc += expf(-d2 * 1.05f) * cb.weight;
                 }
             }
-            float highVal = smooth01(0.05f, 0.92f, 1.0f - expf(-hAcc * 0.95f));
+            float highVal = smooth01(0.05f, 0.90f, 1.0f - expf(-hAcc * 0.95f));
             float edgeVal = fbmAniso(wu, wv, 4, 4, 2, 0.48f, 11317u);
 
             size_t idx = (size_t)y * size + x;
@@ -1740,7 +1740,7 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
         }
     }
 
-    // Two-pass toroidal 5x5 blur simulates wide solar angular penumbra (0.53 deg sun + ~2km cloud altitude)
+    // Single-pass toroidal 5x5 blur preserves soft penumbra without washing out cloud silhouettes
     auto blurPass = [&](const std::vector<float>& srcL, const std::vector<float>& srcH,
                         const std::vector<float>& srcC, const std::vector<float>& srcE,
                         std::vector<float>& dstL, std::vector<float>& dstH,
@@ -1771,7 +1771,6 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
         }
     };
     blurPass(bufL0, bufH0, bufC0, bufE0, bufL1, bufH1, bufC1, bufE1, 1);
-    blurPass(bufL1, bufH1, bufC1, bufE1, bufL0, bufH0, bufC0, bufE0, 3);
 
     outRGBA.resize(pxCount * 4u);
     for (size_t i = 0; i < pxCount; ++i) {
@@ -1780,10 +1779,10 @@ static void BuildSeamlessCloudDeck(std::vector<UINT8>& outRGBA, Uint32 size)
             if (q < 0) q = 0; else if (q > 255) q = 255;
             return (UINT8)q;
         };
-        outRGBA[i * 4u + 0] = quant(bufL0[i]);
-        outRGBA[i * 4u + 1] = quant(bufH0[i]);
-        outRGBA[i * 4u + 2] = quant(bufC0[i]);
-        outRGBA[i * 4u + 3] = quant(bufE0[i]);
+        outRGBA[i * 4u + 0] = quant(bufL1[i]);
+        outRGBA[i * 4u + 1] = quant(bufH1[i]);
+        outRGBA[i * 4u + 2] = quant(bufC1[i]);
+        outRGBA[i * 4u + 3] = quant(bufE1[i]);
     }
 }
 

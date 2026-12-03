@@ -197,14 +197,14 @@ float4 ComputeCloudShadowState(float2 sunSamplePos) {
     float2 sunDirScr = sunScr * rsqrt(max(0.0001f, dot(sunScr, sunScr)));
     float invTan = 1.0f / max(0.30f, sun_params.z);
 
-    // Layer 1 (Cumulus): vast atmospheric shadow fronts (~5400px period) with wide velvet solar penumbras
+    // Layer 1 (Cumulus): distinct drifting cloud fronts (~2200px period) with crisp-soft solar penumbras
     float2 pLow = float2(worldPx.x * 0.945f - worldPx.y * 0.326f,
                          worldPx.x * 0.326f + worldPx.y * 0.945f);
     float2 sLow = float2(sunDirScr.x * 0.945f - sunDirScr.y * 0.326f,
                          sunDirScr.x * 0.326f + sunDirScr.y * 0.945f);
-    float2 uvLow = pLow / 5400.0f
+    float2 uvLow = pLow / 2200.0f
                  + sLow * (0.045f * invTan)
-                 + float2(timeSec * 0.0075f, timeSec * 0.0022f);
+                 + float2(timeSec * 0.014f, timeSec * 0.0042f);
 
     float2 uvLit = uvLow + sLow * (0.014f * invTan);
 
@@ -212,29 +212,29 @@ float4 ComputeCloudShadowState(float2 sunSamplePos) {
     float  litR = cloud_tex.SampleLevel(cloud_smp, uvLit, 0).r;
 
     float shape       = cLow.r;
-    float edgePerturb = (cLow.a - 0.5f) * 0.055f;
+    float edgePerturb = (cLow.a - 0.5f) * 0.075f;
 
-    float lowThresh  = lerp(0.56f, 0.14f, cloudCover);
-    float lowDensity = smoothstep(lowThresh - 0.30f, lowThresh + 0.36f, shape + edgePerturb);
-    float lowTrans   = 1.0f - lowDensity * lerp(0.32f, 0.46f, cloudCover);
+    float lowThresh  = lerp(0.62f, 0.02f, cloudCover);
+    float lowDensity = smoothstep(lowThresh - 0.16f, lowThresh + 0.18f, shape + edgePerturb);
+    float lowTrans   = 1.0f - lowDensity * lerp(0.50f, 0.68f, cloudCover);
 
     float awayFromSun = saturate((litR - shape) * 3.8f + 0.50f);
-    float coreDepth   = saturate(cLow.b * lowDensity * lerp(0.60f, 1.25f, awayFromSun));
+    float coreDepth   = saturate(cLow.b * lowDensity * lerp(0.65f, 1.30f, awayFromSun));
 
     float litBreakRim = saturate((shape - litR) * 4.5f) * lowDensity * (1.0f - lowDensity);
 
-    // Layer 2 (Cirrus): high-altitude faint atmospheric veil waves (~4200px period)
+    // Layer 2 (Cirrus): high-altitude fast shearing cloud veils (~1550px period)
     float2 pHigh = float2(worldPx.x * 0.839f + worldPx.y * 0.545f,
                           -worldPx.x * 0.545f + worldPx.y * 0.839f);
     float2 sHigh = float2(sunDirScr.x * 0.839f + sunDirScr.y * 0.545f,
                           -sunDirScr.x * 0.545f + sunDirScr.y * 0.839f);
-    float2 uvHigh = pHigh / 4200.0f
+    float2 uvHigh = pHigh / 1550.0f
                   + sHigh * (0.085f * invTan)
-                  + float2(timeSec * 0.020f, -timeSec * 0.006f);
+                  + float2(timeSec * 0.034f, -timeSec * 0.010f);
     float4 cHigh = cloud_tex.SampleLevel(cloud_smp, uvHigh, 0);
-    float highThresh  = lerp(0.54f, 0.16f, cloudCover);
-    float highDensity = smoothstep(highThresh - 0.28f, highThresh + 0.30f, cHigh.g + (cHigh.a - 0.5f) * 0.05f);
-    float highTrans   = 1.0f - highDensity * lerp(0.06f, 0.14f, cloudCover);
+    float highThresh  = lerp(0.54f, 0.08f, cloudCover);
+    float highDensity = smoothstep(highThresh - 0.18f, highThresh + 0.20f, cHigh.g + (cHigh.a - 0.5f) * 0.06f);
+    float highTrans   = 1.0f - highDensity * lerp(0.14f, 0.24f, cloudCover);
 
     float cloudTrans = lowTrans * highTrans;
     return float4(cloudTrans, coreDepth, litBreakRim, highDensity * (1.0f - lowDensity * 0.5f));
@@ -375,7 +375,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float directBoost = lerp(0.46f, 1.12f, lumBoost);
         // Under cloud cover, cast shadows soften slightly because diffuse sky dome fills them
         float cloudCoverAmt = saturate(1.0f - cloudTrans);
-        float softFloor = lerp(shadeFloor, lerp(shadeFloor, directBoost * 0.56f, 0.42f), cloudCoverAmt * (1.0f - nightFactor));
+        float softFloor = lerp(shadeFloor, lerp(shadeFloor, directBoost * 0.48f, 0.24f), cloudCoverAmt * (1.0f - nightFactor));
         float shadowFactor = lerp(softFloor, directBoost, effectiveSun);
 
         // Sky-blue + subtle violet atmospheric reflex deepens gently in dense shadow cores (never flat grey)
@@ -394,7 +394,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         baseColor.rgb *= shadowFactor * tint;
 
         // Subtle cool sky dome bounce keeps natural foliage hue alive inside cloud shadow
-        float3 skyBounce = float3(0.022f, 0.044f, 0.095f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.55f + coreDepth * 0.55f));
+        float3 skyBounce = float3(0.014f, 0.028f, 0.064f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.45f + coreDepth * 0.45f));
         baseColor.rgb += skyBounce;
 
         if (nightFactor < 0.85f && weatherKind < 1.5f) {

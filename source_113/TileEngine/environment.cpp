@@ -931,15 +931,21 @@ static float EnvFbm3(float x, float y)
 {
 	float v = 0.0f;
 	float a = 0.55f;
+	float wsum = 0.0f;
 	for (int i = 0; i < 3; ++i)
 	{
 		v += a * EnvNoise2(x, y);
+		wsum += a;
 		float nx = x * 1.68f - y * 1.12f + 13.7f;
 		float ny = x * 1.12f + y * 1.68f + 29.3f;
 		x = nx; y = ny;
 		a *= 0.5f;
 	}
-	return v;
+	// Normalize bilinear FBM (~0.26..0.74) and smoothly stretch across [0..1]
+	float raw = (wsum > 0.0f) ? (v / wsum) : 0.5f;
+	float t = (raw - 0.26f) / 0.48f;
+	if (t < 0.0f) t = 0.0f; else if (t > 1.0f) t = 1.0f;
+	return t * t * (3.0f - 2.0f * t);
 }
 
 void EvaluateGlobalCycloneAt( float sectorX, float sectorY, float totalHours, float* pOutCloudCover, UINT8* pOutWeather )
@@ -953,7 +959,7 @@ void EvaluateGlobalCycloneAt( float sectorX, float sectorY, float totalHours, fl
 	// Macro air mass (broad regions across Arulco, ~8-14 sectors wide)
 	const float macroU = sectorX * 0.11f - totalHours * wx * 0.042f;
 	const float macroV = sectorY * 0.11f - totalHours * wy * 0.042f;
-	const float macroRegime = EnvFbm3(macroU + 4.1f, macroV + 9.3f); // ~0.25..0.85
+	const float macroRegime = EnvFbm3(macroU + 4.1f, macroV + 9.3f); // 0..1
 
 	// 2. Medium-duration fronts (3..10 hours): broad overcast & steady prolonged rain bands
 	const float medU = sectorX * 0.24f - totalHours * wx * 0.16f;
@@ -965,27 +971,27 @@ void EvaluateGlobalCycloneAt( float sectorX, float sectorY, float totalHours, fl
 	const float squallV = sectorY * 0.52f - totalHours * (wy * 0.58f - 0.12f);
 	const float squallCell = EnvFbm3(squallU - 11.8f, squallV + 33.5f);
 
-	// Combine into organic multi-scale cloud cover [0.08 .. 0.98]
-	// Macro determines sunny day (~0.20) vs overcast (~0.72), fronts & squalls push into rain/storm
-	float baseCloud = (macroRegime - 0.28f) * 1.35f; // ~0.0 .. 0.85
-	float frontBoost = (medFront > 0.52f) ? (medFront - 0.52f) * 1.45f : 0.0f;
-	float squallBoost = (squallCell > 0.60f) ? (squallCell - 0.60f) * 1.95f : 0.0f;
+	// Combine into organic multi-scale cloud cover [0.10 .. 0.98]
+	// Macro drives clear sun vs overcast; fronts and squall cells drive rain & thunderstorms
+	float baseCloud = macroRegime * 0.44f;
+	float frontBoost = (medFront > 0.44f) ? ((medFront - 0.44f) / 0.56f) * 0.34f : 0.0f;
+	float squallBoost = (squallCell > 0.52f) ? ((squallCell - 0.52f) / 0.48f) * 0.36f : 0.0f;
 
-	float cloudCover = baseCloud * 0.62f + frontBoost * 0.58f + squallBoost * 0.65f + 0.12f;
+	float cloudCover = baseCloud + frontBoost + squallBoost + 0.10f;
 	if (cloudCover > 0.98f) cloudCover = 0.98f;
-	if (cloudCover < 0.08f) cloudCover = 0.08f;
+	if (cloudCover < 0.10f) cloudCover = 0.10f;
 
 	UINT8 weather = WEATHER_FORECAST_NORMAL;
 	const INT16 sx = (INT16)__max(1, __min(16, (int)roundf(sectorX)));
 	const INT16 sy = (INT16)__max(1, __min(16, (int)roundf(sectorY)));
 	const BOOLEAN isDesert = IsSectorDesert(sx, sy);
 
-	// Classify precipitation while keeping prolonged overcast (0.58..0.72) as dry cloudy weather!
-	if (isDesert && gGameExternalOptions.gfAllowSandStorms && squallBoost > 0.22f && macroRegime < 0.56f)
+	// Classify precipitation while keeping prolonged overcast (0.58..0.73) as dry cloudy weather
+	if (isDesert && gGameExternalOptions.gfAllowSandStorms && squallBoost > 0.21f && macroRegime < 0.46f)
 	{
 		weather = WEATHER_FORECAST_SANDSTORM;
 	}
-	else if (cloudCover >= 0.86f && squallBoost > 0.24f && gGameExternalOptions.gfAllowRain && gGameExternalOptions.gfAllowLightning)
+	else if (cloudCover >= 0.87f && squallBoost > 0.21f && gGameExternalOptions.gfAllowRain && gGameExternalOptions.gfAllowLightning)
 	{
 		// Short-lived heavy thunderstorm squall
 		weather = WEATHER_FORECAST_THUNDERSHOWERS;
