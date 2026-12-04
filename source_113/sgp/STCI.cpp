@@ -37,7 +37,7 @@ BOOLEAN LoadSTCIFileToImage( HIMAGE hImage, UINT16 fContents )
 		return( FALSE );
 	}
 
-	DBGC(0, "[STCI] '%s' hdr: flags=0x%X %ux%u depth=%u stored=%u orig=%u app=%u", TempImage.ImageFile, (unsigned)Header.fFlags, (unsigned)Header.usWidth, (unsigned)Header.usHeight, (unsigned)Header.ubDepth, (unsigned)Header.uiStoredSize, (unsigned)Header.uiOriginalSize, (unsigned)Header.uiAppDataSize);
+	DBGC(2, "[STCI] '%s' hdr: flags=0x%X %ux%u depth=%u stored=%u orig=%u app=%u", TempImage.ImageFile, (unsigned)Header.fFlags, (unsigned)Header.usWidth, (unsigned)Header.usHeight, (unsigned)Header.ubDepth, (unsigned)Header.uiStoredSize, (unsigned)Header.uiOriginalSize, (unsigned)Header.uiAppDataSize);
 	// Determine from the header the data stored in the file. and run the appropriate loader
 	if (Header.fFlags & STCI_RGB)
 	{
@@ -50,7 +50,7 @@ BOOLEAN LoadSTCIFileToImage( HIMAGE hImage, UINT16 fContents )
 	}
 	else if (Header.fFlags & STCI_INDEXED)
 	{
-		DBGC(0, "[STCI] '%s' indexed: colors=%u subImages=%u", TempImage.ImageFile, (unsigned)Header.Indexed.uiNumberOfColours, (unsigned)Header.Indexed.usNumberOfSubImages);
+		DBGC(2, "[STCI] '%s' indexed: colors=%u subImages=%u", TempImage.ImageFile, (unsigned)Header.Indexed.uiNumberOfColours, (unsigned)Header.Indexed.usNumberOfSubImages);
 		if( !STCILoadIndexed( &TempImage, fContents, hFile, &Header ) )
 		{
 			DbgMessage( TOPIC_HIMAGE, DBG_LEVEL_3, "Problem loading palettized image." );

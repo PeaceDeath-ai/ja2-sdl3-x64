@@ -673,6 +673,11 @@ UINT8 LightTrueLevel( INT32 sGridNo, INT16 bLevel )
 	LEVELNODE * pNode;
 	INT32 iSum;
 
+	if ( sGridNo < 0 || sGridNo >= WORLD_MAX )
+	{
+		return( ubAmbientLightLevel );
+	}
+
 	if (bLevel == 0)
 	{
 		pNode = gpWorldLevelData[sGridNo].pLandHead;

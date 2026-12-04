@@ -3807,6 +3807,14 @@ void TrashWorld( void )
 
 	RemoveCorpses( );
 
+	// World is being torn down and non-player soldiers were already removed above;
+	// strip combat-completion callbacks from active ani-tiles so DeleteAniTiles()
+	// does not fire RemoveBullet/ReduceAttackBusyCount/NoticeUnseenAttacker on freed soldiers.
+	for ( ANITILE *pAniNode = pAniTileHead; pAniNode != NULL; pAniNode = pAniNode->pNext )
+	{
+		pAniNode->uiFlags &= ~(ANITILE_EXPLOSION | ANITILE_RELEASE_ATTACKER_WHEN_DONE);
+	}
+
 	// Remove all ani tiles...
 	DeleteAniTiles( );
 

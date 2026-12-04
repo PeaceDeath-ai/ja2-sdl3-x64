@@ -33,10 +33,18 @@ static CRITICAL_SECTION g_CS;       // WinMain is single-threaded, but be safe
 // line and mirror every line to the console window. With per-frame markers on
 // a paused game that is 3+ write syscalls per frame for nothing, so the file
 // is now block-buffered and only low-level markers reach the console.
-static char  g_LogBuffer[64 * 1024];
-static int   g_MirrorLevel   = 1;    // console window mirror: only level <= this
-static int   g_FlushPending  = 0;    // lines since last flush
-static int   g_FlushEvery    = 128;  // block-flush cadence (crash handlers force a flush)
+static char     g_LogBuffer[64 * 1024];
+static int      g_MirrorLevel    = 1;    // console window mirror: only level <= this
+static int      g_FlushPending   = 0;    // lines since last flush
+static int      g_FlushEvery     = 128;  // block-flush cadence (crash handlers force a flush)
+
+// Zero-allocation RLE deduplication for consecutive identical log lines.
+static char     g_LastMsg[2048]  = { 0 };
+static int      g_LastLevel      = -1;
+static unsigned g_RepeatCount    = 0;
+static unsigned g_LastRepeatMs   = 0;
+static unsigned g_LastFlushMs    = 0;
+static const unsigned kMaxSuppressedRun = 1000;
 
 // Heap instrumentation state (see header).
 static int   g_HeapCheckEnabled = 0; // ini DEBUG_HEAP_CHECK
@@ -267,6 +275,26 @@ void DebugConsole_Init(void)
 
 	DebugConsole_Log(0, "[BOOT] DebugConsole attached (level=%d, console=%d)",
 		g_Level, g_ConsoleOn);
+	DebugConsole_Flush();
+}
+
+// Emit buffered repeat summary while g_CS is held.
+static void FlushRepeatedLocked(void)
+{
+	if (g_RepeatCount == 0 || !g_LogFile)
+		return;
+
+	fprintf(g_LogFile, "[+%8u][L%d] ... (previous line repeated %u more time(s))\n",
+		g_LastRepeatMs, g_LastLevel, g_RepeatCount);
+
+	if (g_ConsoleOn && stdout && g_LastLevel <= g_MirrorLevel)
+	{
+		fprintf(stdout, "[+%8u][L%d] ... (previous line repeated %u more time(s))\n",
+			g_LastRepeatMs, g_LastLevel, g_RepeatCount);
+	}
+
+	++g_FlushPending;
+	g_RepeatCount = 0;
 }
 
 void DebugConsole_Shutdown(void)
@@ -292,6 +320,9 @@ void DebugConsole_Shutdown(void)
 		g_LogFile = NULL;
 	}
 	g_Enabled = 0;
+	g_LastMsg[0] = 0;
+	g_LastLevel = -1;
+	g_RepeatCount = 0;
 	DeleteCriticalSection(&g_CS);
 }
 
@@ -336,7 +367,10 @@ void DebugConsole_Flush(void)
 		return;
 
 	EnterCriticalSection(&g_CS);
+	FlushRepeatedLocked();
 	fflush(g_LogFile);
+	if (g_ConsoleOn && stdout)
+		fflush(stdout);
 	g_FlushPending = 0;
 #ifdef _DEBUG
 	if (g_hHeapReportFile != -1)
@@ -453,6 +487,29 @@ void DebugConsole_Log(int level, const char* fmt, ...)
 
 	EnterCriticalSection(&g_CS);
 
+	if (g_LastLevel == level && strcmp(buf, g_LastMsg) == 0)
+	{
+		++g_RepeatCount;
+		g_LastRepeatMs = ms;
+		if (g_RepeatCount >= kMaxSuppressedRun)
+		{
+			FlushRepeatedLocked();
+			if (g_FlushPending >= g_FlushEvery)
+			{
+				fflush(g_LogFile);
+				g_FlushPending = 0;
+				if (g_ConsoleOn && stdout)
+					fflush(stdout);
+			}
+		}
+		LeaveCriticalSection(&g_CS);
+		return;
+	}
+
+	FlushRepeatedLocked();
+	memcpy(g_LastMsg, buf, sizeof(g_LastMsg));
+	g_LastLevel = level;
+
 	// always to the mirror file
 	fprintf(g_LogFile, "[+%8u][L%d] %s\n", ms, level, buf);
 
@@ -462,14 +519,14 @@ void DebugConsole_Log(int level, const char* fmt, ...)
 	if (g_ConsoleOn && stdout && level <= g_MirrorLevel)
 		fprintf(stdout, "[+%8u][L%d] %s\n", ms, level, buf);
 
-	// Block-flush cadence instead of flushing every single line. Crash and
-	// termination handlers call DebugConsole_Flush(), so a hard abort still
-	// leaves the tail of the log on disk.
-	if (++g_FlushPending >= g_FlushEvery)
+	// Flush immediately on level-0 lifecycle/error markers or at least every 500ms / g_FlushEvery lines
+	// so startup breadcrumbs and pre-hang diagnostics are never stranded in the 64KB stdio buffer.
+	if (level == 0 || ++g_FlushPending >= g_FlushEvery || (ms - g_LastFlushMs) >= 500u)
 	{
 		fflush(g_LogFile);
 		g_FlushPending = 0;
-		if (g_ConsoleOn)
+		g_LastFlushMs = ms;
+		if (g_ConsoleOn && stdout)
 			fflush(stdout);
 	}
 

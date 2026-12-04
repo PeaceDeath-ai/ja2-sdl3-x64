@@ -604,6 +604,13 @@ BOOLEAN LBENODE::Load( HWFILE hFile )
 			return(FALSE);
 		}
 
+		// The count comes from the file: clamp it to the structural LBE limit before
+		// it reaches resize(). A corrupt/foreign save must fail cleanly, not allocate.
+		if ( size < 0 || size > MAX_ITEMS_IN_LBE )
+		{
+			return(FALSE);
+		}
+
 		inv.resize(size);
 		for (std::vector<OBJECTTYPE>::iterator iter = inv.begin(); iter != inv.end(); ++iter) {
 			if (! iter->Load(hFile)) {
@@ -630,6 +637,10 @@ BOOLEAN	LBENODE::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 ubMinorMapV
 		}
 		int size;
 		LOADDATA( &size, *hBuffer, sizeof(int) );
+		if ( size < 0 || size > MAX_ITEMS_IN_LBE )
+		{
+			return(FALSE);
+		}
 		inv.resize(size);
 		for (std::vector<OBJECTTYPE>::iterator iter = inv.begin(); iter != inv.end(); ++iter) {
 			iter->Load(hBuffer, dMajorMapVersion, ubMinorMapVersion);
@@ -1480,6 +1491,12 @@ BOOLEAN MERCPROFILESTRUCT::Load(HWFILE hFile, bool forceLoadOldVersion, bool for
 			return(FALSE);
 		}
 		
+		// File-driven count: the profile inventory can never exceed the slot count.
+		if ( size < 0 || size > NUM_INV_SLOTS )
+		{
+			return(FALSE);
+		}
+
 		inv.resize(size);
 		bInvStatus.resize(size);
 		bInvNumber.resize(size);
@@ -3144,6 +3161,10 @@ BOOLEAN StackedObjectData::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 u
 		}
 		
 		LOADDATA(&size, *hBuffer, sizeof(int) );
+		if ( size < 0 || size > MAX_ATTACHMENTS )
+		{
+			return(FALSE);
+		}
 		attachments.resize(size);
 		for (attachmentList::iterator iter = attachments.begin(); iter != attachments.end(); ++iter) {
 			if (! iter->Load( hBuffer, dMajorMapVersion, ubMinorMapVersion ) ) {
@@ -3171,6 +3192,10 @@ BOOLEAN StackedObjectData::Load( HWFILE hFile )
 		}
 		int size;
 		if ( !FileRead( hFile, &size, sizeof(int), &uiNumBytesRead ) )
+		{
+			return(FALSE);
+		}
+		if ( size < 0 || size > MAX_ATTACHMENTS )
 		{
 			return(FALSE);
 		}
@@ -4730,6 +4755,71 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	
 	uiRelStartPerc = uiRelEndPerc =0;
 
+	// Validate the slot and the save header BEFORE any destructive shutdown:
+	// a rejected save must leave the running game exactly as it was.
+	if( ubSavedGameID >=  SAVE__END_TURN_NUM ) //NUM_SLOT )
+	{
+		if( ubSavedGameID != SAVE__END_TURN_NUM )
+			return( FALSE );
+	}
+	else if( !gbSaveGameArray[ ubSavedGameID ] )
+		return( FALSE );
+
+	CreateSavedGameFileNameFromNumber( ubSavedGameID, zSaveGameName );
+	DBGC(0, "[LOAD-GAME] Enter LoadSavedGame(slot=%d), file='%s'", ubSavedGameID, zSaveGameName);
+
+#if LOADSAVEGAME_LOGTIME
+	TimingLogWrite("Load ");
+	TimingLogWrite(zSaveGameName);
+	TimingLog("\nShutdown stuff", 10);
+#endif
+
+	// open the save game file
+	hFile = FileOpen( zSaveGameName, FILE_ACCESS_READ | FILE_OPEN_EXISTING, FALSE );
+	if( !hFile )
+	{
+		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("FileOpen failed" ) );
+		return(FALSE);
+	}
+
+	#ifdef JA2BETAVERSION
+		LoadGameFilePosition( FileGetPos( hFile ), "Just Opened File" );
+	#endif
+
+	//Load the Save Game header file
+	FileRead( hFile, &SaveGameHeader, sizeof( SAVED_GAME_HEADER ), &uiNumBytesRead );
+	if( uiNumBytesRead != sizeof( SAVED_GAME_HEADER ) )
+	{
+		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Loading Save Game Header failed" ) );
+		FileClose( hFile );
+		return(FALSE);
+	}
+
+	// The on-disk format is not required to be backward compatible: only a save
+	// produced by this exact build may be parsed. Anything else must be refused
+	// here, before a single byte is handed to the data-driven loaders.
+	if( SaveGameHeader.uiSavedGameVersion != SAVE_GAME_VERSION )
+	{
+		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Save Game version mismatch (file %u, expected %u)", SaveGameHeader.uiSavedGameVersion, SAVE_GAME_VERSION ) );
+		// Report a version the schedule-retry hack will not swallow: a format
+		// mismatch cannot be fixed by re-reading the same file.
+		guiBrokenSaveGameVersion = SAVE_GAME_VERSION;
+		FileClose( hFile );
+		return(FALSE);
+	}
+
+	#ifdef JA2BETAVERSION
+		LoadGameFilePosition( FileGetPos( hFile ), "Save Game Header" );
+	#endif
+
+	guiJA2EncryptionSet = CalcJA2EncryptionSet( &SaveGameHeader );
+	guiCurrentSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
+	guiBrokenSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
+
+	// WANNE: Store the info
+	lastLoadedSaveGameDay = SaveGameHeader.uiDay;
+	lastLoadedSaveGameHour = SaveGameHeader.ubHour;
+
 	TrashAllSoldiers( );
 
 	//Empty the dialogue Queue cause someone could still have a quote in waiting
@@ -4758,16 +4848,6 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 #ifdef JA2BETAVERSION
 	//AssertMsg( uiSizeOfGeneralInfo == 1024, String( "Saved General info is NOT 1024, it is %d.	DF 1.", uiSizeOfGeneralInfo ) );
 #endif
-
-	//is it a valid save number
-	if( ubSavedGameID >=  SAVE__END_TURN_NUM ) //NUM_SLOT )
-	{
-		if( ubSavedGameID != SAVE__END_TURN_NUM )
-			return( FALSE );
-	}
-	else if( !gbSaveGameArray[ ubSavedGameID ] )
-		return( FALSE );
-
 
 	#ifdef JA2BETAVERSION
 		InitShutDownMapTempFileTest( TRUE, "LoadMapTempFile", ubSavedGameID );
@@ -4804,53 +4884,14 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	// ATE; Added to empry dialogue q
 	EmptyDialogueQueue( );
 
-	//Create the name of the file
-	CreateSavedGameFileNameFromNumber( ubSavedGameID, zSaveGameName );
-	DBGC(0, "[LOAD-GAME] Enter LoadSavedGame(slot=%d), file='%s'", ubSavedGameID, zSaveGameName);
-
-#if LOADSAVEGAME_LOGTIME
-	TimingLogWrite("Load ");
-	TimingLogWrite(zSaveGameName);
-	TimingLog("\nShutdown stuff", 10);
-#endif
-
-	// open the save game file
-	hFile = FileOpen( zSaveGameName, FILE_ACCESS_READ | FILE_OPEN_EXISTING, FALSE );
-	if( !hFile )
-	{
-		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("FileOpen failed" ) );
-		FileClose( hFile );
-		return(FALSE);
-	}
-
-	#ifdef JA2BETAVERSION
-		LoadGameFilePosition( FileGetPos( hFile ), "Just Opened File" );
-	#endif
-
-
-	//Load the Save Game header file
-	FileRead( hFile, &SaveGameHeader, sizeof( SAVED_GAME_HEADER ), &uiNumBytesRead );
-	if( uiNumBytesRead != sizeof( SAVED_GAME_HEADER ) )
-	{
-		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Loading Save Game Header failed" ) );
-		FileClose( hFile );
-		return(FALSE);
-	}
-	#ifdef JA2BETAVERSION
-		LoadGameFilePosition( FileGetPos( hFile ), "Save Game Header" );
-	#endif
-
-	guiJA2EncryptionSet = CalcJA2EncryptionSet( &SaveGameHeader );
-	guiCurrentSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
-	guiBrokenSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
-
-	// WANNE: Store the info
-	lastLoadedSaveGameDay = SaveGameHeader.uiDay;
-	lastLoadedSaveGameHour = SaveGameHeader.ubHour;
-
 	if(guiCurrentSaveGameVersion >= MOVED_GENERAL_INFO)
 	{
-		FileRead(hFile, &gGameOptions, sizeof( GAME_OPTIONS ), &uiNumBytesRead );
+		if ( !FileRead(hFile, &gGameOptions, sizeof( GAME_OPTIONS ), &uiNumBytesRead ) || uiNumBytesRead != sizeof( GAME_OPTIONS ) )
+		{
+			DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Loading Game Options failed" ) );
+			FileClose( hFile );
+			return(FALSE);
+		}
 	}
 	else
 	{
@@ -9804,15 +9845,28 @@ void HandleOldBobbyRMailOrders()
 
 	if( LaptopSaveInfo.usNumberOfBobbyRayOrderUsed != 0 )
 	{
+		// Both counters are UINT8 values read straight from the file; the loop below
+		// walks "Items" while the buffer must hold every active entry. Allocate for
+		// the larger of the two and release any previous buffer first.
+		const UINT32 uiMaxOrders = (LaptopSaveInfo.usNumberOfBobbyRayOrderItems > LaptopSaveInfo.usNumberOfBobbyRayOrderUsed)
+			? (UINT32)LaptopSaveInfo.usNumberOfBobbyRayOrderItems
+			: (UINT32)LaptopSaveInfo.usNumberOfBobbyRayOrderUsed;
+
+		if( gpNewBobbyrShipments != NULL )
+		{
+			MemFree( gpNewBobbyrShipments );
+			gpNewBobbyrShipments = NULL;
+		}
+
 		//Allocate memory for the list
-		gpNewBobbyrShipments = (NewBobbyRayOrderStruct *) MemAlloc( sizeof( NewBobbyRayOrderStruct ) * LaptopSaveInfo.usNumberOfBobbyRayOrderUsed );
+		gpNewBobbyrShipments = (NewBobbyRayOrderStruct *) MemAlloc( sizeof( NewBobbyRayOrderStruct ) * uiMaxOrders );
 		if( gpNewBobbyrShipments == NULL )
 		{
 			Assert(0);
 			return;
 		}
 
-		giNumberOfNewBobbyRShipment = LaptopSaveInfo.usNumberOfBobbyRayOrderUsed;
+		giNumberOfNewBobbyRShipment = (INT32)uiMaxOrders;
 
 		//loop through and add the old items to the new list
 		for( iCnt=0; iCnt< LaptopSaveInfo.usNumberOfBobbyRayOrderItems; iCnt++ )
@@ -9820,10 +9874,21 @@ void HandleOldBobbyRMailOrders()
 			//if this slot is used
 			if( LaptopSaveInfo.BobbyRayOrdersOnDeliveryArray[iCnt].fActive )
 			{
+				if( (UINT32)iNewListCnt >= uiMaxOrders )
+				{
+					break;
+				}
+
+				// Never trust the external option for the copy width: the struct
+				// arrays hold 100 entries, a larger option would smash the heap.
+				const UINT32 uiPurchaseCount = (gGameExternalOptions.ubBobbyRayMaxPurchaseAmount > 100)
+					? 100u
+					: (UINT32)gGameExternalOptions.ubBobbyRayMaxPurchaseAmount;
+
 				//copy over the purchase info
 				memcpy( gpNewBobbyrShipments[ iNewListCnt ].BobbyRayPurchase,
 								LaptopSaveInfo.BobbyRayOrdersOnDeliveryArray[iCnt].BobbyRayPurchase,
-								sizeof( BobbyRayPurchaseStruct ) * gGameExternalOptions.ubBobbyRayMaxPurchaseAmount );
+								sizeof( BobbyRayPurchaseStruct ) * uiPurchaseCount );
 
 				gpNewBobbyrShipments[ iNewListCnt ].fActive = TRUE;
 				gpNewBobbyrShipments[ iNewListCnt ].ubDeliveryLoc = BR_DRASSEN;

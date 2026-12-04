@@ -442,7 +442,7 @@ bool SpriteAtlasManager::AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, U
 	outX = pad;
 	outY = pad;
 
-	DBGC(0, "[Atlas] New %s page [%u] (%ux%u %s, %u KB) for VObj %u sprite %ux%u",
+	DBGC(2, "[Atlas] New %s page [%u] (%ux%u %s, %u KB) for VObj %u sprite %ux%u",
 	     (eFormat == AtlasFormat::INDEXED) ? "indexed" : "direct",
 	     outPageIndex, m_uiAtlasSize, m_uiAtlasSize,
 	     (eFormat == AtlasFormat::INDEXED) ? "R16" : "RGBA8",
@@ -479,7 +479,7 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 	if (hVObject->ubBitDepth == 16 && hVObject->p16BPPObject != nullptr && hVObject->usNumberOf16BPPObjects > 0)
 	{
 		/* 16bpp objects are already unpacked RGB565; skip ETRLE atlas packing for now, log via DBGC and return true (they will be handled by a future direct-RGB565 atlas path). */
-		DBGC(0, "[Atlas] VObj %u is 16bpp (%u objs); ETRLE path skipped", uiVObjectID, hVObject->usNumberOf16BPPObjects);
+		DBGC(2, "[Atlas] VObj %u is 16bpp (%u objs); ETRLE path skipped", uiVObjectID, hVObject->usNumberOf16BPPObjects);
 
 		if (!m_pDevice)
 			return false;
@@ -670,7 +670,7 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 		return false;
 
 	if (hVObject->pETRLEObject && hVObject->usNumberOfObjects > 0)
-		DBGC(0, "[Atlas] RegisterVObject ETRLE: VObj=%u objs=%u bitDepth=%u", uiVObjectID, (unsigned)hVObject->usNumberOfObjects, (unsigned)hVObject->ubBitDepth);
+		DBGC(2, "[Atlas] RegisterVObject ETRLE: VObj=%u objs=%u bitDepth=%u", uiVObjectID, (unsigned)hVObject->usNumberOfObjects, (unsigned)hVObject->ubBitDepth);
 
 	// pPalette is intentionally unused in the indexed path: the atlas stores raw
 	// 8bpp palette indices in R=G=B and resolves them on the GPU through the

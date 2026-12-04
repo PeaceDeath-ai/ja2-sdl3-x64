@@ -4,6 +4,7 @@
 */
 
 #include <set>
+#include <algorithm>
 #include "IMP Gear.h"
 #include "IMP Skill Trait.h"
 #include "Button System.h"
@@ -63,10 +64,12 @@ extern BOOLEAN bBigBody;
 #define	IMP_GEAR__FONT						FONT12ARIAL
 #define	IMP_GEAR__COLOR						FONT_MCOLOR_WHITE
 
-#define	IMP_GEAR__EXTRA_BUDGET_CAP			2000
+#define	IMP_GEAR__EXTRA_BUDGET_CAP			3500
 #define	IMP_GEAR__MAX_GUNS					2
 #define	IMP_GEAR__MAX_TWO_HANDED_GUNS		1
 #define	IMP_GEAR__MAX_EXPLOSIVES			4
+#define	IMP_GEAR__DEFAULT_PRIMARY_MAGS		3
+#define	IMP_GEAR__DEFAULT_SIDEARM_MAGS		2
 
 struct IMPGearLimitStats
 {
@@ -99,6 +102,48 @@ static BOOLEAN IsIMPLaunchableMunition( UINT16 usItem )
 		++iLoop;
 	}
 	return FALSE;
+}
+
+static void AppendSortedWeaponMagazines( UINT16 usGun, std::vector<std::pair<INT16, STR16>>& entries )
+{
+	if ( !( Item[usGun].usItemClass & IC_GUN ) )
+	{
+		return;
+	}
+
+	WEAPONTYPE* pWeapon = &( Weapon[usGun] );
+	std::vector<std::pair<INT16, STR16>> legalMags;
+	std::vector<std::pair<INT16, STR16>> fallbackMags;
+
+	UINT16 usLoop = 0;
+	while ( Magazine[usLoop].ubCalibre != NOAMMO )
+	{
+		if ( Magazine[usLoop].ubCalibre == pWeapon->ubCalibre && Magazine[usLoop].ubMagSize == pWeapon->ubMagSize )
+		{
+			UINT16 mag = MagazineClassIndexToItemType( usLoop );
+			if ( Item[mag].usPrice > 0 )
+			{
+				if ( ItemIsLegal( mag ) )
+				{
+					legalMags.push_back( std::make_pair( mag, Item[mag].szItemName ) );
+				}
+				else
+				{
+					fallbackMags.push_back( std::make_pair( mag, Item[mag].szItemName ) );
+				}
+			}
+		}
+		++usLoop;
+	}
+
+	auto& chosen = !legalMags.empty() ? legalMags : fallbackMags;
+	std::sort( chosen.begin(), chosen.end(), []( const std::pair<INT16, STR16>& a, const std::pair<INT16, STR16>& b ) {
+		if ( Item[a.first].usPrice != Item[b.first].usPrice )
+			return Item[a.first].usPrice < Item[b.first].usPrice;
+		return a.first < b.first;
+	} );
+
+	entries.insert( entries.end(), chosen.begin(), chosen.end() );
 }
 
 static IMPGearLimitStats EvaluateIMPGearLimits( void );
@@ -314,31 +359,18 @@ void IMPGearDisplay( )
 			std::vector<std::pair<INT16, STR16> > entries;
 			entries.push_back(std::make_pair(0, pLongAssignmentStrings[60])); //Reusing AssignmentString for "Empty" text
 
-			if (Item[gIMPGearGun1].usItemClass & IC_GUN)
-			{
-				WEAPONTYPE* pWeapon = &(Weapon[gIMPGearGun1]);
-				UINT16 usLoop = 0;
-				while (Magazine[usLoop].ubCalibre != NOAMMO)
-				{
-					if (Magazine[usLoop].ubCalibre == pWeapon->ubCalibre && Magazine[usLoop].ubMagSize == pWeapon->ubMagSize)
-					{
-						UINT16 mag = MagazineClassIndexToItemType(usLoop);
-
-						entries.push_back(std::make_pair(mag, Item[mag].szItemName));
-					}
-					++usLoop;
-				}
-			}
+			AppendSortedWeaponMagazines( (UINT16)gIMPGearGun1, entries );
 
 			for (size_t i = SMALLPOCK1POS; i < SMALLPOCK6POS; i++)
 			{
 				gIMPPossibleItems[i] = entries;
 			}
 
-			// Add default magazine for pockets, set to empty if no gun
+			// Add default magazines for first 3 pockets, leave extras empty so high-tier rifles fit budget
 			for (size_t i = SMALLPOCK1POS; i < SMALLPOCK6POS; i++)
 			{
-				if (currentWeapon != 0)
+				const size_t magSlot = i - SMALLPOCK1POS;
+				if (currentWeapon != 0 && magSlot < IMP_GEAR__DEFAULT_PRIMARY_MAGS)
 				{
 					SetChoiceForPocket(i, 1, 1);
 				}
@@ -367,21 +399,7 @@ void IMPGearDisplay( )
 			entries.push_back(std::make_pair(0, pLongAssignmentStrings[60])); //Reusing AssignmentString for "Empty" text
 
 
-			if (Item[gIMPGearGun2].usItemClass & IC_GUN)
-			{
-				WEAPONTYPE* pWeapon = &(Weapon[gIMPGearGun2]);
-				UINT16 usLoop = 0;
-				while (Magazine[usLoop].ubCalibre != NOAMMO)
-				{
-					if (Magazine[usLoop].ubCalibre == pWeapon->ubCalibre && Magazine[usLoop].ubMagSize == pWeapon->ubMagSize)
-					{
-						UINT16 mag = MagazineClassIndexToItemType(usLoop);
-
-						entries.push_back(std::make_pair(mag, Item[mag].szItemName));
-					}
-					++usLoop;
-				}
-			}
+			AppendSortedWeaponMagazines( (UINT16)gIMPGearGun2, entries );
 
 			for (size_t i = SMALLPOCK11POS; i < SMALLPOCK19POS; i++)
 			{
@@ -389,17 +407,15 @@ void IMPGearDisplay( )
 			}
 
 
-			// Add default magazine for first 4 pockets
-			if (currentWeapon != 0)
+			// Add default magazines for first 2 sidearm pockets
+			for (size_t i = SMALLPOCK11POS; i < SMALLPOCK19POS; i++)
 			{
-				for (size_t i = SMALLPOCK11POS; i < SMALLPOCK15POS; i++)
+				const size_t magSlot = i - SMALLPOCK11POS;
+				if (currentWeapon != 0 && magSlot < IMP_GEAR__DEFAULT_SIDEARM_MAGS)
 				{
 					SetChoiceForPocket(i, 1, 1);
 				}
-			}
-			else
-			{
-				for (size_t i = SMALLPOCK11POS; i < SMALLPOCK19POS; i++)
+				else
 				{
 					SetChoiceForPocket(i, 0, 1);
 				}
@@ -419,18 +435,7 @@ void IMPGearDisplay( )
 
 			if (Item[gIMPGearGun3].usItemClass & IC_GUN)
 			{
-				WEAPONTYPE* pWeapon = &(Weapon[gIMPGearGun3]);
-				UINT16 usLoop = 0;
-				while (Magazine[usLoop].ubCalibre != NOAMMO)
-				{
-					if (Magazine[usLoop].ubCalibre == pWeapon->ubCalibre && Magazine[usLoop].ubMagSize == pWeapon->ubMagSize)
-					{
-						UINT16 mag = MagazineClassIndexToItemType(usLoop);
-
-						entries.push_back(std::make_pair(mag, Item[mag].szItemName));
-					}
-					++usLoop;
-				}
+				AppendSortedWeaponMagazines( (UINT16)gIMPGearGun3, entries );
 			}
 			else if ( Item[gIMPGearGun3].usItemClass & IC_LAUNCHER )
 			{
@@ -450,10 +455,11 @@ void IMPGearDisplay( )
 				gIMPPossibleItems[i] = entries;
 			}
 
-			// Add default magazine for pockets
+			// Add default magazines for first 3 slung gun pockets
 			for (size_t i = SMALLPOCK6POS; i < SMALLPOCK11POS; i++)
 			{
-				if (currentWeapon != 0)
+				const size_t magSlot = i - SMALLPOCK6POS;
+				if (currentWeapon != 0 && magSlot < IMP_GEAR__DEFAULT_PRIMARY_MAGS)
 				{
 					SetChoiceForPocket(i, 1, 1);
 				}
@@ -728,25 +734,127 @@ void CalculatePossibleItems()
 		AddItemCategoryToPossibleGear(i);
 	}
 
-	// always add sidearms
-	AddItemCategoryToPossibleGear(IMP_SIDEARM);
-
-	// Expand baseline arsenal with 1 entry-level weapon per firearm class (no launchers/RPGs)
-	static const UINT16 aStarterWeaponPool[] =
+	// Curated 1-2 weapons per firearm class (replacing the bloated IMP_SIDEARM pistol dump)
+	struct StarterWeaponSlot { UINT16 primaryId; UINT16 fallbackId; };
+	static const StarterWeaponSlot aStarterWeaponPool[] =
 	{
-		689,  // PM (entry 9x18 pistol)
-		720,  // Skorpion (entry machine pistol)
-		1179, // SIG MP41/44 (entry SMG)
-		679,  // Ithaca 37 (entry shotgun)
-		747,  // 94 Trapper (entry rifle)
-		14,   // AKS-74U (entry assault rifle)
-		693,  // Mosin-Nagant (entry bolt-action / sniper)
+		// Pistols / Revolvers (2 distinct roles: compact budget 9x18 + punchy .357 magnum)
+		{ 689,  1    }, // PM ($170) -> fallback Glock 17 ($796)
+		{ 6,    0    }, // Barracuda .357 ($665, always legal)
+		// Machine Pistols (2 one-handed auto sidearms)
+		{ 720,  2    }, // Skorpion ($870) -> fallback Glock 18 ($1185)
+		{ 330,  0    }, // Micro-Uzi ($1227, always legal)
+		// Submachine Guns (2 distinct calibers)
+		{ 342,  11   }, // MP5A4 9x19 ($1182) -> fallback Thompson M1A1 .45 ($1173)
+		{ 16,   0    }, // Type 85 7.62x25 ($1273, always legal)
+		// Shotguns (1H sawed-off + 2H pump)
+		{ 711,  32   }, // Sawed-Off ($700, 1H) -> fallback SPAS-15 ($1780)
+		{ 31,   0    }, // M870 ($700, always legal)
+		// Rifles / Carbines (2 distinct mid-range platforms)
+		{ 747,  22   }, // 94 Trapper .44 ($1140) -> fallback Mini-14 5.56 ($1718)
+		{ 17,   0    }, // SKS 7.62x39 ($1870, always legal)
+		// Assault Rifles (East 5.45 + West 5.56)
+		{ 14,   0    }, // AKS-74U ($1475, always legal)
+		{ 12,   0    }, // Commando ($1837, always legal)
+		// Bolt-Action / Sniper Rifles (2 iconic rifles, affordable under $6500 cap)
+		{ 693,  0    }, // Mosin-Nagant 7.62x54R ($2190)
+		{ 776,  0    }, // Kar 98k 7.92x57 ($2280)
+		// Light Machine Gun (1 entry squad automatic)
+		{ 668,  34   }, // MG36 RAS ($4080) -> fallback Minimi ($5345)
 	};
-	for ( UINT16 usWeapon : aStarterWeaponPool )
+	for ( const StarterWeaponSlot& slot : aStarterWeaponPool )
 	{
-		if ( ItemIsLegal( usWeapon ) && !IsIMPDisallowedStarterWeapon( usWeapon ) )
+		UINT16 chosen = 0;
+		if ( slot.primaryId && ItemIsLegal( slot.primaryId ) && !IsIMPDisallowedStarterWeapon( slot.primaryId ) )
 		{
-			gIMPGearPossibleItems.insert( usWeapon );
+			chosen = slot.primaryId;
+		}
+		else if ( slot.fallbackId && ItemIsLegal( slot.fallbackId ) && !IsIMPDisallowedStarterWeapon( slot.fallbackId ) )
+		{
+			chosen = slot.fallbackId;
+		}
+		if ( chosen )
+		{
+			gIMPGearPossibleItems.insert( chosen );
+		}
+	}
+
+	// Curated baseline tactical gear & equipment (armour tiers, LBE, optics, meds, utility, tac grenades)
+	static const UINT16 aStarterGearPool[] =
+	{
+		// Helmets & headgear
+		1765, // Balaclava ($15)
+		285,  // Boonie Hat ($20)
+		176,  // Steel Helmet ($100)
+		302,  // Camo St. Helm ($120)
+		177,  // Kevlar Helmet ($400)
+		// Body armour
+		284,  // W-BDU Jacket ($250)
+		161,  // Flak Jacket ($600)
+		164,  // Kevlar Vest ($1000)
+		283,  // Zylon Vest ($1300)
+		// Legwear & leg armour
+		1766, // W-BDU Pants ($130)
+		838,  // Leg Protectors ($400)
+		170,  // Kevlar Pants ($800)
+		// LBE vests, packs, backpacks, thigh rigs
+		1090, // LBE Gear ($80)
+		1176, // Hunter Vest ($90)
+		1083, // Blackhawk ($100)
+		1087, // Ru.107 Vest ($130)
+		1651, // M-LBE Vest ($160)
+		1098, // TT 3-Day Pack ($150)
+		1099, // Patrol Pack ($200)
+		1097, // TIMS Pack ($300)
+		1720, // Tactical Sling ($80)
+		1095, // ARUC ($450)
+		1094, // TIMS Backpack ($500)
+		1649, // Thigh Rig ($60)
+		1696, // Double Grenade ($60)
+		1091, // Holster ($75)
+		1645, // Pistol Magazines ($75)
+		1648, // 12g S Rig ($75)
+		1680, // AR Pouch ($80)
+		1672, // Sniper Pouch ($110)
+		// Face optics & protection
+		1629, // Scuba Mask ($100)
+		212,  // Sun Goggles ($200)
+		213,  // Gas Mask ($300)
+		211,  // NVG I ($500)
+		// Medical, repair & field kits
+		1753, // Bandages ($3)
+		201,  // 1st Aid Kit ($100)
+		202,  // Med Kit ($300)
+		1576, // Cleaning Kit ($20)
+		204,  // Locksmith Kit ($250)
+		203,  // Tool Kit ($500)
+		// Blades & throwing knives
+		38,   // Throw. Knife ($25)
+		37,   // Knife ($100)
+		299,  // Utility Knife ($100)
+		595,  // Seal 2000 ($150)
+		// Recon, light, camo & attachments
+		214,  // Canteen ($30)
+		199,  // Comp. Binoc. ($50)
+		1636, // Flashlight ($50)
+		205,  // Wood Camo Kit ($250)
+		1027, // Urban Camo Kit ($250)
+		1028, // Desert Camo Kit ($250)
+		209,  // Bipod ($100)
+		1029, // Scope 2x ($400)
+		// Tactical illumination, smoke, stun & light frag
+		146,  // Break Light ($50)
+		151,  // Smoke Grenade ($50)
+		1189, // Flare ($50)
+		131,  // Stun Grenade ($100)
+		994,  // Flashbang ($140)
+		134,  // Mini Grenade ($150)
+	};
+	for ( UINT16 usGear : aStarterGearPool )
+	{
+		if ( ItemIsLegal( usGear ) )
+		{
+			gIMPGearPossibleItems.insert( usGear );
 		}
 	}
 
@@ -1412,6 +1520,23 @@ void SetChoiceForPocket(INT32 pocket, INT32 index, UINT8 amount)
 }
 
 
+static void SetChoiceByItemIdOrIndex( INT32 pocket, INT16 preferredId, INT32 fallbackIdx, UINT8 amount )
+{
+	if ( preferredId > 0 )
+	{
+		const auto& vec = gIMPPossibleItems[pocket];
+		for ( size_t idx = 0; idx < vec.size(); ++idx )
+		{
+			if ( vec[idx].first == preferredId )
+			{
+				SetChoiceForPocket( pocket, (INT32)idx, amount );
+				return;
+			}
+		}
+	}
+	SetChoiceForPocket( pocket, fallbackIdx, amount );
+}
+
 void DistributePossibleItemsToVectors(void)
 {
 	// these vectors contain the possible items in selection screen pockets
@@ -1534,37 +1659,45 @@ void DistributePossibleItemsToVectors(void)
 	}
 
 
-	//Assign default choices to select pockets
-	SetChoiceForPocket(HELMETPOS, 1, 1);
-	SetChoiceForPocket(VESTPOS, 1, 1);
-	SetChoiceForPocket(LEGPOS, 1, 1);
-	SetChoiceForPocket(HEAD1POS, 1, 1);
-	SetChoiceForPocket(HEAD2POS, 2, 1);
+	// Sort every pocket pool (after index 0 = Empty) by ascending price for clean progression
+	for ( auto& kv : gIMPPossibleItems )
+	{
+		auto& vec = kv.second;
+		if ( vec.size() > 2 )
+		{
+			std::sort( vec.begin() + 1, vec.end(), []( const std::pair<INT16, STR16>& a, const std::pair<INT16, STR16>& b ) {
+				if ( Item[a.first].usPrice != Item[b.first].usPrice )
+					return Item[a.first].usPrice < Item[b.first].usPrice;
+				return a.first < b.first;
+			} );
+		}
+	}
 
-	SetChoiceForPocket(HANDPOS, 1, 1);
-	SetChoiceForPocket(KNIFEPOCKPOS, 1, 1);
-	SetChoiceForPocket(MEDPOCK1POS, 1, 1);
+	//Assign practical, budget-friendly default choices so high-tier rifles leave headroom
+	SetChoiceByItemIdOrIndex(HELMETPOS, 176, 1, 1);   // Steel Helmet ($100)
+	SetChoiceByItemIdOrIndex(VESTPOS, 161, 1, 1);     // Flak Jacket ($600)
+	SetChoiceByItemIdOrIndex(LEGPOS, 1766, 1, 1);     // W-BDU Pants ($130)
+
+	SetChoiceByItemIdOrIndex(HANDPOS, 689, 1, 1);     // Entry compact sidearm by default ($170)
+	SetChoiceByItemIdOrIndex(KNIFEPOCKPOS, 37, 1, 1); // Knife ($100)
+	SetChoiceByItemIdOrIndex(MEDPOCK1POS, 201, 1, 1); // 1st Aid Kit ($100)
 
 	if (UsingNewInventorySystem())
 	{
-		SetChoiceForPocket(VESTPOCKPOS, 1, 1);
-		SetChoiceForPocket(CPACKPOCKPOS, 1, 1);
-		SetChoiceForPocket(BPACKPOCKPOS, 1, 1);
-		SetChoiceForPocket(LTHIGHPOCKPOS, 1, 1);
-		SetChoiceForPocket(RTHIGHPOCKPOS, 1, 1);
+		SetChoiceByItemIdOrIndex(VESTPOCKPOS, 1090, 1, 1);   // LBE Gear ($80)
+		SetChoiceByItemIdOrIndex(CPACKPOCKPOS, 1098, 1, 1);  // TT 3-Day Pack ($150)
+		SetChoiceByItemIdOrIndex(BPACKPOCKPOS, 1720, 1, 1);  // Tactical Sling ($80)
+		SetChoiceByItemIdOrIndex(LTHIGHPOCKPOS, 1091, 1, 1); // Holster ($75)
+		SetChoiceByItemIdOrIndex(RTHIGHPOCKPOS, 1649, 1, 1); // Thigh Rig ($60)
 
-		SetChoiceForPocket(SMALLPOCK19POS, 4, 1);
-		SetChoiceForPocket(SMALLPOCK20POS, 3, 1);
-		SetChoiceForPocket(SMALLPOCK21POS, 2, 1);
-		SetChoiceForPocket(SMALLPOCK22POS, 1, 1);
-		SetChoiceForPocket(SMALLPOCK23POS, 1, 1);
+		SetChoiceByItemIdOrIndex(SMALLPOCK19POS, 151, 1, 1); // Smoke Grenade ($50)
+		SetChoiceByItemIdOrIndex(SMALLPOCK20POS, 214, 2, 1); // Canteen ($30)
+		SetChoiceByItemIdOrIndex(SMALLPOCK21POS, 199, 3, 1); // Comp. Binoc. ($50)
 	}
 	else
 	{
-		SetChoiceForPocket(SMALLPOCK19POS, 4, 1);
-		SetChoiceForPocket(SMALLPOCK20POS, 3, 1);
-		SetChoiceForPocket(SMALLPOCK21POS, 2, 1);
-		SetChoiceForPocket(SMALLPOCK22POS, 1, 1);
+		SetChoiceByItemIdOrIndex(SMALLPOCK19POS, 151, 1, 1);
+		SetChoiceByItemIdOrIndex(SMALLPOCK20POS, 214, 2, 1);
 	}
 
 }

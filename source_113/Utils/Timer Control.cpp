@@ -208,7 +208,7 @@ void CALLBACK TimeProc( UINT uID,	UINT uMsg, DWORD_PTR dwUser, DWORD_PTR dw1,	DW
 
 				if ( (++uiTickCounter % 100) == 0 )
 				{
-					DBGC(0, "[TIMER] guiBaseJA2Clock=%u gfPauseClock=%d", guiBaseJA2Clock, (int)gfPauseClock);
+					DBGC(2, "[TIMER] guiBaseJA2Clock=%u gfPauseClock=%d", guiBaseJA2Clock, (int)gfPauseClock);
 				}
 
 				// Terapevt suggested fix

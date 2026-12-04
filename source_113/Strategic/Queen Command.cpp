@@ -597,6 +597,122 @@ UINT16 NumFreeSlots( UINT8 ubTeam )
 	return ubNumFreeSlots;
 }
 
+static void ApplySoloStartingSectorScalingIfApplicable( SECTORINFO *pSector )
+{
+	if ( !pSector || is_networked )
+	{
+		return;
+	}
+
+	if ( gbWorldSectorZ != 0 ||
+		 gWorldSectorX != gGameExternalOptions.ubDefaultArrivalSectorX ||
+		 gWorldSectorY != gGameExternalOptions.ubDefaultArrivalSectorY )
+	{
+		return;
+	}
+
+	if ( !DidGameJustStart() || gGameOptions.ubDifficultyLevel <= DIF_LEVEL_MEDIUM )
+	{
+		return;
+	}
+
+	// Count live human player mercs so solo starts in the arrival sector get Novice/Experienced numbers
+	// even on Hard/Insane difficulty (making Lone Wolf / solo runs viable).
+	unsigned numPlayerMercsTotal = 0;
+	unsigned numPlayerMercsInSector = 0;
+	for ( SoldierID id = gTacticalStatus.Team[OUR_TEAM].bFirstID; id <= gTacticalStatus.Team[OUR_TEAM].bLastID; ++id )
+	{
+		SOLDIERTYPE *pMerc = id;
+		if ( pMerc->bActive && pMerc->stats.bLife > 0 &&
+			 !(pMerc->flags.uiStatusFlags & SOLDIER_VEHICLE) &&
+			 !AM_A_ROBOT( pMerc ) && !AM_AN_EPC( pMerc ) )
+		{
+			++numPlayerMercsTotal;
+			if ( pMerc->sSectorX == gWorldSectorX && pMerc->sSectorY == gWorldSectorY && pMerc->bSectorZ == gbWorldSectorZ )
+			{
+				++numPlayerMercsInSector;
+			}
+		}
+	}
+
+	if ( numPlayerMercsTotal != 1 || numPlayerMercsInSector != 1 )
+	{
+		return;
+	}
+
+	// Do not mutate state if a battle already allocated InBattle counters here.
+	if ( pSector->ubAdminsInBattle || pSector->ubTroopsInBattle || pSector->ubElitesInBattle ||
+		 pSector->ubRobotsInBattle || pSector->ubTanksInBattle || pSector->ubJeepsInBattle )
+	{
+		return;
+	}
+
+	const unsigned soloCap = (gGameOptions.ubDifficultyLevel >= DIF_LEVEL_INSANE) ? 5u : 4u;
+
+	const unsigned origAdmins = pSector->ubNumAdmins;
+	const unsigned origTroops = pSector->ubNumTroops;
+	const unsigned origElites = pSector->ubNumElites;
+	const unsigned origSpecials = pSector->ubNumRobots + pSector->ubNumTanks + pSector->ubNumJeeps;
+	const unsigned origSectorTotal = origAdmins + origTroops + origElites + origSpecials;
+
+	const unsigned targetSectorTotal = min( origSectorTotal, soloCap );
+	const unsigned newAdmins = min( origAdmins, (targetSectorTotal >= 2u) ? 1u : 0u );
+	const unsigned newTroops = targetSectorTotal - newAdmins;
+
+	pSector->ubNumAdmins = (UINT8)newAdmins;
+	pSector->ubNumTroops = (UINT8)newTroops;
+	pSector->ubNumElites = 0;
+	pSector->ubNumRobots = 0;
+	pSector->ubNumTanks  = 0;
+	pSector->ubNumJeeps  = 0;
+
+	unsigned remainingBudget = (soloCap > targetSectorTotal) ? (soloCap - targetSectorTotal) : 0u;
+	unsigned removedMobile = 0;
+
+	GROUP *pGroup = gpGroupList;
+	while ( pGroup )
+	{
+		GROUP *pNext = pGroup->next;
+		if ( pGroup->usGroupTeam == ENEMY_TEAM && !pGroup->fVehicle && pGroup->pEnemyGroup &&
+			 pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY && !gbWorldSectorZ &&
+			 !pGroup->pEnemyGroup->ubAdminsInBattle && !pGroup->pEnemyGroup->ubTroopsInBattle &&
+			 !pGroup->pEnemyGroup->ubElitesInBattle && !pGroup->pEnemyGroup->ubRobotsInBattle &&
+			 !pGroup->pEnemyGroup->ubTanksInBattle && !pGroup->pEnemyGroup->ubJeepsInBattle )
+		{
+			const unsigned grpOrig = pGroup->pEnemyGroup->ubNumAdmins + pGroup->pEnemyGroup->ubNumTroops +
+				pGroup->pEnemyGroup->ubNumElites + pGroup->pEnemyGroup->ubNumRobots +
+				pGroup->pEnemyGroup->ubNumTanks + pGroup->pEnemyGroup->ubNumJeeps;
+			const unsigned grpTarget = min( grpOrig, remainingBudget );
+			remainingBudget -= grpTarget;
+			removedMobile += (grpOrig - grpTarget);
+
+			if ( grpTarget == 0 )
+			{
+				RemovePGroup( pGroup );
+			}
+			else
+			{
+				const unsigned grpAdmins = min( (unsigned)pGroup->pEnemyGroup->ubNumAdmins, grpTarget );
+				const unsigned grpTroops = grpTarget - grpAdmins;
+				pGroup->pEnemyGroup->ubNumAdmins = (UINT16)grpAdmins;
+				pGroup->pEnemyGroup->ubNumTroops = (UINT16)grpTroops;
+				pGroup->pEnemyGroup->ubNumElites = 0;
+				pGroup->pEnemyGroup->ubNumRobots = 0;
+				pGroup->pEnemyGroup->ubNumTanks  = 0;
+				pGroup->pEnemyGroup->ubNumJeeps  = 0;
+				pGroup->ubGroupSize = (UINT16)grpTarget;
+			}
+		}
+		pGroup = pNext;
+	}
+
+	DBGC(0, "[ENEMY-PREP] Solo start scaling in (%d,%d,%d) diff=%u soloCap=%u: garrison (%u/%u/%u+spec=%u) -> (%u/%u/0), mobileRemoved=%u",
+		(int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ,
+		(unsigned)gGameOptions.ubDifficultyLevel, soloCap,
+		origAdmins, origTroops, origElites, origSpecials,
+		newAdmins, newTroops, removedMobile);
+}
+
 //Called when entering a sector so the campaign AI can automatically insert the
 //correct number of troops of each type based on the current number in the sector
 //in global focus (gWorldSectorX/Y)
@@ -711,11 +827,11 @@ BOOLEAN PrepareEnemyForSectorBattle()
 	if (mapMaximumNumberOfEnemies > gGameExternalOptions.ubGameMaximumNumberOfEnemies)
 		mapMaximumNumberOfEnemies = gGameExternalOptions.ubGameMaximumNumberOfEnemies;
 
-	//is there more enemies in the sector then we can actually place on map? 
-	//are there more enemies in the sector then we can actually place on map? 
-	gfPendingNonPlayerTeam[ENEMY_TEAM] = (NumNonPlayerTeamMembersInSector( gWorldSectorX, gWorldSectorY, ENEMY_TEAM ) > mapMaximumNumberOfEnemies);
-
 	pSector = &SectorInfo[ SECTOR( gWorldSectorX, gWorldSectorY ) ];
+	ApplySoloStartingSectorScalingIfApplicable( pSector );
+
+	//is there more enemies in the sector then we can actually place on map? 
+	gfPendingNonPlayerTeam[ENEMY_TEAM] = (NumNonPlayerTeamMembersInSector( gWorldSectorX, gWorldSectorY, ENEMY_TEAM ) > mapMaximumNumberOfEnemies);
 
 	DBGC(0, "[ENEMY-PREP] sector=(%d,%d,%d) mapMaxEnemies=%u (limit=%u) garrison: admins=%u troops=%u elites=%u robots=%u tanks=%u jeeps=%u battleGroup=%p",
 		(int)gWorldSectorX, (int)gWorldSectorY, (int)gbWorldSectorZ, mapMaximumNumberOfEnemies,

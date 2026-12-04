@@ -239,7 +239,7 @@ BOOLEAN LoadImageData( HIMAGE hImage, UINT16 fContents )
 	BOOLEAN fReturnVal = FALSE;
 
 	Assert( hImage != NULL );
-	DBGC(0, "[IMG] LoadImageData: file='%s' loader=%d contents=0x%X", hImage->ImageFile, (int)hImage->iFileLoader, (unsigned)fContents);
+	DBGC(2, "[IMG] LoadImageData: file='%s' loader=%d contents=0x%X", hImage->ImageFile, (int)hImage->iFileLoader, (unsigned)fContents);
 
 	// Switch on file loader
 	switch( hImage->iFileLoader )
@@ -279,7 +279,7 @@ BOOLEAN LoadImageData( HIMAGE hImage, UINT16 fContents )
 	}
 	else
 	{
-		DBGC(0, "[IMG] LoadImageData OK: file='%s'", hImage->ImageFile);
+		DBGC(2, "[IMG] LoadImageData OK: file='%s'", hImage->ImageFile);
 	}
 
 	return( fReturnVal );

@@ -202,38 +202,40 @@ float4 ComputeCloudShadowState(float2 sunSamplePos) {
                          worldPx.x * 0.326f + worldPx.y * 0.945f);
     float2 sLow = float2(sunDirScr.x * 0.945f - sunDirScr.y * 0.326f,
                          sunDirScr.x * 0.326f + sunDirScr.y * 0.945f);
-    float2 uvLow = pLow / 2200.0f
+    float2 uvLow = pLow / 2900.0f
                  + sLow * (0.045f * invTan)
-                 + float2(timeSec * 0.014f, timeSec * 0.0042f);
+                 + float2(timeSec * 0.0085f, timeSec * 0.0026f);
 
     float2 uvLit = uvLow + sLow * (0.014f * invTan);
 
-    float4 cLow = cloud_tex.SampleLevel(cloud_smp, uvLow, 0);
-    float  litR = cloud_tex.SampleLevel(cloud_smp, uvLit, 0).r;
-
-    float shape       = cLow.r;
-    float edgePerturb = (cLow.a - 0.5f) * 0.075f;
-
-    float lowThresh  = lerp(0.62f, 0.02f, cloudCover);
-    float lowDensity = smoothstep(lowThresh - 0.16f, lowThresh + 0.18f, shape + edgePerturb);
-    float lowTrans   = 1.0f - lowDensity * lerp(0.50f, 0.68f, cloudCover);
-
-    float awayFromSun = saturate((litR - shape) * 3.8f + 0.50f);
-    float coreDepth   = saturate(cLow.b * lowDensity * lerp(0.65f, 1.30f, awayFromSun));
-
-    float litBreakRim = saturate((shape - litR) * 4.5f) * lowDensity * (1.0f - lowDensity);
-
-    // Layer 2 (Cirrus): high-altitude fast shearing cloud veils (~1550px period)
+    // Layer 2 (Cirrus + dynamic detail turbulence): cross-sheared UV breaks up tiling and animates ragged cloud rims
     float2 pHigh = float2(worldPx.x * 0.839f + worldPx.y * 0.545f,
                           -worldPx.x * 0.545f + worldPx.y * 0.839f);
     float2 sHigh = float2(sunDirScr.x * 0.839f + sunDirScr.y * 0.545f,
                           -sunDirScr.x * 0.545f + sunDirScr.y * 0.839f);
     float2 uvHigh = pHigh / 1550.0f
                   + sHigh * (0.085f * invTan)
-                  + float2(timeSec * 0.034f, -timeSec * 0.010f);
+                  + float2(timeSec * 0.020f, -timeSec * 0.006f);
+
+    float4 cLow  = cloud_tex.SampleLevel(cloud_smp, uvLow, 0);
+    float  litR  = cloud_tex.SampleLevel(cloud_smp, uvLit, 0).r;
     float4 cHigh = cloud_tex.SampleLevel(cloud_smp, uvHigh, 0);
-    float highThresh  = lerp(0.54f, 0.08f, cloudCover);
-    float highDensity = smoothstep(highThresh - 0.18f, highThresh + 0.20f, cHigh.g + (cHigh.a - 0.5f) * 0.06f);
+
+    float shape       = cLow.r * 0.82f + cHigh.r * 0.18f;
+    float edgeNoise   = lerp(cLow.a, cHigh.a, 0.45f) - 0.5f;
+    float edgePerturb = edgeNoise * 0.24f;
+
+    float lowThresh  = lerp(0.68f, 0.10f, cloudCover);
+    float lowDensity = smoothstep(lowThresh - 0.18f, lowThresh + 0.20f, shape + edgePerturb);
+    float lowTrans   = 1.0f - lowDensity * lerp(0.50f, 0.68f, cloudCover);
+
+    float awayFromSun = saturate((litR - cLow.r) * 3.8f + 0.50f);
+    float coreDepth   = saturate(cLow.b * lowDensity * lerp(0.65f, 1.30f, awayFromSun));
+
+    float litBreakRim = saturate((cLow.r - litR) * 4.5f) * lowDensity * (1.0f - lowDensity);
+
+    float highThresh  = lerp(0.56f, 0.10f, cloudCover);
+    float highDensity = smoothstep(highThresh - 0.18f, highThresh + 0.20f, cHigh.g + edgeNoise * 0.14f);
     float highTrans   = 1.0f - highDensity * lerp(0.14f, 0.24f, cloudCover);
 
     float cloudTrans = lowTrans * highTrans;

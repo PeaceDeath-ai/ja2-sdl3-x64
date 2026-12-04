@@ -1266,7 +1266,7 @@ static void WorldLayerLogAndReset(void)
 	if (uiTotal == 0)
 		return;
 
-	DBGC(0, "[GPU/World] layer pushes (depth=%s): TOTAL=%u", gWorldDepthIsLive ? "ON" : "off", uiTotal);
+	DBGC(2, "[GPU/World] layer pushes (depth=%s): TOTAL=%u", gWorldDepthIsLive ? "ON" : "off", uiTotal);
 	memset(gWorldLayerPushCount, 0, sizeof(gWorldLayerPushCount));
 }
 
