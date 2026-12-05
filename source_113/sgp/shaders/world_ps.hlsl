@@ -513,10 +513,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
             baseColor.rgb += sun_color.rgb * (shafts * sunVis * (1.0f - nightFactor) * (0.10f + litBreakRim * 0.06f));
         }
 
-        if (weatherKind >= 2.5f) {
+        if (weatherKind >= 2.5f && weatherKind < 3.5f) {
             float timeSec = weather_params.x;
             float sandWave = dmgNoise(gridP * 0.14f + float2(timeSec * 0.42f, timeSec * 0.16f));
             baseColor.rgb = lerp(baseColor.rgb, float3(0.78f, 0.60f, 0.36f), sandWave * 0.24f);
+        } else if (weatherKind >= 3.5f) {
+            float frostNoise = dmgNoise(gridP * 0.25f);
+            baseColor.rgb = lerp(baseColor.rgb, float3(0.84f, 0.90f, 0.98f), frostNoise * 0.16f);
         }
 
         if (lightning > 0.01f) {

@@ -191,21 +191,33 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         return float4(matCol * shade * grain * input.color.rgb, input.color.a);
     }
 
-    // ── Type 5: Atmospheric Weather Particle (Rain Streak / Sun Mote / Sand) ──
+    // ── Type 5: Atmospheric Weather Particle (Rain Streak / Ground Splash / Sand / Snow) ──
     {
         if (d > 1.0f) discard;
-        // seed carries angle in radians; intensity > 1.5 = rain streak, else soft mote/dust
-        float ca = cos(seed), sa = sin(seed);
-        float2 ruv = float2(input.uv.x * ca + input.uv.y * sa,
-                           -input.uv.x * sa + input.uv.y * ca);
+        // seed carries angle in radians;
+        // intensity > 1.5 = rain streak (thin, razor-sharp with motion fade)
+        // intensity 1.05..1.45 = ground raindrop splash ring
+        // intensity <= 1.0 = soft snow flake / sand grain
         if (intensity > 1.5f) {
-            // Sleek diagonal raindrop streak
-            float streak = exp(-(ruv.x * ruv.x * 1.4f + ruv.y * ruv.y * 68.0f) * 3.0f);
-            if (streak < 0.02f) discard;
+            float ca = cos(seed), sa = sin(seed);
+            float2 ruv = float2(input.uv.x * ca + input.uv.y * sa,
+                               -input.uv.x * sa + input.uv.y * ca);
+            // Tapered streak: razor-thin across Y, brighter leading tip (+X), fading tail (-X)
+            float tailFade = smoothstep(-0.95f, 0.45f, ruv.x) * smoothstep(1.0f, 0.55f, ruv.x);
+            float streak = exp(-(ruv.x * ruv.x * 1.15f + ruv.y * ruv.y * 260.0f) * 2.8f) * tailFade;
+            if (streak < 0.015f) discard;
             return float4(input.color.rgb, streak * input.color.a);
+        } else if (intensity > 1.05f) {
+            // Ground impact splash: tiny expanding micro-crown on wet ground
+            float progress = saturate(time);
+            float ringR = 0.22f + progress * 0.68f;
+            float distR = abs(d - ringR);
+            float ring = exp(-distR * distR * 36.0f) * (1.0f - progress);
+            if (ring < 0.02f) discard;
+            return float4(input.color.rgb, ring * input.color.a);
         } else {
-            // Soft floating sunlit dust mote or sand grain
-            float mote = exp(-d * d * 4.5f);
+            // Soft floating snow flake or sand grain
+            float mote = exp(-d * d * 4.8f);
             if (mote < 0.02f) discard;
             return float4(input.color.rgb * (1.0f + mote * intensity), mote * input.color.a);
         }

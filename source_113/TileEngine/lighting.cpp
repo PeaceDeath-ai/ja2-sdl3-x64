@@ -3957,6 +3957,13 @@ void LightCollectGPULights(void)
 			sunStrength *= 0.55f;
 			sunR *= 1.16f; sunG *= 0.92f; sunB *= 0.60f;
 		}
+		else if (usWeather == WEATHER_FORECAST_SNOW)
+		{
+			cloudCover = (cycloneCloud > 0.72f) ? cycloneCloud : 0.72f;
+			weatherKind = 4.0f;
+			sunStrength *= 0.50f;
+			sunR *= 0.88f; sunG *= 0.95f; sunB *= 1.08f;
+		}
 		else
 		{
 			// Normal weather: ensure cohesive fair-weather cumulus clouds so broad cloud shadows drift across the sector,
@@ -4223,14 +4230,14 @@ void LightCollectGPULights(void)
 		}
 	}
 
-	// 3. Atmospheric Weather Particles (Rain streaks & Sandstorm grains anchored to world space, clipped to viewport)
+	// 3. Atmospheric Weather Particles (Multi-layer parallax Rain, Ground Splashes, Sandstorm & Snow)
 	if (!gfBasement && !gfCaves && gpWorldLevelData != NULL)
 	{
-		// Convert camera world center to approximate screen drift offset so weather stays world-anchored
+		// Proper camera-to-world screen shift (+gsRenderWorldOffset matches world projection in 4202)
 		INT16 camScrX = 0, camScrY = 0;
 		FromCellToScreenCoordinates(gsRenderCenterX, gsRenderCenterY, &camScrX, &camScrY);
-		const float worldShiftX = (float)camScrX - (float)gsRenderWorldOffsetX;
-		const float worldShiftY = (float)camScrY - (float)gsRenderWorldOffsetY;
+		const float worldShiftX = (float)camScrX + (float)gsRenderWorldOffsetX;
+		const float worldShiftY = (float)camScrY + (float)gsRenderWorldOffsetY;
 		auto wrapPos = [](float val, float span) -> float {
 			float m = fmodf(val, span);
 			return (m < 0.0f) ? (m + span) : m;
@@ -4238,47 +4245,142 @@ void LightCollectGPULights(void)
 
 		if (weatherKind >= 0.5f && weatherKind < 2.5f)
 		{
-			// Rain / Thundershowers: sleek diagonal raindrops clipped strictly above UI bar
-			const int numDrops = (weatherKind > 1.5f) ? 55 : 36;
-			for (int i = 0; i < numDrops; ++i)
+			const bool isStorm = (weatherKind > 1.5f);
+			const float windX = isStorm ? 310.0f : 190.0f;
+			const float slantBase = isStorm ? 1.24f : 1.35f;
+			const float flashBoost = lightningFlash * 0.35f;
+
+			// Layer 1: Distant fine mist/rain sheet (low camera parallax so scrolling feels natural)
+			const int farDrops = isStorm ? 90 : 60;
+			for (int i = 0; i < farDrops; ++i)
 			{
-				float seed = (float)i * 1.731f;
-				float rx = wrapPos(seed * 239.1f + timeSec * 195.0f - worldShiftX, viewW);
-				float ry = wrapPos(seed * 417.3f + timeSec * 780.0f - worldShiftY, viewH);
-				if (ry < 8.0f || ry > viewH - 12.0f) continue;
+				const float seed = (float)i * 1.731f;
+				const float rx = wrapPos(seed * 251.3f + timeSec * windX * 0.82f - worldShiftX * 0.12f, viewW);
+				const float ry = wrapPos(seed * 419.7f + timeSec * 1020.0f - worldShiftY * 0.12f, viewH);
+				if (ry < 6.0f || ry > viewH - 10.0f) continue;
+
 				WorldEffect drop = {};
 				drop.fPosX = rx;
 				drop.fPosY = ry;
-				drop.fSizeX = 18.0f;
-				drop.fSizeY = 18.0f;
-				drop.fColor[0] = 0.72f; drop.fColor[1] = 0.82f; drop.fColor[2] = 0.96f; drop.fColor[3] = 0.28f;
-				drop.fParams[0] = 0.0f;
+				drop.fSizeX = 8.0f + fmodf(seed * 3.7f, 2.5f);
+				drop.fSizeY = drop.fSizeX;
+				drop.fColor[0] = 0.68f + flashBoost; drop.fColor[1] = 0.78f + flashBoost; drop.fColor[2] = 0.94f + flashBoost;
+				drop.fColor[3] = isStorm ? 0.14f : 0.10f;
 				drop.fParams[1] = 5.0f;
-				drop.fParams[2] = 2.0f; // > 1.5 = rain streak
-				drop.fParams[3] = 1.32f; // ~75 deg diagonal slant
+				drop.fParams[2] = 2.0f;
+				drop.fParams[3] = slantBase + sinf(seed) * 0.03f;
 				WorldRenderBridgePushEffect(drop);
 			}
-		}
-		else if (weatherKind >= 2.5f)
-		{
-			// Sandstorm: fast horizontal drifting ochre grains clipped strictly above UI bar
-			for (int i = 0; i < 32; ++i)
+
+			// Layer 2: Mid-air crisp streaks (moderate parallax, fast fall so camera scroll never freezes drops)
+			const int midDrops = isStorm ? 65 : 42;
+			for (int i = 0; i < midDrops; ++i)
 			{
-				float seed = (float)i * 2.13f;
-				float rx = wrapPos(seed * 311.7f + timeSec * 460.0f - worldShiftX, viewW);
-				float ry = wrapPos(seed * 193.4f + timeSec * 85.0f + sinf(timeSec * 2.0f + seed) * 18.0f - worldShiftY, viewH);
+				const float seed = (float)i * 2.417f + 13.0f;
+				const float speedScale = 0.90f + fmodf(seed * 1.9f, 0.25f);
+				const float rx = wrapPos(seed * 307.9f + timeSec * windX * speedScale - worldShiftX * 0.28f, viewW);
+				const float ry = wrapPos(seed * 523.1f + timeSec * 1340.0f * speedScale - worldShiftY * 0.28f, viewH);
+				if (ry < 8.0f || ry > viewH - 12.0f) continue;
+
+				WorldEffect drop = {};
+				drop.fPosX = rx;
+				drop.fPosY = ry;
+				drop.fSizeX = 11.0f + fmodf(seed * 2.3f, 3.0f);
+				drop.fSizeY = drop.fSizeX;
+				drop.fColor[0] = 0.76f + flashBoost; drop.fColor[1] = 0.85f + flashBoost; drop.fColor[2] = 0.98f + flashBoost;
+				drop.fColor[3] = isStorm ? 0.22f : 0.17f;
+				drop.fParams[1] = 5.0f;
+				drop.fParams[2] = 2.0f;
+				drop.fParams[3] = slantBase + cosf(seed * 1.3f) * 0.04f;
+				WorldRenderBridgePushEffect(drop);
+			}
+
+			// Layer 3: Ground-anchored micro-splashes (1:1 world space, sit right on wet ground/puddles)
+			const int splashes = isStorm ? 32 : 20;
+			for (int i = 0; i < splashes; ++i)
+			{
+				const float seed = (float)i * 3.17f + 7.5f;
+				const float life = fmodf(timeSec * 3.4f + seed, 1.0f);
+				const float cycleIdx = floorf(timeSec * 3.4f + seed);
+				const float rx = wrapPos(seed * 293.7f + cycleIdx * 173.1f - worldShiftX, viewW);
+				const float ry = wrapPos(seed * 467.9f + cycleIdx * 289.3f - worldShiftY, viewH);
+				if (ry < 16.0f || ry > viewH - 16.0f) continue;
+
+				WorldEffect spl = {};
+				spl.fPosX = rx;
+				spl.fPosY = ry;
+				spl.fSizeX = 5.5f;
+				spl.fSizeY = 4.0f;
+				spl.fColor[0] = 0.82f + flashBoost; spl.fColor[1] = 0.88f + flashBoost; spl.fColor[2] = 0.98f + flashBoost;
+				spl.fColor[3] = isStorm ? 0.26f : 0.20f;
+				spl.fParams[0] = life;
+				spl.fParams[1] = 5.0f;
+				spl.fParams[2] = 1.25f; // ground splash ring
+				WorldRenderBridgePushEffect(spl);
+			}
+		}
+		else if (weatherKind >= 2.5f && weatherKind < 3.5f)
+		{
+			// Sandstorm: gusty horizontal sand grains + drifting ochre dust veils
+			const float gust = 0.85f + 0.35f * sinf(timeSec * 0.75f);
+			for (int i = 0; i < 52; ++i)
+			{
+				const float seed = (float)i * 2.13f;
+				const float rx = wrapPos(seed * 311.7f + timeSec * 520.0f * gust - worldShiftX * 0.24f, viewW);
+				const float ry = wrapPos(seed * 193.4f + timeSec * 90.0f + sinf(timeSec * 2.4f + seed) * 16.0f - worldShiftY * 0.24f, viewH);
 				if (ry < 6.0f || ry > viewH - 10.0f) continue;
 				WorldEffect grain = {};
 				grain.fPosX = rx;
 				grain.fPosY = ry;
-				grain.fSizeX = 6.0f;
-				grain.fSizeY = 6.0f;
-				grain.fColor[0] = 0.92f; grain.fColor[1] = 0.74f; grain.fColor[2] = 0.45f; grain.fColor[3] = 0.24f;
-				grain.fParams[0] = 0.0f;
+				grain.fSizeX = 4.2f + fmodf(seed, 2.0f);
+				grain.fSizeY = grain.fSizeX;
+				grain.fColor[0] = 0.92f; grain.fColor[1] = 0.74f; grain.fColor[2] = 0.45f; grain.fColor[3] = 0.22f;
 				grain.fParams[1] = 5.0f;
 				grain.fParams[2] = 0.6f;
 				grain.fParams[3] = 0.15f;
 				WorldRenderBridgePushEffect(grain);
+			}
+			for (int i = 0; i < 14; ++i)
+			{
+				const float seed = (float)i * 4.31f;
+				const float rx = wrapPos(seed * 421.0f + timeSec * 280.0f * gust - worldShiftX * 0.55f, viewW);
+				const float ry = wrapPos(seed * 277.0f + timeSec * 40.0f - worldShiftY * 0.55f, viewH);
+				if (ry < 12.0f || ry > viewH - 16.0f) continue;
+				WorldEffect veil = {};
+				veil.fPosX = rx;
+				veil.fPosY = ry;
+				veil.fSizeX = 48.0f;
+				veil.fSizeY = 34.0f;
+				veil.fColor[0] = 0.84f; veil.fColor[1] = 0.66f; veil.fColor[2] = 0.40f; veil.fColor[3] = 0.08f;
+				veil.fParams[0] = timeSec * 0.4f + seed;
+				veil.fParams[1] = 0.0f; // soft billowing dust cloud
+				veil.fParams[2] = 0.45f;
+				veil.fParams[3] = seed;
+				WorldRenderBridgePushEffect(veil);
+			}
+		}
+		else if (weatherKind >= 3.5f)
+		{
+			// Snow: two parallax layers of gently drifting snowflakes
+			for (int i = 0; i < 72; ++i)
+			{
+				const float seed = (float)i * 1.91f;
+				const float layer = (i & 1) ? 0.18f : 0.42f;
+				const float sway = sinf(timeSec * 1.6f + seed * 2.3f) * 26.0f;
+				const float rx = wrapPos(seed * 283.7f + timeSec * 38.0f + sway - worldShiftX * layer, viewW);
+				const float ry = wrapPos(seed * 439.1f + timeSec * (85.0f + layer * 90.0f) - worldShiftY * layer, viewH);
+				if (ry < 6.0f || ry > viewH - 10.0f) continue;
+
+				WorldEffect flake = {};
+				flake.fPosX = rx;
+				flake.fPosY = ry;
+				flake.fSizeX = (i & 1) ? 3.0f : 4.5f;
+				flake.fSizeY = flake.fSizeX;
+				flake.fColor[0] = 0.92f; flake.fColor[1] = 0.96f; flake.fColor[2] = 1.0f;
+				flake.fColor[3] = (i & 1) ? 0.28f : 0.42f;
+				flake.fParams[1] = 5.0f;
+				flake.fParams[2] = 0.4f;
+				WorldRenderBridgePushEffect(flake);
 			}
 		}
 	}
