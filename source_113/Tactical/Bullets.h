@@ -82,6 +82,7 @@ typedef struct
 } BULLET;
 
 extern UINT32 guiNumBullets;
+extern BULLET gBullets[];
 
 INT32	CreateBullet( SoldierID ubFirerID, BOOLEAN fFake, UINT16 usFlags,UINT16 fromItem );
 void	RemoveBullet( INT32 iBullet );

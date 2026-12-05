@@ -3910,8 +3910,9 @@ void TrashWorld( void )
 		{
 			if (DeleteStructureFromWorld( pMapTile->pStructureHead ) == FALSE)
 			{
-				// ERROR!!!!!!
-				break;
+				STRUCTURE *pDead = pMapTile->pStructureHead;
+				pMapTile->pStructureHead = pDead->pNext;
+				MemFree( pDead );
 			}
 		}
 

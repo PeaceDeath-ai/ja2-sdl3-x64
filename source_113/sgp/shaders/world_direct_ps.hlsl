@@ -158,6 +158,31 @@ float dmgNoise(float2 p) {
                 lerp(dmgHash(i + float2(0.0f, 1.0f)), dmgHash(i + float2(1.0f, 1.0f)), u.x), u.y);
 }
 
+float3 ComputeRainRipples(float2 gridP, float timeSec) {
+    float2 totalGrad = float2(0.0f, 0.0f);
+    float totalRing = 0.0f;
+    [unroll]
+    for (int layer = 0; layer < 2; ++layer) {
+        float scale = (layer == 0) ? 3.4f : 4.9f;
+        float speed = (layer == 0) ? 1.55f : 1.95f;
+        float2 p = gridP * scale + float2((float)layer * 17.3f, (float)layer * 9.1f);
+        float2 cell = floor(p);
+        float2 f = frac(p) - 0.5f;
+        float seed = dmgHash(cell);
+        float2 dropCenter = float2(dmgHash(cell + float2(13.7f, 29.1f)), dmgHash(cell + float2(41.3f, 7.9f))) - 0.5f;
+        dropCenter *= 0.45f;
+        float t = frac(timeSec * speed + seed);
+        float2 dVec = f - dropCenter;
+        float dist = length(dVec);
+        float radius = t * 0.46f;
+        float ring = exp(-pow((dist - radius) * 26.0f, 2.0f)) * (1.0f - t) * smoothstep(0.0f, 0.12f, t);
+        float2 dir = dVec / max(0.001f, dist);
+        totalGrad += dir * (ring * ((dist < radius) ? -1.0f : 1.0f));
+        totalRing += ring;
+    }
+    return float3(totalGrad, saturate(totalRing));
+}
+
 // Multi-layer volumetric cloud shadow state:
 // x = cloudTrans (combined soft transmittance), y = coreDepth (deep shadow sky-reflex),
 // z = litBreakRim (sunlit cloud edges & translucent breaks), w = cirrusVeil
@@ -323,12 +348,26 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
         baseColor.rgb *= shadowFactor * tint;
 
+        float timeSecW = weather_params.x;
         float wetness = (weatherKind >= 0.8f && weatherKind < 2.5f) ? ((weatherKind >= 1.5f) ? 1.0f : 0.72f) : 0.0f;
         float puddleMask = 0.0f;
         if (wetness > 0.01f) {
             float puddleNoise = dmgNoise(gridP * 0.55f) * 0.65f + dmgNoise(gridP * 1.4f) * 0.35f;
             puddleMask = smoothstep(0.46f, 0.72f, puddleNoise) * wetness * ((elevRaw == 0u) ? 1.0f : 0.35f);
             baseColor.rgb *= (1.0f - wetness * 0.12f - puddleMask * 0.14f);
+            if (puddleMask > 0.05f) {
+                float3 rip = ComputeRainRipples(gridP, timeSecW);
+                surfNormal = normalize(surfNormal + float3(rip.xy * (0.48f * puddleMask), 0.0f));
+                baseColor.rgb += float3(0.14f, 0.17f, 0.22f) * (rip.z * puddleMask * 0.18f * max(0.35f, shadowFactor));
+            }
+        }
+
+        float isWaterTile = (elevRaw == 0u) ? saturate((baseColor.b - baseColor.r * 1.20f - 0.025f) * 8.0f) * saturate((baseColor.b - baseColor.g * 1.02f) * 10.0f) : 0.0f;
+        if (isWaterTile > 0.05f) {
+            float w1 = dmgNoise(gridP * 2.4f + float2(timeSecW * 0.45f, timeSecW * 0.22f));
+            float w2 = dmgNoise(gridP * 4.1f + float2(-timeSecW * 0.30f, timeSecW * 0.38f));
+            surfNormal = normalize(surfNormal + float3((w1 - 0.5f) * 0.55f * isWaterTile, (w2 - 0.5f) * 0.55f * isWaterTile, 0.0f));
+            puddleMask = max(puddleMask, isWaterTile * 0.85f);
         }
 
         float2 sunScr2 = float2(2.0f * sun_params.x - 2.0f * sun_params.y, sun_params.x + sun_params.y);

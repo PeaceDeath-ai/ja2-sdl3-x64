@@ -752,13 +752,23 @@ void RemoveCorpse( INT32 iCorpseID )
 	// Remove!
 	gRottingCorpse[ iCorpseID ].fActivated = FALSE;
 
-	DeleteAniTile( gRottingCorpse[ iCorpseID ].pAniTile );
+	const auto sGridNo = gRottingCorpse[iCorpseID].def.sGridNo;
+	if ( sGridNo >= 0 && sGridNo < WORLD_MAX )
+	{
+		auto pStructure = FindLastStructure(sGridNo, STRUCTURE_CORPSE);
+		if ( pStructure != NULL )
+		{
+			DeleteStructureFromWorld(pStructure);
+		}
+	}
+
+	if ( gRottingCorpse[ iCorpseID ].pAniTile != NULL )
+	{
+		DeleteAniTile( gRottingCorpse[ iCorpseID ].pAniTile );
+		gRottingCorpse[ iCorpseID ].pAniTile = NULL;
+	}
 
 	FreeCorpsePalettes( &( gRottingCorpse[ iCorpseID ] ) );
-
-	const auto sGridNo = gRottingCorpse[iCorpseID].def.sGridNo;
-	auto pStructure = FindLastStructure(sGridNo, STRUCTURE_CORPSE);
-	DeleteStructureFromWorld(pStructure);
 }
 
 BOOLEAN CreateCorpsePalette( ROTTING_CORPSE *pCorpse )

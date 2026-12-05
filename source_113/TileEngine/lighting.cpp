@@ -32,6 +32,7 @@
 	#include "strategicmap.h"
 	#include "Render Fun.h"
 	#include "environment.h"
+	#include "bullets.h"
 	#include <vector>
 	#include <algorithm>
 	#include <cmath>
@@ -4086,6 +4087,55 @@ void LightCollectGPULights(void)
 				WorldRenderBridgePushEffect(halo);
 			}
 		}
+	}
+
+	// 2b. Dynamic combat lights (muzzle flashes & active projectiles) in the reserved 6 slots [42..47]
+	for (UINT32 uiMerc = 0; uiMerc < TOTAL_SOLDIERS && count < 48; ++uiMerc)
+	{
+		SOLDIERTYPE* pMerc = MercPtrs[uiMerc];
+		if (!pMerc || !pMerc->bActive || !pMerc->bInSector || !pMerc->flags.fMuzzleFlash) continue;
+		INT16 sDistX = pMerc->sX - gsRenderCenterX;
+		INT16 sDistY = pMerc->sY - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		float sx = (float)sScreenX + viewCX - (float)gsRenderWorldOffsetX;
+		float sy = (float)sScreenY + viewCY - (float)gsRenderWorldOffsetY;
+		if (!isOnScreen(sx, sy, 220.0f)) continue;
+
+		gpuLights[count].fPosX = sx;
+		gpuLights[count].fPosY = sy;
+		gpuLights[count].fRadius = 195.0f;
+		gpuLights[count].fIntensity = 1.65f;
+		gpuLights[count].fColor[0] = 1.0f;
+		gpuLights[count].fColor[1] = 0.72f;
+		gpuLights[count].fColor[2] = 0.30f;
+		gpuLights[count].fColor[3] = 1.0f;
+		count++;
+	}
+
+	for (UINT32 uiB = 0; uiB < guiNumBullets && count < 48; ++uiB)
+	{
+		const BULLET& b = gBullets[uiB];
+		if (!b.fAllocated || !b.fReal || (b.usFlags & BULLET_STOPPED)) continue;
+		INT16 bX = (INT16)FIXEDPT_TO_INT32(b.qCurrX);
+		INT16 bY = (INT16)FIXEDPT_TO_INT32(b.qCurrY);
+		INT16 sDistX = bX - gsRenderCenterX;
+		INT16 sDistY = bY - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		float sx = (float)sScreenX + viewCX - (float)gsRenderWorldOffsetX;
+		float sy = (float)sScreenY + viewCY - (float)gsRenderWorldOffsetY;
+		if (!isOnScreen(sx, sy, 140.0f)) continue;
+
+		gpuLights[count].fPosX = sx;
+		gpuLights[count].fPosY = sy;
+		gpuLights[count].fRadius = 115.0f;
+		gpuLights[count].fIntensity = 0.85f;
+		gpuLights[count].fColor[0] = 1.0f;
+		gpuLights[count].fColor[1] = 0.62f;
+		gpuLights[count].fColor[2] = 0.22f;
+		gpuLights[count].fColor[3] = 1.0f;
+		count++;
 	}
 
 	if (false)

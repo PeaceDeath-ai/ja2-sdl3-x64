@@ -1254,6 +1254,25 @@ void DeleteStructureFromTile( MAP_ELEMENT * pMapElement, STRUCTURE * pStructure 
 	{ // only one allowed in a tile, so we are safe to do this...
 		pMapElement->uiFlags &= (~MAPELEMENT_INTERACTIVETILE);
 	}
+	// Null out any LEVELNODE::pStructureData pointing to this freed STRUCTURE so subsequent
+	// RemoveStructFromLevelNode/DeleteAniTile calls never pass a dangling pointer.
+	LEVELNODE * const pLayers[5] = {
+		pMapElement->pStructHead,
+		pMapElement->pRoofHead,
+		pMapElement->pOnRoofHead,
+		pMapElement->pObjectHead,
+		pMapElement->pLandHead
+	};
+	for ( int iLayer = 0; iLayer < 5; ++iLayer )
+	{
+		for ( LEVELNODE *pNode = pLayers[iLayer]; pNode != NULL; pNode = pNode->pNext )
+		{
+			if ( pNode->pStructureData == pStructure )
+			{
+				pNode->pStructureData = NULL;
+			}
+		}
+	}
 	MemFree( pStructure );
 }
 
@@ -1277,6 +1296,14 @@ BOOLEAN DeleteStructureFromWorld( STRUCTURE * pStructure )
 
 	pBaseStructure = FindBaseStructure( pStructure );
 	CHECKF( pBaseStructure );
+
+	if ( pBaseStructure->sGridNo < 0 || pBaseStructure->sGridNo >= WORLD_MAX ||
+		 pBaseStructure->pDBStructureRef == NULL ||
+		 pBaseStructure->pDBStructureRef->pDBStructure == NULL ||
+		 pBaseStructure->pDBStructureRef->ppTile == NULL )
+	{
+		return( FALSE );
+	}
 
 	usStructureID = pBaseStructure->usStructureID;
 	fMultiStructure = ( ( pBaseStructure->fFlags & STRUCTURE_MULTI ) != 0 );
@@ -1349,6 +1376,14 @@ static STRUCTURE * InternalSwapStructureForPartner( INT32 sGridNo, STRUCTURE * p
 	}
 	pBaseStructure = FindBaseStructure( pStructure );
 	CHECKF( pBaseStructure );
+
+	if ( pBaseStructure->sGridNo < 0 || pBaseStructure->sGridNo >= WORLD_MAX ||
+		 pBaseStructure->pDBStructureRef == NULL ||
+		 pBaseStructure->pDBStructureRef->pDBStructure == NULL ||
+		 pBaseStructure->pDBStructureRef->ppTile == NULL )
+	{
+		return( FALSE );
+	}
 	if ((pBaseStructure->pDBStructureRef->pDBStructure)->bPartnerDelta == NO_PARTNER_STRUCTURE)
 	{
 		return( NULL );
