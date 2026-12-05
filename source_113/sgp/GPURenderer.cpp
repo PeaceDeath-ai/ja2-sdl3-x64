@@ -166,7 +166,8 @@ static Uint32                  g_hdrW           = 0;
 static Uint32                  g_hdrH           = 0;
 static SDL_GPUGraphicsPipeline* g_bloomPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_tonemapPipe   = nullptr;
-static SDL_GPUGraphicsPipeline* g_uiOverlayPipe = nullptr;
+static SDL_GPUGraphicsPipeline* g_uiOverlayPipe     = nullptr;
+static SDL_GPUGraphicsPipeline* g_uiOverlaySwapPipe = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiGlassPipe   = nullptr;
 static SDL_GPUBuffer*           g_uiGlassInstBuf  = nullptr;
 static SDL_GPUTransferBuffer*   g_uiGlassInstXfer = nullptr;
@@ -948,6 +949,8 @@ static bool BuildPipeline()
             upci.target_info.color_target_descriptions = &ucd;
             upci.target_info.num_color_targets         = 1;
             g_uiOverlayPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &upci);
+            ucd.format = swapFmt;
+            g_uiOverlaySwapPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &upci);
             SDL_ReleaseGPUShader(g_dev, ups);
         }
 
@@ -1274,7 +1277,8 @@ void GPURendererShutdown()
         if (g_samplerLinearRepeat){SDL_ReleaseGPUSampler(g_dev, g_samplerLinearRepeat); g_samplerLinearRepeat = nullptr; }
         if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
         if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
-        if (g_uiOverlayPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe); g_uiOverlayPipe = nullptr; }
+        if (g_uiOverlayPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe);     g_uiOverlayPipe     = nullptr; }
+        if (g_uiOverlaySwapPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlaySwapPipe); g_uiOverlaySwapPipe = nullptr; }
         if (g_baseFadePipe)  { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_baseFadePipe);  g_baseFadePipe  = nullptr; }
         if (g_uiGlassPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiGlassPipe);   g_uiGlassPipe   = nullptr; }
         if (g_uiGlassInstXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_uiGlassInstXfer); g_uiGlassInstXfer = nullptr; }
@@ -3032,24 +3036,8 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         }
     }
 
-    // ── 7b. Pass 2b: CPU UI Overlay (buttons, text, portraits, items, cursor)
-    if (g_uiOverlayPipe && ((g_worldOwnsBlits && (!constWorld.empty() || bCanvasHasWorldSentinel)) || bUseSplitOLED))
-    {
-        SDL_GPUColorTargetInfo uct = {};
-        uct.texture  = g_hdrSceneTex;
-        uct.load_op  = SDL_GPU_LOADOP_LOAD;
-        uct.store_op = SDL_GPU_STOREOP_STORE;
-        SDL_GPURenderPass* urp = SDL_BeginGPURenderPass(cmd, &uct, 1, nullptr);
-        if (urp) {
-            SDL_SetGPUScissor(urp, bUseSplitOLED ? &fullScissor : &worldScissor);
-            SDL_BindGPUGraphicsPipeline(urp, g_uiOverlayPipe);
-            SDL_GPUTextureSamplerBinding usb = { g_tex, g_samplerLinear };
-            SDL_BindGPUFragmentSamplers(urp, 0, &usb, 1);
-            SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
-            SDL_DrawGPUPrimitives(urp, 4, 1, 0, 0);
-            SDL_EndGPURenderPass(urp);
-        }
-    }
+    // CPU UI Overlay (buttons, text, portraits, items, cursor) is deferred to Pass 5 (after Tonemap/CAS/SSAO)
+    // so 1px chat/clock fonts never shimmer or pick up world SSAO/CAS/bloom from moving map tiles underneath.
 
     // Snapshot the live tactical HDR scene so modal dialogs (ESC / Save / Load) keep the sector
     // behind them. A full 3440x1440 RGBA16F copy is ~40 MB of PCIe traffic, and doing it on every
@@ -3125,6 +3113,26 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             SDL_PushGPUFragmentUniformData(cmd, 0, &tp, sizeof(tp));
             SDL_DrawGPUPrimitives(trp, 4, 1, 0, 0);
             SDL_EndGPURenderPass(trp);
+        }
+    }
+
+    // ── 10. Pass 5: Post-Tonemap CPU UI Overlay (chat, clock, portraits, buttons, cursor) ─
+    // Drawn directly onto the tonemapped swapchain so world CAS/SSAO/Bloom never modulate 1px UI text.
+    if (g_uiOverlaySwapPipe && ((g_worldOwnsBlits && (!constWorld.empty() || bCanvasHasWorldSentinel)) || bUseSplitOLED))
+    {
+        SDL_GPUColorTargetInfo uct = {};
+        uct.texture  = swapTex;
+        uct.load_op  = SDL_GPU_LOADOP_LOAD;
+        uct.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass* urp = SDL_BeginGPURenderPass(cmd, &uct, 1, nullptr);
+        if (urp) {
+            SDL_SetGPUScissor(urp, bUseSplitOLED ? &fullScissor : &worldScissor);
+            SDL_BindGPUGraphicsPipeline(urp, g_uiOverlaySwapPipe);
+            SDL_GPUTextureSamplerBinding usb = { g_tex, g_samplerLinear };
+            SDL_BindGPUFragmentSamplers(urp, 0, &usb, 1);
+            SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
+            SDL_DrawGPUPrimitives(urp, 4, 1, 0, 0);
+            SDL_EndGPURenderPass(urp);
         }
     }
 

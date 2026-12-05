@@ -17,402 +17,402 @@ Strings containing combinations of % characters are special format characters to
   <TEXT>
   <!-- HISTORY_ENTERED_HISTORY_MODE - leave this line blank -->
   <uiIndex>0</uiIndex>
-    <sHistory></sHistory>
+    <sHistory>%s нанят(а) через A.I.M.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_HIRED_MERC_FROM_AIM -->
   <uiIndex>1</uiIndex>
-    <sHistory>%s was hired from A.I.M.</sHistory>
+    <sHistory>%s нанят(а) через M.E.R.C.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_HIRED_MERC_FROM_MERC -->
   <uiIndex>2</uiIndex>
-    <sHistory>%s was hired from M.E.R.C.</sHistory>
+    <sHistory>%s погиб(ла).</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MERC_KILLED -->
   <uiIndex>3</uiIndex>
-    <sHistory>%s died.</sHistory>
+    <sHistory>Оплачен счёт в M.E.R.C.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_SETTLED_ACCOUNTS_AT_MERC -->
   <uiIndex>4</uiIndex>
-    <sHistory>Settled Accounts at M.E.R.C.</sHistory>
+    <sHistory>Принято задание от Энрико Чивалдори.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_ACCEPTED_ASSIGNMENT_FROM_ENRICO -->
   <uiIndex>5</uiIndex>
-    <sHistory>Accepted Assignment From Enrico Chivaldori.</sHistory>
+    <sHistory>Создан профиль I.M.P.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_CHARACTER_GENERATED -->
   <uiIndex>6</uiIndex>
-    <sHistory>IMP Profile Generated.</sHistory>
+    <sHistory>Оформлена страховка на %s.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_PURCHASED_INSURANCE -->
   <uiIndex>7</uiIndex>
-    <sHistory>Purchased Insurance Contract for %s.</sHistory>
+    <sHistory>Отменена страховка на %s.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_CANCELLED_INSURANCE -->
   <uiIndex>8</uiIndex>
-    <sHistory>Canceled Insurance Contract for %s.</sHistory>
+    <sHistory>Получена страховая выплата за %s.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_INSURANCE_CLAIM_PAYOUT -->
   <uiIndex>9</uiIndex>
-    <sHistory>Insurance Claim Payout for %s.</sHistory>
+    <sHistory>Контракт %s продлён на 1 день.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_EXTENDED_CONTRACT_1_DAY -->
   <uiIndex>10</uiIndex>
-    <sHistory>Extended %s's contract by a day.</sHistory>
+    <sHistory>Контракт %s продлён на 1 неделю.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_EXTENDED_CONTRACT_1_WEEK -->
   <uiIndex>11</uiIndex>
-    <sHistory>Extended %s's contract by 1 week.</sHistory>
+    <sHistory>Контракт %s продлён на 2 недели.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_EXTENDED_CONTRACT_2_WEEK -->
   <uiIndex>12</uiIndex>
-    <sHistory>Extended %s's contract by 2 weeks.</sHistory>
+    <sHistory>%s уволен(а).</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MERC_FIRED -->
   <uiIndex>13</uiIndex>
-    <sHistory>%s was dismissed.</sHistory>
+    <sHistory>%s ушёл(ла) из отряда.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MERC_QUIT -->
   <uiIndex>14</uiIndex>
-    <sHistory>%s quit.</sHistory>
+    <sHistory>Начато задание.</sHistory>
   </TEXT>
   <TEXT>
     <!-- HISTORY_QUEST_STARTED - strings from BINARYDATA\quests.edt -->
   <uiIndex>15</uiIndex>
-    <sHistory>Quest started.</sHistory>
+    <sHistory>Задание выполнено.</sHistory>
   </TEXT>
   <TEXT>
     <!-- HISTORY_QUEST_FINISHED - strings from BINARYDATA\quests.edt -->
   <uiIndex>16</uiIndex>
-    <sHistory>Quest completed.</sHistory>
+    <sHistory>Состоялся разговор с бригадиром шахты (%s).</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_TALKED_TO_MINER -->
   <uiIndex>17</uiIndex>
-    <sHistory>Talked to head miner of %s.</sHistory>
+    <sHistory>Освобождён сектор %s.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_LIBERATED_TOWN -->
   <uiIndex>18</uiIndex>
-    <sHistory>Liberated %s.</sHistory>
+    <sHistory>Использован чит-код.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_CHEAT_ENABLED -->
   <uiIndex>19</uiIndex>
-    <sHistory>Cheat used.</sHistory>
+    <sHistory>Продовольствие должно прибыть в Омерту завтра.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_TALKED_TO_FATHER_WALKER -->
   <uiIndex>20</uiIndex>
-    <sHistory>Food should be in Omerta by tomorrow.</sHistory>
+    <sHistory>%s покинула отряд, чтобы выйти замуж за Дэрила Хика.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MERC_MARRIED_OFF -->
   <uiIndex>21</uiIndex>
-    <sHistory>%s left team to become Daryl Hick's wife.</sHistory>
+    <sHistory>Срок контракта %s истёк.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MERC_CONTRACT_EXPIRED -->
   <uiIndex>22</uiIndex>
-    <sHistory>%s's contract expired.</sHistory>
+    <sHistory>%s завербован(а) в отряд.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_RPC_JOINED_TEAM -->
   <uiIndex>23</uiIndex>
-    <sHistory>%s was recruited.</sHistory>
+    <sHistory>Энрико недоволен медленным продвижением.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_ENRICO_COMPLAINED -->
   <uiIndex>24</uiIndex>
-    <sHistory>Enrico complained about lack of progress.</sHistory>
+    <sHistory>Бой выигран.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_WONBATTLE -->
   <uiIndex>25</uiIndex>
-    <sHistory>Battle won.</sHistory>
+    <sHistory>В шахте %s начала заканчиваться руда.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MINE_RUNNING_OUT -->
   <uiIndex>26</uiIndex>
-    <sHistory>%s mine started running out of ore.</sHistory>
+    <sHistory>В шахте %s закончилась руда.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MINE_RAN_OUT -->
   <uiIndex>27</uiIndex>
-    <sHistory>%s mine ran out of ore.</sHistory>
+    <sHistory>Шахта %s закрыта.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MINE_SHUTDOWN -->
   <uiIndex>28</uiIndex>
-    <sHistory>%s mine was shut down.</sHistory>
+    <sHistory>Шахта %s вновь открыта.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MINE_REOPENED -->
   <uiIndex>29</uiIndex>
-    <sHistory>%s mine was reopened.</sHistory>
+    <sHistory>Получены сведения о тюрьме Тикса.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_DISCOVERED_TIXA -->
   <uiIndex>30</uiIndex>
-    <sHistory>Found out about a prison called Tixa.</sHistory>
+    <sHistory>Получены сведения о секретном заводе оружия в Орте.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_DISCOVERED_ORTA -->
   <uiIndex>31</uiIndex>
-    <sHistory>Heard about a secret weapons plant called Orta.</sHistory>
+    <sHistory>Учёный из Орты передал партию ракетных винтовок.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_GOT_ROCKET_RIFLES -->
   <uiIndex>32</uiIndex>
-    <sHistory>Scientist in Orta donated a slew of rocket rifles.</sHistory>
+    <sHistory>Королева Дейдрана использует трупы в своих целях.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_DEIDRANNA_DEAD_BODIES -->
   <uiIndex>33</uiIndex>
-    <sHistory>Queen Deidranna has a use for dead bodies.</sHistory>
+    <sHistory>Фрэнк рассказал о боях без правил в Сан-Моне.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_BOXING_MATCHES -->
   <uiIndex>34</uiIndex>
-    <sHistory>Frank talked about fighting matches in San Mona.</sHistory>
+    <sHistory>Пациент утверждает, что видел нечто в шахтах.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_SOMETHING_IN_MINES -->
   <uiIndex>35</uiIndex>
-    <sHistory>A patient thinks he saw something in the mines.</sHistory>
+    <sHistory>Встречен Девин — торговец взрывчаткой.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_DEVIN -->
   <uiIndex>36</uiIndex>
-    <sHistory>Met someone named Devin - he sells explosives.</sHistory>
+    <sHistory>Встречен знаменитый бывший наёмник A.I.M. Майк!</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_MIKE -->
   <uiIndex>37</uiIndex>
-    <sHistory>Ran into the famous ex-AIM merc Mike!</sHistory>
+    <sHistory>Встречен Тони — торговец оружием.</sHistory>
   </TEXT>
   <TEXT>
   <!-- HISTORY_TONY -->
   <uiIndex>38</uiIndex>
-    <sHistory>Met Tony - he deals in arms.</sHistory>
+    <sHistory>Получена ракетная винтовка от сержанта Кротта.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_KROTT -->
   <uiIndex>39</uiIndex>
-    <sHistory>Got a rocket rifle from Sergeant Krott.</sHistory>
+    <sHistory>Кайлу передана дарственная на магазин Энджела.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_KYLE -->
   <uiIndex>40</uiIndex>
-    <sHistory>Gave Kyle the deed to Angel's leather shop.</sHistory>
+    <sHistory>Безумный учёный предложил собрать робота.</sHistory>
   </TEXT>  
   <TEXT>
   <!-- HISTORY_MADLAB -->
   <uiIndex>41</uiIndex>
-    <sHistory>Madlab offered to build a robot.</sHistory>
+    <sHistory>Гэбби может изготовить зелье скрытности от тварей.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_GABBY -->
   <uiIndex>42</uiIndex>
-    <sHistory>Gabby can make stealth concoction for bugs.</sHistory>
+    <sHistory>Кит прекратил торговлю.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_KEITH_OUT_OF_BUSINESS -->
   <uiIndex>43</uiIndex>
-    <sHistory>Keith is out of business.</sHistory>
+    <sHistory>Говард поставлял цианид королеве Дейдране.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_HOWARD_CYANIDE -->
   <uiIndex>44</uiIndex>
-    <sHistory>Howard provided cyanide to Queen Deidranna.</sHistory>
+    <sHistory>Встречен Кит — торговец всякой всячиной в Камбрии.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_KEITH -->
   <uiIndex>45</uiIndex>
-    <sHistory>Met Keith - all purpose dealer in Cambria.</sHistory>
+    <sHistory>Встречен Говард — торговец медикаментами в Балиме.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_HOWARD -->
   <uiIndex>46</uiIndex>
-    <sHistory>Met Howard - deals pharmaceuticals in Balime.</sHistory>
+    <sHistory>Встречен Перко — владелец небольшой ремонтной мастерской.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_PERKO -->
   <uiIndex>47</uiIndex>
-    <sHistory>Met Perko - runs a small repair business.</sHistory>
+    <sHistory>Встречен Сэм из Балима — владелец хозяйственного магазина.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_SAM -->
   <uiIndex>48</uiIndex>
-    <sHistory>Met Sam of Balime - runs a hardware shop.</sHistory>
+    <sHistory>Франц торгует электроникой и другими товарами.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_FRANZ -->
   <uiIndex>49</uiIndex>
-    <sHistory>Franz deals in electronics and other goods.</sHistory>
+    <sHistory>Арнольд держит ремонтную мастерскую в Грумме.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_ARNOLD -->
   <uiIndex>50</uiIndex>
-    <sHistory>Arnold runs a repair shop in Grumm.</sHistory>
+    <sHistory>Фредо чинит электронику в Грумме.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_FREDO -->
   <uiIndex>51</uiIndex>
-    <sHistory>Fredo repairs electronics in Grumm.</sHistory>
+    <sHistory>Получено пожертвование от богача в Балиме.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_RICHGUY_BALIME -->
   <uiIndex>52</uiIndex>
-    <sHistory>Received donation from rich guy in Balime.</sHistory>
+    <sHistory>Встречен скупщик барахла по имени Джейк.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_JAKE -->
   <uiIndex>53</uiIndex>
-    <sHistory>Met a junkyard dealer named Jake.</sHistory>
+    <sHistory>Бродяга отдал нам электронную ключ-карту.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_BUM_KEYCARD -->
   <uiIndex>54</uiIndex>
-    <sHistory>Some bum gave us an electronic keycard.</sHistory>
+    <sHistory>Уолтер подкуплен, чтобы открыть дверь в подвал.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_WALTER -->
   <uiIndex>55</uiIndex>
-    <sHistory>Bribed Walter to unlock the door to the basement.</sHistory>
+    <sHistory>Если у Дэйва есть бензин, он заправит машину бесплатно.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_DAVE -->
   <uiIndex>56</uiIndex>
-    <sHistory>If Dave has gas, he'll provide free fillups.</sHistory>
+    <sHistory>Пабло получил взятку.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_PABLO -->
   <uiIndex>57</uiIndex>
-    <sHistory>Greased Pablo's palms.</sHistory>
+    <sHistory>Кингпин прячет деньги в шахте Сан-Моны.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_KINGPIN_MONEY -->
   <uiIndex>58</uiIndex>
-    <sHistory>Kingpin keeps money in San Mona mine.</sHistory>
+    <sHistory>%s победил(а) в боях без правил.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_WON_BOXING -->
   <uiIndex>59</uiIndex>
-    <sHistory>%s won Extreme Fighting match.</sHistory>
+    <sHistory>%s проиграл(а) в боях без правил.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_LOST_BOXING -->
   <uiIndex>60</uiIndex>
-    <sHistory>%s lost Extreme Fighting match.</sHistory>
+    <sHistory>%s дисквалифицирован(а) в боях без правил.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_DISQUALIFIED_BOXING -->
   <uiIndex>61</uiIndex>
-    <sHistory>%s was disqualified in Extreme Fighting.</sHistory>
+    <sHistory>Найдена крупная сумма денег в заброшенной шахте.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_FOUND_MONEY -->
   <uiIndex>62</uiIndex>
-    <sHistory>Found a lot of money stashed in the abandoned mine.</sHistory>
+    <sHistory>Встречен наёмный убийца, подосланный Кингпином.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_ASSASSIN -->
   <uiIndex>63</uiIndex>
-    <sHistory>Encountered assassin sent by Kingpin.</sHistory>
+    <sHistory>Потерян контроль над сектором.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_LOSTTOWNSECTOR -->
   <uiIndex>64</uiIndex>
-    <sHistory>Lost control of sector.</sHistory>
+    <sHistory>Сектор успешно защищён.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_DEFENDEDTOWNSECTOR -->
   <uiIndex>65</uiIndex>
-    <sHistory>Defended sector.</sHistory>
+    <sHistory>Бой проигран.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_LOSTBATTLE -->
   <uiIndex>66</uiIndex>
-    <sHistory>Lost battle.</sHistory>
+    <sHistory>Смертельная засада.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_FATALAMBUSH -->
   <uiIndex>67</uiIndex>
-    <sHistory>Fatal ambush.</sHistory>
+    <sHistory>Вражеская засада уничтожена.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_WIPEDOUTENEMYAMBUSH -->
   <uiIndex>68</uiIndex>
-    <sHistory>Wiped out enemy ambush.</sHistory>
+    <sHistory>Неудачная атака.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_UNSUCCESSFULATTACK -->
   <uiIndex>69</uiIndex>
-    <sHistory>Unsuccessful attack.</sHistory>
+    <sHistory>Успешная атака!</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_SUCCESSFULATTACK -->
   <uiIndex>70</uiIndex>
-    <sHistory>Successful attack!</sHistory>
+    <sHistory>Нападение тварей.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_CREATURESATTACKED -->
   <uiIndex>71</uiIndex>
-    <sHistory>Creatures attacked.</sHistory>
+    <sHistory>Погибли от кошек-убийц.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_KILLEDBYBLOODCATS -->
   <uiIndex>72</uiIndex>
-    <sHistory>Killed by bloodcats.</sHistory>
+    <sHistory>Кошки-убийцы перебиты.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_SLAUGHTEREDBLOODCATS -->
   <uiIndex>73</uiIndex>
-    <sHistory>Slaughtered bloodcats.</sHistory>
+    <sHistory>%s убит(а).</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_NPC_KILLED -->
   <uiIndex>74</uiIndex>
-    <sHistory>%s was killed.</sHistory>
+    <sHistory>Кармену передана голова террориста.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_GAVE_CARMEN_HEAD -->
   <uiIndex>75</uiIndex>
-    <sHistory>Gave Carmen a terrorist's head.</sHistory>
+    <sHistory>Слэй ушёл.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_SLAY_MYSTERIOUSLY_LEFT -->
   <uiIndex>76</uiIndex>
-    <sHistory>Slay left.</sHistory>
+    <sHistory>Убит(а) %s.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_MERC_KILLED_CHARACTER -->
   <uiIndex>77</uiIndex>
-    <sHistory>Killed %s.</sHistory>
+    <sHistory>Встречен Вальдо — авиамеханик.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_WALDO -->
   <uiIndex>78</uiIndex>
-    <sHistory>Met Waldo - aircraft mechanic.</sHistory>
+    <sHistory>Начат ремонт вертолёта. Осталось примерно %d ч.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_HELICOPTER_REPAIR_STARTED -->
   <uiIndex>79</uiIndex>
-    <sHistory>Helicopter repairs started. Estimated time: %d hour(s).</sHistory>
+    <sHistory>Транспортная группа противника успешно перехвачена.</sHistory>
   </TEXT> 
   <TEXT>
   <!-- HISTORY_INTERCEPTED_TRANSPORT_GROUP -->

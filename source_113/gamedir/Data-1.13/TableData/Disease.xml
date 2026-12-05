@@ -9,9 +9,9 @@
 <DISEASESLIST>
 	<DISEASE>
 		<uiIndex>0</uiIndex>
-		<szName>Arulcan plague</szName>
-		<szFatName>|A|r|u|l|c|a|n |P|l|a|g|u|e</szFatName>
-		<szDescription>This rare subtype of the plague is unique to Arulco. It can be spread by insects, direct contact,&#10;or by contaminated food. There have been several deadly outbreaks in the last decade.</szDescription>
+		<szName>Арульканская чума</szName>
+		<szFatName>|А|р|у|л|ь|к|а|н|с|к|а|я |ч|у|м|а</szFatName>
+		<szDescription>Редкий подвид чумы, встречающийся только в Арулько. Передаётся насекомыми, при прямом контакте&#10;или через заражённую пищу. За последнее десятилетие зафиксировано несколько смертельных вспышек.</szDescription>
 		<sInfectionPtsInitial>40</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>100</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>400</sInfectionPtsFull>
@@ -58,9 +58,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>1</uiIndex>
-		<szName>Typhoid</szName>
-		<szFatName>|T|y|p|h|o|i|d</szFatName>
-		<szDescription>Typhoid fever is a common worldwide bacterial disease transmitted by the ingestion of food or water&#10;contaminated with the feces of an infected person. Symptoms include internal bleeding, dehydration, and delirium.</szDescription>
+		<szName>Брюшной тиф</szName>
+		<szFatName>|Б|р|ю|ш|н|о|й |т|и|ф</szFatName>
+		<szDescription>Брюшной тиф — распространённая бактериальная инфекция, передающаяся через пищу или воду.&#10;Симптомы включают внутреннее кровотечение, обезвоживание и бред.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>200</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>1000</sInfectionPtsFull>
@@ -107,9 +107,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>2</uiIndex>
-		<szName>Hepatitis A</szName>
-		<szFatName>|H|e|p|a|t|i|t|i|s |A</szFatName>
-		<szDescription>Hepatitis A is usually spread by eating or drinking contaminated food or water or through close contact with an&#10;infectious person. Symptoms may include nausea, vomiting, diarrhea, yellow skin, fever, and abdominal pain.</szDescription>
+		<szName>Гепатит A</szName>
+		<szFatName>|Г|е|п|а|т|и|т |A</szFatName>
+		<szDescription>Гепатит A обычно передаётся через заражённую еду и воду или при тесном контакте с больным.&#10;Вызывает тошноту, рвоту, диарею, желтуху, лихорадку и боли в животе.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>400</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>800</sInfectionPtsFull>
@@ -156,9 +156,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>3</uiIndex>
-		<szName>Tetanus</szName>
-		<szFatName>|T|e|t|a|n|u|s</szFatName>
-		<szDescription>Infection with tetanus generally occurs through wound contamination and often involves a cut or deep puncture&#10;wound. As the infection progresses, muscle spasms develop in the jaw and elsewhere in the body.</szDescription>
+		<szName>Столбняк</szName>
+		<szFatName>|С|т|о|л|б|н|я|к</szFatName>
+		<szDescription>Заражение столбняком происходит при попадании инфекции в рану, обычно глубокую или колотую.&#10;По мере развития болезни возникают спазмы челюстных и других мышц.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>200</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>700</sInfectionPtsFull>
@@ -205,9 +205,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>4</uiIndex>
-		<szName>Tubercolosis</szName>
-		<szFatName>|T|u|b|e|r|c|o|l|o|s|i|s</szFatName>
-		<szDescription>Tuberculosis is a common, and in many cases fatal, infectious disease. It is spread through the air. About one in ten latent&#10;infections eventually progresses to active disease which, if left untreated, kills more than 50% of those so infected.</szDescription>
+		<szName>Туберкулёз</szName>
+		<szFatName>|Т|у|б|е|р|к|у|л|ё|з</szFatName>
+		<szDescription>Туберкулёз — опасная инфекционная болезнь, передающаяся воздушно-капельным путём.&#10;Без лечения переходит в активную форму с высокой смертностью.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>200</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>800</sInfectionPtsFull>
@@ -254,9 +254,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>5</uiIndex>
-		<szName>Cholera</szName>
-		<szFatName>|C|h|o|l|e|r|a</szFatName>
-		<szDescription>Main symptoms of Cholera are watery diarrhea and vomiting. This may result in dehydration and in severe cases grayish-bluish skin.&#10;Transmission occurs primarily by contaminated water or food. Severe cholera can lead to death.</szDescription>
+		<szName>Холера</szName>
+		<szFatName>|Х|о|л|е|р|а</szFatName>
+		<szDescription>Основные симптомы холеры — сильная диарея и рвота, приводящие к обезвоживанию.&#10;Передаётся в основном через грязную воду или пищу. Без лечения может привести к смерти.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>200</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>800</sInfectionPtsFull>
@@ -304,9 +304,9 @@
 	<DISEASE>
 		<!-- due to the deadliness of Ebola (it cannot be cured) this disabled by default (all chances set to 0) -->
 		<uiIndex>6</uiIndex>
-		<szName>Ebola</szName>
-		<szFatName>|E|b|o|l|a</szFatName>
-		<szDescription>A deadly virus with no known treatment, Ebola has an unusually high lethality rate of over 50%. Symptoms include nausea, vomiting,&#10;diarrhea, and internal bleeding.</szDescription>
+		<szName>Эбола</szName>
+		<szFatName>|Э|б|о|л|а</szFatName>
+		<szDescription>Смертельно опасный вирус с летальностью свыше 50%. Вызывает тошноту, рвоту,&#10;диарею и тяжёлые внутренние кровотечения.</szDescription>
 		<sInfectionPtsInitial>150</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>300</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>360</sInfectionPtsFull>
@@ -353,9 +353,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>7</uiIndex>
-		<szName>Malaria</szName>
-		<szFatName>|M|a|l|a|r|i|a</szFatName>
-		<szDescription>Malaria is a mosquito-borne infectious disease commonly transmitted by a bite from an infected mosquito. Malaria &#10;causes symptoms that typically include fever and headache, which in severe cases can progress to coma or death.</szDescription>
+		<szName>Малярия</szName>
+		<szFatName>|М|а|л|я|р|и|я</szFatName>
+		<szDescription>Малярия переносится комарами. Вызывает приступы лихорадки и сильную головную боль,&#10;а в тяжёлых случаях может привести к коме или смерти.</szDescription>
 		<sInfectionPtsInitial>150</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>200</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>1000</sInfectionPtsFull>
@@ -402,9 +402,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>8</uiIndex>
-		<szName>Staphylococcus</szName>
-		<szFatName>|S|t|a|p|h|y|l|o|c|o|c|c|u|s</szFatName>
-		<szDescription>A staphylococcus infection is a common result of food poisoning. Symptoms include spontaneous vomiting and diarrhea.</szDescription>
+		<szName>Стафилококк</szName>
+		<szFatName>|С|т|а|ф|и|л|о|к|о|к|к</szFatName>
+		<szDescription>Стафилококковая инфекция — частая причина пищевого отравления.&#10;Основные симптомы — внезапная рвота и расстройство желудка.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>120</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>120</sInfectionPtsFull>
@@ -451,9 +451,9 @@
 	</DISEASE>	
 	<DISEASE>
 		<uiIndex>9</uiIndex>
-		<szName>Chlamydia</szName>
-		<szFatName>|C|h|l|a|m|y|d|i|a</szFatName>
-		<szDescription>Chlamydia is one of the most common sexually transmitted infections. If left untreated, chlamydial infections &#10; can cause serious reproductive and other health problems with both short-term and long-term consequences.</szDescription>
+		<szName>Хламидиоз</szName>
+		<szFatName>|Х|л|а|м|и|д|и|о|з</szFatName>
+		<szDescription>Хламидиоз — одна из самых частых инфекций, передающихся половым путём.&#10;Без лечения приводит к серьёзным осложнениям и хроническому ухудшению здоровья.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>300</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>600</sInfectionPtsFull>
@@ -500,9 +500,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>10</uiIndex>
-		<szName>Ballistic trauma</szName>
-		<szFatName>|B|a|l|l|i|s|t|i|c |t|r|a|u|m|a</szFatName>
-		<szDescription>Ballistic trauma or gunshot wound is a form of physical trauma sustained from the discharge of arms or munitions. &#10; Non-fatal gunshot wounds frequently have severe and long-lasting effects, even after the victim has made a successful recovery.</szDescription>
+		<szName>Пулевое ранение</szName>
+		<szFatName>|П|у|л|е|в|о|е |р|а|н|е|н|и|е</szFatName>
+		<szDescription>Огнестрельная травма и её последствия от попадания пули или осколков.&#10;Даже после заживления тяжёлые пулевые ранения надолго снижают боеспособность.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>20</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>100</sInfectionPtsFull>
@@ -549,9 +549,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>11</uiIndex>
-		<szName>PTSD</szName>
-		<szFatName>|P|T|S|D</szFatName>
-		<szDescription>|Post|traumatic |stress |disorder may develop after a person is exposed to one or more traumatic events, such as sexual assault,&#10;warfare, serious injury, or threats of imminent death that result in feelings of intense fear, horror, and powerlessness.</szDescription>
+		<szName>ПТСР</szName>
+		<szFatName>|П|Т|С|Р</szFatName>
+		<szDescription>|П|о|с|т|травматическое |с|т|р|е|с|с|о|в|о|е расстройство развивается после тяжёлых потрясений,&#10;боевых травм или угрозы жизни, вызывая приступы страха и бессилия.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>20</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>100</sInfectionPtsFull>
@@ -598,9 +598,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>12</uiIndex>
-		<szName>Broken leg</szName>
-		<szFatName>|B|r|o|k|e|n |l|e|g</szFatName>
-		<szDescription>The human musculoskeletal system is complicated. Your leg received a critical wound to the leg, and while it heals,&#10;your mobility is affected.</szDescription>
+		<szName>Перелом ноги</szName>
+		<szFatName>|П|е|р|е|л|о|м |н|о|г|и</szFatName>
+		<szDescription>Кости и связки ноги серьёзно повреждены. Пока перелом срастается,&#10;ваша подвижность заметно ограничена.</szDescription>
 		<sInfectionPtsInitial>200</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>100</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>200</sInfectionPtsFull>
@@ -647,9 +647,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>13</uiIndex>
-		<szName>Broken arm</szName>
-		<szFatName>|B|r|o|k|e|n |a|r|m</szFatName>
-		<szDescription>You were heavily wounded in the arm. Apart from being very painful, this severely limits your motor abilities.</szDescription>
+		<szName>Перелом руки</szName>
+		<szFatName>|П|е|р|е|л|о|м |р|у|к|и</szFatName>
+		<szDescription>Вы получили тяжёлое ранение руки. Помимо сильной боли,&#10;это резко ограничивает ваши двигательные возможности.</szDescription>
 		<sInfectionPtsInitial>200</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>100</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>200</sInfectionPtsFull>
@@ -696,9 +696,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>14</uiIndex>
-		<szName>Wounded biceps</szName>
-		<szFatName>|W|o|u|n|d|e|d |b|i|c|e|p|s</szFatName>
-		<szDescription>A painful shot to your torso has you gasping for air. You'll have to cut back for the next days. </szDescription>
+		<szName>Ранение бицепса</szName>
+		<szFatName>|Р|а|н|е|н|и|е |б|и|ц|е|п|с|а</szFatName>
+		<szDescription>Болезненное ранение в торс и плечо сбивает дыхание.&#10;В ближайшие дни придётся беречь силы.</szDescription>
 		<sInfectionPtsInitial>200</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>100</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>200</sInfectionPtsFull>
@@ -746,9 +746,9 @@
 	<DISEASE>
 		<!-- we receive this via drug consumption -->
 		<uiIndex>15</uiIndex>
-		<szName>Drug Addiction</szName>
-		<szFatName>|D|r|u|g |A|d|d|i|c|t|i|o|n</szFatName>
-		<szDescription>You've become addicted to various substances. Until your body has removed all traces of drugs, you will suffer from withdrawal.</szDescription>
+		<szName>Наркозависимость</szName>
+		<szFatName>|Н|а|р|к|о|з|а|в|и|с|и|м|о|с|т|ь</szFatName>
+		<szDescription>У вас развилась зависимость от стимуляторов и препаратов.&#10;Пока организм не очистится, вас будет мучить ломка.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>1000</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>2000</sInfectionPtsFull>
@@ -795,9 +795,9 @@
 	</DISEASE>
 	<DISEASE>
 		<uiIndex>16</uiIndex>
-		<szName>Hungover</szName>
-		<szFatName>|H|u|n|g|o|v|e|r</szFatName>
-		<szDescription>That last beer was definitely spoiled.</szDescription>
+		<szName>Похмелье</szName>
+		<szFatName>|П|о|х|м|е|л|ь|е</szFatName>
+		<szDescription>Последнее пиво явно было несвежим.</szDescription>
 		<sInfectionPtsInitial>10</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>112</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>280</sInfectionPtsFull>
@@ -845,9 +845,9 @@
 	<DISEASE>
 		<!-- As cancer grows over a long time, it does not grow on itself ingame, only by consuming cigarettes -->
 		<uiIndex>17</uiIndex>
-		<szName>Lung Cancer</szName>
-		<szFatName>|L|u|n|g |C|a|n|c|e|r</szFatName>
-		<szDescription>Lung cancer is a malignant lung tumor characterized by uncontrolled cell growth in tissues of the lung. If left untreated, this growth can spread beyond the lung.</szDescription>
+		<szName>Рак лёгких</szName>
+		<szFatName>|Р|а|к |л|ё|г|к|и|х</szFatName>
+		<szDescription>Злокачественная опухоль лёгких, нарушающая дыхание и выносливость.&#10;Без лечения болезнь продолжает прогрессировать.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>1000</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>3000</sInfectionPtsFull>
@@ -895,9 +895,9 @@
 	<DISEASE>
 		<!-- Skin burns from taking fire damage -->
 		<uiIndex>18</uiIndex>
-		<szName>Burns</szName>
-		<szFatName>|B|u|r|n|s</szFatName>
-		<szDescription>A large injury of the skin caused by fire, this is a quite painful condition and will severely affect your dexterity.</szDescription>
+		<szName>Ожоги</szName>
+		<szFatName>|О|ж|о|г|и</szFatName>
+		<szDescription>Обширный термический ожог кожи. Очень болезненная травма,&#10;сильно снижающая вашу ловкость и проворность.</szDescription>
 		<sInfectionPtsInitial>100</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>80</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>500</sInfectionPtsFull>
@@ -945,9 +945,9 @@
 	<DISEASE>
 		<!-- Our lung is damaged after taking damage from mustard/creature gas -->
 		<uiIndex>19</uiIndex>
-		<szName>Corroded lung</szName>
-		<szFatName>|C|o|r|r|o|d|e|d |l|u|n|g</szFatName>
-		<szDescription>Due to exposure to chemical warfare agents, your lungs are severely damaged. This will obviously affect your stamina.</szDescription>
+		<szName>Химический ожог лёгких</szName>
+		<szFatName>|О|ж|о|г |л|ё|г|к|и|х</szFatName>
+		<szDescription>Из-за вдыхания боевых отравляющих веществ лёгкие серьёзно повреждены.&#10;Это напрямую сказывается на вашей выносливости.</szDescription>
 		<sInfectionPtsInitial>120</sInfectionPtsInitial>
 		<sInfectionPtsOutbreak>100</sInfectionPtsOutbreak>
 		<sInfectionPtsFull>480</sInfectionPtsFull>

@@ -10,60 +10,60 @@ Enabled - show/hide rank
 	<uiIndex>1</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>1</ExpLevel>
-    <szRank>Recruit</szRank>
+    <szRank>Рекрут</szRank>
   </RANK>
   <RANK>
 	<uiIndex>2</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>2</ExpLevel>
-    <szRank>Private</szRank>
+    <szRank>Рядовой</szRank>
   </RANK>
   <RANK>
 	<uiIndex>3</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>3</ExpLevel>
-    <szRank>Corporal</szRank>
+    <szRank>Ефрейтор</szRank>
   </RANK>
   <RANK>
 	<uiIndex>4</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>4</ExpLevel>
-    <szRank>Specialist</szRank>
+    <szRank>Специалист</szRank>
   </RANK>
   <RANK>
 	<uiIndex>5</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>5</ExpLevel>
-    <szRank>Sergeant</szRank>
+    <szRank>Сержант</szRank>
   </RANK>
   <RANK>
 	<uiIndex>6</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>6</ExpLevel>
-    <szRank>Staff Sergeant</szRank>
+    <szRank>Ст. сержант</szRank>
   </RANK>
   <RANK>
 	<uiIndex>7</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>7</ExpLevel>
-    <szRank>Lieutenant</szRank>
+    <szRank>Лейтенант</szRank>
   </RANK>
   <RANK>
 	<uiIndex>8</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>8</ExpLevel>
-    <szRank>Captain</szRank>
+    <szRank>Капитан</szRank>
   </RANK>
   <RANK>
 	<uiIndex>9</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>9</ExpLevel>
-    <szRank>Major</szRank>
+    <szRank>Майор</szRank>
   </RANK>
   <RANK>
 	<uiIndex>10</uiIndex>
 	<Enabled>1</Enabled>
 	<ExpLevel>10</ExpLevel>
-    <szRank>Colonel</szRank>
+    <szRank>Полковник</szRank>
   </RANK>
 </ENEMY_RANK>

@@ -10,7 +10,7 @@ The other tags determine in what category this hint falls, and will be displayed
 <LOADSCREENHINTS>
   <LOADSCREENHINT>
     <uiIndex>0</uiIndex>
-    <szName>This template should never show up</szName>
+    <szName>Этот шаблон не должен появляться</szName>
     <lore>0</lore>
     <weapons>0</weapons>
     <items>0</items>
@@ -23,800 +23,800 @@ The other tags determine in what category this hint falls, and will be displayed
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>1</uiIndex>
-    <szName>Most dedicated machine guns have replaceable barrels. Use this to rapidly cool down your gun during combat.</szName>
+    <szName>У большинства пулемётов сменные стволы. Используйте их, чтобы быстро охладить оружие в бою.</szName>
     <overheat>1</overheat>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>2</uiIndex>
-    <szName>Use your knife on a corpse to retrieve its uniform or pick up the body.</szName>
+    <szName>Примените нож на трупе, чтобы снять униформу, или подберите само тело.</szName>
     <covertops>1</covertops>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>3</uiIndex>
-    <szName>Spies can use enemy uniforms to disguise themselves as soldiers.</szName>
+    <szName>Шпионы могут надевать вражескую форму, чтобы маскироваться под солдат противника.</szName>
     <covertops>1</covertops>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>4</uiIndex>
-    <szName>You can toggle between different scopes and sights by pressing [.].</szName>
+    <szName>Переключаться между прицелами на оружии можно клавишей [.].</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>5</uiIndex>
-    <szName>Leaving fresh food lying around for a few days will spoil it, making it unhealthy.</szName>
+    <szName>Свежая еда портится через несколько дней и становится непригодной.</szName>
     <food>1</food>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>6</uiIndex>
-    <szName>You can cure poisoning by taking an antidote or using the DOCTOR assignment.</szName>
+    <szName>Отравление можно вылечить антидотом или назначением наёмника ВРАЧОМ.</szName>
     <food>1</food>
     <zombie>1</zombie>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>7</uiIndex>
-    <szName>If an 'M' appears on your gun, that means it is currently mounted onto something, resulting in better stability.</szName>
+    <szName>Буква «M» на оружии означает, что оно установлено на упор — это повышает стабильность.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>8</uiIndex>
-    <szName>Press [CTRL]+[Z] to lock/release the mouse cursor in windowed mode. Useful when exiting a sector in the tactical screen.</szName>
+    <szName>Нажмите [CTRL]+[Z], чтобы захватить/освободить курсор мыши в оконном режиме.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>9</uiIndex>
-    <szName>Doorway blocked? Press [X] when standing next to someone to swap places.</szName>
+    <szName>Проход заблокирован? Нажмите [X], стоя рядом с союзником, чтобы поменяться местами.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>10</uiIndex>
-    <szName>Need help? Help yourself by pressing [H] in strategic screen. And visit the helpful bears at www.bears-pit.com.</szName>
+    <szName>Нужна помощь? Нажмите [H] на стратегическом экране.</szName>
     <keybind>1</keybind>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>11</uiIndex>
-    <szName>Turn the wheel to your fortune. Increase your Chance to Hit (CtH) in all fire modes with the [MOUSE-WHEEL]. [ALT]+[MOUSE-WHEEL] sets the size of auto-fire volleys.</szName>
+    <szName>Крутите [КОЛЕСО МЫШИ], чтобы повысить точность прицеливания. [ALT]+[КОЛЕСО МЫШИ] задаёт длину очереди.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>12</uiIndex>
-    <szName>Some sectors offer facilities like bars or mines that you can assign mercs to in the strategic screen. Tool tips hinting at a facility's function appear when assigning a merc.</szName>
+    <szName>В некоторых секторах есть бары или шахты, куда можно назначить наёмников на стратегической карте.</szName>
     <keybind>1</keybind>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>13</uiIndex>
-    <szName>Guild of thieves. Steal an opponent's gun with the hand-cursor [CTRL]+[LEFT-MOUSE-BUTTON]. If an enemy is kissing the dust in a non-dying state you may strip off everything.</szName>
+    <szName>Зажмите [CTRL]+[ЛКМ] (рука), чтобы выхватить оружие у врага. Оглушённого врага можно обобрать до нитки.</szName>
     <keybind>1</keybind>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>14</uiIndex>
-    <szName>EOD flag signals. Mind you, the blue flags you may put on a tile to mark a mine or trap you've spotted are also visible and reacted to by the enemy.</szName>
+    <szName>Синие флажки, которыми вы помечаете обнаруженные мины и ловушки, видны и врагам — они будут их обходить.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>15</uiIndex>
-    <szName>Holding [END] in the tactical screen shows the currently selected merc's detailed field of vision, ranging from red (cannot spot anyone) to green (spot somebody lying prone).</szName>
+    <szName>Удерживайте [END] в тактике, чтобы увидеть детальный обзор выбранного бойца (от красного к зелёному).</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>16</uiIndex>
-    <szName>Red Alert! Holding [DEL] in the tactical screen shows how well enemies you know of can see the selected merc, ranging from red (will be seen even if prone) to green (perfect concealment).</szName>
+    <szName>Удерживайте [DEL] в тактике, чтобы увидеть, насколько хорошо известные враги видят вашего бойца.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>17</uiIndex>
-    <szName>Jagged windowing. Shoot the glass (if you want to avoid taking damage), face the open window, and climb through it with [SHIFT]+[J].</szName>
+    <szName>Разбейте стекло выстрелом (чтобы не порезаться), встаньте лицом к окну и перелезьте через него по [SHIFT]+[J].</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>18</uiIndex>
-    <szName>While in sector inventory, click a merc's empty inventory slots for a list of items that can fit.</szName>
+    <szName>В инвентаре сектора нажмите на пустой слот бойца, чтобы увидеть список подходящих предметов.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>19</uiIndex>
-    <szName>While in sector inventory, click an item's empty attachment slots for a list of compatible attachments.</szName>
+    <szName>В инвентаре сектора нажмите на пустой слот обвеса предмета, чтобы выбрать подходящие модули.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>20</uiIndex>
-    <szName>While in sector inventory, [CTRL]+[LEFT-MOUSE-BUTTON] on a merc's empty inventory slots for a categorized list of items in that sector.</szName>
+    <szName>В инвентаре сектора нажмите [CTRL]+[ЛКМ] по пустому слоту бойца для категорийного списка вещей сектора.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>21</uiIndex>
-    <szName>When choosing items via popup menus (accessible through clicking empty inventory / attachment slots), the least damaged item will be chosen.</szName>
+    <szName>При выборе предметов через всплывающее меню автоматически берётся наименее повреждённый экземпляр.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>22</uiIndex>
-    <szName>Press [CTRL]+[SHIFT]+[X] to enable real-time sneaking. When active, you won't enter turn-based mode when you spot enemy soldiers - as long as they are not alerted of your presence.</szName>
+    <szName>Нажмите [CTRL]+[SHIFT]+[X] для скрытного режима в реальном времени — пошаговый бой не начнётся, пока вас не заметят.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>23</uiIndex>
-    <szName>Press [CTRL]+[X] to enter turn-based mode while real-time sneaking is active. This only works when you see enemy soldiers.</szName>
+    <szName>Нажмите [CTRL]+[X], чтобы вручную перейти в пошаговый режим при активном скрытном режиме.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>24</uiIndex>
-    <szName>Illuminate nighttime enemies with flares to increase your chance of shooting them.</szName>
+    <szName>Освещайте врагов ночью сигнальными ракетами, чтобы повысить шанс попадания.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>25</uiIndex>
-    <szName>Your merc is under fire and can't fall back? Cover them with smoke grenades.</szName>
+    <szName>Боец под плотным огнём и не может отступить? Прикройте его дымовыми гранатами.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>26</uiIndex>
-    <szName>Depending on your settings, fully repairing a gun cleans it as well.</szName>
+    <szName>В зависимости от настроек, полный ремонт оружия также очищает его от загрязнения.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>27</uiIndex>
-    <szName>Shops not only sell, but also buy some of your gear. They can be quite picky, though.</szName>
+    <szName>Торговцы не только продают, но и покупают снаряжение — хотя берут далеко не всё.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>28</uiIndex>
-    <szName>Afraid enemies will interrupt you? Shoot their legs and hope they'll fall.</szName>
+    <szName>Боитесь перехвата врага? Стреляйте по ногам, чтобы сбить его с ног.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>29</uiIndex>
-    <szName>It is harder to hit a running enemy.</szName>
+    <szName>По бегущей цели попасть значительно труднее.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>30</uiIndex>
-    <szName>Open a useful sector menu with [CTRL]+[.].</szName>
+    <szName>Откройте удобное меню сектора комбинацией [CTRL]+[.].</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>31</uiIndex>
-    <szName>Increase the number of bullets on automatic fire with [RIGHT-MOUSE-BUTTON].</szName>
+    <szName>Увеличить количество выстрелов в очереди можно нажатием [ПКМ].</szName>
     <weapons>1</weapons>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>32</uiIndex>
-    <szName>Merge alcohol with a rag to create a molotov cocktail.</szName>
+    <szName>Совместите алкоголь с тряпкой, чтобы сделать коктейль Молотова.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>33</uiIndex>
-    <szName>Some NPCs can be bribed...</szName>
+    <szName>Некоторых персонажей можно подкупить...</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>34</uiIndex>
-    <szName>Sneaking while running seems unintuitive, but it works.</szName>
+    <szName>Подкрадываться бегом звучит странно, но это работает.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>35</uiIndex>
-    <szName>You can quickly kill a prone enemy with a knife.</szName>
+    <szName>Лежачего врага можно мгновенно добить ножом.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>36</uiIndex>
-    <szName>If the enemy is alerted, they might call in reinforcements...</szName>
+    <szName>Подняв тревогу, противник может вызвать подкрепление...</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>37</uiIndex>
-    <szName>Bobby Ray's website will be available once you find somewhere to receive shipments.</szName>
+    <szName>Магазин Бобби Рэя откроется, как только вы захватите точку доставки (например, аэропорт).</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>38</uiIndex>
-    <szName>Sneaking near unaware enemies trains your agility, but it's risky.</szName>
+    <szName>Скрытное перемещение рядом с ничего не подозревающими врагами качает ловкость, но это рискованно.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>39</uiIndex>
-    <szName>Punching increases your dexterity and strength.</szName>
+    <szName>Удары в рукопашную развивают проворность и силу.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>40</uiIndex>
-    <szName>Doctoring and arming bombs will increase your wisdom.</szName>
+    <szName>Лечение бойцов и работа со взрывчаткой повышают мудрость.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>41</uiIndex>
-    <szName>Remote bombs can be detonated with a remote detonator - put it in your hands and press [RIGHT-MOUSE-BUTTON].</szName>
+    <szName>Радиоуправляемые бомбы подрываются дистанционным детонатором: возьмите его в руки и нажмите [ПКМ].</szName>
     <items>1</items>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>42</uiIndex>
-    <szName>If you want to automatically move items, you can use the MOVEITEM-assignment within cities.</szName>
+    <szName>Для автоматической переноски вещей внутри городов используйте задание «ПЕРЕНОС» на карте.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>43</uiIndex>
-    <szName>You can toggle firemodes with [B].</szName>
+    <szName>Переключать режим огня можно клавишей [B].</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>44</uiIndex>
-    <szName>Pressing [SHIFT]+[R] in the tactical screen orders your entire team to reload.</szName>
+    <szName>Комбинация [SHIFT]+[R] в тактике приказывает всему отряду перезарядить оружие.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>45</uiIndex>
-    <szName>Press [S] to stand and walk, [C] to crouch, [P] to go prone and [R] to stand and run.</szName>
+    <szName>Клавиша [S] — идти, [C] — присесть, [P] — лечь, [R] — бежать.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>46</uiIndex>
-    <szName>Press [Z] to toggle sneak mode.</szName>
+    <szName>Клавиша [Z] включает и выключает режим скрытности.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>47</uiIndex>
-    <szName>Throwing knives can instantly kill an enemy if he is not alerted.</szName>
+    <szName>Метательный нож может мгновенно убить врага, если он не настороже.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>48</uiIndex>
-    <szName>You can open a useful description box by clicking [RIGHT-MOUSE-BUTTON] on an item.</szName>
+    <szName>Нажмите [ПКМ] по любому предмету, чтобы открыть подробное окно описания.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>49</uiIndex>
-    <szName>Long-term mercenary contracts are cheaper... in the long term.</szName>
+    <szName>Долгосрочные контракты наёмников обходятся дешевле... в долгосрочной перспективе.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>50</uiIndex>
-    <szName>Not paying M.E.R.C. bills might have consequences...</szName>
+    <szName>Неуплата по счетам M.E.R.C. имеет неприятные последствия...</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>51</uiIndex>
-    <szName>If the enemy conquers your sectors, they might take your stuff.</szName>
+    <szName>Если враг захватит ваш сектор, он может забрать оставленные там вещи.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>52</uiIndex>
-    <szName>Doctors can instantly restore some lost health via surgery - but this will drain your medical supplies.</szName>
+    <szName>Врачи могут быстро восстановить часть потерянного здоровья операцией, но это расходует медикаменты.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>53</uiIndex>
-    <szName>Taking too many drugs has consequences.</szName>
+    <szName>Злоупотребление стимуляторами и препаратами имеет последствия.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>54</uiIndex>
-    <szName>If you ever get airborne, don't forget about those SAM sites.</szName>
+    <szName>Если соберётесь летать на вертолёте — не забудьте про вражеские базы ПВО.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>55</uiIndex>
-    <szName>At the start of combat use [SHIFT]+[B] to drop all backpacks your mercs carry. At the end of combat use [CTRL]+[SHIFT]+[F] to pick them all back up.</szName>
+    <szName>В начале боя нажмите [SHIFT]+[B], чтобы сбросить рюкзаки. После боя [CTRL]+[SHIFT]+[F] соберёт их обратно.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>56</uiIndex>
-    <szName>You can destroy blue flags on mines by throwing grenades on them. Enemies may step on unflagged mines. Then again, you might too.</szName>
+    <szName>Синие флажки на минах можно уничтожить гранатой. Враг может наступить на непомеченную мину — но и вы тоже.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>57</uiIndex>
-    <szName>Press [L] to look into a direction. Press [L] again to ready your weapon and look through a scope, if one is present on your gun.</szName>
+    <szName>Нажмите [L], чтобы посмотреть в сторону курсора. Повторное [L] вскинет оружие и задействует оптику.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>58</uiIndex>
-    <szName>Always try to end a turn with your mercs at least crouched. It protects you from unintentional friendly fire.</szName>
+    <szName>Старайтесь заканчивать ход хотя бы в приседе — это снижает риск случайного дружественного огня.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>59</uiIndex>
-    <szName>You can spray an area with auto fire. Select auto fire, choose how many bullets you want to fire, press and hold [LEFT-MOUSE-BUTTON] on the first target, and drag it around the desired area.</szName>
+    <szName>Стрельбу очередью можно вести по площади: выберите автоогонь, зажмите [ЛКМ] на цели и проведите курсором.</szName>
     <weapons>1</weapons>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>60</uiIndex>
-    <szName>Cambria has a hospital where you can heal your mercs.</szName>
+    <szName>В Камбрии есть госпиталь, где можно подлечить ваших наёмников.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>61</uiIndex>
-    <szName>Bipods only give bonuses if you are lying prone or when the gun is mounted onto something.</szName>
+    <szName>Сошки дают бонус только в положении лёжа или при упоре оружия на преграду.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>62</uiIndex>
-    <szName>Heavy weapons take a lot of energy if you fire or even hold them ready while standing. Go prone to save energy.</szName>
+    <szName>Тяжёлое оружие сильно тратит выносливость при стрельбе и удержании стоя. Ложитесь, чтобы экономить силы.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>63</uiIndex>
-    <szName>When you can, always use cover.</szName>
+    <szName>При любой возможности используйте укрытия.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>64</uiIndex>
-    <szName>Rebel militia can take some enemy fire away from your mercs. Don't count on them to do all the work, though.</szName>
+    <szName>Ополченцы могут отвлечь огонь врага на себя, но не рассчитывайте, что они сделают всю работу за вас.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>65</uiIndex>
-    <szName>Mobile militia can follow mercs while travelling on the map as long as a merc group is one sector away from them. Wait for them to arrive at your position.</szName>
+    <szName>Мобильное ополчение может следовать за отрядами наёмников на расстоянии одного сектора.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>66</uiIndex>
-    <szName>In the militia redistribution menu, holding [CTRL] will move 5 militia. [SHIFT] will move all in a sector.</szName>
+    <szName>В меню перераспределения ополчения [CTRL] перемещает по 5 бойцов, а [SHIFT] — всех сразу.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>67</uiIndex>
-    <szName>Mobile militia can help you when you attack a town if you keep them with you and call them as reinforcements before battle.</szName>
+    <szName>Мобильное ополчение может поддержать вас при штурме города, если вызвать его как подкрепление перед боем.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>68</uiIndex>
-    <szName>On top of the sector inventory screen, there are buttons that help sort and filter items. Hanging your mouse over each button will show an explanation for that button.</szName>
+    <szName>Вверху экрана инвентаря сектора есть кнопки сортировки и фильтрации. Наведите курсор для подсказки.</szName>
     <lore>1</lore>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>69</uiIndex>
-    <szName>HP ammo does great damage but is easily stopped by body armor. AP ammo can penetrate body armor but does less damage.</szName>
+    <szName>Экспансивные пули (HP) наносят огромный урон, но плохо пробивают броню. Бронебойные (AP) пробивают броню, но урон ниже.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>70</uiIndex>
-    <szName>Unarmored targets, like bloodcats, take a lot of damage from HP ammo.</szName>
+    <szName>Небронированные цели, например кошки-убийцы, получают огромный урон от экспансивных патронов (HP).</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>71</uiIndex>
-    <szName>Helping locals will boost their loyalty. Talking to them may sometimes reveal some useful information as well.</szName>
+    <szName>Помощь местным жителям повышает лояльность. Разговоры с ними также могут принести полезную информацию.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>72</uiIndex>
-    <szName>You need to have a certain level of loyalty in a town before you can train militia there.</szName>
+    <szName>Для обучения ополчения в городе требуется определённый уровень лояльности населения.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>73</uiIndex>
-    <szName>Mercs with the Teaching skill train militia faster.</szName>
+    <szName>Наёмники с навыком «Инструктор» обучают ополчение быстрее.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>74</uiIndex>
-    <szName>Press [O] to open up the options menu in-game.</szName>
+    <szName>Нажмите [O], чтобы открыть меню настроек в игре.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>75</uiIndex>
-    <szName>Press [ALT]+[S] to quicksave the game in a quicksave slot. [ALT]+[L] will quickload from the quicksave slot.</szName>
+    <szName>[ALT]+[S] — быстрое сохранение, [ALT]+[L] — быстрая загрузка.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>76</uiIndex>
-    <szName>Press [CTRL]+[S] to open up the save menu instantly.</szName>
+    <szName>Нажмите [CTRL]+[S], чтобы сразу открыть меню сохранения.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>77</uiIndex>
-    <szName>In the main menu, holding [ALT] while clicking the 'Continue saved game' option will instantly load the last saved game.</szName>
+    <szName>В главном меню удерживайте [ALT] при нажатии «Продолжить», чтобы мгновенно загрузить последнее сохранение.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>78</uiIndex>
-    <szName>Yellow shirts are admin troops and police that have poor equipment and weapons, and get replaced by regulars not long after you arrive in Arulco.</szName>
+    <szName>Жёлтые рубашки — тыловая охрана и полиция со слабым оружием; вскоре их заменяют регулярные войска.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>79</uiIndex>
-    <szName>Red shirts are Deidranna's regular army and will be your most common opponent.</szName>
+    <szName>Красные рубашки — регулярная армия Дейдраны, ваш основной противник.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>80</uiIndex>
-    <szName>Black shirts are elite mercenaries hired by Deidranna. They have the best equipment, weapons, and attributes. Higher difficulty levels increase their numbers.</szName>
+    <szName>Чёрные рубашки — элита Дейдраны с лучшим оружием и характеристиками. На высокой сложности их больше.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>81</uiIndex>
-    <szName>Green militia can be trained further to become regular militia. Regular militia is more useful but costs more to train and maintain.</szName>
+    <szName>Новобранцев ополчения можно дообучить до регуляров: они дороже, но куда эффективнее в бою.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>82</uiIndex>
-    <szName>Veteran militia can't be trained. Militia can become veteran after combat if they performed well.</szName>
+    <szName>Ветеранов ополчения нельзя натренировать напрямую — они повышаются сами, если выживают и хорошо воюют.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>83</uiIndex>
-    <szName>Try to bandage a dying merc as soon as possible, otherwise the merc may bleed to death.</szName>
+    <szName>Старайтесь перевязать умирающего наёмника как можно скорее, иначе он истечёт кровью.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>84</uiIndex>
-    <szName>Always try to give a sidearm to your snipers. Snipers are of limited use in close combat situations.</szName>
+    <szName>Всегда выдавайте снайперам запасной пистолет или ПП — в ближнем бою снайперская винтовка малополезна.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>85</uiIndex>
-    <szName>Stun grenades can help you render enemies helpless. You can steal equipment from helpless enemies.</szName>
+    <szName>Светошумовые гранаты оглушают врагов — беспомощного противника можно даже разоружить.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>86</uiIndex>
-    <szName>Try to stun or suppress enemies before throwing a tear gas grenade at them. That will prevent them from getting out of the gas cloud or using gas masks.</szName>
+    <szName>Перед тем как бросить слезоточивый газ, подавите или оглушите врага, чтобы он не выбежал из облака и не надел противогаз.</szName>
     <weapons>1</weapons>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>87</uiIndex>
-    <szName>Always check if an enemy has a gas mask before using tear gas. Hold [ALT] while targeting an enemy to see his details. The level of details depends on the distance from the selected merc.</szName>
+    <szName>Проверяйте наличие противогаза у врага перед газовой атакой: удерживайте [ALT] при наведении на цель.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>88</uiIndex>
-    <szName>Make sure you keep your gun fully loaded at all times with [ALT]+[R].</szName>
+    <szName>Следите, чтобы оружие всегда было полностью заряжено — нажмите [ALT]+[R].</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>89</uiIndex>
-    <szName>Don't forget to use cover.</szName>
+    <szName>Не забывайте использовать укрытия.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>90</uiIndex>
-    <szName>If trees get in your LoS (Line of Sight), press [T] to clear things up. You can press the [DELETE] key to get a better feel for your surroundings.</szName>
+    <szName>Если деревья перекрывают обзор, нажмите [T], чтобы скрыть кроны. Клавиша [DELETE] покажет рельеф и уровни.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>91</uiIndex>
-    <szName>L.B.E. stands for Load Bearing Equipment and allows you to customize your inventory slots.</szName>
+    <szName>L.B.E. — это модульная разгрузочная система, позволяющая настраивать карманы инвентаря.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>92</uiIndex>
-    <szName>Switch between ground and rooftop targets with the [TAB] key.</szName>
+    <szName>Переключайтесь между целями на земле и на крышах клавишей [TAB].</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>93</uiIndex>
-    <szName>Shoot from behind cover and know how many AP's it takes to get your butt back down again.</szName>
+    <szName>Стреляйте из-за укрытия и всегда оставляйте ОД, чтобы успеть присесть обратно.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>94</uiIndex>
-    <szName>Pay attention to what mercs hear, it can save you a whole lot of pain if you know where they're coming from!</szName>
+    <szName>Обращайте внимание на звуки, которые слышат наёмники — это поможет вовремя заметить обход с фланга.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>95</uiIndex>
-    <szName>You'll see a white "Ping" blink on the location of any overheard sounds.</szName>
+    <szName>На месте услышанного звука появляется мигающий белый маркер.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>96</uiIndex>
-    <szName>Firing your weapon can draw some heat away from an injured merc or someone who's in it knee deep!</szName>
+    <szName>Стрельба может отвлечь внимание врага от раненого наёмника или бойца в тяжёлом положении.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>97</uiIndex>
-    <szName>Stay away from light sources at night and try to use them to your advantage.</szName>
+    <szName>Ночью держитесь подальше от источников света и используйте их против врага.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>98</uiIndex>
-    <szName>Press [ALT]+[Z] to order all your mercs into stealth mode, and [=] to select them all.</szName>
+    <szName>Нажмите [ALT]+[Z], чтобы перевести весь отряд в скрытный режим, и [=] — чтобы выделить всех.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>99</uiIndex>
-    <szName>Relying on sound is even more important at night. Without the proper equipment you'll hear more than you can see.</szName>
+    <szName>Ночью слух важнее зрения. Без ПНВ вы будете слышать врагов раньше, чем увидите.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>100</uiIndex>
-    <szName>Night operations may be your best bet early on, when you are relying on pistols and SMGs.</szName>
+    <szName>Ночные операции — ваш лучший выбор в начале игры, пока у вас только пистолеты и пистолеты-пулемёты.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>101</uiIndex>
-    <szName>Press [G] to toggle the artificial light around mercs on and off.</szName>
+    <szName>Нажмите [G], чтобы включить или выключить подсветку вокруг наёмников.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>102</uiIndex>
-    <szName>If you get caught in a thunderstorm, be on your toes: A flash of lightning can give away your position and the rain makes it harder to see.</szName>
+    <szName>В грозу будьте осторожны: вспышка молнии может выдать вашу позицию, а дождь ухудшает видимость.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>103</uiIndex>
-    <szName>Don't stay bunched together, a stray burst or grenade can do serious damage to a whole squad.</szName>
+    <szName>Не сбивайтесь в кучу — одна удачная очередь или граната может вывести из строя весь отряд.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>104</uiIndex>
-    <szName>Every move you make determines how the battle unfolds.</szName>
+    <szName>Каждый ваш ход определяет, как сложится дальнейшее сражение.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>105</uiIndex>
-    <szName>Always deal with the present threat before carrying out another plan.</szName>
+    <szName>Сначала устраните текущую угрозу, и только потом переходите к следующему плану.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>106</uiIndex>
-    <szName>When moving around on a rooftop, try to move in straight lines; moving diagonally can slow you down.</szName>
+    <szName>На крышах старайтесь двигаться по прямой — движение по диагонали тратит больше сил.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>107</uiIndex>
-    <szName>Marbles can be surprisingly useful in a fist fight.</szName>
+    <szName>Стеклянные шарики могут неожиданно выручить в рукопашной схватке.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>108</uiIndex>
-    <szName>If you need to get somewhere fast, make sure you don't exceed 100 percent weight on the mercs. It will slow the squad down.</szName>
+    <szName>Если нужно двигаться быстро, не перегружайте наёмников свыше 100% веса — это замедляет отряд.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>109</uiIndex>
-    <szName>Counting bullets during a fight is tough. Don't be surprised when the mercs forget how many they have left.</szName>
+    <szName>В горячке боя легко сбиться со счёта — не удивляйтесь, если наёмник забудет, сколько патронов осталось.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>110</uiIndex>
-    <szName>Each mercenary has a different approach and effectiveness when talking to an NPC. Different backgrounds may have an effect on them too. Don't expect Biff to be good at threatening people.</szName>
+    <szName>У каждого наёмника свой стиль общения с местными и разная эффективность угроз или убеждения.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>111</uiIndex>
-    <szName>Each mercenary has a different sleeping pattern, ranging from 3 to 12 hours to fully restore energy. The "Night Ops" trait reduces this time.</szName>
+    <szName>Наёмникам требуется от 3 до 12 часов сна для восстановления сил. Навык «Ночные операции» сокращает это время.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>112</uiIndex>
-    <szName>Each mercenary has a different tolerance for the number of merc deaths and your overall reputation in Arulco.</szName>
+    <szName>У каждого наёмника свой порог терпимости к потерям в отряде и вашей репутации в Арулько.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>113</uiIndex>
-    <szName>Avoid keeping two people who don't like each other in the same sector for more than an hour.</szName>
+    <szName>Старайтесь не держать в одном секторе дольше часа наёмников, которые ненавидят друг друга.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>114</uiIndex>
-    <szName>Certain mercenaries are practically incapable of increasing their stats. You can't teach an old dog new tricks, at least not in a useful timeframe.</szName>
+    <szName>Некоторые возрастные наёмники почти не развивают характеристики — старую собаку новым трюкам учить тяжело.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>115</uiIndex>
-    <szName>Game manuals, a hotkey list, a map editor tutorial, and more useful documents can be found in the "Docs" folder in your JA2 installation directory.</szName>
+    <szName>Руководства по игре, список горячих клавиш и документация лежат в папке Docs.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>116</uiIndex>
-    <szName>Game resolution and the playing of intro movies can be tweaked in "Ja2.ini".</szName>
+    <szName>Разрешение экрана и показ вступительных роликов настраиваются в файле Ja2.ini.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>117</uiIndex>
-    <szName>Do you want to fight against real players or cooperate with your friends? Try the 1.13 multiplayer mode.</szName>
+    <szName>Хотите сразиться против живых игроков или пройти кампанию в кооперативе? Попробуйте мультиплеер 1.13.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>118</uiIndex>
-    <szName>Press [CTRL]+[ALT]+[G] to toggle mercenary formation movement. When ON and you select more than one merc, they will keep their current formation.</szName>
+    <szName>Комбинация [CTRL]+[ALT]+[G] включает движение отряда в строю при выделении нескольких бойцов.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>119</uiIndex>
-    <szName>Press [CTRL]+[SHIFT]+[S] to sell all items in the current sector inventory at once.</szName>
+    <szName>Нажмите [CTRL]+[SHIFT]+[S], чтобы продать все вещи из текущего инвентаря сектора разом.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>120</uiIndex>
-    <szName>Press [CTRL]+[SHIFT]+[E] to load vehicles with as many items as possible from the current sector. [SHIFT]+[E] will unload all items from the vehicle to the current sector.</szName>
+    <szName>[CTRL]+[SHIFT]+[E] загружает максимум вещей сектора в транспорт. [SHIFT]+[E] выгружает всё обратно.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>121</uiIndex>
-    <szName>If a merc can't hit a target from their current location, try to suppress with auto fire and then change to a better position.</szName>
+    <szName>Если не удаётся попасть по врагу с текущей позиции — подавите его автоогнём и смените позицию.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>122</uiIndex>
-    <szName>Exploring the farms and city sectors can uncover lots of useful items, like gas for vehicles.</szName>
+    <szName>Обыск ферм и городских секторов часто приносит полезные находки, например канистры с бензином.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>123</uiIndex>
-    <szName>In the tactical screen, pressing and holding [RIGHT-MOUSE-BUTTON] over a merc will open up a menu similar to the one on the strategic screen.</szName>
+    <szName>В тактике зажмите [ПКМ] на наёмнике, чтобы открыть контекстное меню, как на стратегической карте.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>124</uiIndex>
-    <szName>Press [CTRL]+[C] to open the Cover Display Menu.</szName>
+    <szName>Нажмите [CTRL]+[C], чтобы открыть меню отображения укрытий.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>125</uiIndex>
-    <szName>Press [CTRL]+[V] to open the useful Inventory Manipulations Menu.</szName>
+    <szName>Нажмите [CTRL]+[V], чтобы открыть удобное меню операций с инвентарём.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>126</uiIndex>
-    <szName>Press [D] to enter turn-based mode immediately if there is an enemy in the sector.</szName>
+    <szName>Нажмите [D], чтобы немедленно перейти в пошаговый режим, если в секторе есть враги.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>127</uiIndex>
-    <szName>Press [CTRL]+[D] to end your interrupt and there will be no interrupts until next turn.</szName>
+    <szName>Нажмите [CTRL]+[D], чтобы завершить свой перехват — новых перехватов не будет до следующего хода.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>128</uiIndex>
-    <szName>Press [A] or [ALT]+[RIGHTCLICK] to open the Skills Menu, where reinforcements or artillery strikes can be called in by a radio operator.</szName>
+    <szName>Нажмите [A] или [ALT]+[ПКМ] для меню навыков, где радист может вызвать подкрепление или артудар.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>129</uiIndex>
-    <szName>Defensive minefields can be safely placed in captured towns and SAMs, as mercs and militia will avoid them.</szName>
+    <szName>Оборонительные минные поля можно безопасно ставить в своих городах и ПВО — свои бойцы и ополчение их обходят.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>130</uiIndex>
-    <szName>You can inspect traps before trying to disarm them. Recommended if you are happy with your current number of extremities.</szName>
+    <szName>Перед разминированием ловушку можно осмотреть — полезно, если вам дороги ваши конечности.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>131</uiIndex>
-    <szName>Click with the hand-cursor on a blue flag, and the flag can be removed or the trap inspected with the useful Disarm Menu.</szName>
+    <szName>Нажмите курсором руки на синий флажок, чтобы убрать его или осмотреть ловушку через меню сапёра.</szName>
     <items>1</items>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>132</uiIndex>
-    <szName>Placing mines, concertina wire or sandbags is more convenient while holding [SHIFT], relieving the need to manually take a new item from a merc's inventory.</szName>
+    <szName>Устанавливать мины, колючую проволоку и мешки удобнее с зажатым [SHIFT] — не придётся каждый раз брать их из рюкзака.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>133</uiIndex>
-    <szName>If you select several mercs and order movement with [SHIFT] pressed, they will move in formation, trying to keep their relative positions.</szName>
+    <szName>Если выделить несколько бойцов и указать движение с зажатым [SHIFT], они пойдут в строю.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>134</uiIndex>
-    <szName>Press [SHIFT]+[T] to quickly transform the object in your hand.</szName>
+    <szName>Нажмите [SHIFT]+[T], чтобы быстро трансформировать предмет в руке.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>135</uiIndex>
-    <szName>Press [SHIFT]+[O] to quickly transform the scope on your weapon, if you're playing a mod that uses this feature.</szName>
+    <szName>Нажмите [SHIFT]+[O], чтобы быстро переключить прицел на оружии.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>136</uiIndex>
-    <szName>Press [SHIFT]+[Y] to quickly transform the laser sight on your weapon, if you're playing a mod that uses this feature.</szName>
+    <szName>Нажмите [SHIFT]+[Y], чтобы быстро переключить ЛЦУ на оружии.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>137</uiIndex>
-    <szName>Press [SHIFT]+[L] to quickly transform the flashlight in your hand.</szName>
+    <szName>Нажмите [SHIFT]+[L], чтобы быстро переключить фонарик в руке.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>138</uiIndex>
-    <szName>Out of first aid kits after a tough fight? You can use a knife on a corpse to retrieve their uniform, cut the uniform to rags and then combine those to create makeshift bandages.</szName>
+    <szName>Кончились аптечки после тяжёлого боя? Срежьте ножом форму с трупа, порежьте на тряпки и сделайте бинты.</szName>
     <item>1</item>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>139</uiIndex>
-    <szName>You can block enemy fire by carrying a riot shield in your hand. Better shields block more damage.</szName>
+    <szName>Штурмовой щит в руке блокирует вражеский огонь. Чем лучше щит, тем больше урона он поглощает.</szName>
     <item>1</item>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>140</uiIndex>
-    <szName>If you hover with an empty hand over a map structure, you can sometimes interact with it. Sometimes it's just a sound... sometimes it's something more.</szName>
+    <szName>Наведя пустую руку на объект карты, с ним иногда можно взаимодействовать.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>141</uiIndex>
-    <szName>If a spy talks to unalerted enemies, they can try to secretly recruit them to your cause.</szName>
+    <szName>Шпион может заговорить с ничего не подозревающим врагом и попытаться тайно переманить его.</szName>
     <covertops>1</covertops>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>142</uiIndex>
-    <szName>Check out the Features Screen to toggle 1.13 features on and off! You can access it through the Options Screen.</szName>
+    <szName>Загляните на экран «Особенности» в настройках, чтобы включить или отключить функции версии 1.13.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>143</uiIndex>
-    <szName>Press [\] to break window glass with crowbar or any two-handed weapon.</szName>
+    <szName>Нажмите [\], чтобы выбить оконное стекло ломом или любым двуручным оружием.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>144</uiIndex>
-    <szName>Press [A] or [ALT]+[RIGHTCLICK] to open the Skills Menu, which has many useful actions.</szName>
+    <szName>Нажмите [A] или [ALT]+[ПКМ], чтобы открыть меню навыков со множеством полезных действий.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>145</uiIndex>
-    <szName>Press [SHIFT]+[P] to quickly transform stock on a weapon.</szName>
+    <szName>Нажмите [SHIFT]+[P], чтобы быстро сложить или разложить приклад оружия.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>146</uiIndex>
-    <szName>Press [ALT]+[Q] to change the launching angle when using a grenade launcher.</szName>
+    <szName>Нажмите [ALT]+[Q], чтобы изменить угол навесной стрельбы из гранатомёта.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>147</uiIndex>
-    <szName>Press [ALT]+[A] to start auto bandaging mercs.</szName>
+    <szName>Нажмите [ALT]+[A], чтобы запустить автоматическую перевязку наёмников.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>148</uiIndex>
-    <szName>Press [Q] to change the scope mode of a weapon.</szName>
+    <szName>Нажмите [Q], чтобы сменить режим прицела на оружии.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>149</uiIndex>
-    <szName>Press [ESC] to: close the Skills Menu, stop moving, stop dragging, unready weapon.</szName>
+    <szName>Нажмите [ESC], чтобы закрыть меню навыков, остановить движение или опустить оружие.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>150</uiIndex>
-    <szName>When deploying mercs, you can use the arrow keys to scroll the map. This is useful in mods that use bigger than normal maps.</szName>
+    <szName>При расстановке отряда используйте стрелки для прокрутки карты.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>151</uiIndex>
-    <szName>Suppress the enemy. Unloading on full auto in their general direction uses up a lot of ammunition, but it can drain the enemy's APs and make them less capable of shooting back.</szName>
+    <szName>Подавляйте противника огнём! Очереди в сторону врага тратят патроны, но лишают его ОД и точности.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>152</uiIndex>
-    <szName>Fire and maneuver! Split your mercs into two or more groups: while one group moves forward or falls back, the others support them with aimed and suppressive fire.</szName>
+    <szName>Огонь и манёвр! Разделите отряд на две группы: пока одна прижимает врага огнём, другая обходит с фланга.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>153</uiIndex>
-    <szName>Single shots from long range are often less effective in the New Chance to Hit (NCTH) system. More liberal use of automatic and burst fire can compensate for lower hit probabilities.</szName>
+    <szName>Одиночные выстрелы на большой дистанции в системе NCTH менее эффективны — чаще используйте очереди.</szName>
     <ncth>1</ncth>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>154</uiIndex>
-    <szName>Closing in with the enemy can be dangerous, but it's also often the fastest way to eliminate them.</szName>
+    <szName>Сближение с противником опасно, но часто это самый быстрый способ его уничтожить.</szName>
     <ncth>1</ncth>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>155</uiIndex>
-    <szName>In the New Chance to Hit system, the fewer aim levels a weapon has, the fewer APs it needs to reach its maximum aimed accuracy.</szName>
+    <szName>В системе NCTH чем меньше ступеней прицеливания у оружия, тем меньше ОД нужно для максимальной точности.</szName>
     <ncth>1</ncth>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>156</uiIndex>
-    <szName>Stick to cover! It saves lives.</szName>
+    <szName>Держитесь укрытий! Это спасает жизни.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>157</uiIndex>
-    <szName>Artillery is the king of battle. Just a few well-placed mortar shells or rocket-propelled grenades can turn the tide of an engagement.</szName>
+    <szName>Артиллерия — бог войны. Пара точных миномётных мин или выстрелов из РПГ способна переломить ход боя.</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>158</uiIndex>
-    <szName>A spotter will increase the accuracy of all nearby mercs who are using sniper rifles. Use the Skills Menu [A] to assign a merc with binoculars in their hands to spotting duty.</szName>
+    <szName>Наводчик повышает точность всех союзных снайперов поблизости. Назначьте бойца с биноклем через меню навыков [A].</szName>
     <lore>1</lore>
   </LOADSCREENHINT>
 </LOADSCREENHINTS>

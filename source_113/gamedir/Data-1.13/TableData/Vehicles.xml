@@ -35,8 +35,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>0</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Боевой джип</LongName>
+		<ShortName>Джип</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -48,7 +48,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<Pilot>-1</Pilot>
 		<SEAT>
 			<SeatIndex>0</SeatIndex>
-			<SeatName>None</SeatName>
+			<SeatName>Нет</SeatName>
 			<Driver>0</Driver>
 			<Rotation>0</Rotation>
 			<OffsetX>0</OffsetX>
@@ -59,8 +59,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>1</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Хаммер</LongName>
+		<ShortName>Хаммер</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -74,8 +74,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>2</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Эльдорадо</LongName>
+		<ShortName>Эльдор.</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -89,8 +89,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>3</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Фургон мороженого</LongName>
+		<ShortName>Фургон</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -104,8 +104,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>4</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Вертолёт</LongName>
+		<ShortName>Вертол.</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -119,8 +119,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>5</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Танк</LongName>
+		<ShortName>Танк</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -134,8 +134,8 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<VEHICLE>
 		<uiIndex>6</uiIndex>
 		<Name>None</Name>
-		<LongName></LongName>
-		<ShortName></ShortName>
+		<LongName>Джип</LongName>
+		<ShortName>Джип</ShortName>
 		<MvtTypes>0</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
 		<SeatingCapacities>6</SeatingCapacities>
@@ -2459,7 +2459,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<Pilot>-1</Pilot>
 		<SEAT>
 			<SeatIndex>0</SeatIndex>
-			<SeatName>Driver</SeatName>
+			<SeatName>Водитель</SeatName>
 			<Driver>1</Driver>
 			<Rotation>0</Rotation>
 			<OffsetX>-1</OffsetX>
@@ -2467,63 +2467,63 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>1</SeatIndex>
-			<SeatName>Riding Shotgun</SeatName>		
+			<SeatName>Переднее сиденье</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>1</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>2</SeatIndex>
-			<SeatName>Left Back Seat</SeatName>
+			<SeatName>Заднее левое</SeatName>
 			<Rotation>7</Rotation>
 			<OffsetX>-1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>3</SeatIndex>
-			<SeatName>Right Back Seat</SeatName>		
+			<SeatName>Заднее правое</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>4</SeatIndex>
-			<SeatName>Interior #1</SeatName>
+			<SeatName>Салон #1</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>5</SeatIndex>
-			<SeatName>Interior #2</SeatName>		
+			<SeatName>Салон #2</SeatName>		
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>6</SeatIndex>
-			<SeatName>Interior #3</SeatName>
+			<SeatName>Салон #3</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>7</SeatIndex>
-			<SeatName>Interior #4</SeatName>		
+			<SeatName>Салон #4</SeatName>		
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>8</SeatIndex>
-			<SeatName>Interior #3</SeatName>
+			<SeatName>Салон #3</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>9</SeatIndex>
-			<SeatName>Interior #4</SeatName>		
+			<SeatName>Салон #4</SeatName>		
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
@@ -2546,7 +2546,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<Pilot>-1</Pilot>
 		<SEAT>
 			<SeatIndex>0</SeatIndex>
-			<SeatName>Driver</SeatName>
+			<SeatName>Водитель</SeatName>
 			<Driver>1</Driver>
 			<Rotation>0</Rotation>
 			<OffsetX>-1</OffsetX>
@@ -2554,35 +2554,35 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>1</SeatIndex>
-			<SeatName>Riding Shotgun</SeatName>		
+			<SeatName>Переднее сиденье</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>1</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>2</SeatIndex>
-			<SeatName>Left Back Seat</SeatName>
+			<SeatName>Заднее левое</SeatName>
 			<Rotation>7</Rotation>
 			<OffsetX>-1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>3</SeatIndex>
-			<SeatName>Right Back Seat</SeatName>		
+			<SeatName>Заднее правое</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>4</SeatIndex>
-			<SeatName>Middle Back Seat</SeatName>
+			<SeatName>Заднее среднее</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>5</SeatIndex>
-			<SeatName>Trunk</SeatName>		
+			<SeatName>Багажник</SeatName>		
 			<Rotation>0</Rotation>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
@@ -2591,7 +2591,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>6</SeatIndex>
-			<SeatName>Trunk #2</SeatName>
+			<SeatName>Багажник #2</SeatName>
 			<Rotation>0</Rotation>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
@@ -2600,7 +2600,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>7</SeatIndex>
-			<SeatName>Trunk #3</SeatName>		
+			<SeatName>Багажник #3</SeatName>		
 			<Rotation>0</Rotation>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
@@ -2609,7 +2609,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>8</SeatIndex>
-			<SeatName>Trunk #4</SeatName>
+			<SeatName>Багажник #4</SeatName>
 			<Rotation>0</Rotation>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
@@ -2618,7 +2618,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>9</SeatIndex>
-			<SeatName>Trunk #5</SeatName>		
+			<SeatName>Багажник #5</SeatName>		
 			<Rotation>0</Rotation>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
@@ -2643,7 +2643,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<Pilot>-1</Pilot>
 		<SEAT>
 			<SeatIndex>0</SeatIndex>
-			<SeatName>Driver</SeatName>
+			<SeatName>Водитель</SeatName>
 			<Driver>1</Driver>
 			<Rotation>0</Rotation>
 			<OffsetX>-1</OffsetX>
@@ -2652,7 +2652,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>1</SeatIndex>
-			<SeatName>Riding Shotgun</SeatName>		
+			<SeatName>Переднее сиденье</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>1</OffsetY>
@@ -2660,56 +2660,56 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>2</SeatIndex>
-			<SeatName>Serving Hatch #1</SeatName>
+			<SeatName>Окно выдачи #1</SeatName>
 			<Rotation>6</Rotation>
 			<OffsetX>-1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>3</SeatIndex>
-			<SeatName>Serving Hatch #2</SeatName>
+			<SeatName>Окно выдачи #2</SeatName>
 			<Rotation>6</Rotation>
 			<OffsetX>-1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>4</SeatIndex>
-			<SeatName>Cargo #1</SeatName>
+			<SeatName>Груз #1</SeatName>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>5</SeatIndex>
-			<SeatName>Cargo #2</SeatName>
+			<SeatName>Груз #2</SeatName>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>6</SeatIndex>
-			<SeatName>Cargo #3</SeatName>
+			<SeatName>Груз #3</SeatName>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>7</SeatIndex>
-			<SeatName>Cargo #4</SeatName>
+			<SeatName>Груз #4</SeatName>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>8</SeatIndex>
-			<SeatName>Cargo #5</SeatName>
+			<SeatName>Груз #5</SeatName>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>9</SeatIndex>
-			<SeatName>Cargo #6</SeatName>
+			<SeatName>Груз #6</SeatName>
 			<Hidden>1</Hidden>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
@@ -3275,7 +3275,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<Pilot>-1</Pilot>
 			<SEAT>
 			<SeatIndex>0</SeatIndex>
-			<SeatName>Driver</SeatName>
+			<SeatName>Водитель</SeatName>
 			<Driver>1</Driver>
 			<Rotation>0</Rotation>
 			<OffsetX>-1</OffsetX>
@@ -3283,63 +3283,63 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		</SEAT>
 		<SEAT>
 			<SeatIndex>1</SeatIndex>
-			<SeatName>Riding Shotgun</SeatName>		
+			<SeatName>Переднее сиденье</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>1</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>2</SeatIndex>
-			<SeatName>Left Back Seat</SeatName>
+			<SeatName>Заднее левое</SeatName>
 			<Rotation>7</Rotation>
 			<OffsetX>-1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>3</SeatIndex>
-			<SeatName>Right Back Seat</SeatName>		
+			<SeatName>Заднее правое</SeatName>		
 			<Rotation>1</Rotation>
 			<OffsetX>1</OffsetX>
 			<OffsetY>0</OffsetY>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>4</SeatIndex>
-			<SeatName>Interior #1</SeatName>
+			<SeatName>Салон #1</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>5</SeatIndex>
-			<SeatName>Interior #2</SeatName>		
+			<SeatName>Салон #2</SeatName>		
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>6</SeatIndex>
-			<SeatName>Interior #3</SeatName>
+			<SeatName>Салон #3</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>7</SeatIndex>
-			<SeatName>Interior #4</SeatName>		
+			<SeatName>Салон #4</SeatName>		
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>8</SeatIndex>
-			<SeatName>Interior #3</SeatName>
+			<SeatName>Салон #3</SeatName>
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>
 		</SEAT>
 		<SEAT>
 			<SeatIndex>9</SeatIndex>
-			<SeatName>Interior #4</SeatName>		
+			<SeatName>Салон #4</SeatName>		
 			<Rotation>0</Rotation>
 			<BlockedView>1</BlockedView>
 			<BlockedShots>1</BlockedShots>

@@ -1767,9 +1767,9 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 									if ((uiLevelNodeFlags & LEVELNODE_CACHEDANITILE))
 									{
-										// Native 1999 explosion sprites are replaced by the HDR GPU procedural
-										// explosion/smoke/refraction/debris pipeline in ExplosionCollectGPUEffects().
-										if (pNode->pAniTile && (pNode->pAniTile->uiFlags & ANITILE_EXPLOSION))
+										// Native 1999 explosion & smoke/gas sprites are replaced by the HDR GPU procedural
+										// pipeline in ExplosionCollectGPUEffects() and SmokeCollectGPUEffects().
+										if (pNode->pAniTile && (pNode->pAniTile->uiFlags & (ANITILE_EXPLOSION | ANITILE_SMOKE_EFFECT)))
 										{
 											if (!fLinkedListDirection)
 												pNode = pNode->pPrevNode;

@@ -12265,13 +12265,16 @@ void BlitBackgroundToSaveBuffer( void )
 
 	// render map
   RenderMapRegionBackground( );
-	if ( gfMapPanelWasRedrawn && isWidescreenUI() )
+	if ( gfMapPanelWasRedrawn )
 	{
 		fMapScreenBottomDirty = TRUE;
-		fTeamPanelDirty = TRUE;
-		if ( gfFloatingCharInvOpen )
+		if ( isWidescreenUI() )
 		{
-			fCharacterInfoPanelDirty = TRUE;
+			fTeamPanelDirty = TRUE;
+			if ( gfFloatingCharInvOpen )
+			{
+				fCharacterInfoPanelDirty = TRUE;
+			}
 		}
 	}
 	
@@ -12281,6 +12284,7 @@ void BlitBackgroundToSaveBuffer( void )
 	// (bitmap blits + message list) on every single map-screen frame. The dirty flag is already raised
 	// by ScreenMsg, the game clock and every assignment handler, so the cached path is authoritative.
 	RenderMapScreenInterfaceBottom( FALSE );
+	RenderClock( INTERFACE_CLOCK_X, INTERFACE_CLOCK_Y );
  
 	if( fDisableDueToBattleRoster == FALSE )
 	{
@@ -13810,6 +13814,7 @@ void RenderMapRegionBackground( void )
 	MapscreenMarkButtonsDirty();
 
 	RestoreExternBackgroundRect( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
+	fMapScreenBottomDirty = TRUE;
 
 	// don't bother if showing sector inventory instead of the map!!!
 	if( !fShowMapInventoryPool )

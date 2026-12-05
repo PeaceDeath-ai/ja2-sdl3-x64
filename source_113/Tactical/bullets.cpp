@@ -794,7 +794,7 @@ void BulletsCollectGPUTracers(void)
 		WorldEffect eff = {};
 		eff.fPosX = (float)sScreenX;
 		eff.fPosY = (float)sScreenY;
-		eff.fSizeX = fMissile ? 18.0f : (fTracerFlag ? 10.0f : 7.0f);
+		eff.fSizeX = fMissile ? 16.0f : (fTracerFlag ? 8.5f : 3.5f);
 		eff.fSizeY = eff.fSizeX;
 		if (fMissile)
 		{
@@ -802,15 +802,15 @@ void BulletsCollectGPUTracers(void)
 		}
 		else if (fTracerFlag)
 		{
-			eff.fColor[0] = 1.0f; eff.fColor[1] = 0.35f; eff.fColor[2] = 0.12f; eff.fColor[3] = 0.90f;
+			eff.fColor[0] = 1.0f; eff.fColor[1] = 0.35f; eff.fColor[2] = 0.12f; eff.fColor[3] = 0.88f;
 		}
 		else
 		{
-			eff.fColor[0] = 1.0f; eff.fColor[1] = 0.82f; eff.fColor[2] = 0.42f; eff.fColor[3] = 0.78f;
+			eff.fColor[0] = 0.85f; eff.fColor[1] = 0.78f; eff.fColor[2] = 0.68f; eff.fColor[3] = 0.28f;
 		}
 		eff.fParams[0] = 0.0f;
 		eff.fParams[1] = 3.0f; // velocity-stretched HDR streak
-		eff.fParams[2] = fMissile ? 1.8f : 0.95f;
+		eff.fParams[2] = fMissile ? 1.45f : (fTracerFlag ? 0.75f : 0.08f);
 		eff.fParams[3] = velAngle;
 		WorldRenderBridgePushEffect(eff);
 

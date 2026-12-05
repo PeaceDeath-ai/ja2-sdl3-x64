@@ -10,7 +10,7 @@
 	<NAME>
 		<uiIndex>0</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>None</szGroup>
+		<szGroup>Нет</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -18,14 +18,14 @@
 	<NAME>
 		<uiIndex>1</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Rebel</szGroup>
+		<szGroup>Повстанцы</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>2</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>KingPin</szGroup>
+		<szGroup>Люди Кингпина</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>1</fCanBeCaptured>
@@ -33,56 +33,56 @@
 	<NAME>
 		<uiIndex>3</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Sanmona Arms</szGroup>
+		<szGroup>Оружейная Сан-Моны</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>4</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Angels</szGroup>
+		<szGroup>Энджелс</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>5</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Beggars</szGroup>
+		<szGroup>Нищие</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>6</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Tourists</szGroup>
+		<szGroup>Туристы</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>7</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Alma Militia</szGroup>
+		<szGroup>Ополчение Альмы</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>8</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Doctors</szGroup>
+		<szGroup>Врачи</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>9</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Couple1</szGroup>
+		<szGroup>Пара</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>10</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Hicks</szGroup>
+		<szGroup>Семейство Хиков</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>1</fCanBeCaptured>
@@ -90,7 +90,7 @@
 	<NAME>
 		<uiIndex>11</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Warden</szGroup>
+		<szGroup>Надзиратель</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>1</fCanBeCaptured>
@@ -98,56 +98,56 @@
 	<NAME>
 		<uiIndex>12</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Junkyard</szGroup>
+		<szGroup>Свалка</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>13</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Factory Kids</szGroup>
+		<szGroup>Дети на фабрике</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>14</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Queens</szGroup>
+		<szGroup>Гвардия королевы</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>15</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Joey, Martha</szGroup>
+		<szGroup>Джоуи, Марта</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>16</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Devin</szGroup>
+		<szGroup>Девин</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>17</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Hamous</szGroup>
+		<szGroup>Хамус</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>18</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Terry</szGroup>
+		<szGroup>Терри</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>19</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Dynamo, Shank</szGroup>
+		<szGroup>Динамо, Шэнк</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>1</Loyalty>
 	</NAME>
@@ -155,7 +155,7 @@
 	 <!-- This is the group assassins use, thus the name -->
 		<uiIndex>20</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Militia</szGroup>
+		<szGroup>Ополчение</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
@@ -163,7 +163,7 @@
     <!-- Prisoners of war the player keeps in his prison -->
 		<uiIndex>21</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Prisoner</szGroup>
+		<szGroup>Заключённый</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
@@ -171,14 +171,14 @@
 	<NAME>
 		<uiIndex>22</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot22</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>23</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot23</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
@@ -186,7 +186,7 @@
 	<!-- Volunteers: civilians the player just recruited to one day be militia -->
 		<uiIndex>24</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Volunteer</szGroup>
+		<szGroup>Доброволец</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -195,7 +195,7 @@
 	<!-- These guys are hostile bounty hunters on the same quest as we are -->
 		<uiIndex>25</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Bounty hunter</szGroup>
+		<szGroup>Охотник за головами</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>1</fCanBeCaptured>
@@ -203,7 +203,7 @@
 	<NAME>
 		<uiIndex>26</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Downed Pilot</szGroup>
+		<szGroup>Сбитый пилот</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>1</fCanBeCaptured>
@@ -211,7 +211,7 @@
 	<NAME>
 		<uiIndex>27</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Scientist</szGroup>
+		<szGroup>Учёный</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -219,7 +219,7 @@
 	<NAME>
 		<uiIndex>28</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Radar technician</szGroup>
+		<szGroup>Техник радара</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>1</fCanBeCaptured>
@@ -227,7 +227,7 @@
 	<NAME>
 		<uiIndex>29</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Airport staff</szGroup>
+		<szGroup>Персонал аэропорта</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -235,7 +235,7 @@
 	<NAME>
 		<uiIndex>30</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Barrack staff</szGroup>
+		<szGroup>Персонал казарм</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -243,7 +243,7 @@
 	<NAME>
 		<uiIndex>31</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Factory worker</szGroup>
+		<szGroup>Рабочий фабрики</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -251,7 +251,7 @@
 	<NAME>
 		<uiIndex>32</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Secretary</szGroup>
+		<szGroup>Секретарь</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -259,7 +259,7 @@
 	<NAME>
 		<uiIndex>33</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Loyalist</szGroup>
+		<szGroup>Лоялист</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>1</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -268,7 +268,7 @@
 	<NAME>
 		<uiIndex>34</uiIndex>
 		<Enabled>1</Enabled>
-		<szGroup>Black Market</szGroup>
+		<szGroup>Чёрный рынок</szGroup>
 		<AddToBattle>1</AddToBattle>
 		<Loyalty>0</Loyalty>
 		<fCanBeCaptured>0</fCanBeCaptured>
@@ -276,1540 +276,1540 @@
 	<NAME>
 		<uiIndex>35</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot35</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>36</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot36</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>37</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot37</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>38</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot38</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>39</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot39</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>40</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot40</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>41</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot41</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>42</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot42</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>43</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot43</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>44</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot44</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>45</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot45</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>46</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot46</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>47</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot47</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>48</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot48</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>49</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot49</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>50</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot50</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>51</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot51</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>52</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot52</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>53</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot53</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>54</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot54</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>55</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot55</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>56</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot56</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>57</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot57</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>58</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot58</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>59</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot59</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>60</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot60</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>61</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot61</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>62</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot62</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>63</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot63</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>64</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot64</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>65</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot65</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>66</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot66</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>67</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot67</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>68</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot68</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>69</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot69</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>70</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot70</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>71</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot71</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>72</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot72</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>73</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot73</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>74</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot74</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>75</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot75</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>76</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot76</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>77</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot77</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>78</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot78</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>79</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot79</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>80</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot80</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>81</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot81</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>82</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot82</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>83</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot83</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>84</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot84</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>85</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot85</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>86</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot86</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>87</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot87</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>88</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot88</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>89</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot89</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>90</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot90</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>91</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot91</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>92</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot92</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>93</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot93</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>94</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot94</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>95</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot95</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>96</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot96</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>97</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot97</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>98</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot98</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>99</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot99</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>100</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot100</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>101</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot101</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>102</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot102</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>103</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot103</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>104</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot104</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>105</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot105</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>106</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot106</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>107</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot107</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>108</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot108</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>109</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot109</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>110</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot110</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>111</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot111</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>112</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot112</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>113</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot113</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>114</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot114</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>115</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot115</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>116</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot116</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>117</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot117</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>118</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot118</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>119</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot119</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>120</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot120</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>121</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot121</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>122</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot122</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>123</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot123</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>124</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot124</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>125</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot125</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>126</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot126</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>127</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot127</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>128</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot128</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>129</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot129</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>130</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot130</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>131</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot131</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>132</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot132</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>133</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot133</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>134</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot134</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>135</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot135</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>136</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot136</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>137</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot137</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>138</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot138</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>139</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot139</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>140</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot140</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>141</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot141</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>142</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot142</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>143</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot143</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>144</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot144</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>145</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot145</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>146</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot146</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>147</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot147</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>148</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot148</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>149</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot149</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>150</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot150</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>151</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot151</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>152</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot152</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>153</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot153</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>154</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot154</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>155</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot155</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>156</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot156</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>157</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot157</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>158</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot158</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>159</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot159</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>160</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot160</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>161</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot161</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>162</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot162</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>163</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot163</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>164</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot164</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>165</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot165</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>166</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot166</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>167</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot167</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>168</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot168</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>169</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot169</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>170</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot170</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>171</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot171</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>172</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot172</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>173</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot173</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>174</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot174</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>175</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot175</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>176</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot176</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>177</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot177</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>178</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot178</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>179</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot179</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>180</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot180</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>181</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot181</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>182</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot182</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>183</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot183</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>184</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot184</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>185</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot185</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>186</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot186</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>187</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot187</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>188</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot188</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>189</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot189</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>190</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot190</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>191</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot191</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>192</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot192</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>193</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot193</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>194</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot194</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>195</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot195</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>196</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot196</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>197</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot197</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>198</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot198</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>199</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot199</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>200</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot200</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>201</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot201</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>202</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot202</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>203</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot203</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>204</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot204</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>205</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot205</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>206</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot206</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>207</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot207</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>208</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot208</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>209</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot209</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>210</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot210</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>211</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot211</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>212</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot212</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>213</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot213</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>214</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot214</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>215</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot215</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>216</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot216</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>217</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot217</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>218</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot218</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>219</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot219</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>220</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot220</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>221</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot221</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>222</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot222</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>223</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot223</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>224</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot224</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>225</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot225</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>226</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot226</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>227</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot227</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>228</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot228</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>229</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot229</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>230</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot230</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>231</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot231</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>232</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot232</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>233</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot233</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>234</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot234</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>235</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot235</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>236</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot236</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>237</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot237</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>238</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot238</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>239</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot239</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>240</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot240</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>241</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot241</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>242</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot242</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>243</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot243</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>244</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot244</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>245</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot245</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>246</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot246</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>247</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot247</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>248</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot248</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>249</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot249</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>250</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot250</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>251</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot251</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>252</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot252</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>253</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot253</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>
 	<NAME>
 		<uiIndex>254</uiIndex>
 		<Enabled>0</Enabled>
-		<szGroup>Empty Slot254</szGroup>
+		<szGroup>Гражданский</szGroup>
 		<AddToBattle>0</AddToBattle>
 		<Loyalty>0</Loyalty>
 	</NAME>

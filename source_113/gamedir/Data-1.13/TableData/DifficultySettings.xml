@@ -217,8 +217,8 @@
 	</DIFFICULTY>
 	<DIFFICULTY>
 		<uiIndex>1</uiIndex>
-		<Name>Novice</Name>
-		<ConfirmText>You have chosen NOVICE mode. This setting is appropriate for those new to Jagged Alliance, those new to strategy games in general, or those wishing shorter battles in the game. Your choice will affect things throughout the entire course of the game, so choose wisely. Are you sure you want to play in Novice mode?</ConfirmText>
+		<Name>Новичок</Name>
+		<ConfirmText>Вы выбрали уровень сложности НОВИЧОК. Этот режим подойдёт тем, кто впервые в Jagged Alliance или пошаговых тактиках, либо хочет более коротких и щадящих боёв. Выбор влияет на весь ход кампании, так что решайте с умом. Уверены, что хотите играть на уровне «Новичок»?</ConfirmText>
 		<StartingCash>45000</StartingCash>
 		<EnemyAPBonus>0</EnemyAPBonus>
 		<NumKillsPerProgressPoint>7</NumKillsPerProgressPoint>
@@ -296,8 +296,8 @@
 	</DIFFICULTY>
 	<DIFFICULTY>
 		<uiIndex>2</uiIndex>
-		<Name>Experienced</Name>
-		<ConfirmText>You have chosen EXPERIENCED mode. This setting is suitable for those already familiar with Jagged Alliance or similar games. Your choice will affect things throughout the entire course of the game, so choose wisely. Are you sure you want to play in Experienced mode?</ConfirmText>
+		<Name>Опытный</Name>
+		<ConfirmText>Вы выбрали уровень сложности ОПЫТНЫЙ. Этот режим подходит для тех, кто уже знаком с Jagged Alliance или похожими тактическими играми. Выбор влияет на весь ход кампании, так что решайте с умом. Уверены, что хотите играть на уровне «Опытный»?</ConfirmText>
 		<StartingCash>35000</StartingCash>
 		<EnemyAPBonus>0</EnemyAPBonus>
 		<NumKillsPerProgressPoint>10</NumKillsPerProgressPoint>
@@ -375,8 +375,8 @@
 	</DIFFICULTY>
 	<DIFFICULTY>
 		<uiIndex>3</uiIndex>
-		<Name>Expert</Name>
-		<ConfirmText>You have chosen EXPERT mode. We warned you. Don't blame us if you get shipped back in a body bag. Your choice will affect things throughout the entire course of the game, so choose wisely. Are you sure you want to play in Expert mode?</ConfirmText>
+		<Name>Эксперт</Name>
+		<ConfirmText>Вы выбрали уровень сложности ЭКСПЕРТ. Мы вас предупреждали. Не вините нас, если вернётесь домой в пластиковом мешке. Выбор влияет на весь ход кампании, так что решайте с умом. Уверены, что хотите играть на уровне «Эксперт»?</ConfirmText>
 		<StartingCash>30000</StartingCash>
 		<EnemyAPBonus>0</EnemyAPBonus>
 		<NumKillsPerProgressPoint>15</NumKillsPerProgressPoint>
@@ -454,8 +454,8 @@
 	</DIFFICULTY>
 	<DIFFICULTY>
 		<uiIndex>4</uiIndex>
-		<Name>Insane</Name>
-		<ConfirmText>You have chosen INSANE mode. WARNING: Don't blame us if you get shipped back in little pieces... Deidranna WILL kick your ass.  Hard.  Your choice will affect things throughout the entire course of the game, so choose wisely. Are you sure you want to play in INSANE mode?</ConfirmText>
+		<Name>Безумный</Name>
+		<ConfirmText>Вы выбрали БЕЗУМНЫЙ уровень сложности. ВНИМАНИЕ: не вините нас, если вас отправят обратно по кусочкам... Дейдрана НАДРЁТ вам задницу. Жёстко. Выбор влияет на весь ход кампании, так что решайте с умом. Уверены, что хотите играть в БЕЗУМНОМ режиме?</ConfirmText>
 		<StartingCash>15000</StartingCash>
 		<EnemyAPBonus>5</EnemyAPBonus>
 		<NumKillsPerProgressPoint>60</NumKillsPerProgressPoint>

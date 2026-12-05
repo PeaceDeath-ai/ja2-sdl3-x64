@@ -3318,8 +3318,8 @@ STR16 gzMercSkillTextNew[] =
 	L"Placeholder",		// for snitch (minor trait)
 	L"Placeholder",		// for survival (minor trait)
 	L"Ещё...",			// 47
-	L"Intel",			// for INTEL	// TODO.Translate
-	L"Disguise",		// for DISGUISE
+	L"Разведка",			// for INTEL	// TODO.Translate
+	L"Маскировка",		// for DISGUISE
 	L"Различные",		// for VARIOUSSKILLS	
 	L"Автоперевязка",	// for AUTOBANDAGESKILLS
 };
@@ -3544,7 +3544,7 @@ STR16 gpStrategicString[] =
 	L"АТАКА ТВАРЕЙ",				//STR_PB_CREATUREATTACK_HEADER
 	L"ЗАСАДА КОШЕК-УБИЙЦ",				//STR_PB_BLOODCATAMBUSH_HEADER
 	L"ВХОД В ЛОГОВИЩЕ КОШЕК-УБИЙЦ",			//STR_PB_ENTERINGBLOODCATLAIR_HEADER
-	L"ENEMY AIRDROP",					//STR_PB_ENEMYINVASION_AIRDROP_HEADER	// TODO.Translate
+	L"ВРАЖЕСКИЙ ДЕСАНТ",					//STR_PB_ENEMYINVASION_AIRDROP_HEADER	// TODO.Translate
 
 	//Various single words for direct translation.  The Civilians represent the civilian
 	//militia occupying the sector being attacked.  Limited to 9-10 chars
@@ -3616,7 +3616,7 @@ STR16 gpStrategicString[] =
 
 	// Flugente: militia movement forbidden due to limited roaming
 	L"Ополчение не может быть сюда перемещено (RESTRICT_ROAMING = TRUE).",
-	L"War room isn't staffed - militia move aborted!", 	// TODO.Translate
+	L"Штаб не укомплектован — переброска ополчения отменена!", 	// TODO.Translate
 
 	L"Робот",								//STR_AR_ROBOT_NAME, TODO: translate
 	L"Танк",								//STR_AR_TANK_NAME,
@@ -3624,16 +3624,16 @@ STR16 gpStrategicString[] =
 
 	L"\nВосстановление дыхания в час: %d",	// STR_BREATH_REGEN_SLEEP
 
-	L"Zombies",		// TODO.Translate
-	L"Bandits",
-	L"BLOODCAT ATTACK",
-	L"ZOMBIE ATTACK",
-	L"BANDIT ATTACK",
-	L"Zombie",
-	L"Bandit",
-	L"Bandits attack and kill %d civilians in sector %s.",
-	L"Transport group",
-	L"Transport group en route",
+	L"Зомби",		// TODO.Translate
+	L"Бандиты",
+	L"АТАКА КОШЕК-УБИЙЦ",
+	L"АТАКА ЗОМБИ",
+	L"НАЛЁТ БАНДИТОВ",
+	L"Зомби",
+	L"Бандит",
+	L"Бандиты атаковали и убили %d гражданских в секторе %s.",
+	L"Транспортная группа",
+	L"Транспортная группа в пути",
 };
 
 STR16 gpGameClockString[] = 
@@ -4134,16 +4134,16 @@ CHAR16 TacticalStr[][ MED_STRING_LENGTH ] =
 	L"%s чистит %s",
 
 	// added by Flugente: decide what to do with prisoners
-	L"As we have no prison, a field interrogation is performed.",		// TODO.Translate
-	L"Field interrogation",
+	L"Так как у нас нет тюрьмы, проводится полевой допрос.",		// TODO.Translate
+	L"Полевой допрос",
 	L"Куда отправить %d пленного(-иков)?",
 	L"Отпустить",
 	L"Что вы хотите сделать?",
 	L"Требовать сдаться",
 	L"Предложить сдаться",
-	L"Distract",	// TODO.Translate
+	L"Отвлечь",	// TODO.Translate
 	L"Переговоры",
-	L"Recruit Turncoat", // TODO: translate
+	L"Завербовать перебежчика", // TODO: translate
 
     // added by sevenfm: disarm messagebox options, messages when arming wrong bomb
     L"Обезвредить",
@@ -4179,8 +4179,8 @@ CHAR16 TacticalStr[][ MED_STRING_LENGTH ] =
 	L"%s заменил %s на лучшую версию",
 	L"%s поднял %s",
 
-	L"%s has stopped chatting with %s", // TODO.Translate
-	L"Attempt to turn",
+	L"%s прекратил(а) болтать с %s", // TODO.Translate
+	L"Попытка вербовки",
 };
 
 //Varying helptext explains (for the "Go to Sector/Map" checkbox) what will happen given different circumstances in the "exiting sector" interface.
@@ -4343,7 +4343,7 @@ STR16 pMapPopUpInventoryText[] =
 	L"Инвентарь",
 	L"Выйти",
 	L"Ремонт",
-	L"Factories",	// TODO.Translate
+	L"Заводы",	// TODO.Translate
 };
 
 // town strings
@@ -4481,9 +4481,9 @@ STR16 pMapScreenBorderButtonHelpText[] =
 	L"Карта воздушного пространства (|A)",
 	L"Вещи (|I)",
 	L"Ополчение и враги (|Z)",
-	L"Show |Disease Data",	// TODO.Translate
-	L"Show Weathe|r",
-	L"Show |Quests & Intel",
+	L"Показать данные по |болезням",	// TODO.Translate
+	L"Показать по|году",
+	L"Показать |задания и разведку",
 };
 
 STR16 pMapScreenInvenButtonHelpText[] =
@@ -4509,8 +4509,8 @@ STR16 pMapScreenInvenButtonHelpText[] =
 	// 16 - 20
 	L"|Л|е|в|ы|й| |щ|е|л|ч|о|к|: Скрыть прочие предметы\n|П|р|а|в|ы|й| |щ|е|л|ч|о|к|: Показать прочие предметы",	// HEADROCK HAM 5: Filter Button
 	L"Переключить отображение перемещения предметов",											// Flugente: move item display
-	L"Save Gear Template",	// TODO.Translate
-	L"Load Gear Template...",
+	L"Сохранить шаблон снаряжения",	// TODO.Translate
+	L"Загрузить шаблон снаряжения...",
 };
 
 STR16 pMapScreenBottomFastHelp[] =
@@ -4720,12 +4720,12 @@ STR16 pTransactionText[] =
 	L"ВОЗ, подписка",	// Flugente: disease
 	L"Оплата услуг Цербер",	// Flugente: PMC
 	L"Стоимость ремонта базы ПВО", // Flugente: SAM repair
-	L"Trained workers", // Flugente: train workers	// TODO.Translate
-	L"Drill militia in %s",	// Flugente: drill militia	// TODO.Translate
-	L"Mini event", // rftr: mini events // TODO: translate
-	L"Funds transferred from rebel command", // rftr: rebel command
-	L"Funds transferred to rebel command", // rftr: rebel command
-	L"Bounty payout", // rftr: rebel command soldier bounties
+	L"Обучение рабочих", // Flugente: train workers	// TODO.Translate
+	L"Тренировка ополчения в %s",	// Flugente: drill militia	// TODO.Translate
+	L"Мини-событие", // rftr: mini events // TODO: translate
+	L"Перевод от командования повстанцев", // rftr: rebel command
+	L"Перевод командованию повстанцев", // rftr: rebel command
+	L"Выплата за головы", // rftr: rebel command soldier bounties
 };
 
 STR16 pTransactionAlternateText[] =
@@ -5177,7 +5177,7 @@ STR16 pBookMarkStrings[] =
 	L"Цербер",
 	L"Ополчение",
 	L"R.I.S.",
-	L"Factories",	// TODO.Translate
+	L"Заводы",	// TODO.Translate
 };
 
 STR16 pBookmarkTitle[] =
@@ -5279,11 +5279,11 @@ STR16 pWebPagesTitles[] =
 	L"Цербер",
 	L"Цербер - Найм команды",
 	L"Цербер - Индивидуальные контракты",
-	L"Militia Overview",			// TODO.Translate
-	L"Recon Intelligence Services - Information Requests",		// TODO.Translate
-	L"Recon Intelligence Services - Information Verification",
-	L"Recon Intelligence Services - About us",
-	L"Factory Overview",	// TODO.Translate
+	L"Обзор ополчения",			// TODO.Translate
+	L"Разведслужба Recon — Запросы информации",		// TODO.Translate
+	L"Разведслужба Recon — Проверка данных",
+	L"Разведслужба Recon — О нас",
+	L"Обзор заводов",	// TODO.Translate
 	L"Бобби Рэй - последние поступления",
 	L"Энциклопедия",
 	L"Энциклопедия - данные",
@@ -5792,9 +5792,9 @@ STR16			BobbyRText[] =
 	L"Оглушение:",		// Weapon's Stun Damage
 	L"Броня:",			// Armour's Protection
 	L"Камуф.:",			// Armour's Camouflage
-	L"Armor Pen:",		// Ammo's Armour Piercing modifier (see AmmoTypes.xml - armourImpactReduction)
-	L"Dmg Mod:",		// Ammo's Bullet Tumble modifier (see AmmoTypes.xml - afterArmourDamage)
-	L"Projectiles:",	// Ammo's bullet count (for buckshot) (see AmmoTypes.xml - numberOfBullets)
+	L"Бронепроб.:",		// Ammo's Armour Piercing modifier (see AmmoTypes.xml - armourImpactReduction)
+	L"Мод. урона:",		// Ammo's Bullet Tumble modifier (see AmmoTypes.xml - afterArmourDamage)
+	L"Пуль/дроби:",	// Ammo's bullet count (for buckshot) (see AmmoTypes.xml - numberOfBullets)
 	L"Цена:",			// Cost of the item
 	L"Склад:",			// The number of items still in the store's inventory
 	L"Штук в заказе:",	// The number of items on order
@@ -6222,8 +6222,8 @@ STR16	SkiMessageBoxText[] =
 	L"Закончить беседу",
 	L"Текущий баланс",
 
-	L"Do you want to transfer %s Intel to cover the difference?",	// TODO.Translate
-	L"Do you want to transfer %s Intel to cover the cost?",
+	L"Перевести %s разведданных, чтобы покрыть разницу?",	// TODO.Translate
+	L"Перевести %s разведданных, чтобы оплатить стоимость?",
 };
 
 
@@ -7157,14 +7157,14 @@ STR16 pMessageStrings[] =
 	L"Клиент",	//Client
 	L"Нельзя одновременно установить \"Старый\" инвентарь и \"Новую Систему Навески\".",	//You cannot use the Old Inventory and the New Attachment System at the same time.
 	
-	L"Auto Save #", //91		// Text des Auto Saves im Load Screen mit ID
+	L"Автосохранение #", //91		// Text des Auto Saves im Load Screen mit ID
 	L"Этот слот зарезервирован для автоматической записи, которую можно включить/отключить (AUTO_SAVE_EVERY_N_HOURS) в файле ja2_options.ini.", //92	// The text, when the user clicks on the save screen on an auto save
 	L"Пустой слот авто записи #", //93	// The text, when the auto save slot (1 - 5) is empty (not saved yet)
 	L"AutoSaveGame",		// 94	// The filename of the auto save, such as AutoSaveGame01 - AutoSaveGame05
-	L"End-Turn Save #",	// 95	// The text for the tactical end turn auto save
-	L"Saving Auto Save #",	// 96	// The message box, when doing auto save
-	L"Saving",	// 97	// The message box, when doing end turn auto save
-	L"Empty End-Turn Save Slot #",	// 98	// The message box, when doing auto save
+	L"Автосохр. конца хода #",	// 95	// The text for the tactical end turn auto save
+	L"Сохранение автозаписи #",	// 96	// The message box, when doing auto save
+	L"Сохранение",	// 97	// The message box, when doing end turn auto save
+	L"Пустой слот автосохр. хода #",	// 98	// The message box, when doing auto save
 	L"Этот слот зарезервирвоан для автоматической записи в конце каждого хода, которую можно включить/отключить на экране опций.", //99	// The text, when the user clicks on the save screen on an auto save
 	// Mouse tooltips
 	L"QuickSave.sav",	// 100
@@ -7256,8 +7256,8 @@ STR16 gzLaptopHelpText[] =
 	L"Всемирная организация здравоохранения",
 	L"Цербер - Опыт в безопасности",
 	L"Ополчение",
-	L"Recon Intelligence Services",	// TODO.Translate
-	L"Controlled factories",	// TODO.Translate
+	L"Разведслужба Recon",	// TODO.Translate
+	L"Подконтрольные заводы",	// TODO.Translate
 };
 
 
@@ -7684,12 +7684,12 @@ STR16 New113Message[] =
 	L"%s: недостаточно очков действия, чтобы украсть все выбранные вещи.",	//%s did not have enough action points to steal all selected items.
 	L"Хотите провести хирургическую операцию %s перед перевязкой? (Вы сможете восстановить около %i здоровья).",	//Do you want to perform surgery on %s before bandaging? (You can heal about %i Health.)
 	L"Хотите провести хирургическую операцию %s? (Вы сможете восстановить около %i здоровья).",	//Do you want to perform surgery on %s? (You can heal about %i Health.)
-	L"Do you wish to perform surgeries first? (%i patient(s))",	// TODO.Translate
+	L"Провести операции в первую очередь? (Пациентов: %i)",	// TODO.Translate
 	L"Хотите провести операцию сначала этому пациенту?",	//Do you wish to perform the surgery on this patient first?
-	L"Apply first aid automatically with surgeries or without them?",
-	L"Do you want to perform surgery on %s before bandaging? (You can heal about %i health, *: %i by blood bag use.)",	// TODO.Translate
-	L"Do you want to perform surgery on %s? (You can heal about %i Health, *: %i by blood bag use.)",
-	L"Do you wish to perform surgery on %s? (You can heal about %i Health, *: %i by blood bag use.)",
+	L"Оказать первую помощь с операциями или без них?",
+	L"Провести операцию %s перед перевязкой? (Восстановит около %i зд., *: %i при переливании крови.)",	// TODO.Translate
+	L"Провести операцию %s? (Восстановит около %i зд., *: %i при переливании крови.)",
+	L"Хотите прооперировать %s? (Восстановит около %i зд., *: %i при переливании крови.)",
 	L"%s успешно прооперирован(а).",	//Surgery on %s finished.
 	L"%s пропустил(а) удар в грудную клетку и теряет единицу максимального значения здоровья!",	//%s is hit in the chest and loses a point of maximum health!
 	L"%s пропустил(а) удар в грудную клетку и теряет %d максимального значения здоровья!",	//%s is hit in the chest and loses %d points of maximum health!
@@ -7726,12 +7726,12 @@ STR16 New113Message[] =
 	L"работающая радиостанция",
 	L"бинокль",
 	L"терпение",
-	L"%s's shield has been destroyed!",	// TODO.Translate
-	L" DELAY",	// TODO.Translate
-	L"Yes*",
-	L"Yes",
-	L"No",
-	L"%s applied %s to %s.", // TODO.Translate
+	L"Щит %s разрушен!",	// TODO.Translate
+	L" ЗАДЕРЖКА",	// TODO.Translate
+	L"Да*",
+	L"Да",
+	L"Нет",
+	L"%s применил(а) %s к %s.", // TODO.Translate
 };
 
 STR16 New113HAMMessage[] = 
@@ -7783,10 +7783,10 @@ STR16 gzTransformationMessage[] =
 	L"%s был разделен на %d магазинов по %d патронов в каждом.",
 	L"%s был разделен и помещен в инвентарь %s.",
 	L"Недостаточно места в инвентаре %s для магазинов данного калибра!",
-	L"Instant mode",	// TODO.Translate
-	L"Delayed mode",
-	L"Instant mode (%d AP)",
-	L"Delayed mode (%d AP)",
+	L"Мгновенный режим",	// TODO.Translate
+	L"Отложенный режим",
+	L"Мгновенный режим (%d ОД)",
+	L"Отложенный режим (%d ОД)",
 };
 
 // WANNE: This hardcoded text should not be used anymore in the game, because we now have those texts externalized in the "TableData\Email\EmailMercLevelUp.xml" file!
@@ -8780,18 +8780,18 @@ STR16 szUDBGenSecondaryStatsExplanationsTooltipText[]=
 	L"\n \nЭтот боеприпас может уничтожать тонкие стены\nи некоторые другие объекты.",
 	L"\n \nЕсли одето на лицо, понижает шанс\nзаражения от других людей.",
 	L"\n \nЕсли хранить в своём кармане,\nпонижается шанс заражения\n от других людей.",
-	L"\n \nIf equipped in a hand, this will block incoming damage.",	// TODO.Translate
-	L"\n \nYou can take photos with this.",		// TODO.Translate
-	L"\n \nThis item makes you more effective at burying corpses.",
-	L"\n \nA paramedic can extract blood\nfrom a donor with this.",	// TODO.Translate
-	L"\n \nA paramedic can use up this item to increase\nthe amount of health regenerated by surgery.",	// 44
-	L"\n \nThis armor lowers fire damage by %i%%.",
-	L"\n \nThis item makes you more effective at\nadministrative work by %i%%.",
-	L"\n \nThis item improves your hacking skills by %i%%.",
-	L"\n \nOnce applied, this item increases the healing\nspeed of severe wounds to either your arms or legs.", // TODO.Translate
-	L"\n \nThis ammo can extinguish fire.",	// 49	 TODO.Translate
-	L"\n \nThis ammo can cause fire.",
-	L"\n \nThis gun can be belt fed\nfrom a compatible LBE\nor by another merc.",
+	L"\n \nЕсли экипировано в руке, блокирует входящий урон.",	// TODO.Translate
+	L"\n \nЭтим можно делать фотографии.",		// TODO.Translate
+	L"\n \nЭтот предмет ускоряет захоронение трупов.",
+	L"\n \nПарамедик может взять этим кровь\nу донора.",	// TODO.Translate
+	L"\n \nПарамедик может израсходовать этот предмет,\nчтобы увеличить лечение при операции.",	// 44
+	L"\n \nЭта броня снижает урон от огня на %i%%.",
+	L"\n \nЭтот предмет повышает эффективность\nадминистративной работы на %i%%.",
+	L"\n \nЭтот предмет улучшает навык взлома на %i%%.",
+	L"\n \nПосле применения ускоряет заживление\nтяжёлых ран рук или ног.", // TODO.Translate
+	L"\n \nЭти боеприпасы могут тушить огонь.",	// 49	 TODO.Translate
+	L"\n \nЭти боеприпасы могут вызывать пожар.",
+	L"\n \nЭто оружие может питаться лентой\nиз совместимой разгрузки (LBE)\nили при помощи другого наёмника.",
 };
 
 STR16 szUDBAdvStatsTooltipText[]=
@@ -9014,12 +9014,12 @@ STR16 gzMapInventorySortingMessage[] =
 	L"В секторе %c%d всё оружие разряжено.",
 	L"В секторе %c%d все вещи сгруппированы и объединены.",
 	// Bob: new strings for emptying LBE items
-	L"Finished emptying LBE items in sector %c%d.",
-	L"Dropped %i item(s) from %s",	// Bunch of stuff removed from LBE item %s
-	L"No droppable items in %s!",	// LBE item %s had a LBENode assigned but it contained no items (error!)
-	L"%s is now empty.",			// LBE item %s contained stuff and was emptied
-	L"Cannot empty %s!",			// Removed everything we could from LBE item %s but it's still not marked as empty (error!)
-	L"%s contents lost!",			// LBE item %s not marked as empty but LBENode not found (error!!!)
+	L"Опустошение разгрузки в секторе %c%d завершено.",
+	L"Выброшено %i предм. из %s",	// Bunch of stuff removed from LBE item %s
+	L"В %s нет предметов для сброса!",	// LBE item %s had a LBENode assigned but it contained no items (error!)
+	L"%s теперь пусто.",			// LBE item %s contained stuff and was emptied
+	L"Не удалось опустошить %s!",			// Removed everything we could from LBE item %s but it's still not marked as empty (error!)
+	L"Содержимое %s утеряно!",			// LBE item %s not marked as empty but LBENode not found (error!!!)
 };
 
 STR16 gzMapInventoryFilterOptions[] =
@@ -9234,7 +9234,7 @@ STR16	szFoodTextStr[]=
 STR16	szPrisonerTextStr[]=
 {
 	L"%d офицеров, %d спецназа, %d солдат, %d полиции, %d генералов и %d гражданских было допрошено",
-	L"Gained $%d as ransom money.",		// TODO.Translate
+	L"Получено $%d в качестве выкупа.",		// TODO.Translate
 	L"%d пленных выдали расположение отрядов армии.",
 	L"%d офицеров, %d спецназ, %d рядовых и %d полицейских решили присоединиться к нам.",
 	L"Пленные устроили бунт в %s!",
@@ -9248,8 +9248,8 @@ STR16	szPrisonerTextStr[]=
 	L"В %s был раскрыт высокопоставленный офицер!",
 	L"Вражеский командир отказывается даже подумать о сдаче!",
 	L"%d заключенных добровольно присоединились к нашим силам.",
-	L"Some of your mercs managed to escape the enemy capture!",
-	L"No possible escape is seen, it's a fight to the death!"
+	L"Некоторым наёмникам удалось избежать вражеского плена!",
+	L"Путей отступления нет — бой насмерть!"
 };
 
 STR16	szMTATextStr[]=
@@ -9372,12 +9372,12 @@ STR16	szBackgroundText_Value[]=
 	L" не нравиться другое прошлое\n",
 	L"Курит",
 	L"Не курит",
-	L" %s%d%% enemy CTH if crouched against thick cover in their direction\n",
+	L" %s%d%% меткость врага при стрельбе из плотного укрытия в его сторону\n",
 	L" %s%d%% кровотечение\n",
 	L" Взлом: %s%d ",
-	L" %s%d%% burial speed\n",	// TODO.Translate
-	L" %s%d%% administration effectiveness\n",	// TODO.Translate
-	L" %s%d%% exploration effectiveness\n",	// TODO.Translate
+	L" %s%d%% скорость захоронения\n",	// TODO.Translate
+	L" %s%d%% эффективность управления\n",	// TODO.Translate
+	L" %s%d%% эффективность разведки\n",	// TODO.Translate
 };
 
 STR16		szBackgroundTitleText[] = 
@@ -9465,12 +9465,12 @@ STR16		szNationalityText[]=
 	L"Датчанин",
 	L"Француз",
 	L"Русский",
-	L"Traconian",           // UB takes place in Tracona
+	L"Траконец",           // UB takes place in Tracona
 	L"Швейцарец",			// 10
 	L"Ямаец",
 	L"Поляк",
 	L"Китаец",
-	L"Ирладец",
+	L"Ирландец",
 	L"Южноафриканец",	// 15
 	L"Венгр",
 	L"Шотландец",
@@ -9483,93 +9483,93 @@ STR16		szNationalityText[]=
 	L"Метавирец",
 
 	// newly added from here on
-	L"Afghan",       // 25 
+	L"Афганец",       // 25 
 	L"Албанец",
 	L"Аргентинец",
 	L"Армянин",
 	L"Азербайджанец",
-	L"Bangladeshi ", // 30
+	L"Бангладешец", // 30
 	L"Белорус",
 	L"Бельгиец",
-	L"Beninese",
+	L"Бенинец",
 	L"Боливиец",
-	L"Bosnian",     // 35
+	L"Босниец",     // 35
 	L"Бразилец",
 	L"Болгарин",
-	L"Cambodian",
-	L"Chadian",
+	L"Камбоджиец",
+	L"Чадец",
 	L"Чилиец",     // 40
 	L"Колумбиец",
-	L"Congolese",
-	L"Croatian",
-	L"Ecuadorian",
+	L"Конголезец",
+	L"Хорват",
+	L"Эквадорец",
 	L"Египтянин",    // 45 
-	L"English",
-	L"Eritrean",
+	L"Англичанин",
+	L"Эритреец",
 	L"Эстонец",
 	L"Эфиоп",
-	L"Filipino",    // 50
+	L"Филиппинец",    // 50
 	L"Финн",
 	L"Грузин",
 	L"Грек",
-	L"Guatemalan",
-	L"Haitian",      // 55
-	L"Honduran",
+	L"Гватемалец",
+	L"Гаитянин",      // 55
+	L"Гондурасец",
 	L"Индиец",
-	L"Indonesian",
+	L"Индонезиец",
 	L"Иранец",
 	L"Иракец",     // 60
-	L"Islandic",
+	L"Исландец",
 	L"Израильтянин",
 	L"Японец",
 	L"Иорданец",
 	L"Казахстанец",  // 65
 	L"Кореец",
 	L"Кыргызстанец",
-	L"Laotian",
-	L"Latvian",
-	L"Lebanese",    // 70
-	L"Lithuanian",
-	L"Lybian",
-	L"Macedonian",
-	L"Malaysian",
+	L"Лаосец",
+	L"Латыш",
+	L"Ливанец",    // 70
+	L"Литовец",
+	L"Ливиец",
+	L"Македонец",
+	L"Малазиец",
 	L"Мексиканец",    // 75
 	L"Монгол",
-	L"Moroccan",
-	L"Mozambican",
-	L"Myanma",
-	L"Namibian",   // 80
-	L"Nicaraguan",
+	L"Марокканец",
+	L"Мозамбикец",
+	L"Мьянманец",
+	L"Намибиец",   // 80
+	L"Никарагуанец",
 	L"Нигериец",
-	L"Nigerien",
+	L"Нигерец",
 	L"Норвежец",
 	L"Пакистанец",   // 85
 	L"Панамец",
 	L"Португалец",
-	L"Rwandanese",
+	L"Руандиец",
 	L"Сальвадорец",
 	L"Саудовец",     // 90
 	L"Серб",
-	L"Slovakian",
-	L"Slovenian",
+	L"Словак",
+	L"Словенец",
 	L"Сомалиец",
 	L"Испанец",    // 95
-	L"Sudanese",
+	L"Суданец",
 	L"Швед",
 	L"Сириец",
 	L"Таец",
-	L"Togolese",    // 100
-	L"Tunisian",
+	L"Тоголезец",    // 100
+	L"Тунисец",
 	L"Турок",
-	L"Ugandan",
+	L"Угандиец",
 	L"Украинец",
-	L"Uruguayan",   // 105
+	L"Уругваец",   // 105
 	L"Узбекистанец",
 	L"Венесуэлец",
-	L"Vietnamese",
+	L"Вьетнамец",
 	L"Валлиец",
-	L"Yemeni",     // 110
-	L"Zamundan",   // Zamunda 
+	L"Йеменец",     // 110
+	L"Замундец",   // Zamunda 
 	L"Зимбабвиец",
 };
 
@@ -9584,15 +9584,15 @@ STR16		szNationalityTextAdjective[] =
 	L"датчан",
 	L"французов",
 	L"русских",
-	L"traconians",
+	L"траконцев",
 	L"швейцарцев",			// 10
 	L"ямайцев",
 	L"поляков",
 	L"китайцев",
-	L"ирладцев",
+	L"ирландцев",
 	L"южноафриканцев",	// 15
 	L"венгров",
-	L"шотландецев",
+	L"шотландцев",
 	L"арулькийцев",
 	L"немцев",
 	L"африканцев",			// 20
@@ -9602,93 +9602,93 @@ STR16		szNationalityTextAdjective[] =
 	L"метавирцев",
 
 	// newly added from here on
-	L"afghans",       // 25 
+	L"афганцев",       // 25 
 	L"албанцев",
 	L"аргентинцев",
 	L"армян",
 	L"азербайджанцев",
-	L"bangladeshi", // 30
+	L"бангладешцев", // 30
 	L"белорусов",
 	L"бельгийцев",
-	L"beninese",
+	L"бенинцев",
 	L"боливийцев",
-	L"bosnians",     // 35
+	L"боснийцев",     // 35
 	L"бразильцев",
 	L"болгаров",
-	L"cambodians",
-	L"chadians",
+	L"камбоджийцев",
+	L"чадцев",
 	L"чилийцев",     // 40
 	L"колумбийцев",
-	L"congolese",
-	L"croatians",
-	L"ecuadorians",
+	L"конголезцев",
+	L"хорватов",
+	L"эквадорцев",
 	L"египтян",    // 45 
-	L"englishmen",
-	L"eritreans",
+	L"англичан",
+	L"эритрейцев",
 	L"эстонцев",
 	L"эфиопов",
-	L"filipinos",    // 50
+	L"филиппинцев",    // 50
 	L"финнов",
 	L"грузин",
 	L"греков",
-	L"guatemalans",
-	L"haitians",      // 55
-	L"hondurans",
+	L"гватемальцев",
+	L"гаитян",      // 55
+	L"гондурасцев",
 	L"индийцев",
-	L"indonesians",
+	L"индонезийцев",
 	L"иранцев",
 	L"иракцев",	      // 60
-	L"islandics",
-	L"израильтянинов",
+	L"исландцев",
+	L"израильтян",
 	L"японцев",
 	L"иорданцев",
 	L"казахстанцев",  // 65
 	L"корейцев",
 	L"кыргызстанцев",
-	L"laotians",
-	L"latvians",
-	L"lebanese",    // 70
-	L"lithuanians",
-	L"lybians",
-	L"macedonians",
-	L"malaysians",
+	L"лаосцев",
+	L"латышей",
+	L"ливанцев",    // 70
+	L"литовцев",
+	L"ливийцев",
+	L"македонцев",
+	L"малазийцев",
 	L"мексиканцев",  // 75
 	L"монголов",
-	L"moroccans",
-	L"mozambicans",
-	L"myanmarians",
-	L"namibians",   // 80
-	L"nicaraguans",
+	L"марокканцев",
+	L"мозамбикцев",
+	L"мьянманцев",
+	L"намибийцев",   // 80
+	L"никарагуанцев",
 	L"нигерийцев",
-	L"nigeriens",
+	L"нигерцев",
 	L"норвежцев",
 	L"пакистанцев",   // 85
 	L"панамцев",
 	L"португальцев",
-	L"rwandanese",
+	L"руандийцев",
 	L"сальвадорцев",
 	L"саудовцев",     // 90
 	L"сербов",
-	L"slovakians",
-	L"slovenians",
+	L"словаков",
+	L"словенцев",
 	L"сомалийцев",
 	L"испанцев",     // 95
-	L"sudanese",
+	L"суданцев",
 	L"шведов",
 	L"сирийцев",
 	L"тайцев",
-	L"togolese",    // 100
-	L"tunisians",
+	L"тоголезцев",    // 100
+	L"тунисцев",
 	L"турков",
-	L"ugandans",
+	L"угандийцев",
 	L"украинцев",
-	L"uruguayans",   // 105
+	L"уругвайцев",   // 105
 	L"узбекистанцев",
 	L"венесуэльцев",
-	L"vietnamese",
+	L"вьетнамцев",
 	L"валлийцев",
-	L"yemenites",     // 110
-	L"zamundans",   // Zamunda 
+	L"йеменцев",     // 110
+	L"замундцев",   // Zamunda 
 	L"зимбабвийцев",
 };
 
@@ -10556,278 +10556,278 @@ STR16	szDynamicDialogueText[40][17] =	// TODO.Translate
 	L"",
 	L"",
 	L"$VICTIM$ зол с $CAUSE$ потому что $CAUSE_GENDER$ говорил с тобой. Что ты делаешь?",
-	L"Nono, $CAUSE$, speak up... What did $VICTIM$ do?",
-	L"Yeah, mind your own business, $CAUSE$!",
-	L"This isn't girls college, keep your snickering to yourself, $CAUSE$.",
-	L"Yeah. Man up!",
-	L"I'm not sure whether it was the correct way, but $CAUSE_GENDER$ does have a point...",
-	L"This again? Keep your bickering to yourself, we have no time for this!",
+	L"Не-не, $CAUSE$, говори давай... Что такого сделал $VICTIM$?",
+	L"Да, занимайся своими делами, $CAUSE$!",
+	L"Здесь тебе не пансион благородных девиц, придержи смешки при себе, $CAUSE$.",
+	L"Ага. Будь мужиком!",
+	L"Не уверен, что это лучший способ, но в словах $CAUSE_GENDER$ есть смысл...",
+	L"Опять за старое? Прекратите грызться, у нас нет на это времени!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_SNITCHINTERFERENCE
-	L"$CAUSE$ is bullying me again!",
+	L"$CAUSE$ опять ко мне придирается!",
 	L"",
 	L"",
-	L"You're jeopardising the entire mission, and I won't let that stand any longer!",
-	L"Hey, it's for your own good. You'll thank me later.",
+	L"Ты ставишь под угрозу всю миссию, и я больше не намерен этого терпеть!",
+	L"Эй, это для твоего же блага. Потом ещё спасибо скажешь.",
 	L"",
 	L"",
-	L"$CAUSE$ has stopped $VICTIM$ from misbehaving, and $VICTIM_GENDER$ is out for revenge. What do you do?",
-	L"Then stop giving reasons for that!",
-	L"Drop it, $CAUSE$, who are you to tell us what to do?!",
-	L"You won't let that stand? Cute. Who ever made you the boss?",
-	L"Agreed. We can't let our guard down for a single moment!",
-	L"Can't you two sort this out?",
-	L"Meh meh meh. Have any of you losers lost their bib? You're pathetic. ",
+	L"$CAUSE$ одёрнул $VICTIM$ за проступок, и теперь $VICTIM_GENDER$ жаждет мести. Что делать?",
+	L"Тогда перестань давать поводы!",
+	L"Завязывай, $CAUSE$, кто тебе вообще дал право нами командовать?!",
+	L"Не намерен терпеть? Мило. И кто это тебя назначил начальником?",
+	L"Согласен. Нам нельзя терять бдительность ни на секунду!",
+	L"Может, вы вдвоём сами разберётесь?",
+	L"Бла-бла-бла. Никто из вас, нытиков, слюнявчик не потерял? Жалкое зрелище.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_FRIENDSWITHHATED
-	L"Hmpf. Typical $CAUSE$, figured $CAUSE_GENDER$ would hang out with the wrong crowd!",
+	L"Хмф. Типично для $CAUSE$, ясно было, что $CAUSE_GENDER$ свяжется с плохой компанией!",
 	L"",
 	L"",
-	L"My friends are none of your business!",
-	L"Can't you two all get along, $VICTIM$?",
+	L"Мои друзья — не твоё дело!",
+	L"Может, вы уже поладить попробуете, $VICTIM$?",
 	L"",
 	L"",
-	L"$VICTIM$ doesn't like $CAUSE$'s friend. What do you do?",
-	L"Everybody can hang out with whom $CAUSE_GENDER$ wants!",
-	L"Yeah, you guys are ugly!",
-	L"Then you should change your business. 'Cause its bad.",
-	L"What's that to you, $VICTIM$?",
-	L"Yeah yeah, terrible business, that. Are you sure that is the MOST PRESSING issue right now?",
-	L"Nobody wants to hear all this crap...",
+	L"$VICTIM$ не нравится друг $CAUSE$. Что делать?",
+	L"Каждый волен общаться с кем хочет!",
+	L"Ага, вы оба страшные!",
+	L"Тогда тебе стоит сменить работу. Потому что тут всё плохо.",
+	L"А тебе-то какое дело, $VICTIM$?",
+	L"Да-да, ужасная проблема. Вы уверены, что сейчас это САМЫЙ СРОЧНЫЙ вопрос?",
+	L"Никто не хочет слушать всю эту чушь...",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_CONTRACTEXTENSION
-	L"Yeah, sure. My contract's about to end, but no, gotta take care of $CAUSE$ first.",
+	L"Ну конечно. Мой контракт вот-вот закончится, но нет, сначала надо продлить $CAUSE$.",
 	L"",
 	L"",
-	L"Oh yeah? I'm actually useful. Perhaps that's why you didn't get an extension.",
-	L"I'm sure you'll get your extension soon. You know how odd online banking can be.",
+	L"Да неужели? От меня есть толк. Может, поэтому тебе и не продлили?",
+	L"Уверен, тебе тоже скоро продлят. Знаешь же, как глючит онлайн-банкинг.",
 	L"",
 	L"",
-	L"$VICTIM$ is jealous as we extended $CAUSE$'s contract early. What do you do?",
-	L"You are still getting paid, no? What does it matter as long as you get the money?",
-	L"And your contract ends so soon, $CAUSE$... I hope you get an extension.",
-	L"Yeah. All that worth hasn't shown yet though.",
-	L"Aww, that burns, doesn't it, $VICTIM$?",
-	L"We have limited funds. Someone needs to get paid first, right?",
-	L"You'll all get paid in time. Unless you continue like this. I'm sure there are less annoying mercs out there.",
+	L"$VICTIM$ завидует, что мы заранее продлили контракт $CAUSE$. Что делать?",
+	L"Тебе же всё равно платят, нет? Какая разница, пока деньги капают?",
+	L"А твой контракт так скоро кончается, $CAUSE$... Надеюсь, тебе его продлят.",
+	L"Ага. Только всей этой пользы что-то пока не видно.",
+	L"Ой, как задело, правда, $VICTIM$?",
+	L"У нас ограниченный бюджет. Кому-то надо заплатить первому, верно?",
+	L"Всем заплатят вовремя. Если не продолжите ныть. Уверен, найдутся и менее раздражающие наёмники.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_ORDEREDRETREAT
-	L"Nice command, $CAUSE$! Why would you order retreat?",
+	L"Отличное командование, $CAUSE$! Зачем было приказывать отступать?",
 	L"",
 	L"",
-	L"I just got us out of that hellhole, you should thank me for saving your life.",
-	L"They were flanking us, there was no other way!",
+	L"Я только что вытащил нас из этого ада, спасибо бы сказал за спасённую шкуру.",
+	L"Они заходили с фланга, другого выхода не было!",
 	L"",
 	L"",
-	L"$VICTIM$ dislikes the retreat command $CAUSE$ gave. What do you do?",
-	L"You know you can go back if you want... nobody's stopping you.",
-	L"We were rockin' it until that point.",
-	L"Oh, now YOU got us out? By being the first to leave? How noble of you.",
-	L"I sure did, $CAUSE$. Man, I don't want to go back THERE again.",
-	L"We're still alive, this is what counts.",
-	L"The more pressing issue is when will we go back, and finish the job?",
+	L"$VICTIM$ недоволен приказом об отступлении от $CAUSE$. Что делать?",
+	L"Знаешь, можешь вернуться, если хочешь... никто не держит.",
+	L"А ведь до этого момента мы их круто давили.",
+	L"О, так это ТЫ нас вытащил? Сбежав первым? Как благородно.",
+	L"Точно вытащил, $CAUSE$. Чёрт, не хочу туда снова возвращаться.",
+	L"Мы всё ещё живы — вот что главное.",
+	L"Гораздо важнее вопрос: когда мы вернёмся и закончим начатое?",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_CIVKILLER
-	L"What the hell is wrong with you, $CAUSE$? You just killed an innocent!",
+	L"Какого чёрта с тобой творится, $CAUSE$? Ты только что пристрелил невинного!",
 	L"",
 	L"",
-	L"He had a gun, I saw it!",
-	L"Oh god. No! What have I done?",
+	L"У него была пушка, я видел!",
+	L"О боже. Нет! Что я наделал?",
 	L"",
 	L"",
-	L"$VICTIM$ is furious: $CAUSE$ killed a civilian. What do you do?",
-	L"Better safe than sorry I say...",
-	L"Yeah. The poor sod never had a chance. Damn.",
-	L"Don't talk crap. That was an unarmed civilian. We are here to protect these people!",
-	L"And you took him down nice and clean, good job!",
-	L"This is war. People die all the time... though I'd prefer it if it were less obvious that we are so, ehm, proactive.",
-	L"Who cares? Can't make a cake without breaking a few eggs.",
+	L"$VICTIM$ в ярости: $CAUSE$ убил гражданского. Что делать?",
+	L"Лучше перебдеть, чем недобдеть, я считаю...",
+	L"Ага. У бедолаги даже шанса не было. Чёрт.",
+	L"Не неси чушь. Это был безоружный гражданский. Мы здесь, чтобы защищать этих людей!",
+	L"И уложил ты его чисто и аккуратно, хорошая работа!",
+	L"Это война. Люди постоянно гибнут... хотя я предпочёл бы, чтобы наша, гм, инициативность была менее заметной.",
+	L"Кому какая разница? Лес рубят — щепки летят.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_SLOWSUSDOWN
-	L"Can we get rid of $CAUSE$, please? That slowpoke is holding us back.",
+	L"Можно нам избавиться от $CAUSE$? Этот тормоз нас всех задерживает.",
 	L"",
 	L"",
-	L"I wouldn't if you would carry your fair share of the gear, $VICTIM$!",
-	L"It's all this stuff, it's so heavy!",
+	L"Не тормозил бы, если б ты тащил свою долю снаряги, $VICTIM$!",
+	L"Всё это барахло... оно такое тяжёлое!",
 	L"",
 	L"",
-	L"$VICTIM$ feels $CAUSE$ slows down the team. What do you do?",
-	L"We leave nobody behind, not even $CAUSE$!",
-	L"We have to move fast, the enemy isn't far behind!",
-	L"Everybody carries his gear. How do you expect to fight if you can't even carry your gun?",
-	L"Aye, stop complaining. We go through this together or we don't do it at all.",
-	L"If you are so annoyed that $CAUSE$ is slow, $VICTIM$, maybe you could lend a hand.",
-	L"If you still have enough breath left to complain, $VICTIM$, you should lend $CAUSE_GENDER$ a hand.",
+	L"$VICTIM$ считает, что $CAUSE$ тормозит отряд. Что делать?",
+	L"Мы никого не бросаем, даже $CAUSE$!",
+	L"Нам нужно двигаться быстро, враг дышит в спину!",
+	L"Каждый тащит своё снаряжение. Как ты собрался воевать, если даже ствол не можешь донести?",
+	L"Хватит ныть. Либо идём вместе, либо расходимся.",
+	L"Раз уж тебя так бесит, что $CAUSE$ отстаёт, $VICTIM$, может, поможешь?",
+	L"Раз у тебя ещё хватает дыхания жаловаться, $VICTIM$, мог бы и помочь $CAUSE_GENDER$.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_NOSHARINGFOOD
-	L"Damn $CAUSE$, $CAUSE_GENDER$ is keeping all that tasty food to $CAUSE_PRONOUN$self...",
+	L"Чёртов $CAUSE$, $CAUSE_GENDER$ зажал всю вкусную жратву для себя...",
 	L"",
 	L"",
-	L"Not my problem if you already ate all your rations.",
-	L"Oh $VICTIM$, why didn't you say something then?",
+	L"Не мои проблемы, что ты уже слопал весь свой паёк.",
+	L"Ой, $VICTIM$, а чего ты сразу не сказал?",
 	L"",
 	L"",
-	L"$VICTIM$ wants $CAUSE$'s food. What do you do?",
-	L"We all get the same. If you used up yours already that's your problem.",
-	L"If $CAUSE$ shares, I want some too!",
-	L"Why do you have so much food anyway? Do I smell extra rations there?.",
-	L"Right, everyone got enough back at the base...",
-	L"There's enough food left at the base, so no need to fight, ok?",
-	L"I wouldn't call that stuff 'tasty', but if you ladies wanna fight about it, fine by me.",
+	L"$VICTIM$ хочет еды, которая есть у $CAUSE$. Что делать?",
+	L"Всем выдали поровну. Если ты своё уже съел — сам виноват.",
+	L"Если $CAUSE$ делится, я тоже не откажусь!",
+	L"И откуда у тебя вообще столько еды? Неужто лишние пайки заныкал?",
+	L"Да ладно, на базе всем всего хватило...",
+	L"На базе полно жратвы, незачем из-за этого ругаться, ясно?",
+	L"Я бы не назвал эту бурду «вкусной», но если вы, барышни, хотите подраться — валяйте.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_ANNOYINGDISABILITY
-	L"Oh, come on, $CAUSE$. It's not a good moment!",
+	L"Да ладно, $CAUSE$. Не самый подходящий момент!",
 	L"",
 	L"",
-	L"Just what I need. Good advice. Thanks, $VICTIM$, you are a big help.",
-	L"It's my only weakness, I can't help it!",
+	L"Вот именно этого мне и не хватало. Отличный совет. Спасибо, $VICTIM$, очень помог.",
+	L"Это моя единственная слабость, ничего не могу с собой поделать!",
 	L"",
 	L"",
-	L"$CAUSE$' tick is getting on $VICTIM$'s nerves. What do you do?",
-	L"What does it even matter to you? Don't you have something to do?",
-	L"Really $CAUSE$. This is a military organization and not a ward.",
-	L"Well, we are pros, an you're not, $CAUSE$.",
-	L"Don't be such a snob, $VICTIM$.",
-	L"Uhm. Is $CAUSE_GENDER$ okay?",
-	L"Bla bla blah. Another notable moment of the crazies squad.",
+	L"Тик $CAUSE$ действует $VICTIM$ на нервы. Что делать?",
+	L"А тебе какое вообще дело? Заняться больше нечем?",
+	L"Серьёзно, $CAUSE$. Это военная организация, а не психушка.",
+	L"Ну, мы-то профи, а вот ты — нет, $CAUSE$.",
+	L"Не будь таким снобом, $VICTIM$.",
+	L"Эм... С $CAUSE_GENDER$ всё в порядке?",
+	L"Бла-бла-бла. Очередной звёздный час отряда психов.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_ADDICT
-	L"$CAUSE$ is high like a zeppelin! How am I supposed to work with that junkie?",
+	L"$CAUSE$ улетел в стратосферу! Как мне работать с этим торчком?",
 	L"",
 	L"",
-	L"Taking the stick out of your butt would be a starter, jeez...",
-	L"I've seen things man. And some... stuff!",
+	L"Для начала вытащи палку из задницы, ё-моё...",
+	L"Я такое видел, чувак... И кое-что ещё!",
 	L"",
 	L"",
-	L"$CAUSE$ took drugs and $VICTIM$ saw it. What do you do?",
-	L"Hey, $CAUSE$ needs to ease the stress, ok?",
-	L"How unprofessional.",
-	L"This is war and not a stoner party. Cut it out, $CAUSE$!",
-	L"Hehe. So true.",
-	L"I am sure there is a good explanation for this. Am I right, $CAUSE$?",
-	L"You can inject yourself with whatever you like, but only after the battle is over.",
+	L"$CAUSE$ принял наркотики, и $VICTIM$ это увидел. Что делать?",
+	L"Эй, $CAUSE$ надо как-то снимать стресс, ясно?",
+	L"Как непрофессионально.",
+	L"Тут война, а не тусовка наркоманов. Завязывай, $CAUSE$!",
+	L"Хе-хе. В точку.",
+	L"Уверен, этому есть разумное объяснение. Ведь так, $CAUSE$?",
+	L"Можешь колоть себе что угодно, но только после окончания боя.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_THIEF
-	L"What the... Hey! $CAUSE$! Give it back, you damn thief!",
+	L"Какого... Эй! $CAUSE$! Верни обратно, ворюга проклятый!",
 	L"",
 	L"",
-	L"Have you been drinking? What the hell is your problem?",
-	L"You noticed? Dammit... 50/50?",
+	L"Ты что, перепил? Какого хрена тебе надо?",
+	L"Заметил всё-таки? Чёрт... 50 на 50?",
 	L"",
 	L"",
-	L"$VICTIM$ saw $CAUSE$ steal an item. What do you do?",
-	L"If you don't have any proof, don't throw around accusations, $VICTIM$.",
-	L"So that's the kind of people were stuck with, $VICIM$? I better watch my wallet then.",
-	L"HEY! You put that back right now!",
-	L"No idea. All of a sudden $VICTIM$ is all drama.",
-	L"Perhaps we could get a raise to resolve this... issue?",
-	L"Shut up! There is more than enough loot for all of us!",
+	L"$VICTIM$ увидел, как $CAUSE$ украл вещь. Что делать?",
+	L"Если нет доказательств, не разбрасывайся обвинениями, $VICTIM$.",
+	L"Вот с такими людьми мы, значит, работаем, $VICTIM$? Пойду проверю свой бумажник.",
+	L"ЭЙ! А ну положи на место немедленно!",
+	L"Понятия не имею. $VICTIM$ вдруг закатил драму на ровном месте.",
+	L"Может, нам поднимут зарплату, чтобы уладить этот... инцидент?",
+	L"Заткнитесь! Трофеев здесь на всех с головой хватит!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_WORSTCOMMANDEREVER
-	L"What a disaster. That was worst command ever, $CAUSE$!",
+	L"Полный провал. Это было худшее командование в истории, $CAUSE$!",
 	L"",
 	L"",
-	L"I don't have to take that from a grunt like you!",
-	L"Dream on, $VICTIM$. I'm worth every penny, and you know it!",
+	L"Не собираюсь выслушивать это от рядового вроде тебя!",
+	L"Мечтай, $VICTIM$. Я стою каждого цента, и ты это знаешь!",
 	L"",
 	L"",
-	L"$CAUSE$ does not trust $VICTIM$'s orders. What do you do?",
-	L"Someone had take the lead and $CAUSE$ did it. Did you have a better plan?",
-	L"Well, we sure aren't going to win the war at this rate...",
-	L"Then take it from me... that wasn't 'commanding' as much as 'handwaving'.",
-	L"We have a clear chain of command, and you sure as hell aren't on top, $VICTIM$!",
-	L"We will not forget their sacrifice. They died so we could fight on.",
-	L"What? This is the business. Screw up and you're dead. They knew the risks. Move on.",
+	L"$CAUSE$ не доверяет приказам $VICTIM$. Что делать?",
+	L"Кто-то должен был взять командование, и $CAUSE$ это сделал. У тебя был план получше?",
+	L"Ну, с такими темпами мы эту войну точно не выиграем...",
+	L"Поверь мне... это было не «командование», а размахивание руками.",
+	L"У нас чёткая субординация, и ты в ней явно не наверху, $VICTIM$!",
+	L"Мы не забудем их жертву. Они погибли, чтобы мы могли сражаться дальше.",
+	L"Что? Это такая работа. Облажался — ты труп. Они знали, на что шли. Двигаемся дальше.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_RICHGUY
-	L"How can $CAUSE$ earn this much? It's not fair!",
+	L"Как $CAUSE$ может столько зарабатывать? Это несправедливо!",
 	L"",
 	L"",
-	L"Dream on, $VICTIM$. I'm worth every penny, and you know it!",
-	L"You don't expect me to complain, do you?",
+	L"Мечтай, $VICTIM$. Я стою каждого цента, и ты это знаешь!",
+	L"Ты же не ждёшь, что я начну жаловаться?",
 	L"",
 	L"",
-	L"$CAUSE$ is jealous of $VICTIM$'s paycheck. What do you do?",
-	L"Quit whining about the money, you get more than enough yourself!",
-	L"In all honesty, $VICTIM$, I think you should adjust your rate!",
-	L"Worth it? All you do is pose!",
-	L"Relax. At least some of us appreciate your service, $CAUSE$.",
-	L"Perhaps $CAUSE_GENDER$ is just good at salary negotiations?",
-	L"Everybody gets what the deserve. If you complain, you deserve less.",
+	L"$CAUSE$ завидует зарплате $VICTIM$. Что делать?",
+	L"Хватит ныть про деньги, тебе и так платят более чем достаточно!",
+	L"Честно говоря, $VICTIM$, думаю, тебе стоит пересмотреть свои расценки!",
+	L"Стоишь? Да ты только позируешь!",
+	L"Расслабься. Хоть кто-то из нас ценит твою работу, $CAUSE$.",
+	L"Может, $CAUSE_GENDER$ просто умеет торговаться?",
+	L"Каждый получает по заслугам. Если жалуешься — заслуживаешь меньше.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_BETTERGEAR
-	L"$CAUSE$ is stocking the good gear for $CAUSE_PRONOUN$self. Not fair!",
+	L"$CAUSE$ гребёт всю лучшую снарягу под себя. Нечестно!",
 	L"",
 	L"",
-	L"Contrary to you, I actually know how to use them.",
-	L"Well, someone has to use it, right? Better luck next time!",
+	L"В отличие от тебя, я хотя бы умею ею пользоваться.",
+	L"Ну должен же кто-то этим пользоваться, верно? Повезёт в следующий раз!",
 	L"",
 	L"",
-	L"$CAUSE$ is jealous of $VICTIM$'s equipment. What do you do?",
-	L"You're just making up an excuse for your poor marksmanship.",
-	L"Yeah, this smells of cronyism to me.",
-	L"If by 'use' you mean 'waste a lot bullets', then yeah, you are a pro.",
-	L"I'll second that!",
-	L"Is that so? Well, I expect superior marksmanship from $CAUSE_GENDER$ from now on.",
-	L"Did it ever occur to you that our supplies are limited? We can't ALL get the one good gun.",
+	L"$CAUSE$ завидует экипировке $VICTIM$. Что делать?",
+	L"Ты просто ищешь оправдание своей кривой стрельбе.",
+	L"Да, попахивает кумовством.",
+	L"Если под «пользоваться» ты имеешь в виду «тратить кучу патронов впустую», то да, ты профи.",
+	L"Поддерживаю!",
+	L"Вот как? Что ж, тогда с этого момента жду от $CAUSE_GENDER$ снайперской стрельбы.",
+	L"Тебе не приходило в голову, что ресурсы ограничены? Не могут же ВСЕ получить один и тот же крутой ствол.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_YOUMOUNTEDAGUNONMYBREASTS
-	L"Do I look like a bipod? Get that thing off me, $CAUSE$!",
+	L"Я что, похожа на сошки? Убери от меня эту штуку, $CAUSE$!",
 	L"",
 	L"",
-	L"Don't be such a wuss. This is war!",
-	L"Oh. Didn't see you for a minute there.",
+	L"Не будь неженкой. Это война!",
+	L"Ой. На секунду тебя не заметил.",
 	L"",
 	L"",
-	L"$CAUSE$ used $VICTIM$'s chest as a gun rack. How odd. What do you do?",
-	L"Don't be such a wuss. This is war!",
-	L"Wow. Are you trying to be a jerk, $CAUSE$, or is this normal for you?",
-	L"You are and always will be an insensitive jerk, $CAUSE$.",
-	L"Sometimes you just have to use your surroundings!",
-	L"Ehm... what are you two DOING?",
-	L"This is hardly the time to fondle each other, dammit.",
+	L"$CAUSE$ использовал грудь $VICTIM$ как упор для оружия. Странно. Что делать?",
+	L"Не будь неженкой. Это война!",
+	L"Ого. Ты специально ведёшь себя как придурок, $CAUSE$, или это у тебя норма?",
+	L"Ты был и всегда останешься бесчувственным хамом, $CAUSE$.",
+	L"Иногда приходится использовать подручные средства!",
+	L"Эм... что вы двое ТВОРИТЕ?",
+	L"Нашли время друг друга лапать, чёрт возьми.",
 	L"",
 	L"",
 	L"",
@@ -10837,111 +10837,111 @@ STR16	szDynamicDialogueText[40][17] =	// TODO.Translate
 	L"",
 	L"",
 	L"Я делаю свою работу, ты можешь вернуться к своей!",
-	L"Эй, мы должны присматривать друг за другом, ты же ведь сделашь также в следующий раз, $VICTIM$.",
+	L"Эй, мы должны присматривать друг за другом, ты же ведь сделаешь также в следующий раз, $VICTIM$.",
 	L"",
 	L"",
 	L"$CAUSE$ перевязал $VICTIM$. Что ты делаешь?",
-	L"Patched together again? Good, now move!",
+	L"Снова залатали? Отлично, а теперь вперёд!",
 	L"Всегда пожалуйста.",
-	L"Jeez. Woken up on the wrong foot today?",
-	L"Talk about a no-nonsense approach...",
-	L"How did you even get wounded? Where did the attack come from?",
-	L"You need to be more careful. Now, where did the attack come from?",
+	L"Боже. Не с той ноги сегодня встал?",
+	L"Вот это деловой подход...",
+	L"Как тебя вообще ранили? Откуда стреляли?",
+	L"Надо быть осторожнее. Так откуда была атака?",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_DRINKBUDDIES_GOOD
-	L"Yeah, $CAUSE$! You get it! How 'bout next round?",
+	L"Да, $CAUSE$! Ты в теме! Как насчёт ещё по одной?",
 	L"",
 	L"",
-	L"Pah. I think you've had enough.",
-	L"Sure. Bring it on!",
+	L"Тьфу. По-моему, тебе уже хватит.",
+	L"Конечно. Наливай!",
 	L"",
 	L"",
-	L"Drunk $VICTIM$ likes $CAUSE$. What do you do?",
-	L"Yeah, enough booze for you today.",
-	L"Hoho, party!",
-	L"Party pooper!",
-	L"You sure like to keep a cool head, $CAUSE$.",
-	L"Alright, ladies, party's over, move on!",
-	L"Who told you to slack off? You have a job to do!",
+	L"Пьяному $VICTIM$ нравится $CAUSE$. Что делать?",
+	L"Да, на сегодня тебе хватит выпивки.",
+	L"Хо-хо, гуляем!",
+	L"Зануда!",
+	L"Умеешь ты сохранять холодную голову, $CAUSE$.",
+	L"Так, дамочки, вечеринка окончена, двигаемся дальше!",
+	L"Кто разрешил расслабляться? У вас есть задание!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_DRINKBUDDIES_SUPER
-	L"$CAUSE$... you're... you are... hic... you're the best!",
+	L"$CAUSE$... ты... ты... ик... ты лучший!",
 	L"",
 	L"",
-	L"Tehehe. $VICTIM$, you are soooo wasted. You.. hic. You need to restrain yourself. Discipline, you know? Like me!",
-	L"Hic... yeah. You too, $VICTIM$. You. hic.. too!",
+	L"Хи-хи. $VICTIM$, ты та-а-ак набрался. Тебе... ик... надо сдерживаться. Дисциплина, понимаешь? Как у меня!",
+	L"Ик... ага. И тебе тоже, $VICTIM$. Тебе... ик... тоже!",
 	L"",
 	L"",
-	L"Drunk $VICTIM$ dislikes $CAUSE$. What do you do?",
-	L"Whatever. We still have a job to do, so this party is over for you, $VICTIM$.",
-	L"Heeeey... this is actually kinda nice for a change.",
-	L"'I know discipline', said the clueless drunk...",
-	L"Yeargh. Dis... gulp! Disciplined like... ehm... us!",
-	L"Drink one for me too! But not now, because war.",
-	L"You celebrate already ? This in't over yet. Not by a longshot!",
+	L"Пьяному $VICTIM$ не нравится $CAUSE$. Что делать?",
+	L"Неважно. У нас ещё есть работа, так что для тебя вечеринка окончена, $VICTIM$.",
+	L"Э-э-эй... а вообще-то это даже приятно для разнообразия.",
+	L"«У меня дисциплина», — сказал в стельку пьяный...",
+	L"Ага-а. Дис... глоть! Дисциплинированный как... эм... мы!",
+	L"Выпей и за меня! Но не сейчас — война же.",
+	L"Уже празднуете? Ещё ничего не закончено. И близко нет!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_DRINKBUDDIES_BAD
-	L"Damn, $CAUSE$! You... you got enough... Learn to keep your liquor...",
+	L"Чёрт, $CAUSE$! Тебе... тебе хватит... Научись уже пить...",
 	L"",
 	L"",
-	L"Cut it out, $VICTIM$! You clearly don't know when to stop!",
-	L"Tehehe. You are RIGHT. Hehe. Always right. Hic!",
+	L"Заткнись, $VICTIM$! Ты явно не знаешь меры!",
+	L"Хи-хи. Ты ПРАВ. Хе-хе. Всегда прав. Ик!",
 	L"",
 	L"",
-	L"$VICTIM$ is wasted and wants to be $VICTIM$'s buddy. What do you do?",
-	L"Relax, it's just a bit of booze.",
-	L"Hey keep it down over there, okay?",
-	L"You're just as drunk. Beat it, $CAUSE$!",
-	L"Leave alcohol to the big ones, okay?",
-	L"Later, ok?",
-	L"We might've won this battle, but not this godamn war. So move it, soldier!",
+	L"$VICTIM$ пьян в хлам и хочет подружиться с $VICTIM$. Что делать?",
+	L"Расслабься, это всего лишь пара глотков.",
+	L"Эй, потише там, ладно?",
+	L"Ты сам такой же пьяный. Проваливай, $CAUSE$!",
+	L"Оставьте выпивку взрослым, ладно?",
+	L"Позже, ок?",
+	L"Может, этот бой мы и выиграли, но не грёбаную войну. Так что шевелитесь, солдаты!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_DRINKBUDDIES_WORSE
-	L"What the hell, $CAUSE$! Ugh... I'm never drinking with you again, you sicko.",
+	L"Какого чёрта, $CAUSE$! Тьфу... Больше никогда с тобой не пью, извращенец.",
 	L"",
 	L"",
-	L"Oh SHUT UP $VICTIM$! You don't know how to beh.. beha... beha? Ehm... You make no sense. At all. Yeah. You're no fun.",
-	L"Well you're no fu... fu... fu? Fun! You are not. Hic!. No.",
+	L"Ой, ЗАТКНИСЬ, $VICTIM$! Ты вообще не умеешь себя ве... ве... вести? Эм... Ты несёшь чушь. Полную. Да. С тобой скучно.",
+	L"А с тобой во... во... вообще? Весело! Не-а. Ик! Нет.",
 	L"",
 	L"",
-	L"$VICTIM$ is wasted and wants to tear $VICTIM$ a new one. What do you do?",
-	L"Jeez $VICTIM$, why so uptight all of a sudden? Anything happened?",
-	L"This party was cool until $CAUSE$ ruined it!",
-	L"$CAUSE$! Shut it! You are a disgrace for this unit. Get out and sober up!",
-	L"Word!",
-	L"Why don't you two sober up? You're pretty wasted...",
-	L"Both of you, shut up! You are a disgrace to this unit!",
+	L"$VICTIM$ пьян и хочет задать $VICTIM$ трёпку. Что делать?",
+	L"Господи, $VICTIM$, чего ты вдруг такой напряжённый? Случилось что?",
+	L"Вечеринка была отличной, пока $CAUSE$ всё не испортил!",
+	L"$CAUSE$! Заткнись! Ты позоришь отряд. Пошёл вон и протрезвей!",
+	L"Золотые слова!",
+	L"Может, вы оба протрезвеете? Вы же еле на ногах стоите...",
+	L"Оба заткнулись! Вы позор для этого отряда!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_AGAINST_US
-	L"I knew I couldn't depend on you, $CAUSE$!",
+	L"Я знал, что на тебя нельзя положиться, $CAUSE$!",
 	L"",
 	L"",
-	L"Depend? It was all your fault!",
-	L"Touched a nerve there, didn't I?",
+	L"Положиться? Это целиком твоя вина!",
+	L"Задел за живое, правда?",
 	L"",
 	L"",
-	L"$VICTIM$ does not like was $CAUSE$ has to say. What do you do?",
-	L"So you depend on others to do your job? Then what good are you?!",
-	L"Indeed. Way to let $VICTIM$ hang!",
-	L"This isn't some schoolyard sympathy crap. It WAS your fault!",
-	L"Yeah, what's with the attitude?",
-	L"Zip it, both of you!",
-	L"Silence, now!",
+	L"$VICTIM$ не нравится то, что говорит $CAUSE$. Что делать?",
+	L"То есть ты ждёшь, что другие сделают твою работу? Тогда какой от тебя прок?!",
+	L"Точно. Отлично подставил $VICTIM$!",
+	L"Тут тебе не школьный кружок сочувствия. Это БЫЛА твоя вина!",
+	L"Ага, что за тон вообще?",
+	L"Захлопнитесь оба!",
+	L"Тишина, живо!",
 	L"",
 	L"",
 	L"",
@@ -10954,165 +10954,165 @@ STR16	szDynamicDialogueText[40][17] =	// TODO.Translate
 	L"Да. Я польностью с $VICTIM$ здесь.",
 	L"",
 	L"",
-	L"$VICTIM$ likes what $CAUSE$ has to say about $VICTIM_GENDER$. What do you do?",
-	L"Don't let it go to your head.",
-	L"Hey, don't forget about me!",
-	L"Apparently, sometimes even $CAUSE$ is deemed important...",
-	L"Do I smell trouble here??",
-	L"This is pointless! Discuss that in private, but not now.",
-	L"$VICTIM$! $CAUSE$! Less talk, more action, please!",
+	L"$VICTIM$ нравится, что $CAUSE$ сказал о $VICTIM_GENDER$. Что делать?",
+	L"Не задирай нос.",
+	L"Эй, про меня не забудьте!",
+	L"Видимо, иногда даже $CAUSE$ считают важным...",
+	L"Я чую неприятности??",
+	L"Это бессмысленно! Обсудите наедине, но не сейчас.",
+	L"$VICTIM$! $CAUSE$! Меньше слов, больше дела, пожалуйста!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_AGAINST_ENEMY
-	L"Yeah, $CAUSE$ saw you do it!",
+	L"Ага, $CAUSE$ видел, как ты это сделал!",
 	L"",
 	L"",
-	L"No I did not!",
-	L"And we won't be quiet about it, no sir!",
+	L"Ничего подобного!",
+	L"И мы молчать об этом не станем, нет уж!",
 	L"",
 	L"",
-	L"$VICTIM$ likes what $CAUSE$ said about the others. What do you do?",
-	L"I don't think so...",
-	L"Yeah, totally!",
-	L"Hu? You said you did.",
-	L"Yeah, don't twist what happened!",
-	L"Who cares? We have a job to do.",
-	L"If you ladies keep this on, we're going to have a real problem soon.",
+	L"$VICTIM$ нравится, что $CAUSE$ сказал об остальных. Что делать?",
+	L"Что-то я сомневаюсь...",
+	L"Ага, сто процентов!",
+	L"А? Ты же сам сказал, что видел.",
+	L"Да, не перевирай то, что было!",
+	L"Какая разница? У нас есть задание.",
+	L"Если вы, дамочки, продолжите в том же духе, у нас скоро будут реальные проблемы.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_FOR_ENEMY
-	L"I can't believe you wouldn't agree with me on this, $CAUSE$.",
+	L"Не могу поверить, что ты со мной не согласен в этом вопросе, $CAUSE$.",
 	L"",
 	L"",
-	L"It's because you're wrong, that's why.",
-	L"I'm surprised too, but that's how it is.",
+	L"Потому что ты не прав, вот почему.",
+	L"Я сам удивлён, но уж как есть.",
 	L"",
 	L"",
-	L"$VICTIM$ does not like $CAUSE$ siding with the others. What do you do?",
-	L"Ugh. What now...",
-	L"Hum. Never saw that coming.",
-	L"Oh come down from your high horse, $CAUSE$.",
-	L"Yeah, you are wrong, $VICTIM$!",
-	L"Can I shut down squad radio, so I don't have to listen to you?",
-	L"Yes, very melodramatic. How is any of this relevant?",
+	L"$VICTIM$ не нравится, что $CAUSE$ встал на сторону остальных. Что делать?",
+	L"Тьфу. Ну что опять...",
+	L"Хм. Вот уж не ожидал.",
+	L"Ой, слезь с пьедестала, $CAUSE$.",
+	L"Да, ты не прав, $VICTIM$!",
+	L"Можно отключить рацию отряда, чтобы не слушать этот бред?",
+	L"Да, очень мелодраматично. Какое это вообще имеет отношение к делу?",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_SOLVECONFLICT_REASON_GOOD
-	L"Yeah... you're right, $CAUSE$. Peace?",
+	L"Да... ты прав, $CAUSE$. Мир?",
 	L"",
 	L"",
-	L"No. I won't let this go.",
-	L"Hmm... ok!",
+	L"Нет. Я это так не оставлю.",
+	L"Хм... ладно!",
 	L"",
 	L"",
-	L"$VICTIM$ appreciates $CAUSE$'s conflict resolution. What do you do?",
-	L"You're not getting away this easy.",
-	L"Glad you guys are not angry anymore.",
-	L"Oh come on. $VICTIM$ is letting it go, what's your issue now?",
-	L"You tell 'em, $CAUSE$!",
-	L"*Sigh* Shake hands or whatever you people do, and then back to business.",
-	L"Yes, please. Discuss your petty grievings in full detail, we are all DYING to hear it.",
+	L"$VICTIM$ ценит, как $CAUSE$ уладил конфликт. Что делать?",
+	L"Так легко ты не отделаешься.",
+	L"Рад, что вы больше не злитесь.",
+	L"Да ладно тебе. $VICTIM$ уже отпустил ситуацию, в чём твоя проблема?",
+	L"Так их, $CAUSE$!",
+	L"*Вздох* Пожмите руки или что вы там делаете, и за работу.",
+	L"Да, пожалуйста. Обсудите свои мелкие обиды во всех деталях, нам ВСЕМ безумно интересно.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_SOLVECONFLICT_REASON_BAD
-	L"No. This is a matter of principle.",
+	L"Нет. Это дело принципа.",
 	L"",
 	L"",
-	L"As if you had any to start with.",
-	L"Suit yourself then..",
+	L"Будто у тебя вообще есть принципы.",
+	L"Дело твоё...",
 	L"",
 	L"",
-	L"$VICTIM$ does not like $CAUSE$'s appeal. What do you do?",
-	L"You're just asking for trouble, right?",
-	L"Guess you're not getting away that easy, $CAUSE$.",
-	L"Don't be so flippant.",
-	L"Who needs principles anyway?",
-	L"Now that this is out of the way, perhaps we could continue?",
-	L"Shut up, both of you!",
+	L"$VICTIM$ не понравился призыв $CAUSE$. Что делать?",
+	L"Ты прямо напрашиваешься на неприятности, да?",
+	L"Похоже, так просто не выкрутишься, $CAUSE$.",
+	L"Не будь таким легкомысленным.",
+	L"Кому вообще нужны эти принципы?",
+	L"Раз уж с этим покончено, может, продолжим?",
+	L"Заткнитесь оба!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_SOLVECONFLICT_AGGRESSIVE_GOOD
-	L"Alright alright. Jeez. I'm over it, okay?",
+	L"Ладно, ладно. Боже. Я уже остыл, ясно?",
 	L"",
 	L"",
-	L"Cut it, drama queen.",
-	L"As long as it does not happen again.",
+	L"Хватит уже, королева драмы.",
+	L"Лишь бы это больше не повторилось.",
 	L"",
 	L"",
-	L"$VICTIM$ was reined in by $CAUSE$. What do you do?",
-	L"No reason to be so stiff about it.",
-	L"Yeah, keep it down, will ya?",
-	L"Pah. You're the one making all the fuss about it...",
-	L"Yeah, drop that attitude, $VICTIM$.",
-	L"*Sigh* More of this?",
-	L"Why am I even listening to you people...",
+	L"$CAUSE$ осадил $VICTIM$. Что делать?",
+	L"Незачем так напрягаться из-за этого.",
+	L"Ага, потише там, ладно?",
+	L"Тьфу. Это ты тут разводишь шум на пустом месте...",
+	L"Да, сбавь тон, $VICTIM$.",
+	L"*Вздох* Опять?",
+	L"Зачем я вообще вас слушаю...",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_SOLVECONFLICT_AGGRESSIVE_BAD
-	L"Who do you think you are, $CAUSE$? No, I won't be quiet about this!",
+	L"Кем ты себя возомнил, $CAUSE$? Нет, я молчать об этом не буду!",
 	L"",
 	L"",
-	L"I'm the one who tells you to shut up! I'm your superior, $VICTIM$!",
-	L"The two of us are going to have real problem soon, $VICTIM$.",
+	L"Это я тут приказываю тебе заткнуться! Я твой командир, $VICTIM$!",
+	L"У нас с тобой скоро будут серьёзные проблемы, $VICTIM$.",
 	L"",
 	L"",
-	L"$VICTIM$ did not take $CAUSE$'s words of action well. What do you do?",
-	L"Pfft. Don't make a fuss out of it.",
-	L"Yeah, you won't boss us around anymore!",
-	L"You are certainly nobodies superior!",
-	L"Not sure about that, but yep!",
-	L"Hey. Hey! Both of you, cut it out! What are you doing?",
-	L"If anybody is superior here, then that's me... and I'm ordering you to stand down!",
+	L"$VICTIM$ плохо воспринял резкие слова $CAUSE$. Что делать?",
+	L"Пфф. Не делай из мухи слона.",
+	L"Да, хватит уже нами командовать!",
+	L"Ты уж точно никому не командир!",
+	L"Не уверен насчёт этого, но да!",
+	L"Эй. Эй! Оба прекратили! Что вы творите?",
+	L"Если здесь кто и командир, то это я... и я приказываю вам успокоиться!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_DISEASE_DISGUSTING
-	L"Ewww! $CAUSE$ is sick! Get away from me, that looks disgusting!",
+	L"Фу! $CAUSE$ болен! Отойди от меня, выглядит отвратительно!",
 	L"",
 	L"",
-	L"Oh yeah? Back off, before I cough on you!",
-	L"It really is. I... *cough* don't feel so well...",
+	L"Да ну? Отойди, пока я на тебя не закашлял!",
+	L"И правда. Я... *кхе* неважно себя чувствую...",
 	L"",
 	L"",
-	L"$VICTIM$ is offended by $CAUSE$ diseases. What do you do?",
-	L"Stop behaving like a first grader. We need to get $CAUSE$ to a doctor!",
-	L"This does look unhealthy. That better not be contagious!",
-	L"Stop it!  We don't need more of whatever it is you have!",
-	L"Yeah, there's nothing you can do against this stuff, right?",
-	L"The important thing is to get $CAUSE$ to a doctor, and to make sure $CAUSE_GENDER$ doesn't infect anybody else.",
-	L"Stop whining! $CAUSE$, get that treated, and the rest of you, back to business!",
+	L"$VICTIM$ противно от болезни $CAUSE$. Что делать?",
+	L"Хватит вести себя как первоклассник. Нужно отвести $CAUSE$ к врачу!",
+	L"Выглядит и правда нездорово. Надеюсь, это не заразно!",
+	L"Прекрати! Нам только твоей заразы не хватало!",
+	L"Да уж, против такой дряни ничего не поделаешь, да?",
+	L"Главное — отвести $CAUSE$ к доктору и проследить, чтобы $CAUSE_GENDER$ никого не заразил.",
+	L"Хватит ныть! $CAUSE$, иди лечись, а остальные — за дело!",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_DISEASE_TREATMENT
-	L"Thanks, $CAUSE$. I'm already feeling better.",
+	L"Спасибо, $CAUSE$. Мне уже лучше.",
 	L"",
 	L"",
-	L"How did you get that in the first place? Did you forget to wash your hands again?",
-	L"No problem, we can't have you running around coughing blood, right? Riiight?",
+	L"Где ты вообще это подцепил? Опять забыл помыть руки?",
+	L"Пустяки, не хватало ещё, чтобы ты тут бегал и кровью кашлял, ага?",
 	L"",
 	L"",
-	L"$VICTIM$ has treated $CAUSE$'s diseases. What do you do?",
-	L"Where did you get that stuff from in the first place?",
-	L"Great. Are you sure it's fully treated now?",
-	L"The important thing is that it's gone now... It is, right?",
-	L"I told you people before... this country a dirty place, so beware of what you touch.",
-	L"We have to be careful. The army isn't the only thing that wants us dead.",
-	L"Great. Everything done? Then let's get back to shooting stuff!",
+	L"$VICTIM$ вылечил болезнь $CAUSE$. Что делать?",
+	L"Откуда ты вообще эту заразу подхватил?",
+	L"Отлично. Ты уверен, что вылечился полностью?",
+	L"Главное, что всё позади... Ведь так?",
+	L"Я же вам говорил... эта страна — та ещё помойка, смотрите, что трогаете.",
+	L"Нужно быть осторожнее. Нас тут хочет убить не только армия.",
+	L"Отлично. Все готовы? Тогда возвращаемся к стрельбе!",
 	L"",
 	L"",
 	L"",
@@ -11121,17 +11121,17 @@ STR16	szDynamicDialogueText[40][17] =	// TODO.Translate
 	L"Отлично, $CAUSE$!",
 	L"",
 	L"",
-	L"Whoa. Are you really getting off on that?",
-	L"Now THIS is action!",
+	L"Ого. Тебя правда от этого прёт?",
+	L"Вот ЭТО я понимаю — экшен!",
 	L"",
 	L"",
-	L"$VICTIM$ applauds $CAUSE$'s excessive violence. Does that seem good to you?",
-	L"This isn't a video game, kid...",
-	L"That was so wicked!",
-	L"What are you apologizing for? That was awesome!",
-	L"You are sick, $VICTIM$.",
-	L"Killing them is enough. No need to make a show out of it.",
-	L"Cross us, and this is what you get. Waste the rest of these guys.",
+	L"$VICTIM$ одобряет чрезмерную жестокость $CAUSE$. Это вообще нормально?",
+	L"Это не видеоигра, пацан...",
+	L"Это было просто жесть как круто!",
+	L"За что ты извиняешься? Это было потрясающе!",
+	L"Ты больной, $VICTIM$.",
+	L"Достаточно просто убить их. Незачем устраивать из этого шоу.",
+	L"Перейдёте нам дорогу — получите то же самое. Добейте остальных.",
 	L"",
 	L"",
 	L"",
@@ -11140,150 +11140,150 @@ STR16	szDynamicDialogueText[40][17] =	// TODO.Translate
 	L"Черт, $CAUSE$, тебе надо было просто убить их, а не испарить!",
 	L"",
 	L"",
-	L"А чё, если разница?",
+	L"А чё, есть разница?",
 	L"Ого. Мощная штучка!",
 	L"",
 	L"",
-	L"$VICTIM$ is appalled by $CAUSE$'s excessive violence. What do you think?",
-	L"Don't tell me you've never seen blood before...",
-	L"That was a bit excessive...",
-	L"Does that mean you aren't even remotely familiar with your gun?",
-	L"On the plus side, I doubt this guy is going to complain.",
-	L"Don't waste ammunition, $CAUSE$.",
-	L"They put up a fight, we put them in a bag. End of story.",
+	L"$VICTIM$ в ужасе от чрезмерной жестокости $CAUSE$. Что скажешь?",
+	L"Только не говори, что никогда раньше крови не видел...",
+	L"Это было слегка перебором...",
+	L"Это значит, ты вообще не умеешь обращаться со своим стволом?",
+	L"Из плюсов — этот парень вряд ли уже пожалуется.",
+	L"Не трать патроны впустую, $CAUSE$.",
+	L"Они сопротивлялись — мы упаковали их в мешки. Конец истории.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_TEACHER
-	L"Thanks for giving me a few pointers, $CAUSE$. I've learned a lot from you.",
+	L"Спасибо за пару советов, $CAUSE$. Я многому у тебя научился.",
 	L"",
 	L"",
-	L"About that... you still have a lot to learn, $VICTIM$.",
-	L"You're welcome!",
+	L"Насчёт этого... тебе ещё многому предстоит научиться, $VICTIM$.",
+	L"Всегда пожалуйста!",
 	L"",
 	L"",
-	L"$CAUSE$ is unimpressed by $VICTIM$'s progress. What do you think?",
-	L"At some point you'll have to do on your own though.",
-	L"Yeah, you better stick to $CAUSE$.",
-	L"Nah, $VICTIM_GENDER$ is doing fine.",
-	L"Yes, $VICTIM_GENDER$ still needs training.",
-	L"This training is a good preparation, keep up the good work.",
-	L"We need everybody at full capacity if we're going to win this campaign, so keep it up.",
+	L"$CAUSE$ не впечатлён прогрессом $VICTIM$. Что скажешь?",
+	L"Хотя в какой-то момент тебе придётся справляться самому.",
+	L"Да, лучше держись поближе к $CAUSE$.",
+	L"Да ладно, $VICTIM_GENDER$ отлично справляется.",
+	L"Да, $VICTIM_GENDER$ ещё нужно потренироваться.",
+	L"Эта тренировка — хорошая подготовка, так держать.",
+	L"Чтобы победить в этой кампании, все должны быть в форме, продолжайте.",
 	L"",
 	L"",
 	L"",
 	
 	// OPINIONEVENT_BESTCOMMANDEREVER
-	L"Yeah! Take that, losers! That was a mighty fine strategy, $CAUSE$!",
+	L"Да! Получите, неудачники! Отличная была стратегия, $CAUSE$!",
 	L"",
 	L"",
-	L"I couldn't have done it without you people.",
-	L"Well, I do have my moments.",
+	L"Без вас, ребята, я бы не справился.",
+	L"Что ж, бывают у меня удачные моменты.",
 	L"",
 	L"",
-	L"$CAUSE$ praises $VICTIM$'s leadership. What's your opinion?",
-	L"Well... it's not like $CAUSE_GENDER$ pulled that all by $CAUSE_PRONOUN$self...",
-	L"Agreed. $CAUSE$ is a fine squadleader.",
-	L"It's alright. You deserve this.",
-	L"You did everything right, $CAUSE$. Good work!",
-	L"Yeah. We're turning into quite the outfit, aren't we?",
-	L"We might have won this battle, but the war is far from over. We'll have to repeat victories like this.",
+	L"$CAUSE$ хвалит командирский талант $VICTIM$. Твоё мнение?",
+	L"Ну... не то чтобы $CAUSE_GENDER$ всё это в одиночку провернул...",
+	L"Согласен. $CAUSE$ — отличный командир отряда.",
+	L"Всё нормально. Ты это заслужил.",
+	L"Ты всё сделал правильно, $CAUSE$. Отличная работа!",
+	L"Ага. Мы становимся весьма серьёзной бандой, да?",
+	L"Эту битву мы, может, и выиграли, но война далека от конца. Придётся повторять такие победы.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_BATTLE_SAVIOUR
-	L"Wow, that was close. Thanks, $CAUSE$, I owe you!",
+	L"Ого, это было на волосок. Спасибо, $CAUSE$, я твой должник!",
 	L"",
 	L"",
-	L"Don't mention it.",
-	L"You'd do the same for me.",
+	L"Не стоит благодарности.",
+	L"Ты бы сделал то же самое для меня.",
 	L"",
 	L"",
-	L"$CAUSE$ saved $VICTIM$'s life. What's your opinion?",
-	L"Pff, that guy was dead anyway.",
-	L"How bad is it, $VICTIM$? Can you still fight?",
-	L"Then I will. Good job!",
-	L"Yeah, I was worried there for a moment.",
-	L"Good job, but let's focus on ending this first, okay?",
-	L"When you're done hugging, could we go back to the issue at hand? You know, the guys shooting at us?",
+	L"$CAUSE$ спас жизнь $VICTIM$. Твоё мнение?",
+	L"Пфф, этот парень всё равно был почти труп.",
+	L"Насколько всё плохо, $VICTIM$? Сражаться ещё можешь?",
+	L"Значит, помогу. Хорошая работа!",
+	L"Да, я уж было заволновался на секунду.",
+	L"Молодец, но давайте сначала закончим этот бой, ладно?",
+	L"Когда закончите обниматься, может, вернёмся к делу? Ну, к тем парням, которые в нас стреляют?",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_FRAGTHIEF
-	L"Hey, I had him in my sights! That guy was MINE!",
+	L"Эй, я держал его на прицеле! Этот парень был МОЙ!",
 	L"",
 	L"",
-	L"What? Are you nuts? We're in the middle of a firefight, and you set up a killcount?",
-	L"What. Then where's my target?",
+	L"Что? Ты спятил? У нас тут перестрелка в разгаре, а ты фраги считаешь?",
+	L"Что? Тогда где моя цель?",
 	L"",
 	L"",
-	L"$VICTIM$ is angry with $CAUSE$ for stealing their kill. What's your take on this?",
-	L"This isn't some videogame, you moron. Nobody gives a shit about your godamn killcount.",
-	L"Yeah, I hate it when people don't stick to their firing lane.",
-	L"Stick to shooting whom you're supposed to, $CAUSE$.",
-	L"Jeez. This feels like nineties videogaming. What's next, $VICTIM_GENDER$'ll accuse the enemy of camping?",
-	L"You can sort this out later, but right now, everybody make sure we're not missing any angle.",
-	L"Just stick to your firing sector, kill 'em all, and there'll be plenty of kills for everybody.",
+	L"$VICTIM$ злится на $CAUSE$ за украденный фраг. Что скажешь?",
+	L"Это не видеоигра, придурок. Всем плевать на твой счётчик фрагов.",
+	L"Да, ненавижу, когда люди не держат свой сектор обстрела.",
+	L"Стреляй в тех, в кого положено, $CAUSE$.",
+	L"Господи, прямо как в играх девяностых. Что дальше — $VICTIM_GENDER$ обвинит врага в кемперстве?",
+	L"Разберётесь с этим позже, а сейчас следите, чтобы ни один фланг не просел.",
+	L"Просто держите свои сектора, убейте их всех — и фрагов хватит на каждого.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_BATTLE_ASSIST
-	L"Boom! We sure took care of that guy.",
+	L"Бум! Отлично мы его уделали.",
 	L"",
 	L"",
-	L"Well, it was mostly me, but you did help too.",
-	L"Yup. Ready for the next one.",
+	L"Ну, в основном это был я, но ты тоже помог.",
+	L"Ага. Готов к следующему.",
 	L"",
 	L"",
-	L"$CAUSE$ and $VICTIM$ brought down an enemy. Any comment?",
-	L"If you weren't such a bad shot, $CAUSE$ wouldn't have to finish your job.",
-	L"It takes several people to take them down? Jeez, what kind of body armour do they have?",
-	L"Blah blah, everybody look at me. $VICTIM$ is such a showoff.",
-	L"Hehe, they've got no chance.",
-	L"Hmm. We might need more firepower if it takes several of us to take those guys down, but good work anyway.",
-	L"I guess you get to share what he had. $CAUSE$, you may draw first.",
+	L"$CAUSE$ и $VICTIM$ вдвоём уложили врага. Комментарии?",
+	L"Если бы ты не стрелял так косо, $CAUSE$ не пришлось бы доделывать твою работу.",
+	L"Чтобы завалить одного, нужно несколько человек? Боже, что на них за броня?",
+	L"Бла-бла, все смотрите на меня. $VICTIM$ — такой выпендрёжник.",
+	L"Хе-хе, у них не было ни шанса.",
+	L"Хм. Возможно, нам нужно оружие помощнее, если их приходится добивать толпой, но всё равно молодцы.",
+	L"Думаю, вы можете поделить его трофеи. $CAUSE$, выбирай первым.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_BATTLE_TOOK_PRISONER
-	L"Good thinking. We've already won, no need for more senseless slaughter.",
+	L"Разумно. Мы уже победили, незачем устраивать бессмысленную бойню.",
 	L"",
 	L"",
-	L"We'll see about that... I won't hesitate to use force against them if they resist.",
-	L"Yeah. Perhaps these guys have some intel we can use.",
+	L"Посмотрим ещё... Я не поколеблюсь применить силу, если они дёрнутся.",
+	L"Ага. Может, у этих парней есть полезные разведданные.",
 	L"",
 	L"",
-	L"The rest of the enemy team surrendered to $CAUSE$. Now what?",
-	L"No offense, but if you cannot handle death, $CAUSE$, perhaps this might not be the best job for you?",
-	L"Good job, $CAUSE$. Makes our job hell of a lot easier.",
-	L"Hey! Cut the crap. They already surrendered.",
-	L"Yeah, you can't trust these guys, they're totally reckless.",
-	L"We should move these guys to a prison ASAP. I'm sure they know what the army is up to.",
-	L"Pah. I'd have preferred from wasting these losers. They'll just slow us down.",
+	L"Остатки вражеского отряда сдались $CAUSE$. Что теперь?",
+	L"Без обид, но если ты не выносишь смертей, $CAUSE$, может, эта работа не для тебя?",
+	L"Хорошая работа, $CAUSE$. Это чертовски упрощает нам задачу.",
+	L"Эй! Прекратите. Они уже сдались.",
+	L"Да, этим типам нельзя доверять, они совсем отбитые.",
+	L"Надо как можно скорее перевести их в тюрьму. Уверен, они знают о планах армии.",
+	L"Тьфу. Лучше бы прикончили этих неудачников. Будут только под ногами путаться.",
 	L"",
 	L"",
 	L"",
 
 	// OPINIONEVENT_CIV_ATTACKER
-	L"Watch it, $CAUSE$! They are on our side!",
+	L"Осторожнее, $CAUSE$! Они на нашей стороне!",
 	L"",
 	L"",
-	L"That's just a scratch, they'll live.",
-	L"Oops.",
+	L"Да там царапина, выживет.",
+	L"Упс.",
 	L"",
 	L"",
-	L"$VICTIM$ is angry: $CAUSE$ injured a civilian. What do you do?",
-	L"Well, this can happen. As long as they live it's okay.",
-	L"This won't look good in the after-action report.",
-	L"What are you doing? Watch it, $CAUSE$!",
-	L"Don't worry. Happens to me too all the time.",
-	L"Maintain fire discipline! After this is over, $VICTIM$ and $CAUSE$ will take care of the wounded.",
-	L"If $CAUSE$ had intended it, they would be dead, so no worries here.",
+	L"$VICTIM$ в гневе: $CAUSE$ ранил гражданского. Что делать?",
+	L"Ну, всякое бывает. Главное, что жив.",
+	L"В отчёте после задания это будет выглядеть не очень.",
+	L"Ты что творишь? Смотри куда стреляешь, $CAUSE$!",
+	L"Не парься. Со мной тоже постоянно такое бывает.",
+	L"Соблюдайте дисциплину огня! После боя $VICTIM$ и $CAUSE$ займутся ранеными.",
+	L"Если бы $CAUSE$ хотел убить, они были бы мертвы, так что без паники.",
 	L"",
 	L"",
 	L"",
@@ -11330,9 +11330,9 @@ STR16	szDynamicDialogueText_DOST_VICTIM_TO_INTERJECTOR_DENY[] =
 
 STR16	szDynamicDialogueText_DOST_VICTIM_TO_INTERJECTOR_AGREE[] =
 {
-	L"I knew you'd back me, $INTERJECTOR$",
-	L"I knew $INTERJECTOR$ would back me.",
-	L"What $INTERJECTOR$ said.",
+	L"Я знал, что ты меня поддержишь, $INTERJECTOR$",
+	L"Я знал, что $INTERJECTOR$ меня поддержит.",
+	L"Как и сказал $INTERJECTOR$.",
 	L"Что $INTERJECTOR_GENDER$ сказал.",
 
 	L"Спасибо, $INTERJECTOR$!",
@@ -11444,25 +11444,25 @@ STR16	szDiseaseText[] =
 
 	L"Обследование",
 	L"Лечение населения",
-	L"Burial",	// TODO.Translate
+	L"Захоронение",	// TODO.Translate
 	L"Отмена",
 
 	L"\n\n%s (недиагностирована) - %d / %d\n",
 
-	L"High amount of distress can cause a personality split\n",	// TODO.Translate
-	L"Contaminated items found in %s' inventory.\n",
-	L"Whenever we get this, a new disability is added.\n",	// TODO.Translate
+	L"Сильный стресс может вызвать раздвоение личности\n",	// TODO.Translate
+	L"Заражённые предметы найдены в инвентаре %s.\n",
+	L"При каждом срабатывании добавляется новая особенность/травма.\n",	// TODO.Translate
 
-	L"Only one hand can be used.\n",
-	L"Only one hand can be used.\nA medical splint was applied to speed up the healing process.\n",
-	L"Leg functionality severely limited.\n",
-	L"Leg functionality severely limited.\nA medical splint was applied to speed up the healing process.\n",
+	L"Можно использовать только одну руку.\n",
+	L"Можно использовать только одну руку.\nНаложена шина для ускорения заживления.\n",
+	L"Подвижность ноги сильно ограничена.\n",
+	L"Подвижность ноги сильно ограничена.\nНаложена шина для ускорения заживления.\n",
 };
 
 STR16	szSpyText[] =
 {
-	L"Hide",			// TODO.Translate
-	L"Get Intel",
+	L"Скрыться",			// TODO.Translate
+	L"Добыть разведданные",
 };
 
 STR16	szFoodText[] =
@@ -11488,7 +11488,7 @@ STR16 szIMPGearWebSiteText[] =
 
 	// IMP Gear Entrance
 	L"I.M.P. Экипировка",
-	L"Additional Cost: %d$ (%d$ prepaid)",	// TODO.Translate
+	L"Доп. стоимость: %d$ (предоплата %d$)",	// TODO.Translate
 };
 
 STR16 szIMPGearPocketText[] =
@@ -11508,7 +11508,7 @@ STR16 szIMPGearPocketText[] =
 	L"Выбрать разгр. ранец", //L"Select LBE combat pack",
 	L"Выбрать разгр. рюкзак", //L"Select LBE backpack",
 
-	L"Select launcher / rifle",
+	L"Выбрать гранатомёт / винтовку",
 	L"Выбрать оружие ближ. боя", //L"Select melee weapon",
 
 	L"Выбрать доп. предметы", //L"Select additional items", //BIGPOCK1POS
@@ -11518,28 +11518,28 @@ STR16 szIMPGearPocketText[] =
 	L"Выбрать доп. предметы", //L"Select additional items",
 	L"Выбрать доп. предметы", //L"Select additional items",
 	L"Выбрать доп. предметы", //L"Select additional items",
-	L"Select medkit", //MEDPOCK1POS
-	L"Select medkit",
-	L"Select medkit",
-	L"Select medkit",
-	L"Select main gun ammo", //SMALLPOCK1POS
-	L"Select main gun ammo",
-	L"Select main gun ammo",
-	L"Select main gun ammo",
-	L"Select main gun ammo",
-	L"Select launcher / rifle ammo", //SMALLPOCK6POS
-	L"Select launcher / rifle ammo",
-	L"Select launcher / rifle ammo",
-	L"Select launcher / rifle ammo",
-	L"Select launcher / rifle ammo",
-	L"Select sidearm ammo", //SMALLPOCK11POS
-	L"Select sidearm ammo",
-	L"Select sidearm ammo",
-	L"Select sidearm ammo",
-	L"Select sidearm ammo",
-	L"Select sidearm ammo",
-	L"Select sidearm ammo",
-	L"Select sidearm ammo",
+	L"Выбрать аптечку", //MEDPOCK1POS
+	L"Выбрать аптечку",
+	L"Выбрать аптечку",
+	L"Выбрать аптечку",
+	L"Выбрать патроны осн. оружия", //SMALLPOCK1POS
+	L"Выбрать патроны осн. оружия",
+	L"Выбрать патроны осн. оружия",
+	L"Выбрать патроны осн. оружия",
+	L"Выбрать патроны осн. оружия",
+	L"Выбрать боепр. гранатомёта / винтовки", //SMALLPOCK6POS
+	L"Выбрать боепр. гранатомёта / винтовки",
+	L"Выбрать боепр. гранатомёта / винтовки",
+	L"Выбрать боепр. гранатомёта / винтовки",
+	L"Выбрать боепр. гранатомёта / винтовки",
+	L"Выбрать патроны доп. оружия", //SMALLPOCK11POS
+	L"Выбрать патроны доп. оружия",
+	L"Выбрать патроны доп. оружия",
+	L"Выбрать патроны доп. оружия",
+	L"Выбрать патроны доп. оружия",
+	L"Выбрать патроны доп. оружия",
+	L"Выбрать патроны доп. оружия",
+	L"Выбрать патроны доп. оружия",
 	L"Выбрать доп. предметы", //L"Select additional items", //SMALLPOCK19POS
 	L"Выбрать доп. предметы", //L"Select additional items",
 	L"Выбрать доп. предметы", //L"Select additional items",
@@ -11552,7 +11552,7 @@ STR16 szIMPGearPocketText[] =
 	L"Выбрать доп. предметы", //L"Select additional items",
 	L"Выбрать доп. предметы", //L"Select additional items",
 	L"Выбрать доп. предметы", //L"Select additional items", //SMALLPOCK30POS
-	L"Left click to select item / Right click to close window",
+	L"ЛКМ — выбрать предмет / ПКМ — закрыть окно",
 };
 
 STR16 szMilitiaStrategicMovementText[] =
@@ -11565,7 +11565,7 @@ STR16 szMilitiaStrategicMovementText[] =
 	L"РВП",
 	L"Группа %d (новая)",
 	L"Группа %d",
-	L"Final",
+	L"Финал",
 
 	L"Желающих: %d (+%5.3f)",
 };
@@ -11587,13 +11587,13 @@ STR16 szEnemyHeliText[] =
 
 STR16 szFortificationText[] =	// TODO.Translate
 {
-	L"No valid structure selected, nothing added to build plan.",
-	L"No gridno found to create items in %s - created items are lost.",
-	L"Structures could not be built in %s - people are in the way.",
-	L"Structures could not be built in %s - the following items are required:",
+	L"Подходящее сооружение не выбрано, в план ничего не добавлено.",
+	L"Не найдена клетка для создания предметов в %s — предметы утеряны.",
+	L"Невозможно построить укрепления в %s — мешают люди.",
+	L"Невозможно построить укрепления в %s — требуются следующие предметы:",
 
-	L"No fitting fortifications found for tileset %d: %s",
-	L"Tileset %d: %s",
+	L"Не найдены подходящие укрепления для набора тайлов %d: %s",
+	L"Набор тайлов %d: %s",
 };
 
 STR16	szMilitiaWebSite[] =
@@ -11605,97 +11605,97 @@ STR16	szMilitiaWebSite[] =
 
 STR16 szIndividualMilitiaBattleReportText[] =
 {
-	L"Участи в Операции %s",
-	L"Пришел в день %d, %d:%02d in %s",
+	L"Участие в операции %s",
+	L"Пришёл в день %d, %d:%02d в %s",
 	L"Повышен в день %d, %d:%02d",
-	L"KIA, Operation %s",
+	L"Погиб в бою, операция %s",
 
 	L"Мелкое ранение в операции %s",
 	L"Сильное ранение в операции %s",
 	L"Критическое ранение в операции %s",
 	L"Проявил(а) доблесть в операции %s",
 
-	L"Нанят из Цербера в день %d, %d:%02d in %s",
-	L"Defected to us on  Day %d, %d:%02d in %s",
-	L"Contract terminated on Day %d, %d:%02d",
-	L"Defected to us on Day %d, %d:%02d in %s",
+	L"Нанят из Цербера в день %d, %d:%02d в %s",
+	L"Перешёл на нашу сторону в день %d, %d:%02d в %s",
+	L"Контракт расторгнут в день %d, %d:%02d",
+	L"Перешёл на нашу сторону в день %d, %d:%02d в %s",
 };
 
 STR16 szIndividualMilitiaTraitRequirements[] =
 {
-	L"HP",
-	L"AGI",
-	L"DEX",
-	L"STR",
+	L"ЗДР",
+	L"ЛВК",
+	L"ПРВ",
+	L"СИЛ",
 
-	L"LDR",
-	L"MRK",
-	L"MEC",
-	L"EXP",
+	L"ЛИД",
+	L"МЕТ",
+	L"МЕХ",
+	L"ВЗР",
 
-	L"MED",
-	L"WIS",
-	L"\nMust have regular or elite rank",
-	L"\nMust have elite rank",
+	L"МЕД",
+	L"МДР",
+	L"\nТребуется звание регуляра или элиты",
+	L"\nТребуется звание элиты",
 
-	L"\n\n|F|u|l|f|i|l|l|e|d |R|e|q|u|i|r|e|m|e|n|t|s",
-	L"\n\n|F|a|i|l|e|d |R|e|q|u|i|r|e|m|e|n|t|s",
+	L"\n\n|В|ы|п|о|л|н|е|н|н|ы|е |т|р|е|б|о|в|а|н|и|я",
+	L"\n\n|Н|е|в|ы|п|о|л|н|е|н|н|ы|е |т|р|е|б|о|в|а|н|и|я",
 	L"\n%d %s",
-	L"\nBasic version of trait",
+	L"\nБазовый уровень навыка",
 
-	L" (Expert)"
+	L" (Эксперт)"
 };
 
 STR16	szIdividualMilitiaWebsiteText[] =
 {
-	L"Operations",
-	L"Are you sure you want to release %s from your service?",
-	L"HP ratio: %3.0f %% Daily Wage: %3d$ Age: %d years",
-	L"Daily Wage: %3d$ Age: %d years",
+	L"Операции",
+	L"Вы уверены, что хотите уволить %s со службы?",
+	L"Здоровье: %3.0f %% Оклад: %3d$/д. Возраст: %d лет",
+	L"Оклад: %3d$/д. Возраст: %d лет",
 
-	L"Kills: %d Assists: %d",
-	L"Status: Deceased",
-	L"Status: Fired",
-	L"Status: Active",
+	L"Убийства: %d Помощь: %d",
+	L"Статус: Погиб",
+	L"Статус: Уволен",
+	L"Статус: В строю",
 
-	L"Terminate Contract",
-	L"Personal Data",
-	L"Service Record",
-	L"Inventory",
+	L"Расторгнуть контракт",
+	L"Личные данные",
+	L"Послужной список",
+	L"Снаряжение",
 
-	L"Militia name",
-	L"Sector name",
-	L"Weapon",
-	L"HP ratio: %3.1f%%%%%%%",
+	L"Имя бойца",
+	L"Сектор",
+	L"Оружие",
+	L"Здоровье: %3.1f%%%%%%%",
 
-	L"%s is not active in the currently loaded sector.",
-	L"%s has been promoted to regular militia",
-	L"%s has been promoted to elite militia",
-	L"Status: Deserted",	// TODO:Translate
+	L"%s не активен в текущем загруженном секторе.",
+	L"%s повышен до регуляра ополчения",
+	L"%s повышен до элиты ополчения",
+	L"Статус: Дезертировал",	// TODO:Translate
 };
 
 STR16	szIdividualMilitiaWebsiteFilterText_Dead[] =
 {
-	L"All statuses",
-	L"Deceased",
-	L"Active",
-	L"Fired",
+	L"Все статусы",
+	L"Погибшие",
+	L"В строю",
+	L"Уволенные",
 };
 
 STR16	szIdividualMilitiaWebsiteFilterText_Rank[] =
 {
-	L"All ranks",
-	L"Green",
-	L"Regular",
-	L"Elite",
+	L"Все звания",
+	L"Новобранцы",
+	L"Регуляры",
+	L"Элита",
 };
 
 STR16	szIdividualMilitiaWebsiteFilterText_Origin[] =
 {
-	L"All origins",
-	L"Rebel",
-	L"PMC",
-	L"Defector",
+	L"Любое происхождение",
+	L"Повстанцы",
+	L"ЧВК",
+	L"Перебежчики",
 };
 
 STR16	szIdividualMilitiaWebsiteFilterText_Sector[] =
@@ -11745,7 +11745,7 @@ STR16	szInteractiveActionText[] =
 	L"%s не достаточно навыка для взлома.",
 	L"%s прочел документ, но не узнал ничего интересного.",
 
-	L"%s can't make sense out of this.",
+	L"%s не может в этом разобраться.",
 	L"%s не может использовать источник воды.",
 	L"%s купил %s.",
 	L"%s не может купить - нет достаточно денег. Даже неловко как-то.",
@@ -11761,222 +11761,222 @@ STR16	szLaptopStatText[] =	// TODO.Translate
 	L"модификатор подхода %.2f\n",
 	L"модификатор прошлого %.2f\n",
 
-	L"+50 (other) for assertive\n",
-	L"-50 (other) for malicious\n",
+	L"+50 (прочее) за напористость\n",
+	L"-50 (прочее) за злобность\n",
 	L"Хороший человек",
-	L"%s сторонится лишнего насилия и будет акатовать только явных врагов.",
+	L"%s сторонится лишнего насилия и будет атаковать только явных врагов.",
 
 	L"Дружески",
 	L"Прямо",
-	L"Threaten approach",
-	L"Recruit approach",
+	L"Угроза",
+	L"Вербовка",
 
-	L"Stats will regress.",
-	L"Fast",
-	L"Average",
-	L"Slow",
-	L"Health growth",
-	L"Strength growth",
-	L"Agility growth",
-	L"Dexterity growth",
-	L"Wisdom growth",
-	L"Marksmanship growth",
-	L"Explosives growth",
-	L"Leadership growth",
-	L"Medical growth",
-	L"Mechanical growth",
-	L"Experience growth",
+	L"Параметры будут падать.",
+	L"Быстро",
+	L"Средне",
+	L"Медленно",
+	L"Рост здоровья",
+	L"Рост силы",
+	L"Рост ловкости",
+	L"Рост проворности",
+	L"Рост мудрости",
+	L"Рост меткости",
+	L"Рост взрывчатки",
+	L"Рост лидерства",
+	L"Рост медицины",
+	L"Рост механики",
+	L"Рост опыта",
 };
 
 STR16	szGearTemplateText[] =	// TODO.Translate
 {
-	L"Enter Template Name",
-	L"Not possible during combat.",
-	L"Selected mercenary is not in this sector.",
-	L"%s is not in that sector.",
-	L"%s could not equip %s.",
-	L"We cannot attach %s (item %d) as that might damage items.",	// TODO.Translate
+	L"Введите название шаблона",
+	L"Невозможно во время боя.",
+	L"Выбранный наёмник не в этом секторе.",
+	L"%s не находится в этом секторе.",
+	L"%s не смог надеть %s.",
+	L"Невозможно прикрепить %s (предмет %d), так как это может повредить предметы.",	// TODO.Translate
 };
 
 STR16	szIntelWebsiteText[] =
 {
-	L"Recon Intelligence Services",
-	L"Your need to know base",
-	L"Information Requests",
-	L"Information Verification",
+	L"Разведывательная служба Recon",
+	L"Ваша база оперативных данных",
+	L"Запросы информации",
+	L"Проверка данных",
 
-	L"About us",
-	L"You have %d Intel.",
-	L"We currently have information on the following items, available in exchange for intel as usual:",
-	L"There is currently no other information available.",
+	L"О нас",
+	L"У вас %d ед. разведданных.",
+	L"На данный момент доступны следующие сведения в обмен на разведданные:",
+	L"Другой информации сейчас нет.",
 
-	L"%d Intel - %s",
-	L"We can provide aerial reconnaissance of a map region. This will last until  %02d:00.",
-	L"Buy data - 50 intel",
-	L"Buy detailed data - 70 Intel",
+	L"%d развед. — %s",
+	L"Мы можем провести авиаразведку района карты. Данные действуют до %02d:00.",
+	L"Купить данные — 50 развед.",
+	L"Купить подробные данные — 70 развед.",
 
-	L"Select map region on which you want info on:",
+	L"Выберите район карты для получения разведданных:",
 
-	L"North-west",
-	L"North-north-west",
-	L"North-north-east",
-	L"North-east",
+	L"Северо-запад",
+	L"Северо-северо-запад",
+	L"Северо-северо-восток",
+	L"Северо-восток",
 
-	L"West-north-west",
-	L"Center-north-west",
-	L"Center-north-east",
-	L"East-north-east",
+	L"Западо-северо-запад",
+	L"Центр-северо-запад",
+	L"Центр-северо-восток",
+	L"Востоко-северо-восток",
 
-	L"West-south-west",
-	L"Center-south-west",
-	L"Center-south-east",
-	L"East-south-east",
+	L"Западо-юго-запад",
+	L"Центр-юго-запад",
+	L"Центр-юго-восток",
+	L"Востоко-юго-восток",
 
-	L"South-west",
-	L"South-south-west",
-	L"South-south-east",
-	L"South-east",
+	L"Юго-запад",
+	L"Юго-юго-запад",
+	L"Юго-юго-восток",
+	L"Юго-восток",
 
 	// about us
-	L"On the 'Information Requests' page, you can buy information on various enemy targets for intel.",
-	L"This includes information on enemy patrols & garrisons, noteworthy persons of interests, enemy aircraft etc..",
-	L"Some of that information may be of temporary nature.",
-	L"On the 'Information Verification' page, you can upload data you took of significant intelligence.",
+	L"На странице «Запросы информации» вы можете покупать сведения о вражеских целях за разведданные.",
+	L"Сюда входят данные о патрулях и гарнизонах противника, важных персонах, авиации и т.д.",
+	L"Часть этих сведений носит временный характер.",
+	L"На странице «Проверка данных» вы можете загрузить добытую вами ценную развединформацию.",
 
-	L"We will verify the data (this process usually takes several hours) and compensate you accordingly.",
-	L"Note that you will reveive less intel if outside conditions have rendered the information less useful (e.g. the person in question having died since the data was acquired).",
+	L"Мы проверим данные (обычно это занимает несколько часов) и выплатим вам вознаграждение.",
+	L"Учтите: награда будет меньше, если внешние обстоятельства снизили ценность данных (например, цель погибла после сбора сведений).",
 
 	// sell info
-	L"You can upload the following facts:",
-	L"Previous",
-	L"Next",
-	L"Upload",
+	L"Вы можете загрузить следующие сведения:",
+	L"Назад",
+	L"Далее",
+	L"Загрузить",
 
-	L"You have already received compensation for the following:",
-	L"You have nothing to upload.",
+	L"Вы уже получили вознаграждение за следующие данные:",
+	L"У вас нет данных для загрузки.",
 };
 
 STR16	szIntelText[] =
 {
-	L"No more enemies present, %s is no longer in hiding!",
-	L"%s has been discovered and goes into hiding for %d hours.",
-	L"%s has been discovered, going to sector!",
-	L"Enemy general present\n",
+	L"Врагов больше нет, %s больше не скрывается!",
+	L"%s обнаружен и уходит в подполье на %d ч.",
+	L"%s обнаружен и направляется в сектор!",
+	L"Вражеский генерал в секторе\n",
 
-	L"Terrorist present\n",
-	L"%s on %02d:%02d\n",
-	L"No data found",
-	L"Data no longer eligible.",
+	L"Террорист в секторе\n",
+	L"%s в %02d:%02d\n",
+	L"Данные не найдены",
+	L"Данные больше не актуальны.",
 
-	L"Whereabouts of a high-ranking officer of the royal army.",
-	L"Flight plans of an airforce helicopter.",
-	L"Coordinates of a recently imprisoned member of your force.",
-	L"Location of a high-value fugitive.",
+	L"Местонахождение высокопоставленного офицера королевской армии.",
+	L"Полётный план вертолёта ВВС.",
+	L"Координаты недавно пленённого бойца вашего отряда.",
+	L"Местонахождение особо опасного беглеца.",
 
-	L"Information on possible bloodcat attacks against settlements.",
-	L"Time and place of possible zombie attacks against settlements.",
-	L"Information on planned bandit raids.",
+	L"Сведения о возможных нападениях кошек-убийц на поселения.",
+	L"Время и место возможных атак зомби на поселения.",
+	L"Информация о планируемых налётах бандитов.",
 };
 
 STR16	szChatTextSpy[] =
 {
-	L"... so imagine my surprise when suddenly...",
-	L"... and did I ever tell you the story of that one time...",
-	L"... so, in conclusion, the colonel decided...",
-	L"... tell you, they did not see that coming...",
+	L"...и представь моё удивление, когда вдруг...",
+	L"...я тебе когда-нибудь рассказывал ту историю...",
+	L"...ну и в итоге полковник решил...",
+	L"...говорю тебе, они этого вообще не ожидали...",
 
-	L"... so, without further consideration...",
-	L"... but then SHE said...",
-	L"... and, speaking of llamas...",
-	L"... there I was, in the middle of the dustbowl, when...",
+	L"...так что, долго не думая...",
+	L"...но тут ОНА выдаёт...",
+	L"...кстати, раз уж речь зашла о ламах...",
+	L"...стою я посреди пыльной бури, и тут...",
 
-	L"... and let me tell, those things chafe...",
-	L"... you should have seen his face...",
-	L"... which wasn't the last of what we saw of them...",
-	L"... which reminds me, my grandmother used to say...",
+	L"...и скажу тебе честно, натирает жутко...",
+	L"...видел бы ты его рожу...",
+	L"...и это был далеко не последний раз...",
+	L"...что напоминает мне, как говорила моя бабушка...",
 
-	L"... who, by the way, is a total berk...",
-	L"... also, the roots were off by a margin...",
-	L"... and I was like, 'Back off, heathen!'...",
-	L"... at that point the vicars were in oben rebellion...",
+	L"...который, между прочим, полный олух...",
+	L"...к тому же корни немного сбились...",
+	L"...а я ему такой: «Отойди, язычник!»...",
+	L"...к тому моменту викарии уже подняли бунт...",
 
-	L"... not that I would've minded, you know, but...",
-	L"... if not for that ridiculous hat...",
-	L"... besides, it wasn't his favourite leg anyway...",
-	L"... even though the ships were still watertight...",
+	L"...не то чтобы я был против, понимаешь, но...",
+	L"...если бы не эта дурацкая шляпа...",
+	L"...к тому же, это всё равно была не его любимая нога...",
+	L"...хотя корабли всё ещё держались на плаву...",
 
-	L"... aside from the fact that giraffes can't do that...",
-	L"... totally wasted that fork, mind you...",
-	L"... and no bakery in sight. After that...",
-	L"... even though regulations are clear in that regard...",
+	L"...если не считать, что жирафы так не умеют...",
+	L"...зря только вилку перевели, учти...",
+	L"...и ни одной пекарни вокруг. После этого...",
+	L"...хотя устав в этом плане предельно чёток...",
 };
 
 STR16	szChatTextEnemy[] =
 {
-	L"Whoa. I had no idea!",
-	L"Really?",
-	L"Uhhhh....",
-	L"Well... you see, uhh...",
+	L"Ого. Я и понятия не имел!",
+	L"Серьёзно?",
+	L"Э-э-э...",
+	L"Ну... понимаешь, э-э...",
 
-	L"I am not entirely sure that...",
-	L"I... well...",
-	L"If I could just...",
-	L"But...",
+	L"Я не совсем уверен, что...",
+	L"Я... ну...",
+	L"Если бы я только мог...",
+	L"Но...",
 
-	L"I don't mean to intrude, but...",
-	L"Really? I had no idea!",
-	L"What? All of it?",
-	L"No way!",
+	L"Не хочу мешать, но...",
+	L"Правда? Я даже не догадывался!",
+	L"Что? Прямо всё?",
+	L"Да ну нафиг!",
 
-	L"Haha!",
-	L"Whoa, the guys are not going to believe me!",
-	L"... yeah, just...",
-	L"That's just like the gypsy woman said!",
+	L"Ха-ха!",
+	L"Обалдеть, ребята мне точно не поверят!",
+	L"...ну да, просто...",
+	L"Всё точно так, как цыганка нагадала!",
 
-	L"... yeah, is that why...",
-	L"... hehe, talk about refurbishing...",
-	L"... yeah, I guess...",
-	L"Wait. What?",
+	L"...ага, так вот почему...",
+	L"...хе-хе, насчёт ремонта...",
+	L"...ну да, наверное...",
+	L"Погоди. Что?",
 
-	L"... wouldn't have minded seeing that...",
-	L"... now that you mention it...",
-	L"... but where did all the chalk go...",
-	L"... had never even considered that...",
+	L"...не отказался бы на это посмотреть...",
+	L"...раз уж ты об этом упомянул...",
+	L"...но куда делся весь мел...",
+	L"...даже в голову такое не приходило...",
 };
 
 STR16	szMilitiaText[] =
 {
-	L"Train new militia",
-	L"Drill militia",
-	L"Doctor militia",
-	L"Cancel",
+	L"Обучать ополчение",
+	L"Тренировать ополчение",
+	L"Лечить ополчение",
+	L"Отмена",
 };
 
 STR16	szFactoryText[] =	// TODO.Translate
 {
-	L"%s: Production of %s switched off as loyalty is too low.",
-	L"%s: Production of %s switched off due to insufficient funds.",
-	L"%s: Production of %s switched off as it requires a merc to staff the facility.",
-	L"%s: Production of %s switched off due to required items missing.",
-	L"Item to build",
+	L"%s: производство (%s) остановлено из-за низкой лояльности.",
+	L"%s: производство (%s) остановлено из-за нехватки средств.",
+	L"%s: производство (%s) остановлено — на объекте нужен наёмник.",
+	L"%s: производство (%s) остановлено — не хватает нужных материалов.",
+	L"Изделие",
 
-	L"Preproducts",	// 5
-	L"h/item",
+	L"Заготовки",	// 5
+	L"ч/шт.",
 };
 
 STR16	szTurncoatText[] =
 {
-	L"%s now secretly works for us!",
-	L"%s is not swayed by our offer. Suspicion against us rises...",
-	L"Suspicion against us is high. We should stop trying to turn more soldiers to our side and lay low for a while.",
-	L"Recruit approach (%d)",
-	L"Use seduction (%d)",
+	L"%s теперь тайно работает на нас!",
+	L"%s не поддался на наше предложение. Подозрения растут...",
+	L"Подозрения слишком высоки. Нам стоит временно прекратить вербовку солдат и залечь на дно.",
+	L"Попытка вербовки (%d)",
+	L"Обольщение (%d)",
 
-	L"Bribe ($%d) (%d)",	// 5
-	L"Offer %d intel (%d)",
-	L"How to convince the soldier to join your forces?",
-	L"Do it",
-	L"%d turncoats present",
+	L"Взятка ($%d) (%d)",	// 5
+	L"Предложить %d развед. (%d)",
+	L"Как убедить солдата перейти на вашу сторону?",
+	L"Сделать это",
+	L"Перебежчиков: %d",
 };
 
 // rftr: better lbe tooltips
@@ -12000,139 +12000,139 @@ STR16 gLbeStatsDesc[14] =
 
 STR16 szRebelCommandText[] = // TODO.Translate
 {
-	L"National Overview",
-	L"Regional Overview",
-	L"Mission Overview",
-	L"Select View:",
-	L"Regional (2)",
-	L"National (1)",
-	L"Mission (3)",
-	L"Supplies:",
-	L"Incoming Supplies",
-	L"Intel:",
-	L"/day",
-	L"Current Directive",
-	L"Improve Directive ($%d)",
-	L"Improving the selected directive will cost $%d. Confirm expenditure?",
-	L"Insufficient funds.",
-	L"New directive will take effect at 00:00.",
-	L"Militia Overview",
-	L"Green:",
-	L"Regular:",
-	L"Elite:",
-	L"Projected Daily Total:",
-	L"Volunteer Pool:",
-	L"Resources Available:",
-	L"Guns:",
-	L"Armour:",
-	L"Misc:",
-	L"Training Cost:",
-	L"Upkeep Cost Per Soldier Per Day:",
-	L"Training Speed Bonus:",
-	L"Combat Bonuses:",
-	L"Physical Stats Bonus:",
-	L"Marksmanship Bonus:",
-	L"Upgrade Stats ($%d)",
-	L"Upgrading militia stats will cost $%d. Confirm expenditure?",
-	L"Region:",
-	L"Next",
-	L"Previous",
-	L"Administration Team:",
-	L"None",
-	L"Active",
-	L"Inactive",
-	L"Loyalty:",
-	L"Maximum Loyalty:",
-	L"Deploy Administration Team (%d supplies)",
-	L"Reactivate Administration Team (%d supplies)",
-	L"It is currently not safe to deploy an administration team to this region. You must establish a foothold by controlling at least one town sector first.",
-	L"No regional actions available in Omerta.",
-	L"Administration teams can be deployed to other regions once you capture at least one town sector. Once active, they will be able to expand your influence and power in the region. However, they will need supplies to operate and enact policies.",
-	L"Be mindful of where you choose to direct supplies. Enacting regional policies will increase supply costs for other policies in the same region and nationally (to a lesser extent).",
-	L"Administrative Actions:",
-	L"Establish %s",
-	L"Improve %s",
-	L"Current Tier: %d",
-	L"Taking any administrative action in this region will cost %d supplies.",
-	L"Dead drop intel gain: %d",
-	L"Smuggler supply gain: %d",
-	L"A small group of militia from a nearby safehouse have joined the battle!",
-	L"[A.R.C. WEBSITE AVAILABLE] With the delivery of food and basic supplies to Omerta, you have convinced the rebels that you're here to make an impact. You have been granted access to the command system they've been working on, which is now available through your laptop.",
-	L"It is currently not safe to reactivate the administration team here. Recapture a town sector first.",
-	L"Mine raid successful. Stole $%d.",
-	L"Insufficient Intel to create turncoats!",
-	L"Change Admin Action",
-	L"Cancel",
-	L"Confirm",
+	L"Обзор по стране",
+	L"Обзор региона",
+	L"Обзор миссий",
+	L"Выбор режима:",
+	L"Регион (2)",
+	L"Страна (1)",
+	L"Миссии (3)",
+	L"Припасы:",
+	L"Поступление припасов",
+	L"Разведданные:",
+	L"/день",
+	L"Текущая директива",
+	L"Улучшить директиву ($%d)",
+	L"Улучшение выбранной директивы обойдётся в $%d. Подтвердить расход?",
+	L"Недостаточно средств.",
+	L"Новая директива вступит в силу в 00:00.",
+	L"Сводка по ополчению",
+	L"Новобранцы:",
+	L"Регуляры:",
+	L"Элита:",
+	L"Ожидаемый итог за день:",
+	L"Резерв добровольцев:",
+	L"Доступные ресурсы:",
+	L"Оружие:",
+	L"Броня:",
+	L"Прочее:",
+	L"Стоимость обучения:",
+	L"Содержание одного бойца в день:",
+	L"Бонус скорости обучения:",
+	L"Боевые бонусы:",
+	L"Бонус физ. характеристик:",
+	L"Бонус меткости:",
+	L"Улучшить параметры ($%d)",
+	L"Улучшение характеристик ополчения обойдётся в $%d. Подтвердить расход?",
+	L"Регион:",
+	L"След.",
+	L"Пред.",
+	L"Группа управления:",
+	L"Нет",
+	L"Активна",
+	L"Неактивна",
+	L"Лояльность:",
+	L"Макс. лояльность:",
+	L"Отправить группу управления (%d припасов)",
+	L"Вернуть группу управления (%d припасов)",
+	L"Сейчас небезопасно отправлять группу управления в этот регион. Сначала закрепитесь, захватив хотя бы один городской сектор.",
+	L"В Омерте региональные действия недоступны.",
+	L"Группы управления можно отправлять в другие регионы после захвата хотя бы одного городского сектора. Активировавшись, они смогут расширять ваше влияние. Однако для работы и проведения политики им требуются припасы.",
+	L"Распределяйте припасы с умом. Проведение региональных мер повышает стоимость других мер в этом регионе и (в меньшей степени) по всей стране.",
+	L"Административные меры:",
+	L"Внедрить: %s",
+	L"Улучшить: %s",
+	L"Текущий уровень: %d",
+	L"Любое административное действие в этом регионе стоит %d припасов.",
+	L"Прирост разведданных (тайники): %d",
+	L"Прирост припасов (контрабанда): %d",
+	L"Небольшой отряд ополченцев из ближайшего убежища присоединился к бою!",
+	L"[САЙТ A.R.C. ДОСТУПЕН] Доставив еду и припасы первой необходимости в Омерту, вы убедили повстанцев в серьёзности своих намерений. Вам открыли доступ к их системе командования — теперь она доступна с ноутбука.",
+	L"Сейчас небезопасно возвращать группу управления. Сначала отбейте городской сектор.",
+	L"Налёт на шахту успешен. Украдено $%d.",
+	L"Недостаточно разведданных для вербовки перебежчиков!",
+	L"Сменить меру",
+	L"Отмена",
+	L"Подтвердить",
 	L"<",
 	L">",
-	L"Changing this Admin Action will cost $%d and reset its tier. Confirm expenditure?",
-	L"Insufficient supplies! Admin Actions have been DISABLED.",
-	L"New missions will be available every %d hours.",
-	L"New missions are available at the A.R.C. website.",
-	L"Mission preparations in progress.",
-	L"Mission duration: %d days",
-	L"Chance of success: %d%s",
-	L"[REDACTED]",
-	L"Name: %s",
-	L"Location: %s",
-	L"Assignment: %s",
-	L"Contract: %d days",
-	L"Contract: %d hours",
-	L"Contract: ---",
-	L"Agent bonus:",
-	L"Chance of success +%d%s (%s)",
-	L"Deployment range +%d (%s)",
-	L"ASD Income -%2.0f%s (%s)",
-	L"Steal fuel; send to %s (%s)",
-	L"Destroy reserve units (%s)",
-	L"Time +%2.0f%s (%s)",
-	L"Vision -%2.0f%s (%s)",
-	L"Gear quality -%d (%s)",
-	L"Overall stats -%d (%s)",
-	L"Max trainers: %d (%s)",
-	L"Payout +%2.0f%s (%s)",
-	L"Payout limit increased to $%d (%s)",
-	L"Bonus for officers (%s)",
-	L"Bonus for vehicles (%s)",
-	L"Duration +%d hours (%s)",
-	L"Agent not in town",
-	L"Town loyalty too low",
-	L"Agent unavailable",
-	L"Agent contract expiring",
-	L"Can't use rebel agent",
-	L"Battle in progress",
-	L"Prepare Mission (%d supplies)",
-	L"View active mission effects",
-	L"View available mission list",
-	L"You are able to prepare one of the two missions presented. Once an agent is dispatched, they will be unavailable for approximately %d hours before becoming available again. A popup will notify you when preparations are complete. If preparations succeed, the mission's effects become active.",
-	L"A rebel agent can be sent to prepare a mission, but your mercenaries will be far more effective. Their experience level and skills can provide additional bonuses to missions.",
-	L"The cost of preparing a mission increases based on the number other missions either active or being prepared.",
-	L"New missions will be available on Day %d at 00:00.",
-	L"Active missions:",
-	L"%s - Preparing - Ready on Day %d, %02d:%02d",
-	L"%s - Active - Expires on Day %d, %02d:%02d",
-	L"[%s (%d supplies)]",
-	L"%s Send a rebel agent to prepare this mission?",
-	L"%s Send %s to prepare this mission? He will return in approximately %d hours.",
-	L"%s Send %s to prepare this mission? She will return in approximately %d hours.",
-	L"Mission \"%s\" is now in effect.",
-	L"Preparations for mission \"%s\" failed.",
-	L"Mission \"%s\" has expired and is no longer in effect.",
+	L"Смена этой административной меры обойдётся в $%d и сбросит её уровень. Подтвердить расход?",
+	L"Недостаточно припасов! Административные меры ОТКЛЮЧЕНЫ.",
+	L"Новые миссии будут доступны каждые %d ч.",
+	L"На сайте A.R.C. доступны новые миссии.",
+	L"Идёт подготовка к миссии.",
+	L"Длительность миссии: %d дн.",
+	L"Шанс успеха: %d%s",
+	L"[ЗАСЕКРЕЧЕНО]",
+	L"Имя: %s",
+	L"Место: %s",
+	L"Задача: %s",
+	L"Контракт: %d дн.",
+	L"Контракт: %d ч.",
+	L"Контракт: ---",
+	L"Бонус агента:",
+	L"Шанс успеха +%d%s (%s)",
+	L"Дальность высадки +%d (%s)",
+	L"Доход ASD -%2.0f%s (%s)",
+	L"Украсть топливо; отправить в %s (%s)",
+	L"Уничтожить резервы (%s)",
+	L"Время +%2.0f%s (%s)",
+	L"Обзор -%2.0f%s (%s)",
+	L"Качество снаряжения -%d (%s)",
+	L"Общие характеристики -%d (%s)",
+	L"Макс. инструкторов: %d (%s)",
+	L"Выплата +%2.0f%s (%s)",
+	L"Лимит выплат увеличен до $%d (%s)",
+	L"Бонус за офицеров (%s)",
+	L"Бонус за технику (%s)",
+	L"Длительность +%d ч. (%s)",
+	L"Агент не в городе",
+	L"Слишком низкая лояльность города",
+	L"Агент недоступен",
+	L"Контракт агента истекает",
+	L"Нельзя использовать агента повстанцев",
+	L"Идёт бой",
+	L"Подготовить миссию (%d припасов)",
+	L"Активные эффекты миссий",
+	L"Список доступных миссий",
+	L"Вы можете подготовить одну из двух предложенных миссий. Отправленный агент будет недоступен примерно %d ч. По завершении подготовки появится уведомление. В случае успеха эффект миссии активируется.",
+	L"На подготовку можно отправить и агента повстанцев, но ваши наёмники справятся куда лучше. Их опыт и навыки дают дополнительные бонусы.",
+	L"Стоимость подготовки миссии растёт с числом уже активных или готовящихся миссий.",
+	L"Новые миссии появятся на день %d в 00:00.",
+	L"Активные миссии:",
+	L"%s — Подготовка — Готово на день %d, %02d:%02d",
+	L"%s — Активна — Истекает на день %d, %02d:%02d",
+	L"[%s (%d припасов)]",
+	L"%s Отправить агента повстанцев на подготовку миссии?",
+	L"%s Отправить %s на подготовку этой миссии? Он вернётся примерно через %d ч.",
+	L"%s Отправить %s на подготовку этой миссии? Она вернётся примерно через %d ч.",
+	L"Миссия «%s» теперь активна.",
+	L"Подготовка миссии «%s» провалена.",
+	L"Срок действия миссии «%s» истёк.",
 };
 
 STR16 szRebelCommandHelpText[] = // TODO.Translate
 {
-	L"|S|u|p|p|l|i|e|s\n \nFood, water, medical supplies, weapons, and anything else that\nthe rebels might find useful. Supplies are obtained automatically\nby the rebels.",
-	L"|I|n|c|o|m|i|n|g |S|u|p|p|l|i|e|s\n \nEach day, the rebels will gather supplies on their own. As you\ntake over more towns, the amount of supplies they will be\nable to find per day will increase.\n \n+%d (Base income)",
-	L"|C|u|r|r|e|n|t |D|i|r|e|c|t|i|v|e\n \nYou can choose how the rebels will prioritise their strategic\nobjectives. New directives will become available as you make\nprogress.",
-	L"|A|d|m|i|n|i|s|t|r|a|t|i|o|n |T|e|a|m\n \nOnce deployed, an admin team is responsible for handling the\nday-to-day affairs of the region. This includes supporting\nlocals, creating rebel propaganda, establishing regional\npolicies, and more.",
-	L"|L|o|y|a|l|t|y\n \nThe effectiveness of many Administrative Actions depends on\nthe region's loyalty to your cause. It is in your best interest\nto raise loyalty as high as possible.",
-	L"|M|a|x|i|m|u|m |L|o|y|a|l|t|y\n \nYou will need to convince the locals to fully trust you. This\ncan be done by creating a supply line to them, showing that\nyou intend to improve their quality of life.",
-	L"This Admin Action applies its bonus to town sectors only.", //TODO.Translate
-	L"This Admin Action applies its bonus to town sectors, and\nsectors immediately adjacent to them.",
-	L"This Admin Action applies its bonus to town sectors, one\nsector away at Tier 1, and up to two sectors away at Tier 2.",
-	L"This Admin Action applies its bonus to town sectors, up to\ntwo sectors away at Tier 1, and up to three sectors away at Tier 2.",
+	L"|П|р|и|п|а|с|ы\n \nЕда, вода, медикаменты, оружие и всё, что может пригодиться\nповстанцам. Припасы добываются повстанцами автоматически.",
+	L"|П|о|с|т|у|п|л|е|н|и|е |п|р|и|п|а|с|о|в\n \nКаждый день повстанцы сами собирают припасы. По мере захвата\nновых городов объём ежедневной добычи будет расти.\n \n+%d (Базовый доход)",
+	L"|Т|е|к|у|щ|а|я |д|и|р|е|к|т|и|в|а\n \nВы можете выбрать стратегический приоритет для повстанцев.\nНовые директивы открываются по мере вашего продвижения.",
+	L"|Г|р|у|п|п|а |у|п|р|а|в|л|е|н|и|я\n \nПосле развёртывания группа управления берёт на себя текущие\nдела региона: поддержку жителей, агитацию, местные меры\nи прочее.",
+	L"|Л|о|я|л|ь|н|о|с|т|ь\n \nЭффективность многих административных мер зависит от\nлояльности региона. В ваших интересах поднять её как можно выше.",
+	L"|М|а|к|с|. |л|о|я|л|ь|н|о|с|т|ь\n \nНужно заслужить полное доверие местных жителей. Наладьте\nснабжение, чтобы показать заботу об их уровне жизни.",
+	L"Эта мера действует только на городские секторы.", //TODO.Translate
+	L"Эта мера действует на городские секторы и\nнепосредственно прилегающие к ним.",
+	L"Эта мера действует на городские секторы: на 1 сектор\nвокруг на 1-м уровне и до 2 секторов на 2-м.",
+	L"Эта мера действует на городские секторы: до 2 секторов\nвокруг на 1-м уровне и до 3 секторов на 2-м.",
 };
 
 // follows a specific format:
@@ -12140,36 +12140,36 @@ STR16 szRebelCommandHelpText[] = // TODO.Translate
 // x+1:	"Admin action description text",
 STR16 szRebelCommandAdminActionsText[] = // TODO.Translate
 {
-	L"Supply Line",
-	L"Distribute much-needed supplies amongst the local population. Increases maximum regional loyalty.",
-	L"Rebel Radio",
-	L"Begin broadcasting rebel public radio in the region. The town gains loyalty daily.",
-	L"Safehouses",
-	L"Construct rebel safehouses in the countryside, far from prying eyes. Bonus militia may join you in combat when operating in this region.",
-	L"Supply Disruption",
-	L"The rebels will try to disrupt enemy movements in the area by targetting their supplies. Enemies fighting in this region are weaker.",
-	L"Scout Patrols",
-	L"Start regular scout patrols to monitor hostile activity in the area. Enemy groups will be spotted further from town.",
-	L"Dead Drops",
-	L"Set up dead drops for rebel scouts and infiltrators to deliver their intel. Provides daily intel.",
-	L"Smugglers",
-	L"Enlist the aid of smugglers to bring in supplies for the rebels. Provides an unreliable daily supply boost.",
-	L"Militia Warehouses",
-	L"Construct warehouses in remote areas, allowing the rebels to stockpile weapons for the militia. Provides daily militia resources.",
-	L"Regional Taxes",
-	L"Collect money from the locals to assist your efforts. Increases daily income, but regional loyalty falls daily.",
-	L"Civilian Aid",
-	L"Assign some rebels to directly assist and support civilians in the area. Increases daily volunteer pool growth.",
-	L"Merc Support",
-	L"Set up facilities to directly support your mercs assigned in the town. Increases the effectiveness of merc assignments (doctoring, repairing, militia training, etc).",
-	L"Mining Policy",
-	L"Import better equipment and work with the town's miners to create more balanced and efficient shift schedules. Increases the town's mine income.",
-	L"Pathfinders",
-	L"The locals guide your teams through shortcuts in the area. Reduces on-foot travel time in the region.",
-	L"Harriers",
-	L"The rebels harass nearby enemy groups, significantly increasing their travel time in the region.",
-	L"Fortifications",
-	L"Set up killzones and defensive positions. Friendly forces are more effective when fighting in this town. Autoresolve only.",
+	L"Линия снабжения",
+	L"Раздача необходимых припасов местному населению. Повышает максимальную лояльность региона.",
+	L"Радио повстанцев",
+	L"Запуск народного радиовещания повстанцев в регионе. Лояльность города растёт каждый день.",
+	L"Убежища",
+	L"Обустройство конспиративных убежищ в глубинке, вдали от лишних глаз. В боях в этом регионе к вам могут присоединиться ополченцы.",
+	L"Срыв снабжения",
+	L"Повстанцы нарушают вражеские перевозки в районе, атакуя их обозы. Враги в этом регионе сражаются слабее.",
+	L"Разведпатрули",
+	L"Регулярные разведпатрули отслеживают активность противника. Вражеские отряды замечаются дальше от города.",
+	L"Тайники",
+	L"Организация тайников для разведчиков и агентов повстанцев. Приносит ежедневные разведданные.",
+	L"Контрабандисты",
+	L"Привлечение контрабандистов для доставки припасов повстанцам. Даёт нестабильный ежедневный прирост припасов.",
+	L"Склады ополчения",
+	L"Строительство складов в глуши для накопления оружия. Ежедневно даёт ресурсы для ополчения.",
+	L"Региональные налоги",
+	L"Сбор средств с местного населения на нужды сопротивления. Увеличивает дневной доход, но ежедневно снижает лояльность.",
+	L"Помощь жителям",
+	L"Назначение повстанцев для прямой помощи гражданским. Ускоряет ежедневный рост числа добровольцев.",
+	L"Поддержка наёмников",
+	L"Обустройство пунктов поддержки ваших наёмников в городе. Повышает эффективность их заданий (лечение, ремонт, обучение ополчения и т.д.).",
+	L"Горная политика",
+	L"Завоз лучшего оборудования и оптимизация смен шахтёров. Увеличивает доход городской шахты.",
+	L"Проводники",
+	L"Местные показывают вашим отрядам короткие тропы. Сокращает время пеших переходов в регионе.",
+	L"Диверсанты",
+	L"Повстанцы постоянно тревожат вражеские отряды, заметно замедляя их передвижение по региону.",
+	L"Укрепления",
+	L"Подготовка огневых мешков и оборонительных позиций. Союзники эффективнее сражаются в городе (только автобой).",
 };
 
 // follows a specific format:
@@ -12179,98 +12179,98 @@ STR16 szRebelCommandAdminActionsText[] = // TODO.Translate
 // x+3:	"Directive Improvement Button Description",
 STR16 szRebelCommandDirectivesText[] = // TODO.Translate
 {
-	L"Gather Supplies",
-	L"Gain an additional %.0f supplies per day.",
-	L"Increase daily supply income by amassing supplies from\nsympathetic locals, and seeking aid from international aid groups.",
-	L"Improving this directive will increase the amount of supplies that the rebels can gather daily.",
-	L"Support Militia",
-	L"Reduce militia daily upkeep costs. Militia daily upkeep cost modifier: %.2f.",
-	L"The rebels will help out with logistics about the militia\nyou've trained, reducing the strain on your wallet.",
-	L"Improving this directive will reduce the daily upkeep costs of your militia.",
-	L"Train Militia",
-	L"Reduce militia training costs and increase militia training speed. Militia training cost modifier: %.2f. Militia training speed modifier: %.2f.",
-	L"The rebels will assist when you are training militia,\nincreasing the efficiency at which you can train them.",
-	L"Improving this directive will further reduce training cost and increase training speed.",
-	L"Propaganda Campaign",
-	L"Town loyalty rises faster. Loyalty gain modifier: %.2f.",
-	L"Your victories and feats will be embellished as news reaches\nthe locals.",
-	L"Improving this directive will increase how quickly town loyalty rises.",
-	L"Deploy Elites",
-	L"%.0f elite militia appear in Omerta each day.",
-	L"The rebels release a small number of their highly-trained forces to your command.",
-	L"Improving this directive will increase the number of militia\nthat appear each day.",
-	L"High Value Target Strikes",
-	L"Enemy groups are less likely to have specialised soldiers.",
-	L"Surgical strikes will be conducted against enemy groups. Officers,\nmedics, radio operators, and other specialists are targetted.",
-	L"Improving this directive will make strikes more successful and effective.",
-	L"Spotter Teams",
-	L"When in combat, approximate enemy locations are revealed in the overhead map (press INSERT button in tactical).",
-	L"A small team will be attached to each of your squads, providing\napproximate locations of enemies when in combat.",
-	L"Improving this directive will make the locations of unspotted enemies more precise.",
-	L"Raid Mines",
-	L"Steal some income from mines not under your control. This directive becomes less useful as you claim mines.",
-	L"Conduct smash-and-grab raids on hostile mines. While not always\nsuccessful, the raids that do succeed should provide a\nsmall income bump.",
-	L"Improving this directive will increase the maximum value of stolen income.",
-	L"Create Turncoats",
-	L"Create %.0f turncoats in a random enemy group per day. Consumes %.1f Intel per day.",
-	L"Convince enemy soldiers to betray their army and work for you\nthrough a combination of bribery, threats, and blackmail.",
-	L"Improving this directive will increase the number of soldiers turned daily.",
-	L"Draft Civilians",
-	L"Gain %.0f volunteers each day. All towns lose some loyalty each day.",
-	L"Draft civilians as recruits for militia. The general population\nprobably won't be too happy about it, though. Effectiveness\nincreases as you capture more towns.",
-	L"Improving this directive will increase the number of volunteers gained per day.",
+	L"Сбор припасов",
+	L"Дополнительно %.0f припасов в день.",
+	L"Увеличивает дневной приток припасов за счёт сборов у\nсочувствующих жителей и помощи международных фондов.",
+	L"Улучшение этой директивы увеличит объём ежедневного сбора припасов.",
+	L"Поддержка ополчения",
+	L"Снижение ежедневного содержания ополчения. Множитель стоимости: %.2f.",
+	L"Повстанцы берут на себя часть логистики обученного вами\nополчения, снижая нагрузку на ваш бюджет.",
+	L"Улучшение этой директивы снизит ежедневные расходы на содержание ополчения.",
+	L"Обучение ополчения",
+	L"Снижает стоимость и ускоряет обучение ополчения. Множитель цены: %.2f. Множитель скорости: %.2f.",
+	L"Повстанцы помогают в подготовке ополченцев,\nповышая эффективность и скорость обучения.",
+	L"Улучшение этой директивы ещё сильнее снизит цену и ускорит обучение.",
+	L"Агиткампания",
+	L"Лояльность городов растёт быстрее. Множитель лояльности: %.2f.",
+	L"Ваши победы и подвиги будут приукрашены в слухах,\nрасходящихся среди местного населения.",
+	L"Улучшение этой директивы ускорит рост лояльности городов.",
+	L"Элитные отряды",
+	L"%.0f элитных ополченцев появляются в Омерте каждый день.",
+	L"Повстанцы передают под ваше командование небольшое число своих лучших бойцов.",
+	L"Улучшение этой директивы увеличит число бойцов, прибывающих каждый день.",
+	L"Устранение специалистов",
+	L"Во вражеских отрядах реже встречаются специалисты.",
+	L"Проведение точечных ударов по вражеским отрядам.\nВ приоритете офицеры, медики, радисты и прочие спецы.",
+	L"Улучшение этой директивы повысит точность и результативность ударов.",
+	L"Наблюдатели",
+	L"В бою примерное положение врагов отображается на тактической карте (клавиша INSERT).",
+	L"К каждому вашему отряду прикрепляется группа наблюдателей,\nпередающая примерные позиции врагов в бою.",
+	L"Улучшение этой директивы повысит точность обнаружения скрытых врагов.",
+	L"Налёты на шахты",
+	L"Кража части дохода с неподконтрольных вам шахт. Полезность снижается по мере захвата шахт.",
+	L"Быстрые налёты на вражеские шахты. Не всегда успешны,\nно при удаче дают приятную прибавку к доходу.",
+	L"Улучшение этой директивы увеличит максимальную сумму украденного дохода.",
+	L"Вербовка перебежчиков",
+	L"Вербовка %.0f перебежчиков в случайном отряде врага в день. Расходует %.1f разведданных в день.",
+	L"Склонение вражеских солдат к предательству с помощью\nподкупа, угроз и шантажа.",
+	L"Улучшение этой директивы увеличит число солдат, вербуемых за день.",
+	L"Призыв гражданских",
+	L"Получение %.0f добровольцев в день. Лояльность всех городов ежедневно немного падает.",
+	L"Принудительный набор гражданских в ополчение. Населению это\nвряд ли понравится, но эффективность растёт с захватом городов.",
+	L"Улучшение этой директивы увеличит ежедневный приток добровольцев.",
 };
 
 STR16 szRebelCommandAgentMissionsText[] =
 {
-	L"Deep Deployment",
-	L"Coordinate efforts to find ways to sneak up on the enemy, but be careful: it's equally possible to put yourself in a disadvantaged deployment area. When attacking enemy forces, the deployment area is much larger.",
-	L"Disrupt ASD",
-	L"Wreak havoc on the day-to-day operations of the Arulco Special Division. Temporarily prevent the ASD from deploying additional mechanised units, and drastically reduce their daily income.",
-	L"Forge Transport Orders",
-	L"Create a bogus supply request. An enemy transport group will be ordered to rendezvous at this agent's location.",
-	L"Strategic Intel",
-	L"Intercept plans and discover where enemies intend to strike. When viewing teams on the strategic map, sectors prioritised by the enemy will be marked in red.",
-	L"Improve Local Shops",
-	L"Set up ways for merchants across the country to acquire better goods more easily. Shopkeepers will have better than usual inventories.",
-	L"Slow Strategic Decisions",
-	L"Sow confusion and misdirection at the highest levels of enemy command. The enemy takes longer to make decisions at a strategic level.",
-	L"Lower Readiness",
-	L"Trick enemy soldiers into letting their guard down. Enemy soldiers have reduced vision range until they are alerted to your mercs' presence.",
-	L"Sabotage Equipment",
-	L"Disrupt enemy supply chains and prevent the enemy from maintaining their gear properly. Enemy soldiers use equipment that is worse than normal.",
-	L"Sabotage Vehicles",
-	L"Sabotage vehicle maintenance hubs to reduce their combat effectiveness and readiness. Enemy vehicles encountered have reduced stats.",
-	L"Send Supplies",
-	L"Temporarily increase direct support to this town. Town loyalty passively increases for the duration of the mission.",
-	L"Soldier Bounties (Kingpin)",
-	L"Get a payout for enemy kills. Negotiate with Kingpin, who feels he can use your presence here to indirectly weaken the Queen's power. Bounties are deposited into your account at midnight and are limited to $%d per day.",
-	L"Train Militia Anywhere",
-	L"Create training areas in the wilderness that can be quickly set up and torn down. Militia can be trained in uncontested sectors outside of town.",
+	L"Глубокая высадка",
+	L"Поиск скрытных путей подхода к врагу, но будьте осторожны: можно оказаться и в невыгодной позиции. При атаке зона высадки значительно расширяется.",
+	L"Саботаж ASD",
+	L"Срыв текущей работы Спецподразделения Арулько (ASD). Временно лишает ASD возможности высылать новую бронетехнику и резко снижает его дневной доход.",
+	L"Подделка приказов",
+	L"Создание фальшивого запроса на снабжение. Вражеский транспортный отряд получит приказ прибыть к месту нахождения агента.",
+	L"Стратегическая разведка",
+	L"Перехват планов наступления противника. На стратегической карте приоритетные для врага секторы будут отмечены красным.",
+	L"Снабжение торговцев",
+	L"Помощь местным торговцам в закупке лучшего товара. Ассортимент магазинов заметно улучшится.",
+	L"Задержка приказов",
+	L"Посеять хаос и дезинформацию в высшем командовании врага. Противник дольше принимает стратегические решения.",
+	L"Снижение бдительности",
+	L"Усыпление бдительности вражеских солдат. Дальность обзора противника снижается, пока не поднята тревога.",
+	L"Порча снаряжения",
+	L"Нарушение цепочек снабжения и обслуживания экипировки врага. Противник использует снаряжение худшего качества.",
+	L"Диверсия на автопарках",
+	L"Саботаж ремонтных баз для снижения боеготовности техники. Вражеская техника в бою имеет сниженные характеристики.",
+	L"Доставка припасов",
+	L"Временное усиление прямой поддержки города. Лояльность города пассивно растёт на время миссии.",
+	L"Награда за головы (Кингпин)",
+	L"Оплата за убитых врагов. Сделка с Кингпином, который использует вас для ослабления Королевы. Выплаты поступают в полночь (не более $%d в день).",
+	L"Полевые лагеря",
+	L"Создание мобильных тренировочных лагерей на природе. Ополчение можно обучать в безопасных секторах вне городов.",
 };
 
 STR16 szRobotText[] = // TODO: Translate
 {
-	L"The robot's installed weapon cannot be changed.",
-	L"It is not possible to add attachments to the robot's weapon.",
-	L"Installed Weapon",
-	L"Reserve Ammo",
-	L"Targeting Upgrade",
-	L"Chassis Upgrade",
-	L"Utility Upgrade",
-	L"Storage",
-	L"No Bonus",
-	L"The laser bonuses of this item are applied to the robot.",
-	L"The night- and cave-vision bonuses of this item are applied to the robot.",
-	L"This kit degrades instead of the robot's weapon.",
-	L"The robot's cleaning kit was depleted!",
-	L"Mines adjacent to the robot are automatically flagged.",
-	L"Periodic X-Ray scans during combat. No batteries required.",
-	L"The robot has activated an x-ray scan!",
-	L"The robot can use the radio set.",
-	L"The robot's chassis is strengthened, giving it better combat performance.",
-	L"The camouflage bonuses of this item are applied to the robot.",
-	L"The robot is tougher and takes less damage.",
-	L"The robot's extra armour plating was destroyed!",
-	L"The robot gains the benefit of the %s skill trait.",
+	L"Установленное оружие робота нельзя заменить.",
+	L"На оружие робота нельзя установить обвесы.",
+	L"Установленное оружие",
+	L"Запасной боезапас",
+	L"Улучшение наведения",
+	L"Улучшение шасси",
+	L"Вспомогательный модуль",
+	L"Отсек хранения",
+	L"Без бонуса",
+	L"К роботу применяются лазерные бонусы этого предмета.",
+	L"К роботу применяются бонусы ночного и пещерного зрения этого предмета.",
+	L"Этот набор изнашивается вместо оружия робота.",
+	L"Набор для чистки робота израсходован!",
+	L"Мины рядом с роботом помечаются автоматически.",
+	L"Периодическое рентген-сканирование в бою. Батареи не требуются.",
+	L"Робот активировал рентген-сканер!",
+	L"Робот может использовать радиостанцию.",
+	L"Шасси робота усилено, что повышает его боевые характеристики.",
+	L"К роботу применяются бонусы камуфляжа этого предмета.",
+	L"Робот прочнее и получает меньше урона.",
+	L"Дополнительная бронеплита робота уничтожена!",
+	L"Робот получает преимущество навыка «%s».",
 };

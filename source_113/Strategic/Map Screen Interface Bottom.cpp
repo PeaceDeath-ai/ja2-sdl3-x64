@@ -410,6 +410,7 @@ void RenderMapScreenInterfaceBottom( BOOLEAN fForceMapscreenFullRender )
 		// dirty buttons
 		MarkButtonsDirty( );
 
+		SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
 		RestoreExternBackgroundRect(UI_BOTTOM.Region);
 
 		// re render radar map
@@ -421,6 +422,7 @@ void RenderMapScreenInterfaceBottom( BOOLEAN fForceMapscreenFullRender )
 
 		// display messages that can be scrolled through
 		DisplayStringsInMapScreenMessageList( );
+		RenderClock( INTERFACE_CLOCK_X, INTERFACE_CLOCK_Y );
 	}
 
 	DisplayCompressMode( );

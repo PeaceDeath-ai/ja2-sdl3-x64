@@ -2,166 +2,166 @@
 <SQUAD_NAMES>
   <SQUADNAME>
     <uiIndex>0</uiIndex>
-    <Squad>Alpha</Squad>
+    <Squad>Альфа</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>1</uiIndex>
-    <Squad>Bravo</Squad>
+    <Squad>Браво</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>2</uiIndex>
-    <Squad>Charlie</Squad>
+    <Squad>Чарли</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>3</uiIndex>
-    <Squad>Delta</Squad>
+    <Squad>Дельта</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>4</uiIndex>
-    <Squad>Echo</Squad>
+    <Squad>Эхо</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>5</uiIndex>
-    <Squad>Foxtrot</Squad>
+    <Squad>Фокстрот</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>6</uiIndex>
-    <Squad>Golf</Squad>
+    <Squad>Гольф</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>7</uiIndex>
-    <Squad>Hotel</Squad>
+    <Squad>Отель</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>8</uiIndex>
-    <Squad>India</Squad>
+    <Squad>Индия</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>9</uiIndex>
-    <Squad>Juliet</Squad>
+    <Squad>Джульет</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>10</uiIndex>
-    <Squad>Kilo</Squad>
+    <Squad>Кило</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>11</uiIndex>
-    <Squad>Lima</Squad>
+    <Squad>Лима</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>12</uiIndex>
-    <Squad>Mike</Squad>
+    <Squad>Майк</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>13</uiIndex>
-    <Squad>November</Squad>
+    <Squad>Новембер</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>14</uiIndex>
-    <Squad>Oscar</Squad>
+    <Squad>Оскар</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>15</uiIndex>
-    <Squad>Papa</Squad>
+    <Squad>Папа</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>16</uiIndex>
-    <Squad>Quebec</Squad>
+    <Squad>Квебек</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>17</uiIndex>
-    <Squad>Romeo</Squad>
+    <Squad>Ромео</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>18</uiIndex>
-    <Squad>Sierra</Squad>
+    <Squad>Сьерра</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>19</uiIndex>
-    <Squad>Tango</Squad>
+    <Squad>Танго</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>20</uiIndex>
-    <Squad>Uniform</Squad>
+    <Squad>Юниформ</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>21</uiIndex>
-    <Squad>Victor</Squad>
+    <Squad>Виктор</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>22</uiIndex>
-    <Squad>Whiskey</Squad>
+    <Squad>Виски</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>23</uiIndex>
-    <Squad>X-Ray</Squad>
+    <Squad>Икс-Рэй</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>24</uiIndex>
-    <Squad>Yankee</Squad>
+    <Squad>Янки</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>25</uiIndex>
-    <Squad>Zulu</Squad>
+    <Squad>Зулу</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>26</uiIndex>
-    <Squad>Beta</Squad>
+    <Squad>Бета</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>27</uiIndex>
-    <Squad>Gamma</Squad>
+    <Squad>Гамма</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>28</uiIndex>
-    <Squad>Delta</Squad>
+    <Squad>Дельта-2</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>29</uiIndex>
-    <Squad>Epsilon</Squad>
+    <Squad>Эпсилон</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>30</uiIndex>
-    <Squad>Zeta</Squad>
+    <Squad>Дзета</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>31</uiIndex>
-    <Squad>Eta</Squad>
+    <Squad>Эта</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>32</uiIndex>
-    <Squad>Theta</Squad>
+    <Squad>Тета</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>33</uiIndex>
-    <Squad>Iota</Squad>
+    <Squad>Йота</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>34</uiIndex>
-    <Squad>Kappa</Squad>
+    <Squad>Каппа</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>35</uiIndex>
-    <Squad>Lambda</Squad>
+    <Squad>Лямбда</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>36</uiIndex>
-    <Squad>My</Squad>
+    <Squad>Мю</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>37</uiIndex>
-    <Squad>Ny</Squad>
+    <Squad>Ню</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>38</uiIndex>
-    <Squad>Xi</Squad>
+    <Squad>Кси</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>39</uiIndex>
-    <Squad>Omicron</Squad>
+    <Squad>Омикрон</Squad>
   </SQUADNAME>
   <SQUADNAME>
     <uiIndex>40</uiIndex>
-    <Squad>Pi</Squad>
+    <Squad>Пи</Squad>
   </SQUADNAME>
 </SQUAD_NAMES>

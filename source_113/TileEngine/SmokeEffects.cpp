@@ -1232,48 +1232,99 @@ void SmokeCollectGPUEffects(void)
 	static float s_fSmokeTime = 0.0f;
 	s_fSmokeTime += 0.016f;
 
+	const INT16 viewCenterX = (gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2;
+	const INT16 viewCenterY = (gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2;
+
 	for (UINT32 i = 0; i < NUM_SMOKE_EFFECT_SLOTS; ++i)
 	{
-		if (gSmokeEffectData[i].fAllocated && !TileIsOutOfBounds(gSmokeEffectData[i].sGridNo))
+		const SMOKEEFFECT& sm = gSmokeEffectData[i];
+		if (!sm.fAllocated || TileIsOutOfBounds(sm.sGridNo))
+			continue;
+
+		const INT8 bLevel = (sm.bFlags & SMOKE_EFFECT_ON_ROOF) ? 1 : 0;
+		const UINT16 uMask = FromSmokeTypeToWorldFlags(sm.bType);
+		const INT32 cx = sm.sGridNo % WORLD_COLS;
+		const INT32 cy = sm.sGridNo / WORLD_COLS;
+		const INT32 rad = __max(1, (INT32)sm.ubRadius);
+
+		float r = 0.58f, g = 0.60f, b = 0.64f, a = 0.56f;
+		switch (sm.bType)
 		{
-			INT16 sWorldCellX = (gSmokeEffectData[i].sGridNo % WORLD_COLS) * CELL_X_SIZE;
-			INT16 sWorldCellY = (gSmokeEffectData[i].sGridNo / WORLD_COLS) * CELL_Y_SIZE;
+			case TEARGAS_SMOKE_EFFECT:
+				r = 0.50f; g = 0.78f; b = 0.34f; a = 0.54f; break;
+			case MUSTARDGAS_SMOKE_EFFECT:
+				r = 0.88f; g = 0.72f; b = 0.14f; a = 0.62f; break;
+			case BURNABLEGAS_SMOKE_EFFECT:
+				r = 0.88f; g = 0.44f; b = 0.16f; a = 0.58f; break;
+			case CREATURE_SMOKE_EFFECT:
+				r = 0.36f; g = 0.88f; b = 0.48f; a = 0.58f; break;
+			case SIGNAL_SMOKE_EFFECT:
+				r = 0.96f; g = 0.32f; b = 0.14f; a = 0.68f; break;
+			case FIRERETARDANT_SMOKE_EFFECT:
+				r = 0.84f; g = 0.90f; b = 0.96f; a = 0.58f; break;
+			default:
+				break;
+		}
 
-			INT16 sDistX = sWorldCellX - gsRenderCenterX;
-			INT16 sDistY = sWorldCellY - gsRenderCenterY;
+		for (INT32 dy = -rad; dy <= rad; ++dy)
+		{
+			const INT32 ty = cy + dy;
+			if (ty < 0 || ty >= WORLD_ROWS) continue;
 
-			INT16 sScreenX, sScreenY;
-			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
-
-			sScreenX += ((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2) - gsRenderWorldOffsetX;
-			sScreenY += ((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2) - gsRenderWorldOffsetY;
-
-			float fRadius = (float)__max(60, (INT32)gSmokeEffectData[i].ubRadius * 40);
-
-			WorldEffect eff = {};
-			eff.fPosX = (float)sScreenX;
-			eff.fPosY = (float)sScreenY;
-			eff.fSizeX = fRadius;
-			eff.fSizeY = fRadius * 0.75f;
-
-			if (gSmokeEffectData[i].bType == TEARGAS_SMOKE_EFFECT)
+			for (INT32 dx = -rad; dx <= rad; ++dx)
 			{
-				eff.fColor[0] = 0.60f; eff.fColor[1] = 0.72f; eff.fColor[2] = 0.30f; eff.fColor[3] = 0.65f;
-			}
-			else if (gSmokeEffectData[i].bType == MUSTARDGAS_SMOKE_EFFECT)
-			{
-				eff.fColor[0] = 0.75f; eff.fColor[1] = 0.65f; eff.fColor[2] = 0.15f; eff.fColor[3] = 0.70f;
-			}
-			else
-			{
-				eff.fColor[0] = 0.65f; eff.fColor[1] = 0.65f; eff.fColor[2] = 0.68f; eff.fColor[3] = 0.60f;
-			}
+				const INT32 tx = cx + dx;
+				if (tx < 0 || tx >= WORLD_COLS) continue;
 
-			eff.fParams[0] = s_fSmokeTime + (float)i * 1.7f;
-			eff.fParams[1] = 0.0f; // type 0 = volumetric FBM smoke
-			eff.fParams[2] = 1.0f; // density
+				const INT32 sTile = ty * WORLD_COLS + tx;
+				if ((gpWorldLevelData[sTile].ubExtFlags[bLevel] & uMask) == 0)
+					continue;
+				if (!GridNoOnScreen(sTile))
+					continue;
 
-			WorldRenderBridgePushEffect(eff);
+				const INT16 sWorldCellX = (INT16)(tx * CELL_X_SIZE);
+				const INT16 sWorldCellY = (INT16)(ty * CELL_Y_SIZE);
+				const INT16 sDistX = sWorldCellX - gsRenderCenterX;
+				const INT16 sDistY = sWorldCellY - gsRenderCenterY;
+
+				INT16 sScreenX, sScreenY;
+				FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+				sScreenX += viewCenterX - gsRenderWorldOffsetX;
+				sScreenY += viewCenterY - gsRenderWorldOffsetY - (bLevel ? 50 : 0);
+
+				// Deterministic per-tile organic jitter so adjacent tiles blend without grid lines
+				const UINT32 h = (UINT32)sTile * 2654435761u;
+				const float jx = ((float)(h & 0xFF) / 255.0f - 0.5f) * 14.0f;
+				const float jy = ((float)((h >> 8) & 0xFF) / 255.0f - 0.5f) * 10.0f;
+				const float szScale = 0.92f + ((float)((h >> 16) & 0xFF) / 255.0f) * 0.24f;
+				const float seed = (float)(sTile % 97) * 0.37f;
+
+				// Layer 1: dense low-hanging billowing gas cloud
+				WorldEffect baseCloud = {};
+				baseCloud.fPosX = (float)sScreenX + jx;
+				baseCloud.fPosY = (float)sScreenY + jy - 6.0f;
+				baseCloud.fSizeX = 52.0f * szScale;
+				baseCloud.fSizeY = 36.0f * szScale;
+				baseCloud.fColor[0] = r; baseCloud.fColor[1] = g; baseCloud.fColor[2] = b; baseCloud.fColor[3] = a;
+				baseCloud.fParams[0] = s_fSmokeTime * 0.85f + 10.0f + seed;
+				baseCloud.fParams[1] = 0.0f; // type 0 = volumetric FBM smoke
+				baseCloud.fParams[2] = 0.68f;
+				baseCloud.fParams[3] = seed;
+				WorldRenderBridgePushEffect(baseCloud);
+
+				// Layer 2: rising turbulent upper wisp for 3D volume
+				WorldEffect upperWisp = {};
+				upperWisp.fPosX = (float)sScreenX - jx * 0.6f;
+				upperWisp.fPosY = (float)sScreenY + jy - 20.0f;
+				upperWisp.fSizeX = 40.0f * szScale;
+				upperWisp.fSizeY = 30.0f * szScale;
+				upperWisp.fColor[0] = r * 1.08f; upperWisp.fColor[1] = g * 1.08f; upperWisp.fColor[2] = b * 1.08f; upperWisp.fColor[3] = a * 0.65f;
+				upperWisp.fParams[0] = s_fSmokeTime * 1.25f + 15.0f + seed * 1.3f;
+				upperWisp.fParams[1] = 0.0f;
+				upperWisp.fParams[2] = 0.55f;
+				upperWisp.fParams[3] = seed + 3.1f;
+				WorldRenderBridgePushEffect(upperWisp);
+			}
 		}
 	}
 }

@@ -60,6 +60,34 @@ void SetSoldierAniSpeed( SOLDIERTYPE *pSoldier );
 // sevenfm
 time_t gtTimeSinceMercAIStart;
 
+// Distinguish real monsters/bloodcats/zombies from human raiders/bandits sharing CREATURE_TEAM
+BOOLEAN BloodcatsPresent( void );
+static STR16 GetTurnBannerString( UINT8 ubTeam )
+{
+	if ( ubTeam == CREATURE_TEAM )
+	{
+		if ( BloodcatsPresent() )
+		{
+			return Message[ STR_BLOODCATS_TURN ];
+		}
+		for ( SoldierID id = gTacticalStatus.Team[ CREATURE_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CREATURE_TEAM ].bLastID; ++id )
+		{
+			const SOLDIERTYPE* pS = id;
+			if ( pS->bActive && pS->bInSector && pS->stats.bLife > 0 )
+			{
+				if ( pS->ubSoldierClass == SOLDIER_CLASS_CREATURE ||
+				     pS->ubSoldierClass == SOLDIER_CLASS_ZOMBIE ||
+				     (pS->ubBodyType >= ADULTFEMALEMONSTER && pS->ubBodyType <= QUEENMONSTER) )
+				{
+					return TeamTurnString[ CREATURE_TEAM ];
+				}
+			}
+		}
+		return TeamTurnString[ ENEMY_TEAM ];
+	}
+	return TeamTurnString[ ubTeam ];
+}
+
 void RecalculateSoldiersAniSpeed()
 {
 	UINT32 uiLoop;
@@ -611,7 +639,7 @@ void BeginTeamTurn( UINT8 ubTeam )
 			
 			InitEnemyUIBar( 0, 0 );
 			fInterfacePanelDirty = DIRTYLEVEL2;
-			AddTopMessage( COMPUTER_TURN_MESSAGE, TeamTurnString[ ubTeam ] );
+			AddTopMessage( COMPUTER_TURN_MESSAGE, GetTurnBannerString( ubTeam ) );
 			/*if(is_server && !net_turn) send_EndTurn(ubTeam);
 			if(net_turn == true) net_turn = false;*/
 			gTacticalStatus.ubCurrentTeam = ubTeam;
@@ -637,14 +665,7 @@ void BeginTeamTurn( UINT8 ubTeam )
 				{
 					// Dirty panel interface!
 					fInterfacePanelDirty = DIRTYLEVEL2;
-					if ( ubTeam == CREATURE_TEAM && BloodcatsPresent() )
-					{
-						AddTopMessage( COMPUTER_TURN_MESSAGE, Message[ STR_BLOODCATS_TURN ] );
-					}
-					else
-					{
-						AddTopMessage( COMPUTER_TURN_MESSAGE, TeamTurnString[ ubTeam ] );
-					}
+					AddTopMessage( COMPUTER_TURN_MESSAGE, GetTurnBannerString( ubTeam ) );
 					StartNPCAI( ubID );
 					/*if(is_server && !net_turn) send_EndTurn(ubTeam);
 					if(net_turn == true) net_turn = false;*/
@@ -757,14 +778,7 @@ void DisplayHiddenTurnbased( SOLDIERTYPE * pActingSoldier )
 	{
 		// Dirty panel interface!
 		fInterfacePanelDirty = DIRTYLEVEL2;
-		if ( gTacticalStatus.ubCurrentTeam == CREATURE_TEAM && BloodcatsPresent() )
-		{
-			AddTopMessage( COMPUTER_TURN_MESSAGE, Message[ STR_BLOODCATS_TURN ] );
-		}
-		else
-		{
-			AddTopMessage( COMPUTER_TURN_MESSAGE, TeamTurnString[ gTacticalStatus.ubCurrentTeam ] );
-		}
+		AddTopMessage( COMPUTER_TURN_MESSAGE, GetTurnBannerString( gTacticalStatus.ubCurrentTeam ) );
 
 	}
 
@@ -1397,14 +1411,7 @@ void EndInterrupt( BOOLEAN fMarkInterruptOccurred )
 			if (fFound)
 			{
 				// back to the computer!
-				if ( gTacticalStatus.ubCurrentTeam == CREATURE_TEAM && BloodcatsPresent() )
-				{
-					AddTopMessage( COMPUTER_TURN_MESSAGE, Message[ STR_BLOODCATS_TURN ] );
-				}
-				else
-				{
-					AddTopMessage( COMPUTER_TURN_MESSAGE, TeamTurnString[ gTacticalStatus.ubCurrentTeam ] );
-				}
+				AddTopMessage( COMPUTER_TURN_MESSAGE, GetTurnBannerString( gTacticalStatus.ubCurrentTeam ) );
 
 				// Signal UI done enemy's turn
 				if(is_client)
@@ -1421,14 +1428,7 @@ void EndInterrupt( BOOLEAN fMarkInterruptOccurred )
 			else
 			{
 				// back to the computer!
-				if ( gTacticalStatus.ubCurrentTeam == CREATURE_TEAM && BloodcatsPresent() )
-				{
-					AddTopMessage( COMPUTER_TURN_MESSAGE, Message[ STR_BLOODCATS_TURN ] );
-				}
-				else
-				{
-					AddTopMessage( COMPUTER_TURN_MESSAGE, TeamTurnString[ gTacticalStatus.ubCurrentTeam ] );
-				}
+				AddTopMessage( COMPUTER_TURN_MESSAGE, GetTurnBannerString( gTacticalStatus.ubCurrentTeam ) );
 
 				// Signal UI done enemy's turn
 					if(is_client)
@@ -1450,7 +1450,7 @@ void EndInterrupt( BOOLEAN fMarkInterruptOccurred )
 		{
 	
 			gTacticalStatus.ubCurrentTeam = pSoldier->bTeam;
-			AddTopMessage( COMPUTER_TURN_MESSAGE, TeamTurnString[ gTacticalStatus.ubCurrentTeam ] );
+			AddTopMessage( COMPUTER_TURN_MESSAGE, GetTurnBannerString( gTacticalStatus.ubCurrentTeam ) );
 			if(is_client)
 			{
 				guiPendingOverrideEvent = LA_BEGINUIOURTURNLOCK;
@@ -2315,7 +2315,7 @@ void DoneAddingToIntList( SOLDIERTYPE * pSoldier, BOOLEAN fChange, UINT8 ubInter
 					
 					// Only display the top message if we (the server) got interrupted
 					if (pSoldier->bTeam == 0)
-						AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, TeamTurnString[ nbTeam ] );
+						AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, GetTurnBannerString( (UINT8)nbTeam ) );
 
 					send_interrupt( npSoldier );
 					StartInterrupt();
@@ -2353,7 +2353,7 @@ void DoneAddingToIntList( SOLDIERTYPE * pSoldier, BOOLEAN fChange, UINT8 ubInter
 					FreezeInterfaceForEnemyTurn();
 					InitEnemyUIBar( 0, 0 );
 					fInterfacePanelDirty = DIRTYLEVEL2;
-					AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, TeamTurnString[ nbTeam ] );
+					AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, GetTurnBannerString( (UINT8)nbTeam ) );
 					gTacticalStatus.fInterruptOccurred = TRUE;
 
 					ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"You have interrupted %s", TeamNameStrings[npSoldier->bTeam]);
