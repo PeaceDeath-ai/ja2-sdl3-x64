@@ -2,12 +2,14 @@ Texture2D<float4> scene_tex : register(t0, space2);
 SamplerState      scene_smp : register(s0, space2);
 Texture2D<float4> bloom_tex : register(t1, space2);
 SamplerState      bloom_smp : register(s1, space2);
+Texture2D<float>  depth_tex : register(t2, space2);
+SamplerState      depth_smp : register(s2, space2);
 
 cbuffer TonemapParams : register(b0, space3) {
     float bloomIntensity;
     float exposure;
     float enableACES;
-    float pad;
+    float aoStrength;
 };
 
 float3 ACESFilm(float3 x) {
@@ -19,9 +21,55 @@ float3 ACESFilm(float3 x) {
     return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
 }
 
+float ComputeScreenSpaceAO(float2 uv, float4 pos) {
+    float dC = depth_tex.SampleLevel(depth_smp, uv, 0);
+    if (dC <= 0.0001f || dC >= 0.9999f) {
+        return 1.0f;
+    }
+
+    uint dw = 1u, dh = 1u;
+    depth_tex.GetDimensions(dw, dh);
+    float2 texel = 1.0f / float2(max(1u, dw), max(1u, dh));
+
+    // Interleaved gradient noise rotates the 8-tap kernel per pixel to eliminate banding
+    float ang = frac(52.9829189f * frac(dot(pos.xy, float2(0.06711056f, 0.00583715f)))) * 6.2831853f;
+    float ca = cos(ang);
+    float sa = sin(ang);
+
+    static const float2 kOffsets[8] = {
+        float2( 1.00f,  0.00f) * 4.5f,
+        float2(-1.00f,  0.00f) * 4.5f,
+        float2( 0.00f,  1.00f) * 4.5f,
+        float2( 0.00f, -1.00f) * 4.5f,
+        float2( 0.71f,  0.71f) * 9.5f,
+        float2(-0.71f,  0.71f) * 9.5f,
+        float2( 0.71f, -0.71f) * 9.5f,
+        float2(-0.71f, -0.71f) * 9.5f
+    };
+
+    float occ = 0.0f;
+    [unroll]
+    for (int i = 0; i < 8; ++i) {
+        float2 o = kOffsets[i];
+        float2 rot = float2(o.x * ca - o.y * sa, o.x * sa + o.y * ca);
+        float dS = depth_tex.SampleLevel(depth_smp, uv + rot * texel, 0);
+        float diff = dC - dS;
+        if (diff > 0.0004f && diff < 0.032f) {
+            float rangeFade = 1.0f - smoothstep(0.010f, 0.032f, diff);
+            occ += smoothstep(0.0004f, 0.0055f, diff) * rangeFade;
+        }
+    }
+
+    return 1.0f - saturate((occ * (1.0f / 8.0f)) * aoStrength);
+}
+
 float4 ps_main(float4 pos : SV_Position, float2 uv : TEXCOORD0) : SV_Target {
     float3 scene = scene_tex.Sample(scene_smp, uv).rgb;
     float3 bloom = bloom_tex.Sample(bloom_smp, uv).rgb;
+
+    if (aoStrength > 0.01f) {
+        scene *= ComputeScreenSpaceAO(uv, pos);
+    }
 
     float3 hdr = scene + bloom * bloomIntensity;
 

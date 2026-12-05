@@ -20,6 +20,8 @@ cbuffer PushConstants : register(b0, space1) {
     float2 canvas_size;   // offset 16, logical game canvas size in pixels
     uint   shade_rows;    // offset 24, total rows in the shade grid (unused here; the
                           // pixel stage needs it, the vertex stage never reads it)
+    uint   vs_pad;        // offset 28
+    float4 shadow_vec;    // offset 32: xy = directional character shadow tip offset in px
 };
 
 struct VS_INPUT {
@@ -49,8 +51,13 @@ VS_OUTPUT vs_main(VS_INPUT input, uint id : SV_VertexID) {
     float2 quadPos = float2(id & 1, id >> 1);
     output.localUV = quadPos;
     
-    // Pixel coordinates in game space
+    // Pixel coordinates in game space (with directional ground-plane skew for character shadows)
     float2 pixelPos = input.inPos + quadPos * input.inSize;
+    if ((input.inOutline & 0x40000u) != 0u) {
+        float topFactor = 1.0f - quadPos.y; // 1 at head, 0 anchored at feet
+        pixelPos.x += shadow_vec.x * topFactor;
+        pixelPos.y = (input.inPos.y + input.inSize.y) - (input.inSize.y * 0.34f * topFactor) + shadow_vec.y * topFactor;
+    }
     output.pixelPos = pixelPos;
     
     // Normalize to [0, 1] relative to the game canvas

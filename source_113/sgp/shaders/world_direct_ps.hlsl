@@ -265,6 +265,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         baseColor.rgb *= (1.0f - soot) * (1.0f - fissure * 0.72f);
     }
     uint elevRaw = (input.shade >> 16u) & 0xFFu;
+    float baseLuma = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
+    float2 lumaGrad = clamp(float2(ddx(baseLuma), ddy(baseLuma)), -0.14f, 0.14f);
+    float3 surfNormal = normalize(float3(-lumaGrad.x * 2.4f, -lumaGrad.y * 2.4f, 1.0f));
+    float3 viewDir3 = float3(0.0f, 0.25f, 0.968f);
+
     float2 sunSamplePos = input.pixelPos;
     if (elevRaw == 255u) {
         float vertH = (1.0f - saturate(input.localUV.y)) * 24.0f;
@@ -318,6 +323,24 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
         baseColor.rgb *= shadowFactor * tint;
 
+        float wetness = (weatherKind >= 0.8f && weatherKind < 2.5f) ? ((weatherKind >= 1.5f) ? 1.0f : 0.72f) : 0.0f;
+        float puddleMask = 0.0f;
+        if (wetness > 0.01f) {
+            float puddleNoise = dmgNoise(gridP * 0.55f) * 0.65f + dmgNoise(gridP * 1.4f) * 0.35f;
+            puddleMask = smoothstep(0.46f, 0.72f, puddleNoise) * wetness * ((elevRaw == 0u) ? 1.0f : 0.35f);
+            baseColor.rgb *= (1.0f - wetness * 0.12f - puddleMask * 0.14f);
+        }
+
+        float2 sunScr2 = float2(2.0f * sun_params.x - 2.0f * sun_params.y, sun_params.x + sun_params.y);
+        float2 sunDir2 = sunScr2 * rsqrt(max(0.0001f, dot(sunScr2, sunScr2)));
+        float3 sunVec3 = normalize(float3(sunDir2.x, sunDir2.y, max(0.32f, sun_params.z)));
+        float  microRelief = lerp(0.93f, 1.11f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
+        float3 halfSun = normalize(sunVec3 + viewDir3);
+        float  specPow = lerp(18.0f, 52.0f, puddleMask);
+        float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
+        float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f) * effectiveSun * (1.0f - nightFactor * 0.6f);
+        baseColor.rgb = baseColor.rgb * lerp(1.0f, microRelief, 0.45f + 0.55f * effectiveSun) + sun_color.rgb * (specRaw * specStrength);
+
         float3 skyBounce = float3(0.014f, 0.028f, 0.064f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.45f + coreDepth * 0.45f));
         baseColor.rgb += skyBounce;
 
@@ -333,8 +356,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         }
 
         if (lightning > 0.01f) {
-            baseColor.rgb += float3(0.80f, 0.90f, 1.18f) * (lightning * (0.28f + 0.55f * sunVis));
+            baseColor.rgb += float3(0.80f, 0.90f, 1.18f) * (lightning * (0.28f + 0.55f * sunVis + puddleMask * 0.28f * specRaw));
         }
+
+        float depthHaze = smoothstep(0.35f, 0.98f, input.pos.z);
+        float hazeAmt = depthHaze * (0.030f + cloudCoverAmt * 0.045f + wetness * 0.075f) * (1.0f - nightFactor * 0.4f);
+        float3 hazeCol = lerp(float3(0.62f, 0.74f, 0.90f), float3(0.36f, 0.44f, 0.56f), wetness);
+        baseColor.rgb = lerp(baseColor.rgb, hazeCol * max(0.35f, shadowFactor), saturate(hazeAmt));
     }
     if (ambient_light.a > 0.5f && num_lights > 0u) {
         float gSize = sun_color.w;

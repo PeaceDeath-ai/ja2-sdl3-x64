@@ -299,6 +299,19 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         return float4(0.0f, 0.0f, 0.0f, 0.5f);
     }
 
+    // Dynamic directional character silhouette shadow (0x40000)
+    if ((input.outline & 0x40000u) != 0u) {
+        float sunVisSh = ComputeSunVisibility(input.pixelPos, input.pos.xy, 4.0f, 0.0f);
+        float4 cloudSh = ComputeCloudShadowState(input.pixelPos);
+        float weatherKindSh = floor(weather_params.z + 0.01f);
+        float rainFade = (weatherKindSh >= 0.8f && weatherKindSh < 2.5f) ? 0.50f : 1.0f;
+        float shAlpha = 0.34f * saturate(sun_params.w) * sunVisSh * cloudSh.x * rainFade;
+        if (shAlpha < 0.02f) {
+            discard;
+        }
+        return float4(0.03f, 0.04f, 0.08f, shAlpha);
+    }
+
     // Shade row for this sprite: lower 8 bits = shade level, upper bits = damage level (0=pristine, 1=damaged, 2=critical)
     uint levels = max(1u, shade_levels);
     uint shadeIdx = input.shade & 0xFFu;
@@ -337,6 +350,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float3 cleanSlate = baseLuma * float3(0.84f, 0.92f, 1.08f);
         baseColor.rgb = lerp(baseColor.rgb, cleanSlate, nightBlend * 0.55f);
     }
+
+    // Screen-space procedural micro-normals from sprite luma gradients (clamped to suppress silhouette halos)
+    float2 lumaGrad = clamp(float2(ddx(baseLuma), ddy(baseLuma)), -0.14f, 0.14f);
+    float3 surfNormal = normalize(float3(-lumaGrad.x * 2.4f, -lumaGrad.y * 2.4f, 1.0f));
+    float3 viewDir3 = float3(0.0f, 0.25f, 0.968f);
+    float  wetness = 0.0f;
+    float  puddleMask = 0.0f;
 
     // Sun Grid directional raymarched shadows + drifting clouds + sun shafts + Day/Night/Weather grading
     uint elevRaw = (input.shade >> 16u) & 0xFFu;
@@ -395,6 +415,24 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
         baseColor.rgb *= shadowFactor * tint;
 
+        // Wetness & puddle modulation during rain/thunderstorms + procedural micro-relief & specular
+        wetness = (weatherKind >= 0.8f && weatherKind < 2.5f) ? ((weatherKind >= 1.5f) ? 1.0f : 0.72f) : 0.0f;
+        if (wetness > 0.01f) {
+            float puddleNoise = dmgNoise(gridP * 0.55f) * 0.65f + dmgNoise(gridP * 1.4f) * 0.35f;
+            puddleMask = smoothstep(0.46f, 0.72f, puddleNoise) * wetness * ((elevRaw == 0u) ? 1.0f : 0.35f);
+            baseColor.rgb *= (1.0f - wetness * 0.12f - puddleMask * 0.14f);
+        }
+
+        float2 sunScr2 = float2(2.0f * sun_params.x - 2.0f * sun_params.y, sun_params.x + sun_params.y);
+        float2 sunDir2 = sunScr2 * rsqrt(max(0.0001f, dot(sunScr2, sunScr2)));
+        float3 sunVec3 = normalize(float3(sunDir2.x, sunDir2.y, max(0.32f, sun_params.z)));
+        float  microRelief = lerp(0.93f, 1.11f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
+        float3 halfSun = normalize(sunVec3 + viewDir3);
+        float  specPow = lerp(18.0f, 52.0f, puddleMask);
+        float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
+        float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f) * effectiveSun * (1.0f - nightFactor * 0.6f);
+        baseColor.rgb = baseColor.rgb * lerp(1.0f, microRelief, 0.45f + 0.55f * effectiveSun) + sun_color.rgb * (specRaw * specStrength);
+
         // Subtle cool sky dome bounce keeps natural foliage hue alive inside cloud shadow
         float3 skyBounce = float3(0.014f, 0.028f, 0.064f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.45f + coreDepth * 0.45f));
         baseColor.rgb += skyBounce;
@@ -411,8 +449,14 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         }
 
         if (lightning > 0.01f) {
-            baseColor.rgb += float3(0.80f, 0.90f, 1.18f) * (lightning * (0.28f + 0.55f * sunVis));
+            baseColor.rgb += float3(0.80f, 0.90f, 1.18f) * (lightning * (0.28f + 0.55f * sunVis + puddleMask * 0.28f * specRaw));
         }
+
+        // Subtle atmospheric distance/depth haze for aerial perspective
+        float depthHaze = smoothstep(0.35f, 0.98f, input.pos.z);
+        float hazeAmt = depthHaze * (0.030f + cloudCoverAmt * 0.045f + wetness * 0.075f) * (1.0f - nightFactor * 0.4f);
+        float3 hazeCol = lerp(float3(0.62f, 0.74f, 0.90f), float3(0.36f, 0.44f, 0.56f), wetness);
+        baseColor.rgb = lerp(baseColor.rgb, hazeCol * max(0.35f, shadowFactor), saturate(hazeAmt));
     }
 
     // Apply smooth per-pixel dynamic GPU point lights using neutral albedo (DEFAULT_SHADE_LEVEL = 4)
@@ -441,7 +485,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
                 float atten = pow(saturate(1.0f - normD), 2.15f);
                 float vis = PointLightVisible(gridP, lights[i].pos, gSize);
                 if (isRoofFrag) vis *= 0.20f;
-                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis);
+                float3 toL3 = normalize(float3(lights[i].pos - input.pixelPos, 32.0f));
+                float3 halfL = normalize(toL3 + viewDir3);
+                float lSpec = pow(saturate(dot(surfNormal, halfL)), lerp(14.0f, 40.0f, puddleMask));
+                float lSpecBoost = (0.06f + wetness * 0.16f + puddleMask * 0.28f) * lSpec;
+                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis * (1.0f + lSpecBoost));
             }
         }
         baseColor.rgb = baseColor.rgb + dynLight * albedo;

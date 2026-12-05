@@ -4534,6 +4534,12 @@ BOOLEAN AddTopMessage( UINT8 ubType, STR16 pzString )
 
 void CreateTopMessage( UINT32 uiSurface, UINT8 ubType, STR16 psString )
 {
+	static INT32	s_iCachedRes = -1;
+	static BOOLEAN	s_fCachedSmallBar = FALSE;
+	static UINT32	s_uiCachedBar = 0;
+	static UINT32	s_uiCachedPlayerBar = 0;
+	static UINT32	s_uiCachedIntBar = 0;
+
 	UINT32			uiBAR, uiPLAYERBAR = 0, uiINTBAR = 0;
 	VOBJECT_DESC	VObjectDesc;
 	INT16			sX, sY;
@@ -4545,100 +4551,91 @@ void CreateTopMessage( UINT32 uiSurface, UINT8 ubType, STR16 psString )
 	INT16			iProgBarLength; 
 	STR fn;
 	
-	memset( &VObjectDesc, 0, sizeof( VObjectDesc ) );
-	VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
-	
 	if (iResolution >= _640x480 && iResolution < _800x600)
 	{
 		iProgBarLength = 640 - 13;
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\rect_Thin.sti";
-		else
-			fn = "INTERFACE\\rect.sti";		
 	}
 	else if (iResolution < _1024x768)
 	{
 		iProgBarLength = 800 - 13;
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\rect_800x600Thin.sti";
-		else
-			fn = "INTERFACE\\rect_800x600.sti";			
 	}
 	else
 	{
 		iProgBarLength = 1024 - 13;
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\rect_1024x768Thin.sti";
-		else
-			fn = "INTERFACE\\rect_1024x768.sti";
 	}
 
-	FilenameForBPP(fn, VObjectDesc.ImageFile);
-	
-	if( !AddVideoObject( &VObjectDesc, &uiBAR ) )	
-	{ 
-		sprintf(fn, "Missing %s", fn);
-		AssertMsg(0, fn );	
-	}
-	
-	if (iResolution >= _640x480 && iResolution < _800x600)
+	HVOBJECT hBarCheck = NULL;
+	const BOOLEAN fConfigChanged = (s_iCachedRes != iResolution) || (s_fCachedSmallBar != gGameExternalOptions.fSmallSizeProgressBar);
+	const BOOLEAN fCacheValid = !fConfigChanged &&
+		s_uiCachedBar != 0 && GetVideoObject( &hBarCheck, s_uiCachedBar ) &&
+		s_uiCachedPlayerBar != 0 && GetVideoObject( &hBarCheck, s_uiCachedPlayerBar ) &&
+		s_uiCachedIntBar != 0 && GetVideoObject( &hBarCheck, s_uiCachedIntBar );
+
+	if ( !fCacheValid )
 	{
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\timebargreen_Thin.sti";
+		if ( s_uiCachedBar != 0 && GetVideoObject( &hBarCheck, s_uiCachedBar ) )
+			DeleteVideoObjectFromIndex( s_uiCachedBar );
+		if ( s_uiCachedPlayerBar != 0 && GetVideoObject( &hBarCheck, s_uiCachedPlayerBar ) )
+			DeleteVideoObjectFromIndex( s_uiCachedPlayerBar );
+		if ( s_uiCachedIntBar != 0 && GetVideoObject( &hBarCheck, s_uiCachedIntBar ) )
+			DeleteVideoObjectFromIndex( s_uiCachedIntBar );
+
+		s_uiCachedBar = 0;
+		s_uiCachedPlayerBar = 0;
+		s_uiCachedIntBar = 0;
+
+		memset( &VObjectDesc, 0, sizeof( VObjectDesc ) );
+		VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
+
+		if (iResolution >= _640x480 && iResolution < _800x600)
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\rect_Thin.sti" : "INTERFACE\\rect.sti";
+		else if (iResolution < _1024x768)
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\rect_800x600Thin.sti" : "INTERFACE\\rect_800x600.sti";
 		else
-			fn = "INTERFACE\\timebargreen.sti";
-	}
-	else if (iResolution < _1024x768)
-	{
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\timebargreen_800x600Thin.sti";
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\rect_1024x768Thin.sti" : "INTERFACE\\rect_1024x768.sti";
+
+		FilenameForBPP(fn, VObjectDesc.ImageFile);
+		if( !AddVideoObject( &VObjectDesc, &s_uiCachedBar ) )
+		{
+			sprintf(fn, "Missing %s", fn);
+			AssertMsg(0, fn );
+		}
+
+		if (iResolution >= _640x480 && iResolution < _800x600)
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\timebargreen_Thin.sti" : "INTERFACE\\timebargreen.sti";
+		else if (iResolution < _1024x768)
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\timebargreen_800x600Thin.sti" : "INTERFACE\\timebargreen_800x600.sti";
 		else
-			fn = "INTERFACE\\timebargreen_800x600.sti";
-	}
-	else
-	{
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\timebargreen_1024x768Thin.sti";
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\timebargreen_1024x768Thin.sti" : "INTERFACE\\timebargreen_1024x768.sti";
+
+		FilenameForBPP(fn, VObjectDesc.ImageFile);
+		if( !AddVideoObject( &VObjectDesc, &s_uiCachedPlayerBar ) )
+		{
+			sprintf(fn, "Missing %s", fn);
+			AssertMsg(0, fn );
+		}
+
+		if (iResolution >= _640x480 && iResolution < _800x600)
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\timebaryellow_Thin.sti" : "INTERFACE\\timebaryellow.sti";
+		else if (iResolution < _1024x768)
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\timebaryellow_800x600Thin.sti" : "INTERFACE\\timebaryellow_800x600.sti";
 		else
-			fn = "INTERFACE\\timebargreen_1024x768.sti";
+			fn = gGameExternalOptions.fSmallSizeProgressBar ? "INTERFACE\\timebaryellow_1024x768Thin.sti" : "INTERFACE\\timebaryellow_1024x768.sti";
+
+		FilenameForBPP(fn, VObjectDesc.ImageFile);
+		if( !AddVideoObject( &VObjectDesc, &s_uiCachedIntBar ) )
+		{
+			sprintf(fn, "Missing %s", fn);
+			AssertMsg(0, fn );
+		}
+
+		s_iCachedRes = iResolution;
+		s_fCachedSmallBar = gGameExternalOptions.fSmallSizeProgressBar;
 	}
 
-	FilenameForBPP(fn, VObjectDesc.ImageFile);
-	if( !AddVideoObject( &VObjectDesc, &uiPLAYERBAR ) )
-	{ 
-		sprintf(fn, "Missing %s", fn);
-		AssertMsg(0, fn );	
-	}
-	
-	if (iResolution >= _640x480 && iResolution < _800x600)
-	{
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\timebaryellow_Thin.sti";
-		else
-			fn = "INTERFACE\\timebaryellow.sti";
-	}
-	else if (iResolution < _1024x768)
-	{
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\timebaryellow_800x600Thin.sti";
-		else
-			fn = "INTERFACE\\timebaryellow_800x600.sti";
-	}
-	else
-	{
-		if (gGameExternalOptions.fSmallSizeProgressBar)
-			fn = "INTERFACE\\timebaryellow_1024x768Thin.sti";
-		else
-			fn = "INTERFACE\\timebaryellow_1024x768.sti";
-	}
-
-	FilenameForBPP(fn, VObjectDesc.ImageFile);
-	
-	if( !AddVideoObject( &VObjectDesc, &uiINTBAR ) )
-	{ 
-		sprintf(fn, "Missing %s", fn);
-		AssertMsg(0, fn );	
-	}		
+	uiBAR = s_uiCachedBar;
+	uiPLAYERBAR = s_uiCachedPlayerBar;
+	uiINTBAR = s_uiCachedIntBar;		
 	
 	SetFontDestBuffer( uiSurface , 0, 0, SCREEN_WIDTH , HEIGHT_PROGRESSBAR, FALSE );
 	SetFont( TINYFONT1 );
@@ -4735,10 +4732,7 @@ void CreateTopMessage( UINT32 uiSurface, UINT8 ubType, STR16 psString )
 		}
 	}
 
-	// Delete rect
-	DeleteVideoObjectFromIndex( uiBAR );
-	DeleteVideoObjectFromIndex( uiINTBAR );
-	DeleteVideoObjectFromIndex( uiPLAYERBAR );
+	// Cached progress bar video objects stay resident for instant redraws without reloading STIs every tick.
 
 	// Draw text....
 	if(gGameExternalOptions.fSmallSizeProgressBar)

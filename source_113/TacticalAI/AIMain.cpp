@@ -1,4 +1,5 @@
 #include "sgp.h"
+#include "DebugConsole.h"
 #include "ai.h"
 #include "Isometric Utils.h"
 #include "Overhead.h"
@@ -686,14 +687,22 @@ void HandleSoldierAI( SOLDIERTYPE *pSoldier ) // FIXME - this function is named 
 	if (gfTurnBasedAI)
 	{
 		time_t tCurrentTime = time(0);
-		UINT32 uiShortDelay = 10;
+		UINT32 uiShortDelay = 4;
 		UINT32 uiDelay = (UINT32)gGameExternalOptions.gubDeadLockDelay;
+		if ( gTacticalStatus.ubAttackBusyCount > 0 && (uiDelay == 0 || uiDelay > 15) )
+		{
+			uiDelay = 15;
+		}
 		UINT32 uiTime = (UINT32)(tCurrentTime - gtTimeSinceMercAIStart);
 		BOOLEAN fKeyPressed = _KeyDown(ESC);
 
-		if ((uiTime > uiDelay || uiTime > uiShortDelay && fKeyPressed) && !gfUIInDeadlock)
+		if ((uiTime > uiDelay || (uiTime > uiShortDelay && fKeyPressed)) && !gfUIInDeadlock)
 		//if ( ( GetJA2Clock() - gTacticalStatus.uiTimeSinceMercAIStart	) > ( (UINT32)gGameExternalOptions.gubDeadLockDelay * 1000 ) && !gfUIInDeadlock )
 		{
+			DBGC(0, "[AI-WATCHDOG] Breaking AI deadlock: soldier=%d action=%d data=%d abc=%u bullets=%u elapsed=%us esc=%d",
+				(int)pSoldier->ubID.i, (int)pSoldier->aiData.bAction, (int)pSoldier->aiData.usActionData,
+				(unsigned)gTacticalStatus.ubAttackBusyCount, (unsigned)guiNumBullets, (unsigned)uiTime, (int)fKeyPressed);
+
 			// ATE: Display message that deadlock occured...
 			LiveMessage( "Breaking Deadlock" );
 
@@ -990,6 +999,8 @@ void EndAIDeadlock(void)
 				DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Number of bullets in the air is %ld", guiNumBullets ) );
 
 				DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Setting attack busy count to 0 from deadlock break" ) );
+				DBGC(0, "[AI-WATCHDOG] EndAIDeadlock freeing soldier=%d (abc=%u->0, bullets=%u)",
+					(int)pSoldier->ubID.i, (unsigned)gTacticalStatus.ubAttackBusyCount, (unsigned)guiNumBullets);
 				gTacticalStatus.ubAttackBusyCount = 0;
 
 				EndAIGuysTurn(pSoldier);

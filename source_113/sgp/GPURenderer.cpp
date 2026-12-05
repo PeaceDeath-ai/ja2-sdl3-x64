@@ -66,7 +66,7 @@ static const UINT32 kWorldMaxInstances  = 65536;
 // Measured: RGBA8 deviates on 186/225 samples (up to 7/255), B5G6R5 on 0/225.
 static const UINT32 kWorldShadeLevels   = 16;
 static const UINT32 kWorldPaletteCapMin = 16u * 8u;    //   8 palettes =  128 rows
-static const UINT32 kWorldPaletteCapMax = 16u * 128u;  // 128 palettes = 2048 rows = 1MB
+static const UINT32 kWorldPaletteCapMax = 16u * 512u;  // 512 palettes = 8192 rows = 4MB
 static const UINT16 kWorldPaletteFail   = 0xFFFF;
 
 // Mirrors world_vs.hlsl / world_ps.hlsl. Layout and stride are asserted at build
@@ -84,13 +84,14 @@ struct WorldInstance
     UINT32 uiOutline;      // +44  -> stride 48 (0=shadow, 1=discard 254, 0x10000|rgb565=item outline)
 };
 // Must match world_vs.hlsl `cbuffer PushConstants`:
-//   float4 ndc_rect (0) ; float2 canvas_size (16) ; uint shade_rows (24) → 32 bytes
+//   float4 ndc_rect (0) ; float2 canvas_size (16) ; uint shade_rows (24) ; float4 shadow_vec (32) → 48 bytes
 struct WorldVSConstants
 {
     float  fNdcX0, fNdcY0, fNdcX1, fNdcY1;
     float  fCanvasW, fCanvasH;
     UINT32 uiShadeRows;
     UINT32 uiPad;
+    float  fShadowDx, fShadowDy, fShadowPad0, fShadowPad1;
 };
 // Must match world_ps.hlsl `cbuffer PSConstants`:
 //   uint shade_rows (0) ; uint shade_levels (4) → 16-byte cbuffer
@@ -102,7 +103,7 @@ struct WorldPSConstants
 };
 #pragma pack(pop)
 static_assert(sizeof(WorldInstance) == 48, "WorldInstance stride must match the vertex layout");
-static_assert(sizeof(WorldVSConstants) == 32, "WorldVSConstants must match world_vs.hlsl");
+static_assert(sizeof(WorldVSConstants) == 48, "WorldVSConstants must match world_vs.hlsl");
 static_assert(sizeof(WorldPSConstants) == 16, "WorldPSConstants must match world_ps.hlsl");
 
 static SDL_GPUGraphicsPipeline*  g_worldPipe       = nullptr;
@@ -114,6 +115,7 @@ static SDL_GPUTransferBuffer*    g_worldPaletteXfer= nullptr;
 static bool                      g_worldEnabled    = false;  // OFF until a caller exists
 static bool                      g_worldSolo       = false;  // inspect GPU world with no CPU frame under it
 static bool                      g_worldDepthEnabled=false;  // optional hardware depth buffer
+static bool                      g_worldDepthCanSample=false; // D24_UNORM supports SAMPLER for SSAO
 static SDL_GPUTexture*           g_worldDepthTex   = nullptr;
 static Uint32                    g_worldDepthW     = 0;      // swapchain size the depth
 static Uint32                    g_worldDepthH     = 0;      // attachment was made for
@@ -228,7 +230,7 @@ struct TonemapParams
     float bloomIntensity;
     float exposure;
     float enableACES;
-    float pad;
+    float aoStrength;
 };
 
 void GPURendererPushEffect(const GPUEffectInstance& effect)
@@ -750,10 +752,15 @@ static bool EnsureWorldDepthTexture(Uint32 uiSwapW, Uint32 uiSwapH)
 
     if (g_worldDepthTex) { SDL_ReleaseGPUTexture(g_dev, g_worldDepthTex); g_worldDepthTex = nullptr; }
 
+    g_worldDepthCanSample = SDL_GPUTextureSupportsFormat(
+        g_dev, SDL_GPU_TEXTUREFORMAT_D24_UNORM, SDL_GPU_TEXTURETYPE_2D,
+        SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER);
+
     SDL_GPUTextureCreateInfo dtci = {};
     dtci.type                 = SDL_GPU_TEXTURETYPE_2D;
     dtci.format               = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
-    dtci.usage                = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+    dtci.usage                = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET |
+                                (g_worldDepthCanSample ? SDL_GPU_TEXTUREUSAGE_SAMPLER : 0);
     dtci.width                = uiSwapW;
     dtci.height               = uiSwapH;
     dtci.layer_count_or_depth = 1;
@@ -866,7 +873,7 @@ static bool BuildPipeline()
     SDL_GPUTextureFormat swapFmt = SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd);
     SDL_GPUShader* qvs  = MakeShader(g_dev, kQuadVS_DXIL,     sizeof(kQuadVS_DXIL),     SDL_GPU_SHADERSTAGE_VERTEX,   0, 1);
     SDL_GPUShader* bps  = MakeShader(g_dev, kBloomPS_DXIL,    sizeof(kBloomPS_DXIL),    SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
-    SDL_GPUShader* tps  = MakeShader(g_dev, kTonemapPS_DXIL,  sizeof(kTonemapPS_DXIL),  SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1);
+    SDL_GPUShader* tps  = MakeShader(g_dev, kTonemapPS_DXIL,  sizeof(kTonemapPS_DXIL),  SDL_GPU_SHADERSTAGE_FRAGMENT, 3, 1);
     if (qvs && bps && tps) {
         SDL_GPUColorTargetDescription bcd = {};
         bcd.format = kHDRFormat;
@@ -2337,6 +2344,13 @@ bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
 	const float fZClamped = (sZLevel < 0) ? 0.0f : ((float)sZLevel > 32767.0f ? 32767.0f : (float)sZLevel);
 	float fDepthNDC = 0.999f - (fZClamped / 32767.0f) * 0.998f;
 
+	// Dynamic directional silhouette shadow cast onto the ground plane when sunlight is active.
+	if (g_lightConstants.fSunParams[3] > 0.05f && pDesc->usWidth > 4 && pDesc->usHeight > 8)
+	{
+		float fShadowDepth = std::min(0.9985f, fDepthNDC + 0.0005f);
+		GPURendererWorldPush(*pDesc, sXPos, sYPos, fShadowDepth, 0, usSlot, 0, 0, 0x40000u);
+	}
+
 	// ubShade = 0 because pShadeTable already incorporates the active shade level; ubElevation = 255 (vertical soldier)
 	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot, 0, 255, 0);
 }
@@ -2737,6 +2751,15 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     vsc.fCanvasW    = (float)iW;
     vsc.fCanvasH    = (float)iH;
     vsc.uiShadeRows = g_worldPaletteCap;
+    {
+        float sx = 2.0f * g_lightConstants.fSunParams[0] - 2.0f * g_lightConstants.fSunParams[1];
+        float sy = g_lightConstants.fSunParams[0] + g_lightConstants.fSunParams[1];
+        float slen = sqrtf(sx * sx + sy * sy);
+        if (slen > 0.0001f) { sx /= slen; sy /= slen; } else { sx = 0.707f; sy = 0.707f; }
+        float shadowLen = std::clamp(18.0f / std::max(0.40f, g_lightConstants.fSunParams[2]), 8.0f, 36.0f);
+        vsc.fShadowDx = -sx * shadowLen;
+        vsc.fShadowDy = -sy * shadowLen * 0.65f;
+    }
 
     // Compute tactical world scissor rectangle in swapchain pixels so bottom tactical UI panel is never overwritten
     SDL_Rect fullScissor = { 0, 0, (int)swapW, (int)swapH };
@@ -2996,12 +3019,14 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         SDL_GPURenderPass* trp = SDL_BeginGPURenderPass(cmd, &tct, 1, nullptr);
         if (trp) {
             SDL_BindGPUGraphicsPipeline(trp, g_tonemapPipe);
-            SDL_GPUTextureSamplerBinding tsb[2] = {
+            SDL_GPUTextureSamplerBinding tsb[3] = {
                 { g_hdrSceneTex, g_samplerLinear },
-                { g_bloomTexA ? g_bloomTexA : g_hdrSceneTex, g_samplerLinear }
+                { g_bloomTexA ? g_bloomTexA : g_hdrSceneTex, g_samplerLinear },
+                { (g_worldDepthCanSample && g_worldDepthTex) ? g_worldDepthTex : g_hdrSceneTex, g_sampler }
             };
-            SDL_BindGPUFragmentSamplers(trp, 0, tsb, 2);
-            TonemapParams tp = { 0.35f, 1.15f, (g_lightConstants.fAmbient[3] >= 1.5f) ? 1.0f : 0.0f, 0.0f };
+            SDL_BindGPUFragmentSamplers(trp, 0, tsb, 3);
+            const float aoStrength = (g_worldDepthCanSample && g_worldDepthTex && !constWorld.empty()) ? 0.42f : 0.0f;
+            TonemapParams tp = { 0.35f, 1.15f, (g_lightConstants.fAmbient[3] >= 1.5f) ? 1.0f : 0.0f, aoStrength };
             SDL_PushGPUVertexUniformData(cmd, 0, fullNdc, sizeof(fullNdc));
             SDL_PushGPUFragmentUniformData(cmd, 0, &tp, sizeof(tp));
             SDL_DrawGPUPrimitives(trp, 4, 1, 0, 0);
