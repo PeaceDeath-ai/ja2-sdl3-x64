@@ -512,10 +512,7 @@ void BlitInventoryPoolGraphic( void )
 	// blit inventory pool graphic to the screen
 	GetVideoObject(&hHandle, guiMapInventoryPoolBackground);
 	BltVideoObject( guiSAVEBUFFER , hHandle, 0, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, VO_BLT_SRCTRANSPARENCY,NULL );
-	if ( isWidescreenUI() )
-	{
-		ApplyDarkOLEDTintToSurfaceRect( guiSAVEBUFFER, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, UI_MAP.BorderRegion.width, UI_MAP.BorderRegion.height, FALSE );
-	}
+	ApplyDarkOLEDTintToSurfaceRect( guiSAVEBUFFER, UI_MAP.BorderRegion.x, UI_MAP.BorderRegion.y, UI_MAP.BorderRegion.width, UI_MAP.BorderRegion.height, FALSE );
 
 	// HEADROCK HAM 5: Draw inventory slots
 	BlitInventoryPoolSlotGraphics();
@@ -557,32 +554,41 @@ void BlitInventoryPoolGraphic( void )
 void BlitInventoryPoolSlotGraphics( void )
 {
 	INT16 sX, sY;
-	HVOBJECT hHandle;
 
-	// blit inventory pool graphic to the screen
-	GetVideoObject(&hHandle, guiMapInventoryPoolSlot);
-		
+	// Fill underlying slot grid backing with deep OLED graphite so no legacy brown border bleeds between cells
+	if ( MAP_INV_SLOT_COLS > 0 )
+	{
+		const INT32 numCols = (MAP_INVENTORY_POOL_SLOT_COUNT + MAP_INV_SLOT_COLS - 1) / MAP_INV_SLOT_COLS;
+		const INT32 gridX = MAP_INVENTORY_POOL_SLOT_OFFSET_X + MAP_INVENTORY_POOL_SLOT_START_X - 3;
+		const INT32 gridY = MAP_INVENTORY_POOL_SLOT_START_Y - 3;
+		const INT32 gridW = numCols * MAP_INVEN_SPACE_BTWN_SLOTS + 4;
+		const INT32 gridH = MAP_INV_SLOT_COLS * MAP_INVEN_SLOT_HEIGHT + 4;
+		UINT16 gridBg  = Get16BPPColor( FROMRGB( 8, 12, 20 ) );   if ( gridBg == 0x0021 ) gridBg = 0x0020;
+		UINT16 gridRim = Get16BPPColor( FROMRGB( 36, 70, 106 ) ); if ( gridRim == 0x0021 ) gridRim = 0x0020;
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, gridX, gridY, gridX + gridW, gridY + gridH, gridBg );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, gridX, gridY, gridX + gridW, gridY + 1, gridRim );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, gridX, gridY + gridH - 1, gridX + gridW, gridY + gridH, gridRim );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, gridX, gridY, gridX + 1, gridY + gridH, gridRim );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, gridX + gridW - 1, gridY, gridX + gridW, gridY + gridH, gridRim );
+	}
+
+	UINT16 slotBg    = Get16BPPColor( FROMRGB( 12, 18, 28 ) ); if ( slotBg == 0x0021 ) slotBg = 0x0020;
+	UINT16 slotSheen = Get16BPPColor( FROMRGB( 22, 34, 52 ) ); if ( slotSheen == 0x0021 ) slotSheen = 0x0020;
+	UINT16 slotRim   = Get16BPPColor( FROMRGB( 42, 68, 96 ) ); if ( slotRim == 0x0021 ) slotRim = 0x0020;
+
 	for( INT32 iCounter = 0; iCounter < MAP_INVENTORY_POOL_SLOT_COUNT ; iCounter++ )
 	{
 		sX = ( INT16 )( MAP_INVENTORY_POOL_SLOT_OFFSET_X + MAP_INVENTORY_POOL_SLOT_START_X + ( ( MAP_INVEN_SPACE_BTWN_SLOTS ) * ( iCounter / MAP_INV_SLOT_COLS ) ) );
 		sY = ( INT16 )( MAP_INVENTORY_POOL_SLOT_START_Y + ( ( MAP_INVEN_SLOT_HEIGHT ) * ( iCounter % ( MAP_INV_SLOT_COLS ) ) ) );
 
-		if ( isWidescreenUI() )
-		{
-			const INT32 sw = max( 16, MAP_INVEN_SPACE_BTWN_SLOTS - 2 );
-			const INT32 sh = max( 14, MAP_INVEN_SLOT_HEIGHT - 2 );
-			UINT16 slotBg  = Get16BPPColor( FROMRGB( 12, 18, 28 ) ); if ( slotBg == 0x0021 ) slotBg = 0x0020;
-			UINT16 slotRim = Get16BPPColor( FROMRGB( 42, 66, 92 ) ); if ( slotRim == 0x0021 ) slotRim = 0x0020;
-			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + sw, sY + sh, slotBg );
-			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + sw, sY + 1, slotRim );
-			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY + sh - 1, sX + sw, sY + sh, slotRim );
-			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + 1, sY + sh, slotRim );
-			ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX + sw - 1, sY, sX + sw, sY + sh, slotRim );
-		}
-		else
-		{
-			BltVideoObject( guiSAVEBUFFER , hHandle, fMapInventoryZoom, sX, sY , VO_BLT_SRCTRANSPARENCY,NULL );
-		}
+		const INT32 sw = max( 16, MAP_INVEN_SPACE_BTWN_SLOTS - 2 );
+		const INT32 sh = max( 14, MAP_INVEN_SLOT_HEIGHT - 2 );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + sw, sY + sh, slotBg );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX + 1, sY + 1, sX + sw - 1, sY + 2, slotSheen );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + sw, sY + 1, slotRim );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY + sh - 1, sX + sw, sY + sh, slotRim );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX, sY, sX + 1, sY + sh, slotRim );
+		ColorFillVideoSurfaceArea( guiSAVEBUFFER, sX + sw - 1, sY, sX + sw, sY + sh, slotRim );
 	}
 	
 	return;

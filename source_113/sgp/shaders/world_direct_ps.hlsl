@@ -273,7 +273,19 @@ float3 ACESFilm(float3 x) {
 }
 
 float4 ps_main(PS_INPUT input) : SV_Target {
-    float4 baseColor = direct_tex.Sample(direct_smp, input.uv);
+    uint dw = 1u, dh = 1u;
+    direct_tex.GetDimensions(dw, dh);
+    float2 dSize = float2(max(1u, dw), max(1u, dh));
+    float2 dPos = input.uv * dSize;
+    float2 dCenter = floor(dPos - 0.5f) + 0.5f;
+    float2 dFrac = dPos - dCenter;
+    float2 dWidth = max(float2(0.001f, 0.001f), fwidth(dPos));
+    float2 sharpDirectUV = (dCenter + saturate((dFrac - 0.5f) / dWidth + 0.5f)) / dSize;
+
+    float4 baseColor = direct_tex.Sample(direct_smp, sharpDirectUV);
+    if (baseColor.a < 0.05f) {
+        discard;
+    }
     if ((input.outline & 0x20000u) != 0u) {
         return float4(baseColor.rgb * 1.30f, baseColor.a);
     }

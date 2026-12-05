@@ -1,6 +1,7 @@
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "sgp.h"
+	#include "UIRenderBridge.h"
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -2006,7 +2007,10 @@ void DrawSelectedUIAboveGuy( SoldierID usSoldierID )
 			}
 			else
 			{
-				swprintf( NameStr, L"%s", pSoldier->name );
+				if ( _wcsnicmp( pSoldier->name, L"Empty Slot", 10 ) == 0 )
+					swprintf( NameStr, L"%s", L"Гражданский" );
+				else
+					swprintf( NameStr, L"%s", pSoldier->name );
 			}
 
 			INT16 sNameY = fRaiseName ? sYPos - 10 : sYPos;
@@ -2248,7 +2252,10 @@ void DrawSelectedUIAboveGuy( SoldierID usSoldierID )
 		{
 			if ( pSoldier->IsZombie() )
 			{
-				swprintf(NameStr, pSoldier->name);
+				if ( _wcsnicmp( pSoldier->name, L"Empty Slot", 10 ) == 0 )
+					swprintf( NameStr, L"%s", L"Зомби" );
+				else
+					swprintf( NameStr, L"%s", pSoldier->name );
 							
 				// Display name
 				SetFontForeground( FONT_MCOLOR_WHITE );
@@ -2633,10 +2640,130 @@ BOOLEAN DrawCTHIndicator()
 	// Define regions for the various indicators. We need to do this now because the Aperture Circles will want to
 	// avoid being drawn within these regions, otherwise they might make them harder to see.
 
-	MagRect.left = sStartScreenX-50;	MagRect.top = sStartScreenY-15;		MagRect.right = sStartScreenX-20;		MagRect.bottom = sStartScreenY-5;
-	APRect.left = sStartScreenX+22;		APRect.top = sStartScreenY-15;		APRect.right = sStartScreenX+52;		APRect.bottom = sStartScreenY-5;
-	AimRect.left = sStartScreenX-35;	AimRect.top = sStartScreenY+22;		AimRect.right = sStartScreenX+35;		AimRect.bottom = sStartScreenY+30;
-	ModeRect.left = sStartScreenX-28;	ModeRect.top = sStartScreenY+31;	ModeRect.right = sStartScreenX+28;		ModeRect.bottom = sStartScreenY+41;
+	// Define minimalist GPU tactical reticle radius & accuracy color
+	const FLOAT reticleR = __max(14.0f, __min(40.0f, iAperture * 0.90f));
+	const FLOAT accNorm  = __max(0.0f, __min(1.0f, 1.0f - (iAperture - 3.0f) / 35.0f));
+	{
+		UIPanelDesc ret = {};
+		ret.x = (float)sStartScreenX - reticleR;
+		ret.y = (float)sStartScreenY - reticleR;
+		ret.w = reticleR * 2.0f;
+		ret.h = reticleR * 2.0f;
+		ret.alpha = 0.95f;
+		ret.style = (float)UI_STYLE_OLED_RETICLE;
+		ret.progress = accNorm;
+		ret.segments = (float)pSoldier->aiData.bShownAimTime;
+		if ( accNorm > 0.68f )
+		{
+			ret.accentR = 0.22f; ret.accentG = 1.00f; ret.accentB = 0.48f; // Emerald lock-on
+			ret.borderR = 0.45f; ret.borderG = 1.00f; ret.borderB = 0.72f;
+		}
+		else if ( accNorm > 0.35f )
+		{
+			ret.accentR = 1.00f; ret.accentG = 0.78f; ret.accentB = 0.22f; // Amber tactical
+			ret.borderR = 1.00f; ret.borderG = 0.90f; ret.borderB = 0.45f;
+		}
+		else
+		{
+			ret.accentR = 1.05f; ret.accentG = 0.28f; ret.accentB = 0.22f; // Red wide spread
+			ret.borderR = 1.00f; ret.borderG = 0.50f; ret.borderB = 0.35f;
+		}
+		ret.accentA = 1.0f;
+		ret.borderA = 1.0f;
+		UIRenderBridgePushPanel( ret );
+	}
+
+	const INT16 rOff = (INT16)reticleR;
+	MagRect.left  = sStartScreenX - rOff - 28; MagRect.top  = sStartScreenY - 10; MagRect.right  = sStartScreenX - rOff - 4;  MagRect.bottom = sStartScreenY + 2;
+	APRect.left   = sStartScreenX + rOff + 6;  APRect.top   = sStartScreenY - 5;  APRect.right   = sStartScreenX + rOff + 48; APRect.bottom  = sStartScreenY + 7;
+	AimRect.left  = sStartScreenX - 28;        AimRect.top  = sStartScreenY + rOff + 5; AimRect.right = sStartScreenX + 28; AimRect.bottom = sStartScreenY + rOff + 15;
+	ModeRect.left = sStartScreenX - 28;        ModeRect.top = sStartScreenY + rOff + 15; ModeRect.right = sStartScreenX + 28; ModeRect.bottom = sStartScreenY + rOff + 25;
+
+	CHAR16 pStr[16];
+	INT16 curX = 0;
+	INT16 curY = 0;
+
+	// Minimalist body-part label right below reticle
+	if (gfUIBodyHitLocation && gzLocation[0] != L'\0')
+	{
+		SetFont( TINYFONT1 );
+		SetFontBackground( FONT_MCOLOR_BLACK );
+		switch (pSoldier->bAimShotLocation)
+		{
+			case AIM_SHOT_HEAD:
+				SetFontForeground( FONT_MCOLOR_LTRED );
+				break;
+			case AIM_SHOT_TORSO:
+				SetFontForeground( FONT_MCOLOR_LTYELLOW );
+				break;
+			case AIM_SHOT_LEGS:
+				SetFontForeground( FONT_MCOLOR_LTGREEN );
+				break;
+			default:
+				SetFontForeground( FONT_MCOLOR_WHITE );
+				break;
+		}
+		UINT16 locW = StringPixLength( gzLocation, TINYFONT1 );
+		INT16 locX = sStartScreenX - (INT16)(locW / 2);
+		INT16 locY = sStartScreenY + rOff + 5;
+		gprintfdirty( locX, locY, gzLocation );
+		mprintf( locX, locY, gzLocation );
+	}
+
+	// Minimalist AP cost to the right of the reticle in combat
+	if ( (gTacticalStatus.uiFlags & TURNBASED) && (gTacticalStatus.uiFlags & INCOMBAT) )
+	{
+		SetFont( TINYFONT1 );
+		SetFontBackground( FONT_MCOLOR_BLACK );
+		SetFontForeground( FONT_MCOLOR_WHITE );
+		swprintf( pStr, L"%d", gsCurrentActionPoints );
+		UINT16 usWidth = StringPixLength( pStr, TINYFONT1 );
+		curX = sStartScreenX + rOff + 7;
+		curY = sStartScreenY - 4;
+		gprintfdirty( curX, curY, pStr );
+		mprintf( curX, curY, pStr );
+
+		SetFontForeground( FONT_MCOLOR_LTYELLOW );
+		swprintf( pStr, L"%s", gzNCTHlabels[ 1 ] );
+		NCTHImprovedAPColor( pSoldier, pWeapon );
+		curX += usWidth + 3;
+		gprintfdirty( curX, curY, pStr );
+		mprintf( curX, curY, pStr );
+	}
+
+	// Compact aim-click indicator (+1..+N) to the left of the reticle when aiming
+	if ( pSoldier->aiData.bShownAimTime > 0 )
+	{
+		SetFont( TINYFONT1 );
+		SetFontBackground( FONT_MCOLOR_BLACK );
+		SetFontForeground( FONT_MCOLOR_LTYELLOW );
+		swprintf( pStr, L"+%d", (int)pSoldier->aiData.bShownAimTime );
+		UINT16 aimW = StringPixLength( pStr, TINYFONT1 );
+		curX = sStartScreenX - rOff - 7 - (INT16)aimW;
+		curY = sStartScreenY - 4;
+		gprintfdirty( curX, curY, pStr );
+		mprintf( curX, curY, pStr );
+	}
+
+	// Compact burst/auto shot count badge (x3, x5...) when not in single shot
+	if ( pSoldier->bDoBurst )
+	{
+		UINT8 ubShots = pSoldier->bDoAutofire ? pSoldier->bDoAutofire : GetShotsPerBurst( &(pSoldier->inv[ pSoldier->ubAttackingHand ]) );
+		if ( ubShots > 1 )
+		{
+			SetFont( TINYFONT1 );
+			SetFontBackground( FONT_MCOLOR_BLACK );
+			SetFontForeground( FONT_ORANGE );
+			swprintf( pStr, L"x%d", (int)ubShots );
+			UINT16 bW = StringPixLength( pStr, TINYFONT1 );
+			curX = sStartScreenX - (INT16)(bW / 2);
+			curY = sStartScreenY - rOff - 11;
+			gprintfdirty( curX, curY, pStr );
+			mprintf( curX, curY, pStr );
+		}
+	}
+
+#if 0 // Legacy overloaded text/tick clutter suppressed in favor of minimalist GPU reticle above
 
 	////////////////////////////////////////////////////////////////////////////////////////
 	// DRAW ADDITIONAL COMPONENTS:
@@ -3239,6 +3366,7 @@ BOOLEAN DrawCTHIndicator()
 		}
 
 	}
+#endif
 
 	// Delete CTH indicator STIs from memory. Commented out so we don't keep loading the graphics for it from disk.
 	//DeleteVideoObjectFromIndex( guiCTHImage );

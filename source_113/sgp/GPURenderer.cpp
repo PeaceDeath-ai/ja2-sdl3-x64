@@ -212,6 +212,22 @@ static int                    g_uiFocusX = 0, g_uiFocusY = 0, g_uiFocusW = 0, g_
 static std::vector<UINT8>     g_uiBaseSceneCPU;
 static float                  g_uiBaseDst[4]      = { 0.0f, 0.0f, 0.0f, 0.0f };
 
+static SDL_GPUGraphicsPipeline* g_baseFadePipe              = nullptr;
+static SDL_GPUTexture*          g_uiPrevBaseSceneTex        = nullptr;
+static int                      g_uiPrevBaseSceneW          = 0;
+static int                      g_uiPrevBaseSceneH          = 0;
+static bool                     g_uiPrevBaseThemedFullscreen = false;
+static float                    g_uiPrevBaseDst[4]          = { 0.0f, 0.0f, 0.0f, 0.0f };
+static Uint64                   g_uiBaseTransitionStartMs   = 0;
+static constexpr Uint64         kBaseTransitionDurationMs   = 750;
+
+struct BaseFadeConstants
+{
+    float alpha;
+    float vignetteStrength;
+    float pad[2];
+};
+
 struct EffectPSConstants
 {
     float invScreenSize[2];
@@ -552,6 +568,25 @@ bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float scre
         g_activeThemedScreenH == screenH)
     {
         return true;
+    }
+
+    // Preserve previous backdrop texture for smooth GPU crossfade transition
+    if (g_uiBaseSceneActive && g_uiBaseSceneTex != nullptr && g_activeThemedBackdropName != name)
+    {
+        if (g_uiPrevBaseSceneTex && g_dev)
+        {
+            SDL_ReleaseGPUTexture(g_dev, g_uiPrevBaseSceneTex);
+        }
+        g_uiPrevBaseSceneTex         = g_uiBaseSceneTex;
+        g_uiPrevBaseSceneW           = g_uiBaseSceneW;
+        g_uiPrevBaseSceneH           = g_uiBaseSceneH;
+        g_uiPrevBaseThemedFullscreen = g_uiBaseThemedFullscreen;
+        for (int i = 0; i < 4; ++i) g_uiPrevBaseDst[i] = g_uiBaseDst[i];
+
+        g_uiBaseSceneTex = nullptr;
+        g_uiBaseSceneW   = 0;
+        g_uiBaseSceneH   = 0;
+        g_uiBaseTransitionStartMs = SDL_GetTicks();
     }
 
     const bool sameTexture = (g_activeThemedBackdropName == name && g_uiBaseSceneW == srf->w && g_uiBaseSceneH == srf->h && !g_uiBaseSceneCPU.empty());
@@ -916,6 +951,27 @@ static bool BuildPipeline()
             SDL_ReleaseGPUShader(g_dev, ups);
         }
 
+        SDL_GPUShader* bfps = MakeShader(g_dev, kBaseFadePS_DXIL, sizeof(kBaseFadePS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
+        if (bfps) {
+            SDL_GPUColorTargetDescription bfcd = {};
+            bfcd.format = kHDRFormat;
+            bfcd.blend_state.enable_blend          = true;
+            bfcd.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+            bfcd.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+            bfcd.blend_state.color_blend_op        = SDL_GPU_BLENDOP_ADD;
+            bfcd.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+            bfcd.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+            bfcd.blend_state.alpha_blend_op        = SDL_GPU_BLENDOP_ADD;
+            SDL_GPUGraphicsPipelineCreateInfo bfpci = {};
+            bfpci.vertex_shader   = qvs;
+            bfpci.fragment_shader = bfps;
+            bfpci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+            bfpci.target_info.color_target_descriptions = &bfcd;
+            bfpci.target_info.num_color_targets         = 1;
+            g_baseFadePipe = SDL_CreateGPUGraphicsPipeline(g_dev, &bfpci);
+            SDL_ReleaseGPUShader(g_dev, bfps);
+        }
+
         SDL_GPUShader* ugvs = MakeShader(g_dev, kUIGlassVS_DXIL, sizeof(kUIGlassVS_DXIL), SDL_GPU_SHADERSTAGE_VERTEX,   0, 1);
         SDL_GPUShader* ugps = MakeShader(g_dev, kUIGlassPS_DXIL, sizeof(kUIGlassPS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
         if (ugvs && ugps) {
@@ -1070,19 +1126,17 @@ bool GPURendererInit(SDL_Window* pWindow)
     g_wnd = pWindow;
     DBGC(0,"[GPU] Swapchain fmt=%d", (int)SDL_GetGPUSwapchainTextureFormat(g_dev, g_wnd));
 
-    // Configure present mode: prefer MAILBOX for high-refresh tearing-free low-latency pacing,
-    // fallback to VSYNC.
+    // Default to VSYNC for rock-solid frame pacing without VRR/OLED flicker on high-Hz displays;
+    // allow explicit override via JA2_GPU_PRESENT_MODE=MAILBOX or IMMEDIATE.
     SDL_GPUPresentMode targetPresentMode = SDL_GPU_PRESENTMODE_VSYNC;
     const char* pEnvPresent = getenv("JA2_GPU_PRESENT_MODE");
-    if (pEnvPresent && _stricmp(pEnvPresent, "IMMEDIATE") == 0)
+    if (pEnvPresent && _stricmp(pEnvPresent, "IMMEDIATE") == 0 &&
+        SDL_WindowSupportsGPUPresentMode(g_dev, g_wnd, SDL_GPU_PRESENTMODE_IMMEDIATE))
     {
         targetPresentMode = SDL_GPU_PRESENTMODE_IMMEDIATE;
     }
-    else if (pEnvPresent && _stricmp(pEnvPresent, "VSYNC") == 0)
-    {
-        targetPresentMode = SDL_GPU_PRESENTMODE_VSYNC;
-    }
-    else if (SDL_WindowSupportsGPUPresentMode(g_dev, g_wnd, SDL_GPU_PRESENTMODE_MAILBOX))
+    else if (pEnvPresent && _stricmp(pEnvPresent, "MAILBOX") == 0 &&
+        SDL_WindowSupportsGPUPresentMode(g_dev, g_wnd, SDL_GPU_PRESENTMODE_MAILBOX))
     {
         targetPresentMode = SDL_GPU_PRESENTMODE_MAILBOX;
     }
@@ -1221,11 +1275,13 @@ void GPURendererShutdown()
         if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
         if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
         if (g_uiOverlayPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe); g_uiOverlayPipe = nullptr; }
+        if (g_baseFadePipe)  { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_baseFadePipe);  g_baseFadePipe  = nullptr; }
         if (g_uiGlassPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiGlassPipe);   g_uiGlassPipe   = nullptr; }
         if (g_uiGlassInstXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_uiGlassInstXfer); g_uiGlassInstXfer = nullptr; }
         if (g_uiGlassInstBuf) { SDL_ReleaseGPUBuffer(g_dev, g_uiGlassInstBuf);          g_uiGlassInstBuf  = nullptr; }
         if (g_uiBaseSceneXfer){ SDL_ReleaseGPUTransferBuffer(g_dev, g_uiBaseSceneXfer); g_uiBaseSceneXfer = nullptr; }
         if (g_uiBaseSceneTex) { SDL_ReleaseGPUTexture(g_dev, g_uiBaseSceneTex);         g_uiBaseSceneTex  = nullptr; }
+        if (g_uiPrevBaseSceneTex) { SDL_ReleaseGPUTexture(g_dev, g_uiPrevBaseSceneTex); g_uiPrevBaseSceneTex = nullptr; }
         if (g_pipe)          { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_pipe);          g_pipe          = nullptr; }
         SDL_DestroyGPUDevice(g_dev); g_dev = nullptr;
     }
@@ -2684,31 +2740,65 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
 
     // (a) Optional custom 32-bit BGRA base scene (dynamic themed wallpaper / strategic / menu art)
     if (bHasCustomBase && g_uiBaseDst[2] > 0.0f && g_uiBaseDst[3] > 0.0f && iW > 0 && iH > 0) {
-        float baseNdc[4];
-        if (g_uiBaseThemedFullscreen && g_uiBaseSceneW > 0 && g_uiBaseSceneH > 0) {
-            const float srcAsp = (float)g_uiBaseSceneW / (float)g_uiBaseSceneH;
-            const float dstAsp = fw / fh;
-            const float t      = (float)SDL_GetTicks() * 0.001f;
-            const float zoom   = 1.045f + 0.022f * sinf(t * 0.14f);
-            const float panX   = 0.018f * cosf(t * 0.09f);
-            const float panY   = 0.014f * sinf(t * 0.11f);
-            const float scaleX = (srcAsp > dstAsp) ? ((srcAsp / dstAsp) * zoom) : zoom;
-            const float scaleY = (srcAsp > dstAsp) ? zoom : ((dstAsp / srcAsp) * zoom);
-            baseNdc[0] = -scaleX + panX;
-            baseNdc[1] =  scaleY + panY;
-            baseNdc[2] =  scaleX + panX;
-            baseNdc[3] = -scaleY + panY;
-        } else {
-            float x0 = ndc[0] + (ndc[2] - ndc[0]) * (g_uiBaseDst[0] / (float)iW);
-            float x1 = ndc[0] + (ndc[2] - ndc[0]) * ((g_uiBaseDst[0] + g_uiBaseDst[2]) / (float)iW);
-            float y0 = ndc[1] + (ndc[3] - ndc[1]) * (g_uiBaseDst[1] / (float)iH);
-            float y1 = ndc[1] + (ndc[3] - ndc[1]) * ((g_uiBaseDst[1] + g_uiBaseDst[3]) / (float)iH);
-            baseNdc[0] = x0; baseNdc[1] = y0; baseNdc[2] = x1; baseNdc[3] = y1;
+        auto computeBaseNdc = [&](int srcW, int srcH, bool isFullscreen, const float* dstRect, float extraZoom, float outNdc[4]) {
+            if (isFullscreen && srcW > 0 && srcH > 0) {
+                const float srcAsp = (float)srcW / (float)srcH;
+                const float dstAsp = fw / fh;
+                const float t      = (float)SDL_GetTicks() * 0.001f;
+                const float zoom   = 1.045f + extraZoom + 0.022f * sinf(t * 0.14f);
+                const float panX   = 0.018f * cosf(t * 0.09f);
+                const float panY   = 0.014f * sinf(t * 0.11f);
+                const float scaleX = (srcAsp > dstAsp) ? ((srcAsp / dstAsp) * zoom) : zoom;
+                const float scaleY = (srcAsp > dstAsp) ? zoom : ((dstAsp / srcAsp) * zoom);
+                outNdc[0] = -scaleX + panX;
+                outNdc[1] =  scaleY + panY;
+                outNdc[2] =  scaleX + panX;
+                outNdc[3] = -scaleY + panY;
+            } else {
+                float x0 = ndc[0] + (ndc[2] - ndc[0]) * (dstRect[0] / (float)iW);
+                float x1 = ndc[0] + (ndc[2] - ndc[0]) * ((dstRect[0] + dstRect[2]) / (float)iW);
+                float y0 = ndc[1] + (ndc[3] - ndc[1]) * (dstRect[1] / (float)iH);
+                float y1 = ndc[1] + (ndc[3] - ndc[1]) * ((dstRect[1] + dstRect[3]) / (float)iH);
+                outNdc[0] = x0; outNdc[1] = y0; outNdc[2] = x1; outNdc[3] = y1;
+            }
+        };
+
+        float rawT = 1.0f;
+        if (g_uiPrevBaseSceneTex && g_uiBaseTransitionStartMs > 0) {
+            const Uint64 elapsed = SDL_GetTicks() - g_uiBaseTransitionStartMs;
+            rawT = (elapsed < kBaseTransitionDurationMs) ? ((float)elapsed / (float)kBaseTransitionDurationMs) : 1.0f;
         }
-        SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex, g_samplerLinear };
-        SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
-        SDL_PushGPUVertexUniformData(cmd, 0, baseNdc, sizeof(baseNdc));
-        SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+
+        if (rawT < 1.0f && g_uiPrevBaseSceneTex && g_baseFadePipe) {
+            const float smoothT = rawT * rawT * (3.0f - 2.0f * rawT);
+
+            // 1) Draw outgoing backdrop softly drifting deeper
+            float prevNdc[4];
+            computeBaseNdc(g_uiPrevBaseSceneW, g_uiPrevBaseSceneH, g_uiPrevBaseThemedFullscreen, g_uiPrevBaseDst, 0.030f * smoothT, prevNdc);
+            SDL_GPUTextureSamplerBinding pbsb = { g_uiPrevBaseSceneTex, g_samplerLinear };
+            SDL_BindGPUFragmentSamplers(rp, 0, &pbsb, 1);
+            SDL_PushGPUVertexUniformData(cmd, 0, prevNdc, sizeof(prevNdc));
+            SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+
+            // 2) Crossfade incoming backdrop with subtle zoom-in and cinematic transition vignette
+            float curNdc[4];
+            computeBaseNdc(g_uiBaseSceneW, g_uiBaseSceneH, g_uiBaseThemedFullscreen, g_uiBaseDst, 0.055f * (1.0f - smoothT), curNdc);
+            SDL_BindGPUGraphicsPipeline(rp, g_baseFadePipe);
+            SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex, g_samplerLinear };
+            SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
+            SDL_PushGPUVertexUniformData(cmd, 0, curNdc, sizeof(curNdc));
+            BaseFadeConstants bfc = { smoothT, sinf(smoothT * 3.14159265f) * 0.42f, { 0.0f, 0.0f } };
+            SDL_PushGPUFragmentUniformData(cmd, 0, &bfc, sizeof(bfc));
+            SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+            SDL_BindGPUGraphicsPipeline(rp, g_pipe);
+        } else {
+            float baseNdc[4];
+            computeBaseNdc(g_uiBaseSceneW, g_uiBaseSceneH, g_uiBaseThemedFullscreen, g_uiBaseDst, 0.0f, baseNdc);
+            SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex, g_samplerLinear };
+            SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
+            SDL_PushGPUVertexUniformData(cmd, 0, baseNdc, sizeof(baseNdc));
+            SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+        }
     }
 
     // (a2) Backdrop: fullscreen quad, linear sampler, covers the whole swapchain (only if set).
@@ -2725,10 +2815,14 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     // AFTER the glass pass by g_uiOverlayPipe so sentinel 0x0021 cleanly reveals frosted glass & base art.
     if ((!g_worldSolo || constWorld.empty()) && !bUseSplitOLED)
     {
-        SDL_GPUTextureSamplerBinding tsb = { g_tex, g_sampler };
+        if (g_uiOverlayPipe)
+            SDL_BindGPUGraphicsPipeline(rp, g_uiOverlayPipe);
+        SDL_GPUTextureSamplerBinding tsb = { g_tex, g_uiOverlayPipe ? g_samplerLinear : g_sampler };
         SDL_BindGPUFragmentSamplers(rp, 0, &tsb, 1);
         SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
         SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+        if (g_uiOverlayPipe && g_pipe)
+            SDL_BindGPUGraphicsPipeline(rp, g_pipe);
     }
 
     // Compute vertex projection constants and screen shake once for world/effect passes
@@ -2821,7 +2915,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             else
             {
                 SDL_GPUTextureSamplerBinding tsb[3] = {
-                    { batch.pPageTexture, g_sampler },
+                    { batch.pPageTexture, g_samplerLinear },
                     { g_sunGridTex ? g_sunGridTex : batch.pPageTexture, g_samplerLinear },
                     { g_cloudTex ? g_cloudTex : batch.pPageTexture, g_samplerLinearRepeat ? g_samplerLinearRepeat : g_samplerLinear },
                 };
@@ -2949,7 +3043,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         if (urp) {
             SDL_SetGPUScissor(urp, bUseSplitOLED ? &fullScissor : &worldScissor);
             SDL_BindGPUGraphicsPipeline(urp, g_uiOverlayPipe);
-            SDL_GPUTextureSamplerBinding usb = { g_tex, g_sampler };
+            SDL_GPUTextureSamplerBinding usb = { g_tex, g_samplerLinear };
             SDL_BindGPUFragmentSamplers(urp, 0, &usb, 1);
             SDL_PushGPUVertexUniformData(cmd, 0, ndc, sizeof(ndc));
             SDL_DrawGPUPrimitives(urp, 4, 1, 0, 0);

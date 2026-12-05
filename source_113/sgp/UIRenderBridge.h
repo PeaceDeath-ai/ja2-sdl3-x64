@@ -11,6 +11,7 @@ enum UIPanelStyle : uint32_t
     UI_STYLE_OLED_BACKDROP  = 3, // Fullscreen animated dark tactical atmosphere (themes via segments)
     UI_STYLE_OLED_BLUR_ONLY = 4, // Blurred darkened live backdrop behind modal screens & Laptop
     UI_STYLE_OLED_RADIAL    = 5, // Circular OLED button / segmented radial wheel menu (segments = slices, progress = hovered angle 0..1)
+    UI_STYLE_OLED_RETICLE   = 6  // Animated tactical holographic reticle (progress = accuracy 0..1, segments = aim clicks)
 };
 
 struct UIPanelDesc

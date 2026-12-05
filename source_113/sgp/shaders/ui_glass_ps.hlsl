@@ -109,8 +109,60 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         return float4(col, saturate(input.tintColor.a));
     }
 
+    // Style 6: Animated Minimalist Tactical Holographic Reticle
+    if (style >= 5.5f && style < 6.5f) {
+        float outerR = min(input.halfSize.x, input.halfSize.y);
+        float distC  = length(input.localPos);
+        if (distC > outerR + 10.0f) discard;
+
+        // Subtle breathing dispersion ring
+        float breath = 1.0f + 0.024f * sin(timeSec * 3.8f);
+        float ringR  = outerR * 0.92f * breath;
+        float dRing  = abs(distC - ringR);
+        float ringCore = 1.0f - smoothstep(0.45f, 1.35f, dRing);
+        float ringGlow = exp(-dRing * 0.65f) * 0.30f;
+
+        // 4 rotating tactical lock-on corner brackets (slow down as accuracy approaches lock)
+        float theta = atan2(input.localPos.y, input.localPos.x);
+        float rotSpeed = lerp(1.45f, 0.22f, progress);
+        float arcMask = smoothstep(0.68f, 0.80f, abs(cos(2.0f * (theta + timeSec * rotSpeed))));
+        float arcR = outerR + 3.2f - 1.2f * progress;
+        float dArc = abs(distC - arcR);
+        float brackets = (1.0f - smoothstep(0.45f, 1.35f, dArc)) * arcMask;
+        float bracketsGlow = exp(-dArc * 0.85f) * arcMask * 0.28f;
+
+        // Clean minimalist crosshair ticks with center gap
+        float gapIn  = 4.0f;
+        float gapOut = max(gapIn + 2.0f, ringR * 0.72f);
+        float onAxisH = (1.0f - smoothstep(0.40f, 1.15f, abs(input.localPos.y))) *
+                        smoothstep(gapIn - 0.5f, gapIn + 0.8f, abs(input.localPos.x)) *
+                        (1.0f - smoothstep(gapOut - 0.8f, gapOut + 0.8f, abs(input.localPos.x)));
+        float onAxisV = (1.0f - smoothstep(0.40f, 1.15f, abs(input.localPos.x))) *
+                        smoothstep(gapIn - 0.5f, gapIn + 0.8f, abs(input.localPos.y)) *
+                        (1.0f - smoothstep(gapOut - 0.8f, gapOut + 0.8f, abs(input.localPos.y)));
+        float ticks = max(onAxisH, onAxisV) * 0.80f;
+
+        // Crisp holographic center dot
+        float dotCore = 1.0f - smoothstep(0.70f, 1.45f, distC);
+        float dotGlow = exp(-distC * 1.15f) * 0.70f;
+
+        // Optional aim-click ticks along bottom arc (segments >= 1.0)
+        float aimTicks = 0.0f;
+        if (segments >= 1.0f) {
+            float pulse = 0.75f + 0.25f * sin(timeSec * 6.0f);
+            float dAim = abs(distC - (ringR - 3.0f));
+            float bottomArc = smoothstep(0.45f, 0.75f, sin(theta));
+            float tickPat = smoothstep(0.35f, 0.65f, cos(theta * min(segments, 8.0f) * 3.0f));
+            aimTicks = (1.0f - smoothstep(0.4f, 1.2f, dAim)) * bottomArc * tickPat * pulse * 0.85f;
+        }
+
+        float totalA = saturate(ringCore + ringGlow + brackets + bracketsGlow + ticks + dotCore + dotGlow + aimTicks);
+        float3 col = input.accentColor.rgb * (0.95f + 0.25f * dotCore + 0.20f * ringCore) + input.borderColor.rgb * (brackets * 0.55f + aimTicks * 0.65f);
+        return float4(col, totalA * saturate(input.tintColor.a));
+    }
+
     // Style 5: Circular OLED Button & Segmented Radial Wheel Menu
-    if (style >= 4.5f) {
+    if (style >= 4.5f && style < 5.5f) {
         float outerR = min(input.halfSize.x, input.halfSize.y);
         float distC = length(input.localPos);
 

@@ -2532,6 +2532,12 @@ void RenderSMPanel( BOOLEAN *pfDirty )
 				BltVideoObjectFromIndex( guiSAVEBUFFER, guiSMObjects2, 0, SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, VO_BLT_SRCTRANSPARENCY, NULL );
 				RestoreExternBackgroundRect( SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, SM_SELMERC_PLATE_WIDTH , SM_SELMERC_PLATE_HEIGHT );
 			}
+			if ( isWidescreenUI() )
+			{
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, SM_SELMERC_HEALTH_X, SM_SELMERC_HEALTH_Y - SM_SELMERC_HEALTH_HEIGHT, SM_SELMERC_HEALTH_X + SM_SELMERC_HEALTH_WIDTH, SM_SELMERC_HEALTH_Y, 0x0021 );
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, SM_SELMERC_BREATH_X, SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT, SM_SELMERC_BREATH_X + SM_SELMERC_BREATH_WIDTH, SM_SELMERC_BREATH_Y, 0x0021 );
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, SM_SELMERC_MORALE_X, SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT, SM_SELMERC_MORALE_X + SM_SELMERC_MORALE_WIDTH, SM_SELMERC_MORALE_Y, 0x0021 );
+			}
 
 			// HEADROCK HAM 5: Test for active Transform Popup
 			if (gfItemDescTransformPopupVisible)
@@ -2574,6 +2580,13 @@ void RenderSMPanel( BOOLEAN *pfDirty )
 					BltVideoObjectFromIndex( guiSAVEBUFFER, guiSMObjects, 0, SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, VO_BLT_SRCTRANSPARENCY, NULL );
 					RestoreExternBackgroundRect( SM_SELMERC_PLATE_X, SM_SELMERC_PLATE_Y, SM_SELMERC_PLATE_WIDTH , SM_SELMERC_PLATE_HEIGHT );
 				}
+			}
+
+			if ( isWidescreenUI() )
+			{
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, SM_SELMERC_HEALTH_X, SM_SELMERC_HEALTH_Y - SM_SELMERC_HEALTH_HEIGHT, SM_SELMERC_HEALTH_X + SM_SELMERC_HEALTH_WIDTH, SM_SELMERC_HEALTH_Y, 0x0021 );
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, SM_SELMERC_BREATH_X, SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT, SM_SELMERC_BREATH_X + SM_SELMERC_BREATH_WIDTH, SM_SELMERC_BREATH_Y, 0x0021 );
+				ColorFillVideoSurfaceArea( guiSAVEBUFFER, SM_SELMERC_MORALE_X, SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT, SM_SELMERC_MORALE_X + SM_SELMERC_MORALE_WIDTH, SM_SELMERC_MORALE_Y, 0x0021 );
 			}
 
 			// HEADROCK HAM 3.6: "progress" bars showing how near the character is to "leveling up" in any stat. The bar
@@ -8087,7 +8100,7 @@ void RenderTacticalOLEDGlass( void )
 				apBar.h = 3.5f;
 				apBar.cornerRadius = 1.5f;
 				apBar.alpha = 0.94f;
-				apBar.segments = 10.0f;
+				apBar.segments = (maxAP <= 30.0f) ? 5.0f : 10.0f;
 				apBar.progress = (curAP < 0.0f) ? 0.0f : ((curAP > maxAP) ? 1.0f : (curAP / maxAP));
 				apBar.borderR = 0.16f; apBar.borderG = 0.22f; apBar.borderB = 0.30f; apBar.borderA = 0.8f;
 				if ( pSoldier->bStealthMode ) { apBar.accentR = 0.98f; apBar.accentG = 0.84f; apBar.accentB = 0.22f; }
@@ -8178,19 +8191,22 @@ void RenderTacticalOLEDGlass( void )
 
 			if ( gpSMCurrentMerc->stats.bLife > 0 )
 			{
+				ColorFillVideoSurfaceArea( FRAME_BUFFER, SM_SELMERC_HEALTH_X, SM_SELMERC_HEALTH_Y - SM_SELMERC_HEALTH_HEIGHT, SM_SELMERC_HEALTH_X + SM_SELMERC_HEALTH_WIDTH, SM_SELMERC_HEALTH_Y, 0x0021 );
+				ColorFillVideoSurfaceArea( FRAME_BUFFER, SM_SELMERC_BREATH_X, SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT, SM_SELMERC_BREATH_X + SM_SELMERC_BREATH_WIDTH, SM_SELMERC_BREATH_Y, 0x0021 );
+				ColorFillVideoSurfaceArea( FRAME_BUFFER, SM_SELMERC_MORALE_X, SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT, SM_SELMERC_MORALE_X + SM_SELMERC_MORALE_WIDTH, SM_SELMERC_MORALE_Y, 0x0021 );
 				const float hpFrac = (gpSMCurrentMerc->stats.bLifeMax > 0) ? ((float)gpSMCurrentMerc->stats.bLife / (float)gpSMCurrentMerc->stats.bLifeMax) : 0.0f;
 				const float brFrac = (gpSMCurrentMerc->bBreathMax > 0)     ? ((float)gpSMCurrentMerc->bBreath     / (float)gpSMCurrentMerc->bBreathMax)     : 0.0f;
 				const float moFrac = (float)gpSMCurrentMerc->aiData.bMorale / 100.0f;
 
 				UIPanelDesc bar = {};
 				bar.style = (float)UI_STYLE_OLED_BAR;
-				bar.cornerRadius = 1.5f;
+				bar.cornerRadius = 1.0f;
 				bar.alpha = 0.94f;
 				bar.borderR = 0.18f; bar.borderG = 0.22f; bar.borderB = 0.30f; bar.borderA = 0.8f;
 
 				bar.x = (float)SM_SELMERC_HEALTH_X;
 				bar.y = (float)(SM_SELMERC_HEALTH_Y - SM_SELMERC_HEALTH_HEIGHT);
-				bar.w = (float)SM_SELMERC_HEALTH_WIDTH + 0.5f;
+				bar.w = (float)SM_SELMERC_HEALTH_WIDTH;
 				bar.h = (float)SM_SELMERC_HEALTH_HEIGHT;
 				bar.progress = (hpFrac < 0.0f) ? 0.0f : ((hpFrac > 1.0f) ? 1.0f : hpFrac);
 				if ( hpFrac > 0.60f )      { bar.accentR = 0.22f; bar.accentG = 0.96f; bar.accentB = 0.42f; }
@@ -8202,14 +8218,16 @@ void RenderTacticalOLEDGlass( void )
 				if ( !(gpSMCurrentMerc->flags.uiStatusFlags & SOLDIER_ROBOT) )
 				{
 					bar.x = (float)SM_SELMERC_BREATH_X;
-					bar.y = (float)(SM_SELMERC_BREATH_Y - SM_SELMERC_HEALTH_HEIGHT);
+					bar.y = (float)(SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT);
+					bar.w = (float)SM_SELMERC_BREATH_WIDTH;
+					bar.h = (float)SM_SELMERC_BREATH_HEIGHT;
 					bar.progress = (brFrac < 0.0f) ? 0.0f : ((brFrac > 1.0f) ? 1.0f : brFrac);
 					bar.accentR = 0.20f; bar.accentG = 0.78f; bar.accentB = 1.08f;
 					UIRenderBridgePushPanel( bar );
 
 					bar.x = (float)SM_SELMERC_MORALE_X;
 					bar.y = (float)(SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT);
-					bar.w = (float)SM_SELMERC_MORALE_WIDTH + 0.5f;
+					bar.w = (float)SM_SELMERC_MORALE_WIDTH;
 					bar.h = (float)SM_SELMERC_MORALE_HEIGHT;
 					bar.progress = (moFrac < 0.0f) ? 0.0f : ((moFrac > 1.0f) ? 1.0f : moFrac);
 					bar.accentR = 0.46f; bar.accentG = 0.90f; bar.accentB = 0.36f;

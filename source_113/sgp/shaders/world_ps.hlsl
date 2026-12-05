@@ -299,6 +299,12 @@ float3 ACESFilm(float3 x) {
 }
 
 float4 ps_main(PS_INPUT input) : SV_Target {
+    uint aw = 1u, ah = 1u;
+    atlas_tex.GetDimensions(aw, ah);
+    float2 aSize = float2(max(1u, aw), max(1u, ah));
+    float2 aPos = input.uv * aSize;
+    float2 aPxWidth = max(float2(0.001f, 0.001f), fwidth(aPos));
+
     // Recover the exact stored 16-bit value from the normalised sample.
     uint stored = (uint)round(atlas_tex.Sample(atlas_smp, input.uv).r * 65535.0);
 
@@ -343,13 +349,37 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     uint shadeIdx = input.shade & 0xFFu;
     uint dmgLevel = (input.shade >> 8u) & 0xFFu;
     uint row = input.palette * levels + min(shadeIdx, levels - 1u);
+    float rowV = ((float)row + 0.5f) / max(1.0f, (float)shade_rows);
 
     float2 shadeUV = float2(
         ((float)palIdx + 0.5f) / 256.0f,
-        ((float)row + 0.5f) / max(1.0f, (float)shade_rows)
+        rowV
     );
 
-    float4 baseColor = shade_tex.Sample(shade_smp, shadeUV);
+    float4 baseColor = shade_tex.SampleLevel(shade_smp, shadeUV, 0);
+
+    // Software Sharp-Bilinear upscaling across 8bpp palette-indexed texels when magnified (eliminates jagged pixel blocks)
+    if (aPxWidth.x < 0.90f || aPxWidth.y < 0.90f) {
+        float2 aCenter = floor(aPos - 0.5f) + 0.5f;
+        float2 aFrac = aPos - aCenter;
+        float2 wSharp = saturate((aFrac - 0.5f) / aPxWidth + 0.5f);
+        int2 i00 = clamp(int2(floor(aCenter)), int2(0, 0), int2((int)aw - 1, (int)ah - 1));
+        int2 i11 = clamp(i00 + int2(1, 1), int2(0, 0), int2((int)aw - 1, (int)ah - 1));
+
+        uint s00 = (uint)round(atlas_tex.Load(int3(i00.x, i00.y, 0)).r * 65535.0);
+        uint s10 = (uint)round(atlas_tex.Load(int3(i11.x, i00.y, 0)).r * 65535.0);
+        uint s01 = (uint)round(atlas_tex.Load(int3(i00.x, i11.y, 0)).r * 65535.0);
+        uint s11 = (uint)round(atlas_tex.Load(int3(i11.x, i11.y, 0)).r * 65535.0);
+
+        float3 c00 = (s00 > 0u && s00 != 255u) ? shade_tex.SampleLevel(shade_smp, float2(((float)(s00 - 1u) + 0.5f) / 256.0f, rowV), 0).rgb : baseColor.rgb;
+        float3 c10 = (s10 > 0u && s10 != 255u) ? shade_tex.SampleLevel(shade_smp, float2(((float)(s10 - 1u) + 0.5f) / 256.0f, rowV), 0).rgb : baseColor.rgb;
+        float3 c01 = (s01 > 0u && s01 != 255u) ? shade_tex.SampleLevel(shade_smp, float2(((float)(s01 - 1u) + 0.5f) / 256.0f, rowV), 0).rgb : baseColor.rgb;
+        float3 c11 = (s11 > 0u && s11 != 255u) ? shade_tex.SampleLevel(shade_smp, float2(((float)(s11 - 1u) + 0.5f) / 256.0f, rowV), 0).rgb : baseColor.rgb;
+
+        float3 top = lerp(c00, c10, wSharp.x);
+        float3 bot = lerp(c01, c11, wSharp.x);
+        baseColor.rgb = lerp(top, bot, wSharp.y);
+    }
 
     // Brighten TOPMOST tile pointers/rings (FIRSTPOINTERS) and bypass night/cloud darkening
     if ((input.outline & 0x20000u) != 0u) {

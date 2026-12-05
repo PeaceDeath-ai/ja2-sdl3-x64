@@ -542,7 +542,7 @@ void RenderRadarScreen( )
 
 	// FIRST DELETE WHAT'S THERE
 	// CHRISL:
-	RestoreExternBackgroundRect( gsRadarX, gsRadarY, RADAR_WINDOW_WIDTH + 1 , RADAR_WINDOW_HEIGHT + 1 );
+	RestoreExternBackgroundRect( gsRadarX, gsRadarY, RADAR_WINDOW_WIDTH, RADAR_WINDOW_HEIGHT );
 
 	// Determine scale factors
 

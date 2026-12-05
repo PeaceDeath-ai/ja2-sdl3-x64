@@ -919,6 +919,8 @@ UINT32	MainGameScreenHandle(void)
 
 	ResetInterface( );
 
+	ScrollString( );
+
 	if ( gfScrollPending	)
 	{
 		DeleteVideoOverlaysArea( );
@@ -967,8 +969,6 @@ UINT32	MainGameScreenHandle(void)
 #else
 	CheckForMeanwhileOKStart( );
 #endif
-
-	ScrollString( );
 
 	ExecuteBaseDirtyRectQueue( );
 

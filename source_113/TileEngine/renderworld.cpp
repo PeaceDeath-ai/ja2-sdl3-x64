@@ -3543,9 +3543,14 @@ UINT32 cnt = 0;
 	{
 		// Fill tactical viewport on CPU FRAME_BUFFER with sentinel 0x0021 so only post-world
 		// UI overlays (cursor, merc labels, modal dialogs, fallback sprites) composite over GPU world.
-		if (gsVIEWPORT_WINDOW_END_Y > gsVIEWPORT_WINDOW_START_Y)
+		INT16 sClearEndY = gsVIEWPORT_WINDOW_END_Y;
+		if ( gsCurInterfacePanel == SM_PANEL && INV_INTERFACE_START_Y > gsVIEWPORT_WINDOW_START_Y && INV_INTERFACE_START_Y < sClearEndY )
 		{
-			ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, gsVIEWPORT_WINDOW_START_Y, SCREEN_WIDTH, gsVIEWPORT_WINDOW_END_Y, 0x0021);
+			sClearEndY = (INT16)INV_INTERFACE_START_Y;
+		}
+		if (sClearEndY > gsVIEWPORT_WINDOW_START_Y)
+		{
+			ColorFillVideoSurfaceArea(FRAME_BUFFER, 0, gsVIEWPORT_WINDOW_START_Y, SCREEN_WIDTH, sClearEndY, 0x0021);
 		}
 		SetRenderFlags(RENDER_FLAG_FULL);
 	}
@@ -4783,7 +4788,14 @@ void InitializeViewPort()
 	gsVIEWPORT_START_X			= 0;
 	gsVIEWPORT_START_Y			= 0;
 	gsVIEWPORT_WINDOW_START_Y	= 0;
-	gsVIEWPORT_WINDOW_END_Y		= (INTERFACE_START_Y > 0 ? (INT16)INTERFACE_START_Y : (INT16)(SCREEN_HEIGHT - 120));
+	if ( gsCurInterfacePanel == SM_PANEL )
+	{
+		gsVIEWPORT_WINDOW_END_Y = (INV_INTERFACE_START_Y > 0 ? (INT16)INV_INTERFACE_START_Y : (INT16)(SCREEN_HEIGHT - 160));
+	}
+	else
+	{
+		gsVIEWPORT_WINDOW_END_Y = (INTERFACE_START_Y > 0 ? (INT16)INTERFACE_START_Y : (INT16)(SCREEN_HEIGHT - 120));
+	}
 	gsVIEWPORT_END_X			= SCREEN_WIDTH;
 	gsVIEWPORT_END_Y			= SCREEN_HEIGHT;
 

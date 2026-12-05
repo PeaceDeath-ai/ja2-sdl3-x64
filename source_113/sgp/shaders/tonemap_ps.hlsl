@@ -63,8 +63,29 @@ float ComputeScreenSpaceAO(float2 uv, float4 pos) {
     return 1.0f - saturate((occ * (1.0f / 8.0f)) * aoStrength);
 }
 
+float3 ApplyCAS(float2 uv, float3 center) {
+    uint sw = 1u, sh = 1u;
+    scene_tex.GetDimensions(sw, sh);
+    float2 texel = 1.0f / float2(max(1u, sw), max(1u, sh));
+
+    float3 n = scene_tex.SampleLevel(scene_smp, uv + float2(0.0f, -texel.y), 0).rgb;
+    float3 s = scene_tex.SampleLevel(scene_smp, uv + float2(0.0f,  texel.y), 0).rgb;
+    float3 w = scene_tex.SampleLevel(scene_smp, uv + float2(-texel.x, 0.0f), 0).rgb;
+    float3 e = scene_tex.SampleLevel(scene_smp, uv + float2( texel.x, 0.0f), 0).rgb;
+
+    float3 minRGB = min(center, min(min(n, s), min(w, e)));
+    float3 maxRGB = max(center, max(max(n, s), max(w, e)));
+    float3 ampRGB = saturate(min(minRGB, 2.0f - maxRGB) / max(maxRGB, float3(1e-4f, 1e-4f, 1e-4f)));
+    // Mild CAS (-0.07) damped on extreme 1px UI text edges to prevent shimmer over animated world backgrounds
+    float edgeSpan = max(maxRGB.r - minRGB.r, max(maxRGB.g - minRGB.g, maxRGB.b - minRGB.b));
+    float uiDamp = 1.0f - smoothstep(0.35f, 0.75f, edgeSpan) * 0.75f;
+    float3 weight = sqrt(ampRGB) * (-0.07f * uiDamp);
+    return saturate((center + (n + s + w + e) * weight) / (1.0f + 4.0f * weight));
+}
+
 float4 ps_main(float4 pos : SV_Position, float2 uv : TEXCOORD0) : SV_Target {
     float3 scene = scene_tex.Sample(scene_smp, uv).rgb;
+    scene = ApplyCAS(uv, scene);
     float3 bloom = bloom_tex.Sample(bloom_smp, uv).rgb;
 
     if (aoStrength > 0.01f) {

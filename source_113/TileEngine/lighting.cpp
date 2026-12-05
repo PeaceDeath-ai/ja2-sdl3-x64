@@ -33,6 +33,7 @@
 	#include "Render Fun.h"
 	#include "environment.h"
 	#include "bullets.h"
+	#include "Explosion Control.h"
 	#include <vector>
 	#include <algorithm>
 	#include <cmath>
@@ -4109,6 +4110,50 @@ void LightCollectGPULights(void)
 		gpuLights[count].fColor[0] = 1.0f;
 		gpuLights[count].fColor[1] = 0.72f;
 		gpuLights[count].fColor[2] = 0.30f;
+		gpuLights[count].fColor[3] = 1.0f;
+		count++;
+	}
+
+	for (UINT32 uiE = 0; uiE < NUM_EXPLOSION_SLOTS && count < 48; ++uiE)
+	{
+		const EXPLOSIONTYPE& exp = gExplosionData[uiE];
+		if (!exp.fAllocated) continue;
+		const INT8 t = exp.Params.ubTypeID;
+		if (t == NO_BLAST || t == WATER_BLAST || t == TARGAS_EXP || t == SMOKE_EXP ||
+			t == MUSTARD_EXP || t == ROOF_COLLAPSE || t == ROOF_COLLAPSE_SMOKE)
+		{
+			continue;
+		}
+		INT16 eX = 0, eY = 0;
+		if (exp.Params.uiFlags & EXPLOSION_FLAG_USEABSPOS)
+		{
+			eX = exp.Params.sX;
+			eY = exp.Params.sY;
+		}
+		else if (exp.Params.sGridNo >= 0 && exp.Params.sGridNo < WORLD_MAX)
+		{
+			eX = (INT16)((exp.Params.sGridNo % WORLD_COLS) * CELL_X_SIZE + CELL_X_SIZE / 2);
+			eY = (INT16)((exp.Params.sGridNo / WORLD_COLS) * CELL_Y_SIZE + CELL_Y_SIZE / 2);
+		}
+		else
+		{
+			continue;
+		}
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(eX - gsRenderCenterX, eY - gsRenderCenterY, &sScreenX, &sScreenY);
+		float sx = (float)sScreenX + viewCX - (float)gsRenderWorldOffsetX;
+		float sy = (float)sScreenY + viewCY - (float)gsRenderWorldOffsetY;
+		if (!isOnScreen(sx, sy, 360.0f)) continue;
+
+		const bool isFlash = (t == FLASHBANG_EXP || t == STUN_BLAST);
+		const float frameFade = 1.0f / (1.0f + (float)std::max<INT16>(0, exp.sCurrentFrame) * 0.14f);
+		gpuLights[count].fPosX = sx;
+		gpuLights[count].fPosY = sy;
+		gpuLights[count].fRadius = isFlash ? 340.0f : 290.0f;
+		gpuLights[count].fIntensity = (isFlash ? 2.6f : 2.3f) * frameFade;
+		gpuLights[count].fColor[0] = isFlash ? 0.92f : 1.0f;
+		gpuLights[count].fColor[1] = isFlash ? 0.96f : 0.56f;
+		gpuLights[count].fColor[2] = isFlash ? 1.0f  : 0.18f;
 		gpuLights[count].fColor[3] = 1.0f;
 		count++;
 	}

@@ -1009,6 +1009,8 @@ BOOLEAN UpdateVideoOverlay( VIDEO_OVERLAY_DESC *pTopmostDesc, UINT32 iBlitterInd
 // FUnctions for entrie array of blitters
 void ExecuteVideoOverlays( )
 {
+	extern bool WorldRenderBridgeOwnsBlits( void );
+	const bool bGpuWorld = WorldRenderBridgeOwnsBlits();
 	UINT32 uiCount;
 
 	for(uiCount=0; uiCount < guiNumVideoOverlays; uiCount++)
@@ -1017,21 +1019,25 @@ void ExecuteVideoOverlays( )
 		{
 			if ( !gVideoOverlays[uiCount].fDisabled )
 			{
-				// If we are scrolling but havn't saved yet, don't!
-				if ( !gVideoOverlays[uiCount].fActivelySaving && gfScrollInertia > 0 )
+				// If we are scrolling but havn't saved yet, don't (unless GPU world owns viewport and clears every frame)
+				if ( !bGpuWorld && !gVideoOverlays[uiCount].fActivelySaving && gfScrollInertia > 0 )
 				{
 					continue;
 				}
 
-				// ATE: Wait a frame before executing!
-				if ( gVideoOverlays[uiCount].fAllocated == 1 )
-				{
-					// Call Blit Function
-					(*(gVideoOverlays[uiCount].BltCallback ) ) ( &(gVideoOverlays[uiCount]) );
-				}
-				else if ( gVideoOverlays[uiCount].fAllocated == 2 )
+				if ( gVideoOverlays[uiCount].fAllocated == 2 )
 				{
 					gVideoOverlays[uiCount].fAllocated = 1;
+					if ( !bGpuWorld )
+					{
+						continue;
+					}
+				}
+
+				// Call Blit Function
+				if ( gVideoOverlays[uiCount].fAllocated == 1 )
+				{
+					(*(gVideoOverlays[uiCount].BltCallback ) ) ( &(gVideoOverlays[uiCount]) );
 				}
 			}
 
