@@ -148,6 +148,8 @@ using GPUMeshHandle = uint32_t; // 0 = invalid
 
 GPUMeshHandle GPURendererCreateMesh(const GPUMeshVertex* pVerts, uint32_t vertCount,
                                     const uint16_t* pIndices, uint32_t indexCount);
+GPUMeshHandle GPURendererLoadOBJMesh(const char* pFilePath,
+                                     float defaultR = 0.85f, float defaultG = 0.85f, float defaultB = 0.85f, float defaultA = 1.0f);
 void GPURendererDestroyMesh(GPUMeshHandle hMesh);
 void GPURendererPushMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScreenY,
                          float yawRad, float scale, float depthNDC,

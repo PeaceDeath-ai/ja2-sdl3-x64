@@ -18,6 +18,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <sstream>
+#include <string>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -2080,6 +2083,132 @@ GPUMeshHandle GPURendererCreateMesh(const GPUMeshVertex* pVerts, uint32_t vertCo
     if (g_nextMeshHandle == 0) g_nextMeshHandle = 1;
     g_meshResources[handle] = { vb, ib, indexCount };
     return handle;
+}
+
+GPUMeshHandle GPURendererLoadOBJMesh(const char* pFilePath,
+                                     float defaultR, float defaultG, float defaultB, float defaultA)
+{
+    if (!pFilePath || !pFilePath[0])
+        return 0;
+
+    FILE* fp = fopen(pFilePath, "rb");
+    if (!fp)
+        return 0;
+
+    fseek(fp, 0, SEEK_END);
+    long sz = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    if (sz <= 0 || sz > 32 * 1024 * 1024)
+    {
+        fclose(fp);
+        return 0;
+    }
+
+    std::string text((size_t)sz, '\0');
+    if (fread(&text[0], 1, (size_t)sz, fp) != (size_t)sz)
+    {
+        fclose(fp);
+        return 0;
+    }
+    fclose(fp);
+
+    struct V3 { float x, y, z; };
+    struct V2 { float u, v; };
+    std::vector<V3> positions;
+    std::vector<V3> normals;
+    std::vector<V2> uvs;
+    std::vector<GPUMeshVertex> verts;
+    std::vector<uint16_t> indices;
+
+    auto parseFaceVert = [&](const std::string& tok) -> uint16_t {
+        int vi = 0, ti = 0, ni = 0;
+        size_t s1 = tok.find('/');
+        if (s1 == std::string::npos)
+        {
+            vi = atoi(tok.c_str());
+        }
+        else
+        {
+            vi = atoi(tok.substr(0, s1).c_str());
+            size_t s2 = tok.find('/', s1 + 1);
+            if (s2 == std::string::npos)
+            {
+                ti = atoi(tok.substr(s1 + 1).c_str());
+            }
+            else
+            {
+                if (s2 > s1 + 1) ti = atoi(tok.substr(s1 + 1, s2 - s1 - 1).c_str());
+                ni = atoi(tok.substr(s2 + 1).c_str());
+            }
+        }
+        auto fixIdx = [](int idx, int n) -> int {
+            if (idx > 0) return idx - 1;
+            if (idx < 0) return n + idx;
+            return -1;
+        };
+        int pIdx = fixIdx(vi, (int)positions.size());
+        int tIdx = fixIdx(ti, (int)uvs.size());
+        int nIdx = fixIdx(ni, (int)normals.size());
+
+        GPUMeshVertex v = {};
+        if (pIdx >= 0 && pIdx < (int)positions.size()) { v.x = positions[pIdx].x; v.y = positions[pIdx].y; v.z = positions[pIdx].z; }
+        if (nIdx >= 0 && nIdx < (int)normals.size())   { v.nx = normals[nIdx].x;  v.ny = normals[nIdx].y;  v.nz = normals[nIdx].z; }
+        else { v.ny = 1.0f; }
+        if (tIdx >= 0 && tIdx < (int)uvs.size())       { v.u = uvs[tIdx].u;       v.v = uvs[tIdx].v; }
+        v.r = defaultR; v.g = defaultG; v.b = defaultB; v.a = defaultA;
+
+        if (verts.size() >= 65534) return 0;
+        uint16_t outIdx = (uint16_t)verts.size();
+        verts.push_back(v);
+        return outIdx;
+    };
+
+    std::istringstream iss(text);
+    std::string line;
+    while (std::getline(iss, line))
+    {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream ls(line);
+        std::string cmd;
+        ls >> cmd;
+        if (cmd == "v")
+        {
+            V3 p = {};
+            ls >> p.x >> p.y >> p.z;
+            positions.push_back(p);
+        }
+        else if (cmd == "vn")
+        {
+            V3 n = {};
+            ls >> n.x >> n.y >> n.z;
+            normals.push_back(n);
+        }
+        else if (cmd == "vt")
+        {
+            V2 t = {};
+            ls >> t.u >> t.v;
+            uvs.push_back(t);
+        }
+        else if (cmd == "f")
+        {
+            std::vector<uint16_t> poly;
+            std::string tok;
+            while (ls >> tok)
+            {
+                poly.push_back(parseFaceVert(tok));
+            }
+            for (size_t k = 1; k + 1 < poly.size(); ++k)
+            {
+                indices.push_back(poly[0]);
+                indices.push_back(poly[k]);
+                indices.push_back(poly[k + 1]);
+            }
+        }
+    }
+
+    if (verts.empty() || indices.empty())
+        return 0;
+    return GPURendererCreateMesh(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size());
 }
 
 void GPURendererDestroyMesh(GPUMeshHandle hMesh)

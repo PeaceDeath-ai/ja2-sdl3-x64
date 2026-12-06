@@ -138,8 +138,7 @@ def upscale_hd_rgba(rgba: np.ndarray, scale: int) -> np.ndarray:
     return out
 
 
-def process_sti(sti_path: Path, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int) -> int:
-    data = sti_path.read_bytes()
+def process_sti_bytes(data: bytes, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int) -> int:
     if len(data) < 64 or data[:4] != b"STCI":
         return 0
 
@@ -187,9 +186,53 @@ def process_sti(sti_path: Path, rel_no_ext: str, out_root: Path, scale: int, max
     return written
 
 
+def process_sti(sti_path: Path, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int) -> int:
+    return process_sti_bytes(sti_path.read_bytes(), rel_no_ext, out_root, scale, max_subimages)
+
+
+def process_slf_archive(slf_path: Path, out_root: Path, scale: int, filter_prefix: str, max_files: int, max_subimages: int) -> int:
+    total = 0
+    processed_files = 0
+    with slf_path.open("rb") as f:
+        hdr = f.read(532)
+        if len(hdr) < 532:
+            return 0
+        _lib_name, lib_path_raw, _num_entries, used, _sort, _ver, _ok, _ = struct.unpack_from("<256s256sIIHHII", hdr, 0)
+        lib_prefix = lib_path_raw.split(b"\0", 1)[0].decode("ascii", errors="ignore").replace("\\", "/").strip("/")
+        if used == 0:
+            return 0
+        f.seek(-280 * used, os.SEEK_END)
+        dir_blob = f.read(280 * used)
+        norm_filter = filter_prefix.replace("\\", "/").strip("/").lower()
+
+        for i in range(used):
+            name_raw, offset, length, state, _ = struct.unpack_from("<256sIIBB", dir_blob, i * 280)
+            if state != 0 or length < 64:
+                continue
+            entry_name = name_raw.split(b"\0", 1)[0].decode("ascii", errors="ignore").replace("\\", "/").lstrip("/")
+            if not entry_name.lower().endswith(".sti"):
+                continue
+            rel = f"{lib_prefix}/{entry_name}" if lib_prefix else entry_name
+            if norm_filter and not rel.lower().startswith(norm_filter):
+                continue
+            f.seek(offset, os.SEEK_SET)
+            sti_bytes = f.read(length)
+            rel_no_ext = Path(rel).with_suffix("").as_posix()
+            n = process_sti_bytes(sti_bytes, rel_no_ext, out_root, scale, max_subimages)
+            total += n
+            if n > 0:
+                processed_files += 1
+                print(f"[SLF] {rel_no_ext}: {n} HD sprites + normal maps")
+            if max_files > 0 and processed_files >= max_files:
+                break
+    return total
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Generate 2x/4x HD RGBA + Normal Maps from JA2 .STI assets")
+    parser = argparse.ArgumentParser(description="Generate 2x/4x HD RGBA + Normal Maps from JA2 .STI / .SLF assets")
     parser.add_argument("--src", default=r"E:\JA2-SDL-x64\source_113\gamedir\Base", help="Source Base/Data directory")
+    parser.add_argument("--slf", default="", help="Optional .SLF archive path (e.g. Data/TILESETS.SLF)")
+    parser.add_argument("--slf-filter", default="", help="Prefix filter inside SLF (e.g. tilesets/0)")
     parser.add_argument("--out", default=r"E:\JA2-SDL-x64\source_113\gamedir\Data-HD", help="Output Data-HD directory")
     parser.add_argument("--subdir", default="tilesets/0", help="Relative subfolder to convert (e.g. tilesets/0 or all)")
     parser.add_argument("--scale", type=int, default=2, choices=[2, 4], help="Upscale factor (2 or 4)")
@@ -197,8 +240,13 @@ def main():
     parser.add_argument("--max-subimages", type=int, default=0, help="Limit subimages per .STI (0 = all)")
     args = parser.parse_args()
 
-    src_root = Path(args.src)
     out_root = Path(args.out)
+    if args.slf:
+        total_sprites = process_slf_archive(Path(args.slf), out_root, args.scale, args.slf_filter, args.max_files, args.max_subimages)
+        print(f"DONE: generated {total_sprites} HD sprite pairs from {args.slf} into {out_root}")
+        return
+
+    src_root = Path(args.src)
     scan_dir = src_root if args.subdir.lower() == "all" else (src_root / args.subdir)
 
     sti_files = sorted(scan_dir.rglob("*.sti")) + sorted(scan_dir.rglob("*.STI"))
