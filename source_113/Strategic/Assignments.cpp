@@ -3095,11 +3095,9 @@ void VerifyTownTrainingIsPaidFor( void )
 			// make sure that sector is paid up!
 			if( SectorInfo[ SECTOR( pSoldier->sSectorX, pSoldier->sSectorY ) ].fMilitiaTrainingPaid == FALSE )
 			{
-				// NOPE!	We've got a bug somewhere
-				StopTimeCompression();
-					// report the error
-				DoScreenIndependantMessageBox( L"ERROR: Unpaid militia training. Describe *how* you're re-assigning mercs, how many/where/when! Send *prior* save!", MSG_BOX_FLAG_OK, NULL );
-					// avoid repeating this
+				// Log only; avoid blocking modal dialog in gameplay
+				DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Unpaid militia training detected." );
+				// avoid repeating this
 				break;
 			}
 		}

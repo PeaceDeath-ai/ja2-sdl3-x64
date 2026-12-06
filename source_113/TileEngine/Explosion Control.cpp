@@ -734,8 +734,8 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 	}
 	else if ( !( pCurrent->fFlags & STRUCTURE_PERSON ) )
 	{
-		// Damage structure!
-		if ( ( bDamageReturnVal = DamageStructure( pCurrent, (UINT8)sWoundAmt, STRUCTURE_DAMAGE_EXPLOSION, sGridNo, sX, sY, NOBODY ) ) != 0 )
+		// Damage structure! (use full UINT16 damage to avoid uint8 wrap-around on heavy explosives)
+		if ( ( bDamageReturnVal = DamageStructure( pCurrent, (UINT16)__max( 0, (int)sWoundAmt ), STRUCTURE_DAMAGE_EXPLOSION, sGridNo, sX, sY, NOBODY ) ) != 0 )
 		{
 #ifdef JA2UB			
 			//Ja25 ub
@@ -2370,11 +2370,11 @@ BOOLEAN ExpAffect( INT32 sBombGridNo, INT32 sGridNo, UINT32 uiDist, UINT16 usIte
 				// (dist >= 2) fall into partial structural damage & cracks.
 				if ( uiDist <= 1 )
 				{
-					sStructDmgAmt = (INT16)(sWoundAmt * 1.65f);
+					sStructDmgAmt = (INT16)(sWoundAmt * 2.20f);
 				}
 				else if ( uiDist == 2 )
 				{
-					sStructDmgAmt = (INT16)(sWoundAmt * 0.90f);
+					sStructDmgAmt = (INT16)(sWoundAmt * 1.10f);
 				}
 				else
 				{

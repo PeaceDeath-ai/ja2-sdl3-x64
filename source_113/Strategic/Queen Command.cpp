@@ -129,12 +129,10 @@ void ValidateEnemiesHaveWeapons()
 			//pSoldier->stats.bLife = 1;
 		}
 
-		// do message box and return
+		// log instead of blocking with a modal dialog
 		if( iNumInvalid )
 		{
-			CHAR16 str[ 100 ];
-			swprintf( str, L"%d enemies have been added without any weapons!  KM:0.  Please note sector.", iNumInvalid );
-			iErrorDialog = DoMessageBox( MSG_BOX_BASIC_STYLE, str, GAME_SCREEN, MSG_BOX_FLAG_OK, NULL, &CenteringRect );
+			DebugMsg( TOPIC_JA2, DBG_LEVEL_0, String( "%d enemies have been added without any weapons!", iNumInvalid ) );
 		}
 	#endif
 }
@@ -1538,7 +1536,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 						if ( pGroup->ubGroupSize <= iMaxEnemyGroupSize && pGroup->pEnemyGroup->ubNumElites != pGroup->pEnemyGroup->ubElitesInBattle && !gfPendingNonPlayerTeam[ENEMY_TEAM] ||
 								pGroup->ubGroupSize > iMaxEnemyGroupSize /* || pGroup->pEnemyGroup->ubNumElites > 50 || pGroup->pEnemyGroup->ubElitesInBattle > 50*/ )
 						{
-							DoScreenIndependantMessageBox( L"Group elite counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+							DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Group elite counters are bad." );
 						}
 					}
 				#endif
@@ -1567,7 +1565,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 							// haydent
 							if (!is_client)
 							{
-								DoScreenIndependantMessageBox( L"Group troop counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+								DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Group troop counters are bad." );
 						
 							}
 						}
@@ -1595,7 +1593,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 						if ( pGroup->ubGroupSize <= iMaxEnemyGroupSize && pGroup->pEnemyGroup->ubNumAdmins != pGroup->pEnemyGroup->ubAdminsInBattle && !gfPendingNonPlayerTeam[ENEMY_TEAM] ||
 						pGroup->ubGroupSize > iMaxEnemyGroupSize /*|| pGroup->pEnemyGroup->ubNumAdmins > 50 || pGroup->pEnemyGroup->ubAdminsInBattle > 50*/ )
 						{
-							DoScreenIndependantMessageBox( L"Group admin counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+							DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Group admin counters are bad." );
 						}
 					}
 				#endif
@@ -1649,7 +1647,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 								!pSector->ubNumAdmins || !pSector->ubAdminsInBattle ||
 								pSector->ubNumAdmins > gGameExternalOptions.ubGameMaximumNumberOfEnemies || pSector->ubAdminsInBattle > gGameExternalOptions.ubGameMaximumNumberOfEnemies )
 							{
-								DoScreenIndependantMessageBox( L"Sector admin counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+								DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Sector admin counters are bad." );
 							}
 						}
 					#endif
@@ -1670,7 +1668,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 									!pSector->ubNumTroops || !pSector->ubTroopsInBattle ||
 									pSector->ubNumTroops > gGameExternalOptions.ubGameMaximumNumberOfEnemies || pSector->ubTroopsInBattle > gGameExternalOptions.ubGameMaximumNumberOfEnemies )
 							{
-								if(!is_client)DoScreenIndependantMessageBox( L"Sector troop counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+								if(!is_client) DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Sector troop counters are bad." );
 								//disabled: hayden.
 							}
 						}
@@ -1692,7 +1690,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 									!pSector->ubNumElites || !pSector->ubElitesInBattle ||
 									pSector->ubNumElites > gGameExternalOptions.ubGameMaximumNumberOfEnemies || pSector->ubElitesInBattle > gGameExternalOptions.ubGameMaximumNumberOfEnemies )
 							{
-								DoScreenIndependantMessageBox( L"Sector elite counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+								DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Sector elite counters are bad." );
 							}
 						}
 					#endif
@@ -1727,7 +1725,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 									!pSector->ubNumCreatures || !pSector->ubCreaturesInBattle ||
 									pSector->ubNumCreatures > 50 || pSector->ubCreaturesInBattle > 50 )
 								{
-									DoScreenIndependantMessageBox( L"Sector creature counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+									DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Sector creature counters are bad." );
 								}
 							}
 						#endif
@@ -1773,7 +1771,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 								!pSector->ubNumAdmins || !pSector->ubAdminsInBattle ||
 								pSector->ubNumAdmins > 100 || pSector->ubAdminsInBattle > iMaxEnemyGroupSize )
 						{
-							DoScreenIndependantMessageBox( L"Underground sector admin counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+							DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Underground sector admin counters are bad." );
 						}
 						#endif
 						if( pSector->ubNumAdmins )
@@ -1791,7 +1789,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 								!pSector->ubNumTroops || !pSector->ubTroopsInBattle ||
 								pSector->ubNumTroops > 100 || pSector->ubTroopsInBattle > iMaxEnemyGroupSize )
 						{
-							DoScreenIndependantMessageBox( L"Underground sector troop counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+							DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Underground sector troop counters are bad." );
 						}
 						#endif
 						if( pSector->ubNumTroops )
@@ -1809,7 +1807,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 								!pSector->ubNumElites || !pSector->ubElitesInBattle ||
 								pSector->ubNumElites > 100 || pSector->ubElitesInBattle > iMaxEnemyGroupSize )
 						{
-							DoScreenIndependantMessageBox( L"Underground sector elite counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+							DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Underground sector elite counters are bad." );
 						}
 						#endif
 						if( pSector->ubNumElites )
@@ -1848,7 +1846,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 								pSector->ubNumCreatures > gGameExternalOptions.ubGameMaximumNumberOfCreatures || 
 								pSector->ubCreaturesInBattle > gGameExternalOptions.ubGameMaximumNumberOfCreatures )
 							{
-								DoScreenIndependantMessageBox( L"Underground sector creature counters are bad.  What were the last 2-3 things to die, and how?  Save game and send to KM with info!!!", MSG_BOX_FLAG_OK, NULL );
+								DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Underground sector creature counters are bad." );
 							}
 #endif
 							if( pSector->ubNumCreatures )

@@ -4484,7 +4484,9 @@ void ScrollWorld( )
 		fIgnoreInput = TRUE;
 	}
 
-	if ( gCurrentUIMode == LOCKUI_MODE )
+	// Allow free camera panning during enemy/AI turns while keeping UI action lock
+	// and automatic camera slide (gTacticalStatus.sSlideTarget) intact.
+	if ( gCurrentUIMode == LOCKUI_MODE && gTacticalStatus.ubCurrentTeam == OUR_TEAM )
 	{
 		fIgnoreInput = TRUE;
 	}

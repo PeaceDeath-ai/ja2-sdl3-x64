@@ -84,13 +84,13 @@ static void ReportMapscreenErrorLock()
 	switch( gubReportMapscreenLock )
 	{
 		case 1:
-			DoScreenIndependantMessageBox( L"You have just loaded the game which is in a state that you shouldn't be able to.	You can still play, but there should be a sector with enemies co-existing with mercs.	Please don't report that.", MSG_BOX_FLAG_OK, NULL );
+			DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Loaded save with enemies co-existing with mercs; autocorrected." );
 			fDisableDueToBattleRoster = FALSE;
 			fDisableMapInterfaceDueToBattle = FALSE;
 			gubReportMapscreenLock = 0;
 			break;
 		case 2:
-			DoScreenIndependantMessageBox( L"You have just saved the game which is in a state that you shouldn't be able to.	Please report circumstances (ex:	merc in other sector pipes up about enemies), etc.	Autocorrected, but if you reload the save, don't report the error appearing in load.", MSG_BOX_FLAG_OK, NULL );
+			DebugMsg( TOPIC_JA2, DBG_LEVEL_0, "JA2BETAVERSION: Saved game in inconsistent battle state; autocorrected." );
 			fDisableDueToBattleRoster = FALSE;
 			fDisableMapInterfaceDueToBattle = FALSE;
 			gubReportMapscreenLock = 0;

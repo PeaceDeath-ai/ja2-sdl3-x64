@@ -1112,25 +1112,18 @@ void SAIReportError( STR16 wErrorString )
 
 	if ( !fReportedAlready )
 	{
-		StopTimeCompression();
+		CHAR8 str[ 512 ];
+		snprintf( str, sizeof( str ), "%ls", wErrorString );
+		LogStrategicMsg( "SAIReportError: %s", str );
+		DebugMsg( TOPIC_JA2, DBG_LEVEL_0, str );
 
-		// report the error
-		if( guiCurrentScreen != SAVE_LOAD_SCREEN )
-		{
-			DoScreenIndependantMessageBox( wErrorString, MSG_BOX_FLAG_OK, NULL );
-		}
-		else
-		{
-			ScreenMsg( FONT_LTBLUE, MSG_BETAVERSION, wErrorString );
-		}
 		if( guiCurrentScreen == AIVIEWER_SCREEN )
 		{
-			CHAR8 str[ 512 ];
-			sprintf( str, "%S\n", wErrorString );
-			OutputDebugString( (LPCSTR) str );
+			OutputDebugStringA( str );
+			OutputDebugStringA( "\n" );
 		}
 
-		// this should keep it from repeating endlessly and allow player to save/bail
+		// this should keep it from repeating endlessly
 		fReportedAlready = TRUE;
 	}
 }

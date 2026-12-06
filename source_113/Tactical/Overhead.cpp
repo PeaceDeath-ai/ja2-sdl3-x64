@@ -10225,7 +10225,16 @@ void HandleEndDemoInCreatureLevel( )
 
 void DeathTimerCallback( )
 {
-    if (gTacticalStatus.Team[ CREATURE_TEAM ].bMenInSector > gTacticalStatus.Team[ ENEMY_TEAM ].bMenInSector )
+    UINT16 usActualCreatures = 0;
+    for ( SoldierID id = gTacticalStatus.Team[ CREATURE_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CREATURE_TEAM ].bLastID; ++id )
+    {
+        SOLDIERTYPE* pCreature = id;
+        if ( pCreature && pCreature->bActive && pCreature->bInSector && pCreature->stats.bLife > 0 && pCreature->ubSoldierClass != SOLDIER_CLASS_BANDIT )
+        {
+            ++usActualCreatures;
+        }
+    }
+    if ( usActualCreatures > gTacticalStatus.Team[ ENEMY_TEAM ].bMenInSector )
     {
         DoMessageBox( MSG_BOX_BASIC_STYLE, LargeTacticalStr[ LARGESTR_NOONE_LEFT_CAPABLE_OF_BATTLE_AGAINST_CREATURES_STR ], GAME_SCREEN, ( UINT8 )MSG_BOX_FLAG_OK, EndBattleWithUnconsciousGuysCallback, NULL );
     }

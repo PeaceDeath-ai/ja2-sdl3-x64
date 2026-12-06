@@ -1821,7 +1821,7 @@ BOOLEAN StructureDensity( STRUCTURE * pStructure, UINT8 * pubLevel0, UINT8 * pub
 	return( TRUE );
 }
 
-INT8 DamageStructure( STRUCTURE * pStructure, UINT8 ubDamage, UINT8 ubReason, INT32 sGridNo, INT16 sX, INT16 sY, SoldierID ubOwner, INT32 sAntiMaterialImpact )
+INT8 DamageStructure( STRUCTURE * pStructure, UINT16 usDamage, UINT8 ubReason, INT32 sGridNo, INT16 sX, INT16 sY, SoldierID ubOwner, INT32 sAntiMaterialImpact )
 {
 	// do damage to a structure; returns TRUE if the structure should be removed
 	STRUCTURE			*pBase;
@@ -1853,7 +1853,7 @@ INT8 DamageStructure( STRUCTURE * pStructure, UINT8 ubDamage, UINT8 ubReason, IN
 			ubArmour = ubBaseArmour / 2;
 		}
 
-		if (ubArmour > ubDamage)
+		if (ubArmour > usDamage)
 		{
 			// didn't even scratch the paint
 			return( 0 );
@@ -1861,12 +1861,12 @@ INT8 DamageStructure( STRUCTURE * pStructure, UINT8 ubDamage, UINT8 ubReason, IN
 		else
 		{
 			// did some damage to the structure
-			ubDamage -= ubArmour;
+			usDamage -= ubArmour;
 		}
 	}
 	else
 	{
-		ubDamage = 0;
+		usDamage = 0;
 	}
 	
 	// OK, Let's check our reason
@@ -2062,23 +2062,23 @@ INT8 DamageStructure( STRUCTURE * pStructure, UINT8 ubDamage, UINT8 ubReason, IN
 	}
 
 	// OK, LOOK FOR A SAM SITE, UPDATE....
-	UpdateAndDamageSAMIfFound( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, sGridNo, ubDamage );
+	UpdateAndDamageSAMIfFound( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, sGridNo, (UINT8)__min( 255u, (UINT32)usDamage ) );
 
 	// find the base so we can reduce the hit points!
 	pBase = FindBaseStructure( pStructure );
 	CHECKF( pBase );
-	if (pBase->ubHitPoints <= ubDamage)
+	if (pBase->ubHitPoints <= usDamage)
 	{
-		UpdateAndDamageEnemyHeliIfFound( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, sGridNo, ubDamage, TRUE );
+		UpdateAndDamageEnemyHeliIfFound( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, sGridNo, (UINT8)__min( 255u, (UINT32)usDamage ), TRUE );
 
 		// boom! structure destroyed!
 		return( 1 );
 	}
 	else
 	{
-		UpdateAndDamageEnemyHeliIfFound( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, sGridNo, ubDamage, FALSE );
+		UpdateAndDamageEnemyHeliIfFound( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, sGridNo, (UINT8)__min( 255u, (UINT32)usDamage ), FALSE );
 
-		pBase->ubHitPoints -= ubDamage;
+		pBase->ubHitPoints -= (UINT8)usDamage;
 
 		//Since the structure is being damaged, set the map element that a structure is damaged
 		gpWorldLevelData[ sGridNo ].uiFlags |= MAPELEMENT_STRUCTURE_DAMAGED;
