@@ -407,9 +407,23 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         baseColor.rgb = lerp(baseColor.rgb, cleanSlate, nightBlend * 0.55f);
     }
 
-    // Screen-space procedural micro-normals from sprite luma gradients (clamped to suppress silhouette halos)
+    // Texel-space micro-normals from sprite albedo neighbours + screen-space derivative blend
+    uint naw = 1u, nah = 1u;
+    atlas_tex.GetDimensions(naw, nah);
+    float2 texelStep = 1.0f / float2(max(1u, naw), max(1u, nah));
+    float hC = baseLuma;
+    float idxL = atlas_tex.Sample(atlas_smp, input.uv - float2(texelStep.x, 0.0f)).r;
+    float idxR = atlas_tex.Sample(atlas_smp, input.uv + float2(texelStep.x, 0.0f)).r;
+    float idxU = atlas_tex.Sample(atlas_smp, input.uv - float2(0.0f, texelStep.y)).r;
+    float idxD = atlas_tex.Sample(atlas_smp, input.uv + float2(0.0f, texelStep.y)).r;
+    float hL = (idxL > 0.0005f) ? dot(shade_tex.Sample(shade_smp, float2(((float)((uint)round(idxL * 65535.0f) - 1u) + 0.5f) / 256.0f, shadeUV.y)).rgb, float3(0.299f, 0.587f, 0.114f)) : hC;
+    float hR = (idxR > 0.0005f) ? dot(shade_tex.Sample(shade_smp, float2(((float)((uint)round(idxR * 65535.0f) - 1u) + 0.5f) / 256.0f, shadeUV.y)).rgb, float3(0.299f, 0.587f, 0.114f)) : hC;
+    float hU = (idxU > 0.0005f) ? dot(shade_tex.Sample(shade_smp, float2(((float)((uint)round(idxU * 65535.0f) - 1u) + 0.5f) / 256.0f, shadeUV.y)).rgb, float3(0.299f, 0.587f, 0.114f)) : hC;
+    float hD = (idxD > 0.0005f) ? dot(shade_tex.Sample(shade_smp, float2(((float)((uint)round(idxD * 65535.0f) - 1u) + 0.5f) / 256.0f, shadeUV.y)).rgb, float3(0.299f, 0.587f, 0.114f)) : hC;
+    float2 texelGrad = clamp(float2(hR - hL, hD - hU), -0.22f, 0.22f);
     float2 lumaGrad = clamp(float2(ddx(baseLuma), ddy(baseLuma)), -0.14f, 0.14f);
-    float3 surfNormal = normalize(float3(-lumaGrad.x * 2.4f, -lumaGrad.y * 2.4f, 1.0f));
+    float2 combinedGrad = texelGrad * 0.72f + lumaGrad * 0.28f;
+    float3 surfNormal = normalize(float3(-combinedGrad.x * 2.6f, -combinedGrad.y * 2.6f, 1.0f));
     float3 viewDir3 = float3(0.0f, 0.25f, 0.968f);
     float  wetness = 0.0f;
     float  puddleMask = 0.0f;
@@ -497,7 +511,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float2 sunScr2 = float2(2.0f * sun_params.x - 2.0f * sun_params.y, sun_params.x + sun_params.y);
         float2 sunDir2 = sunScr2 * rsqrt(max(0.0001f, dot(sunScr2, sunScr2)));
         float3 sunVec3 = normalize(float3(sunDir2.x, sunDir2.y, max(0.32f, sun_params.z)));
-        float  microRelief = lerp(0.93f, 1.11f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
+        float  microRelief = lerp(0.84f, 1.18f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
         float3 halfSun = normalize(sunVec3 + viewDir3);
         float  specPow = lerp(18.0f, 52.0f, puddleMask);
         float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
@@ -560,10 +574,11 @@ float4 ps_main(PS_INPUT input) : SV_Target {
                 float vis = PointLightVisible(gridP, lights[i].pos, gSize);
                 if (isRoofFrag) vis *= 0.20f;
                 float3 toL3 = normalize(float3(lights[i].pos - input.pixelPos, 32.0f));
+                float lDiff = lerp(0.78f, 1.24f, saturate(dot(surfNormal, toL3) * 0.5f + 0.5f));
                 float3 halfL = normalize(toL3 + viewDir3);
                 float lSpec = pow(saturate(dot(surfNormal, halfL)), lerp(14.0f, 40.0f, puddleMask));
                 float lSpecBoost = (0.06f + wetness * 0.16f + puddleMask * 0.28f) * lSpec;
-                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis * (1.0f + lSpecBoost));
+                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis * lDiff * (1.0f + lSpecBoost));
             }
         }
         baseColor.rgb = baseColor.rgb + dynLight * albedo;

@@ -8,6 +8,8 @@
 #include "DebugConsole.h"
 #include <cstring>
 #include <algorithm>
+#include <cctype>
+#include <filesystem>
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Deferred transfer-buffer retirement
@@ -168,8 +170,9 @@ bool SpriteAtlasManager::Init(SDL_GPUDevice* pDevice, UINT32 uiAtlasSize)
 	m_DirectPages.clear();
 	m_SpriteRegistry.clear();
 	m_HandleToID.clear();
+	ScanHDDirectory();
 
-	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u)", m_uiAtlasSize, m_uiAtlasSize);
+	DBGC(0, "[Atlas] Initialized SpriteAtlasManager (page size: %ux%u, HD files: %u)", m_uiAtlasSize, m_uiAtlasSize, (UINT32)m_HdFiles.size());
 
 	// Flush any registrations that arrived before the GPU device was ready.
 	// NOTE: the queue stores raw HVOBJECT pointers, so it is only safe because every
@@ -235,6 +238,11 @@ void SpriteAtlasManager::Shutdown()
 			{
 				SDL_ReleaseGPUTexture(m_pDevice, page.pTexture);
 				page.pTexture = nullptr;
+			}
+			if (page.pNormalTexture)
+			{
+				SDL_ReleaseGPUTexture(m_pDevice, page.pNormalTexture);
+				page.pNormalTexture = nullptr;
 			}
 		}
 	}
@@ -429,8 +437,53 @@ bool SpriteAtlasManager::AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, U
 		}
 	}
 
+	SDL_GPUTexture* pNormalTex = nullptr;
+	if (eFormat != AtlasFormat::INDEXED)
+	{
+		pNormalTex = SDL_CreateGPUTexture(m_pDevice, &tci);
+		if (pNormalTex)
+		{
+			SDL_GPUTransferBuffer* pNormTB = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
+			if (pNormTB)
+			{
+				void* pMap = SDL_MapGPUTransferBuffer(m_pDevice, pNormTB, /*cycle=*/true);
+				if (pMap)
+				{
+					UINT32* p32 = (UINT32*)pMap;
+					const UINT32 totalPx = m_uiAtlasSize * m_uiAtlasSize;
+					for (UINT32 k = 0; k < totalPx; ++k) p32[k] = 0xFFFF8080u;
+					SDL_UnmapGPUTransferBuffer(m_pDevice, pNormTB);
+				}
+				SDL_GPUCommandBuffer* pCmd = SDL_AcquireGPUCommandBuffer(m_pDevice);
+				if (pCmd)
+				{
+					SDL_GPUCopyPass* pCopy = SDL_BeginGPUCopyPass(pCmd);
+					if (pCopy)
+					{
+						SDL_GPUTextureTransferInfo src = {};
+						src.transfer_buffer = pNormTB;
+						SDL_GPUTextureRegion dst = {};
+						dst.texture = pNormalTex;
+						dst.w = m_uiAtlasSize;
+						dst.h = m_uiAtlasSize;
+						dst.d = 1;
+						SDL_UploadToGPUTexture(pCopy, &src, &dst, false);
+						SDL_EndGPUCopyPass(pCopy);
+					}
+					if (SDL_SubmitGPUCommandBuffer(pCmd)) AtlasDeferredRetire(m_pDevice, pNormTB);
+					else SDL_ReleaseGPUTransferBuffer(m_pDevice, pNormTB);
+				}
+				else
+				{
+					SDL_ReleaseGPUTransferBuffer(m_pDevice, pNormTB);
+				}
+			}
+		}
+	}
+
 	AtlasPage newPage;
 	newPage.pTexture = pTex;
+	newPage.pNormalTexture = pNormalTex;
 	newPage.uiWidth = m_uiAtlasSize;
 	newPage.uiHeight = m_uiAtlasSize;
 	newPage.uiCurrentX = allocW;
@@ -448,6 +501,147 @@ bool SpriteAtlasManager::AllocateSlot(AtlasFormat eFormat, UINT32 uiVObjectID, U
 	     (eFormat == AtlasFormat::INDEXED) ? "R16" : "RGBA8",
 	     pageSize / 1024u, uiVObjectID, usW, usH);
 	return true;
+}
+
+static std::string NormalizeHDPath(std::string s)
+{
+	for (char& c : s)
+	{
+		if (c == '\\') c = '/';
+		else c = (char)std::tolower((unsigned char)c);
+	}
+	while (!s.empty() && (s.front() == '/' || s.front() == '.'))
+	{
+		if (s.rfind("./", 0) == 0) s.erase(0, 2);
+		else if (s.front() == '/') s.erase(0, 1);
+		else break;
+	}
+	return s;
+}
+
+void SpriteAtlasManager::ScanHDDirectory()
+{
+	m_HdFiles.clear();
+	namespace fs = std::filesystem;
+	std::error_code ec;
+	const fs::path hdRoot("Data-HD");
+	if (!fs::exists(hdRoot, ec) || !fs::is_directory(hdRoot, ec))
+		return;
+
+	for (fs::recursive_directory_iterator it(hdRoot, fs::directory_options::skip_permission_denied, ec), end; it != end; it.increment(ec))
+	{
+		if (ec) continue;
+		if (!it->is_regular_file(ec)) continue;
+		fs::path rel = fs::relative(it->path(), hdRoot, ec);
+		if (ec) continue;
+		std::string key = NormalizeHDPath(rel.generic_string());
+		if (key.size() > 4 && key.compare(key.size() - 4, 4, ".png") == 0)
+		{
+			m_HdFiles[key] = it->path().string();
+		}
+	}
+}
+
+bool SpriteAtlasManager::FindHDSpritePath(const char* pImageFile, UINT16 usSubIndex, UINT16 usTotalCount, std::string& outDiskPath) const
+{
+	if (m_HdFiles.empty() || !pImageFile || !pImageFile[0])
+		return false;
+
+	std::string norm = NormalizeHDPath(pImageFile);
+	size_t dot = norm.find_last_of('.');
+	size_t slash = norm.find_last_of('/');
+	if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
+	{
+		norm.erase(dot);
+	}
+
+	char idxBuf[16];
+	snprintf(idxBuf, sizeof(idxBuf), "%u", (unsigned)usSubIndex);
+
+	std::string candidates[3];
+	candidates[0] = norm + "/" + idxBuf + ".png";
+	candidates[1] = norm + "_" + idxBuf + ".png";
+	const int count = (usTotalCount == 1) ? 3 : 2;
+	if (usTotalCount == 1)
+		candidates[2] = norm + ".png";
+
+	for (int c = 0; c < count; ++c)
+	{
+		auto it = m_HdFiles.find(candidates[c]);
+		if (it != m_HdFiles.end())
+		{
+			outDiskPath = it->second;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool SpriteAtlasManager::FindHDNormalPath(const std::string& spriteDiskPath, std::string& outNormalPath) const
+{
+	if (m_HdFiles.empty() || spriteDiskPath.size() < 5)
+		return false;
+
+	namespace fs = std::filesystem;
+	std::error_code ec;
+	fs::path rel = fs::relative(fs::path(spriteDiskPath), fs::path("Data-HD"), ec);
+	if (ec) return false;
+	std::string key = NormalizeHDPath(rel.generic_string());
+	if (key.size() > 4 && key.compare(key.size() - 4, 4, ".png") == 0)
+	{
+		key.replace(key.size() - 4, 4, "_n.png");
+		auto it = m_HdFiles.find(key);
+		if (it != m_HdFiles.end())
+		{
+			outNormalPath = it->second;
+			return true;
+		}
+	}
+	return false;
+}
+
+static void GenerateSobelNormalMapRGBA8(const UINT8* pRGBA, UINT16 w, UINT16 h, int pitch, std::vector<UINT8>& outNorm)
+{
+	outNorm.resize((size_t)w * (size_t)h * 4u);
+	auto sampleHeight = [&](int x, int y, float centerH) -> float {
+		x = (x < 0) ? 0 : (x >= (int)w ? (int)w - 1 : x);
+		y = (y < 0) ? 0 : (y >= (int)h ? (int)h - 1 : y);
+		const UINT8* px = pRGBA + (size_t)y * pitch + (size_t)x * 4u;
+		if (px[3] < 16) return centerH;
+		return (0.299f * px[0] + 0.587f * px[1] + 0.114f * px[2]) * (1.0f / 255.0f);
+	};
+
+	const float strength = 2.6f;
+	for (int y = 0; y < (int)h; ++y)
+	{
+		for (int x = 0; x < (int)w; ++x)
+		{
+			const UINT8* cp = pRGBA + (size_t)y * pitch + (size_t)x * 4u;
+			UINT8* dst = outNorm.data() + ((size_t)y * w + (size_t)x) * 4u;
+			if (cp[3] < 16)
+			{
+				dst[0] = 128; dst[1] = 128; dst[2] = 255; dst[3] = 255;
+				continue;
+			}
+			float ch = (0.299f * cp[0] + 0.587f * cp[1] + 0.114f * cp[2]) * (1.0f / 255.0f);
+			float tl = sampleHeight(x - 1, y - 1, ch), t = sampleHeight(x, y - 1, ch), tr = sampleHeight(x + 1, y - 1, ch);
+			float l  = sampleHeight(x - 1, y,     ch),                                  r  = sampleHeight(x + 1, y,     ch);
+			float bl = sampleHeight(x - 1, y + 1, ch), b = sampleHeight(x, y + 1, ch), br = sampleHeight(x + 1, y + 1, ch);
+
+			float dX = (tr + 2.0f * r + br) - (tl + 2.0f * l + bl);
+			float dY = (bl + 2.0f * b + br) - (tl + 2.0f * t + tr);
+			float nx = -dX * strength;
+			float ny = -dY * strength;
+			float nz = 1.0f;
+			float invLen = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
+			nx *= invLen; ny *= invLen; nz *= invLen;
+
+			dst[0] = (UINT8)std::clamp((int)(nx * 127.5f + 127.5f), 0, 255);
+			dst[1] = (UINT8)std::clamp((int)(ny * 127.5f + 127.5f), 0, 255);
+			dst[2] = (UINT8)std::clamp((int)(nz * 127.5f + 127.5f), 0, 255);
+			dst[3] = 255;
+		}
+	}
 }
 
 bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, const SGPPaletteEntry* pPalette)
@@ -710,6 +904,151 @@ bool SpriteAtlasManager::RegisterVObject(UINT32 uiVObjectID, HVOBJECT hVObject, 
 			desc.eFormat = AtlasFormat::INDEXED;
 			m_SpriteRegistry[key] = desc;
 			continue;
+		}
+
+		// Check Data-HD/ for a 32bpp RGBA PNG override; keeps logical world size & offset.
+		std::string hdPath;
+		if (FindHDSpritePath(hVObject->ImageFile, i, hVObject->usNumberOfObjects, hdPath))
+		{
+			SDL_Surface* pLoaded = SDL_LoadPNG(hdPath.c_str());
+			if (pLoaded && pLoaded->w > 0 && pLoaded->h > 0 && pLoaded->w <= (int)m_uiAtlasSize && pLoaded->h <= (int)m_uiAtlasSize)
+			{
+				if (pLoaded->format != SDL_PIXELFORMAT_ABGR8888)
+				{
+					SDL_Surface* pConv = SDL_ConvertSurface(pLoaded, SDL_PIXELFORMAT_ABGR8888);
+					SDL_DestroySurface(pLoaded);
+					pLoaded = pConv;
+				}
+				if (pLoaded)
+				{
+					const UINT16 hdW = (UINT16)pLoaded->w;
+					const UINT16 hdH = (UINT16)pLoaded->h;
+					UINT32 hdPageIdx = 0, hdPosX = 0, hdPosY = 0;
+					if (AllocateSlot(AtlasFormat::HD_RGBA, uiVObjectID, hdW, hdH, hdPageIdx, hdPosX, hdPosY))
+					{
+						AtlasPage& hdPage = m_DirectPages[hdPageIdx];
+						const Uint32 byteSize = (Uint32)hdW * (Uint32)hdH * 4u;
+						SDL_GPUTransferBufferCreateInfo tbci = {};
+						tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+						tbci.size = byteSize;
+						SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
+						if (xfer)
+						{
+							void* mapped = SDL_MapGPUTransferBuffer(m_pDevice, xfer, /*cycle=*/true);
+							if (mapped)
+							{
+								const int rowBytes = (int)hdW * 4;
+								if (pLoaded->pitch == rowBytes)
+								{
+									memcpy(mapped, pLoaded->pixels, byteSize);
+								}
+								else
+								{
+									UINT8* dst = (UINT8*)mapped;
+									const UINT8* src = (const UINT8*)pLoaded->pixels;
+									for (UINT16 row = 0; row < hdH; ++row)
+									{
+										memcpy(dst + (size_t)row * rowBytes, src + (size_t)row * pLoaded->pitch, rowBytes);
+									}
+								}
+								SDL_UnmapGPUTransferBuffer(m_pDevice, xfer);
+
+								PendingUpload pu = {};
+								pu.pXfer = xfer;
+								pu.pTexture = hdPage.pTexture;
+								pu.usWidth = hdW;
+								pu.usHeight = hdH;
+								pu.uiX = hdPosX;
+								pu.uiY = hdPosY;
+								pending.push_back(pu);
+
+								AtlasSpriteDesc desc = {};
+								desc.pTexture = hdPage.pTexture;
+								desc.pNormalTexture = hdPage.pNormalTexture;
+								desc.u0 = (float)hdPosX / (float)hdPage.uiWidth;
+								desc.v0 = (float)hdPosY / (float)hdPage.uiHeight;
+								desc.u1 = (float)(hdPosX + hdW) / (float)hdPage.uiWidth;
+								desc.v1 = (float)(hdPosY + hdH) / (float)hdPage.uiHeight;
+								desc.sOffsetX = pObj->sOffsetX;
+								desc.sOffsetY = pObj->sOffsetY;
+								desc.usWidth = pObj->usWidth;
+								desc.usHeight = pObj->usHeight;
+								desc.eFormat = AtlasFormat::HD_RGBA;
+								m_SpriteRegistry[key] = desc;
+
+								// Upload paired normal map (_n.png override or Sobel from RGBA)
+								if (hdPage.pNormalTexture)
+								{
+									std::vector<UINT8> normBuf;
+									bool hasCustomNorm = false;
+									std::string normPath;
+									if (FindHDNormalPath(hdPath, normPath))
+									{
+										SDL_Surface* pNormSurf = SDL_LoadPNG(normPath.c_str());
+										if (pNormSurf && pNormSurf->w == (int)hdW && pNormSurf->h == (int)hdH)
+										{
+											if (pNormSurf->format != SDL_PIXELFORMAT_ABGR8888)
+											{
+												SDL_Surface* pNC = SDL_ConvertSurface(pNormSurf, SDL_PIXELFORMAT_ABGR8888);
+												SDL_DestroySurface(pNormSurf);
+												pNormSurf = pNC;
+											}
+											if (pNormSurf)
+											{
+												normBuf.resize(byteSize);
+												const int rowBytes = (int)hdW * 4;
+												for (UINT16 r = 0; r < hdH; ++r)
+													memcpy(normBuf.data() + (size_t)r * rowBytes, (const UINT8*)pNormSurf->pixels + (size_t)r * pNormSurf->pitch, rowBytes);
+												hasCustomNorm = true;
+												SDL_DestroySurface(pNormSurf);
+											}
+										}
+										else if (pNormSurf)
+										{
+											SDL_DestroySurface(pNormSurf);
+										}
+									}
+									if (!hasCustomNorm)
+									{
+										GenerateSobelNormalMapRGBA8((const UINT8*)pLoaded->pixels, hdW, hdH, pLoaded->pitch, normBuf);
+									}
+									SDL_GPUTransferBuffer* nXfer = SDL_CreateGPUTransferBuffer(m_pDevice, &tbci);
+									if (nXfer)
+									{
+										void* nMap = SDL_MapGPUTransferBuffer(m_pDevice, nXfer, /*cycle=*/true);
+										if (nMap)
+										{
+											memcpy(nMap, normBuf.data(), byteSize);
+											SDL_UnmapGPUTransferBuffer(m_pDevice, nXfer);
+											PendingUpload npu = {};
+											npu.pXfer = nXfer;
+											npu.pTexture = hdPage.pNormalTexture;
+											npu.usWidth = hdW;
+											npu.usHeight = hdH;
+											npu.uiX = hdPosX;
+											npu.uiY = hdPosY;
+											pending.push_back(npu);
+										}
+										else
+										{
+											SDL_ReleaseGPUTransferBuffer(m_pDevice, nXfer);
+										}
+									}
+								}
+
+								SDL_DestroySurface(pLoaded);
+								continue;
+							}
+							SDL_ReleaseGPUTransferBuffer(m_pDevice, xfer);
+						}
+					}
+					SDL_DestroySurface(pLoaded);
+				}
+			}
+			else if (pLoaded)
+			{
+				SDL_DestroySurface(pLoaded);
+			}
 		}
 
 		std::vector<UINT8> rgba;

@@ -41,6 +41,8 @@ Texture2D<float4> sun_grid_tex : register(t1, space2);  // R8_UNORM 320x320 Sun 
 SamplerState      sun_grid_smp : register(s1, space2);
 Texture2D<float4> cloud_tex    : register(t2, space2);  // R8G8B8A8_UNORM seamless 512x512 cloud deck
 SamplerState      cloud_smp    : register(s2, space2);
+Texture2D<float4> normal_tex   : register(t3, space2);  // R8G8B8A8_UNORM tangent-space normal map page
+SamplerState      normal_smp   : register(s3, space2);
 
 struct GPULightData {
     float2 pos;
@@ -273,18 +275,27 @@ float3 ACESFilm(float3 x) {
 }
 
 float4 ps_main(PS_INPUT input) : SV_Target {
-    uint dw = 1u, dh = 1u;
-    direct_tex.GetDimensions(dw, dh);
-    float2 dSize = float2(max(1u, dw), max(1u, dh));
-    float2 dPos = input.uv * dSize;
-    float2 dCenter = floor(dPos - 0.5f) + 0.5f;
-    float2 dFrac = dPos - dCenter;
-    float2 dWidth = max(float2(0.001f, 0.001f), fwidth(dPos));
-    float2 sharpDirectUV = (dCenter + saturate((dFrac - 0.5f) / dWidth + 0.5f)) / dSize;
+    bool isHdRgba = (input.outline & 0x80000u) != 0u;
+    float2 sampleUV = input.uv;
+    if (!isHdRgba) {
+        uint dw = 1u, dh = 1u;
+        direct_tex.GetDimensions(dw, dh);
+        float2 dSize = float2(max(1u, dw), max(1u, dh));
+        float2 dPos = input.uv * dSize;
+        float2 dCenter = floor(dPos - 0.5f) + 0.5f;
+        float2 dFrac = dPos - dCenter;
+        float2 dWidth = max(float2(0.001f, 0.001f), fwidth(dPos));
+        sampleUV = (dCenter + saturate((dFrac - 0.5f) / dWidth + 0.5f)) / dSize;
+    }
 
-    float4 baseColor = direct_tex.Sample(direct_smp, sharpDirectUV);
+    float4 baseColor = direct_tex.Sample(direct_smp, sampleUV);
     if (baseColor.a < 0.05f) {
         discard;
+    }
+    if (isHdRgba) {
+        uint shadeLvl = input.shade & 0xFFu;
+        float shadeMul = lerp(1.0f, 0.35f, saturate((float)shadeLvl / 15.0f));
+        baseColor.rgb *= shadeMul;
     }
     if ((input.outline & 0x20000u) != 0u) {
         return float4(baseColor.rgb * 1.30f, baseColor.a);
@@ -305,7 +316,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     float baseLuma = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
     float2 lumaGrad = clamp(float2(ddx(baseLuma), ddy(baseLuma)), -0.14f, 0.14f);
     float3 surfNormal = normalize(float3(-lumaGrad.x * 2.4f, -lumaGrad.y * 2.4f, 1.0f));
+    if (isHdRgba) {
+        float3 nSample = normal_tex.Sample(normal_smp, sampleUV).xyz * 2.0f - 1.0f;
+        surfNormal = normalize(float3(nSample.x, nSample.y, max(0.25f, nSample.z)));
+    }
     float3 viewDir3 = float3(0.0f, 0.25f, 0.968f);
+    float wetness = 0.0f;
+    float puddleMask = 0.0f;
 
     float2 sunSamplePos = input.pixelPos;
     if (elevRaw == 255u) {
@@ -361,8 +378,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         baseColor.rgb *= shadowFactor * tint;
 
         float timeSecW = weather_params.x;
-        float wetness = (weatherKind >= 0.8f && weatherKind < 2.5f) ? ((weatherKind >= 1.5f) ? 1.0f : 0.72f) : 0.0f;
-        float puddleMask = 0.0f;
+        wetness = (weatherKind >= 0.8f && weatherKind < 2.5f) ? ((weatherKind >= 1.5f) ? 1.0f : 0.72f) : 0.0f;
         if (wetness > 0.01f) {
             float puddleNoise = dmgNoise(gridP * 0.55f) * 0.65f + dmgNoise(gridP * 1.4f) * 0.35f;
             puddleMask = smoothstep(0.46f, 0.72f, puddleNoise) * wetness * ((elevRaw == 0u) ? 1.0f : 0.35f);
@@ -385,7 +401,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float2 sunScr2 = float2(2.0f * sun_params.x - 2.0f * sun_params.y, sun_params.x + sun_params.y);
         float2 sunDir2 = sunScr2 * rsqrt(max(0.0001f, dot(sunScr2, sunScr2)));
         float3 sunVec3 = normalize(float3(sunDir2.x, sunDir2.y, max(0.32f, sun_params.z)));
-        float  microRelief = lerp(0.93f, 1.11f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
+        float  microRelief = lerp(0.84f, 1.18f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
         float3 halfSun = normalize(sunVec3 + viewDir3);
         float  specPow = lerp(18.0f, 52.0f, puddleMask);
         float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
@@ -433,7 +449,12 @@ float4 ps_main(PS_INPUT input) : SV_Target {
                 float atten = pow(saturate(1.0f - normD), 2.15f);
                 float vis = PointLightVisible(gridP, lights[i].pos, gSize);
                 if (isRoofFrag) vis *= 0.20f;
-                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis);
+                float3 toL3 = normalize(float3(lights[i].pos - input.pixelPos, 32.0f));
+                float lDiff = lerp(0.78f, 1.24f, saturate(dot(surfNormal, toL3) * 0.5f + 0.5f));
+                float3 halfL = normalize(toL3 + viewDir3);
+                float lSpec = pow(saturate(dot(surfNormal, halfL)), lerp(14.0f, 40.0f, puddleMask));
+                float lSpecBoost = (0.06f + wetness * 0.16f + puddleMask * 0.28f) * lSpec;
+                dynLight += lights[i].color.rgb * (atten * lights[i].intensity * vis * lDiff * (1.0f + lSpecBoost));
             }
         }
         baseColor.rgb = baseColor.rgb + dynLight * baseColor.rgb;

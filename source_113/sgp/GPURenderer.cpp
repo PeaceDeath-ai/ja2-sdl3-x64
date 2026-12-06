@@ -136,6 +136,7 @@ static UINT32                    g_worldPaletteCap = kWorldPaletteCapMin;
 struct WorldDrawBatch
 {
     SDL_GPUTexture* pPageTexture;
+    SDL_GPUTexture* pNormalTexture;
     bool            bDirect;
     Uint32          firstInstance;
     Uint32          instanceCount;
@@ -153,6 +154,33 @@ static SDL_GPUGraphicsPipeline*       g_effectPipe     = nullptr;
 static SDL_GPUBuffer*                 g_effectInstBuf  = nullptr;
 static SDL_GPUTransferBuffer*         g_effectInstXfer = nullptr;
 static const Uint32                   kMaxEffects      = 512;
+
+// ── 3D Mesh Pipeline (Stage 4: Characters / Vehicles / Props) ─────────────────
+struct GPUMeshResource
+{
+    SDL_GPUBuffer* vb = nullptr;
+    SDL_GPUBuffer* ib = nullptr;
+    Uint32 indexCount = 0;
+};
+struct GPUMeshDraw
+{
+    GPUMeshHandle hMesh;
+    float worldX, worldY;
+    float yawRad, scale, depthNDC;
+    float tint[4];
+};
+struct MeshVSConstants
+{
+    float ndc_rect[4];
+    float canvas_size[2];
+    float world_origin[2];
+    float model_params[4]; // x=yawRad, y=scale, z=depthNDC, w=depthScale
+    float tint_color[4];
+};
+static SDL_GPUGraphicsPipeline*                         g_mesh3DPipe = nullptr;
+static std::unordered_map<GPUMeshHandle, GPUMeshResource> g_meshResources;
+static std::vector<GPUMeshDraw>                         g_mesh3DDraws;
+static GPUMeshHandle                                    g_nextMeshHandle = 1;
 
 // ── HDR + Bloom + ACES Post-Process Pipeline ─────────────────────────────────
 static const SDL_GPUTextureFormat kHDRFormat = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
@@ -1497,12 +1525,12 @@ static bool BuildWorldPipeline()
     //
     // Failure here must NOT take down the indexed path - a sector that draws
     // trees and walls is still worth looking at if the house sprites are missing.
-    if (g_worldDirectEnabled)
+    // Always build the direct/HD-RGBA pipeline so Data-HD overrides work without requiring JA2_GPU_WORLD_DIRECT.
     {
         SDL_GPUShader* dvs = MakeShader(g_dev, kWorldVS_DXIL, sizeof(kWorldVS_DXIL),
                                         SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
         SDL_GPUShader* dps = MakeShader(g_dev, kWorldDirectPS_DXIL, sizeof(kWorldDirectPS_DXIL),
-                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 3, 1); // 3 pairs (direct, sunGrid, cloud), 1 UBO (LightConstants)
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1); // 4 pairs (direct, sunGrid, cloud, normal), 1 UBO (LightConstants)
         if (dvs && dps)
         {
             // Copy the indexed description for the state that must match - depth
@@ -1571,6 +1599,54 @@ static bool BuildWorldPipeline()
         }
     }
 
+    // ── 3D Mesh Pipeline (Stage 4) ───────────────────────────────────────────
+    {
+        SDL_GPUShader* mvs = MakeShader(g_dev, kMesh3DVS_DXIL, sizeof(kMesh3DVS_DXIL),
+                                        SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
+        SDL_GPUShader* mps = MakeShader(g_dev, kMesh3DPS_DXIL, sizeof(kMesh3DPS_DXIL),
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 1);
+        if (mvs && mps)
+        {
+            static const SDL_GPUVertexAttribute kMeshAttrs[] = {
+                { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,  0 }, // pos
+                { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 12 }, // normal
+                { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, 24 }, // uv
+                { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 32 }, // color
+            };
+            SDL_GPUVertexBufferDescription mvbd = {};
+            mvbd.slot       = 0;
+            mvbd.pitch      = (Uint32)sizeof(GPUMeshVertex);
+            mvbd.input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
+
+            SDL_GPUVertexInputState mvis = {};
+            mvis.vertex_buffer_descriptions = &mvbd;
+            mvis.num_vertex_buffers         = 1;
+            mvis.vertex_attributes          = kMeshAttrs;
+            mvis.num_vertex_attributes      = 4;
+
+            SDL_GPUGraphicsPipelineCreateInfo mpci = pci;
+            mpci.vertex_shader              = mvs;
+            mpci.fragment_shader            = mps;
+            mpci.vertex_input_state         = mvis;
+            mpci.primitive_type             = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+            mpci.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_BACK;
+            mpci.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+            if (g_worldDepthEnabled)
+            {
+                mpci.depth_stencil_state.enable_depth_test  = true;
+                mpci.depth_stencil_state.enable_depth_write = true;
+                mpci.depth_stencil_state.compare_op         = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+            }
+
+            g_mesh3DPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &mpci);
+            if (!g_mesh3DPipe) {
+                DBGC(0, "[GPU/3D] CreatePipeline failed: %s", SDL_GetError());
+            }
+        }
+        if (mvs) SDL_ReleaseGPUShader(g_dev, mvs);
+        if (mps) SDL_ReleaseGPUShader(g_dev, mps);
+    }
+
     return true;
 }
 
@@ -1591,6 +1667,13 @@ static void ShutdownWorld()
         if (g_effectPipe)      { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_effectPipe);     g_effectPipe      = nullptr; }
         if (g_effectInstBuf)   { SDL_ReleaseGPUBuffer(g_dev, g_effectInstBuf);           g_effectInstBuf   = nullptr; }
         if (g_effectInstXfer)  { SDL_ReleaseGPUTransferBuffer(g_dev, g_effectInstXfer);  g_effectInstXfer  = nullptr; }
+        if (g_mesh3DPipe)      { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_mesh3DPipe);     g_mesh3DPipe      = nullptr; }
+        for (auto& kv : g_meshResources)
+        {
+            if (kv.second.vb) SDL_ReleaseGPUBuffer(g_dev, kv.second.vb);
+            if (kv.second.ib) SDL_ReleaseGPUBuffer(g_dev, kv.second.ib);
+        }
+        g_meshResources.clear();
     }
     g_worldReady       = false;
     g_worldPaletteRows = 0;
@@ -1598,6 +1681,7 @@ static void ShutdownWorld()
     g_worldBatches.clear();
     g_worldInstances.clear();
     g_gpuEffects.clear();
+    g_mesh3DDraws.clear();
     s_PaletteSlotByHandle.clear();
     s_ShadeTableSlots.clear();
 }
@@ -1929,7 +2013,105 @@ void GPURendererWorldBegin()
 {
     g_worldInstances.clear();
     g_worldBatches.clear();
+    g_mesh3DDraws.clear();
     g_worldLogged  = false;
+}
+
+GPUMeshHandle GPURendererCreateMesh(const GPUMeshVertex* pVerts, uint32_t vertCount,
+                                    const uint16_t* pIndices, uint32_t indexCount)
+{
+    if (!g_dev || !pVerts || vertCount == 0 || !pIndices || indexCount == 0)
+        return 0;
+
+    const Uint32 vbSize = vertCount * (Uint32)sizeof(GPUMeshVertex);
+    const Uint32 ibSize = indexCount * (Uint32)sizeof(uint16_t);
+
+    SDL_GPUBufferCreateInfo vbci = {};
+    vbci.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
+    vbci.size  = vbSize;
+    SDL_GPUBuffer* vb = SDL_CreateGPUBuffer(g_dev, &vbci);
+
+    SDL_GPUBufferCreateInfo ibci = {};
+    ibci.usage = SDL_GPU_BUFFERUSAGE_INDEX;
+    ibci.size  = ibSize;
+    SDL_GPUBuffer* ib = SDL_CreateGPUBuffer(g_dev, &ibci);
+
+    SDL_GPUTransferBufferCreateInfo tbci = {};
+    tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    tbci.size  = vbSize + ibSize;
+    SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(g_dev, &tbci);
+
+    if (!vb || !ib || !xfer)
+    {
+        if (vb) SDL_ReleaseGPUBuffer(g_dev, vb);
+        if (ib) SDL_ReleaseGPUBuffer(g_dev, ib);
+        if (xfer) SDL_ReleaseGPUTransferBuffer(g_dev, xfer);
+        return 0;
+    }
+
+    void* mapped = SDL_MapGPUTransferBuffer(g_dev, xfer, false);
+    if (mapped)
+    {
+        memcpy(mapped, pVerts, vbSize);
+        memcpy((uint8_t*)mapped + vbSize, pIndices, ibSize);
+        SDL_UnmapGPUTransferBuffer(g_dev, xfer);
+    }
+
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+    if (cmd)
+    {
+        SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+        if (cp)
+        {
+            SDL_GPUTransferBufferLocation srcV = { xfer, 0 };
+            SDL_GPUBufferRegion dstV = { vb, 0, vbSize };
+            SDL_UploadToGPUBuffer(cp, &srcV, &dstV, false);
+
+            SDL_GPUTransferBufferLocation srcI = { xfer, vbSize };
+            SDL_GPUBufferRegion dstI = { ib, 0, ibSize };
+            SDL_UploadToGPUBuffer(cp, &srcI, &dstI, false);
+            SDL_EndGPUCopyPass(cp);
+        }
+        SDL_SubmitGPUCommandBuffer(cmd);
+    }
+    SDL_ReleaseGPUTransferBuffer(g_dev, xfer);
+
+    GPUMeshHandle handle = g_nextMeshHandle++;
+    if (g_nextMeshHandle == 0) g_nextMeshHandle = 1;
+    g_meshResources[handle] = { vb, ib, indexCount };
+    return handle;
+}
+
+void GPURendererDestroyMesh(GPUMeshHandle hMesh)
+{
+    auto it = g_meshResources.find(hMesh);
+    if (it == g_meshResources.end()) return;
+    if (g_dev)
+    {
+        if (it->second.vb) SDL_ReleaseGPUBuffer(g_dev, it->second.vb);
+        if (it->second.ib) SDL_ReleaseGPUBuffer(g_dev, it->second.ib);
+    }
+    g_meshResources.erase(it);
+}
+
+void GPURendererPushMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScreenY,
+                         float yawRad, float scale, float depthNDC,
+                         float tintR, float tintG, float tintB, float tintA)
+{
+    if (hMesh == 0 || g_meshResources.find(hMesh) == g_meshResources.end())
+        return;
+    GPUMeshDraw d;
+    d.hMesh    = hMesh;
+    d.worldX   = worldScreenX;
+    d.worldY   = worldScreenY;
+    d.yawRad   = yawRad;
+    d.scale    = scale;
+    d.depthNDC = depthNDC;
+    d.tint[0]  = tintR;
+    d.tint[1]  = tintG;
+    d.tint[2]  = tintB;
+    d.tint[3]  = tintA;
+    g_mesh3DDraws.push_back(d);
 }
 
 void WorldRenderBridgeBeginFrame()
@@ -1951,9 +2133,14 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     // carry their shade in their pixels, see that file for why applying a
     // brightness factor here would double-darken them.
     const bool fThisIsDirect = (desc.eFormat != AtlasFormat::INDEXED);
+    const bool fIsHdRgba = (desc.eFormat == AtlasFormat::HD_RGBA);
     if (fThisIsDirect)
     {
-        if (!g_worldDirectEnabled || !g_worldPipeDirect)
+        if (fIsHdRgba)
+        {
+            if (!g_worldPipeDirect) return false;
+        }
+        else if (!g_worldDirectEnabled || !g_worldPipeDirect)
         {
             ++g_dbgPushDirect;
             if (!g_worldLogged) {
@@ -1967,7 +2154,8 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     if (g_worldInstances.size() >= kWorldMaxInstances) { ++g_dbgPushFull; return false; }
     ++g_dbgPushAccepted;
 
-    SDL_GPUTexture* pThisPage = desc.pTexture;
+    SDL_GPUTexture* pThisPage   = desc.pTexture;
+    SDL_GPUTexture* pThisNormal = desc.pNormalTexture;
     const Uint32 instIdx = (Uint32)g_worldInstances.size();
 
     // Group contiguous sprites sharing the same atlas page and format into a draw
@@ -1975,13 +2163,15 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     // draw order while lifting the Wave 1 single-page-per-pass limit.
     if (g_worldBatches.empty() ||
         g_worldBatches.back().pPageTexture != pThisPage ||
+        g_worldBatches.back().pNormalTexture != pThisNormal ||
         g_worldBatches.back().bDirect != fThisIsDirect)
     {
         WorldDrawBatch newBatch;
-        newBatch.pPageTexture  = pThisPage;
-        newBatch.bDirect       = fThisIsDirect;
-        newBatch.firstInstance = instIdx;
-        newBatch.instanceCount = 1;
+        newBatch.pPageTexture   = pThisPage;
+        newBatch.pNormalTexture = pThisNormal;
+        newBatch.bDirect        = fThisIsDirect;
+        newBatch.firstInstance  = instIdx;
+        newBatch.instanceCount  = 1;
         g_worldBatches.push_back(newBatch);
     }
     else
@@ -2009,7 +2199,7 @@ bool GPURendererWorldPush(const AtlasSpriteDesc& desc, INT16 dstX, INT16 dstY,
     inst.fDepth = fDepthNDC;
     inst.uiShade   = (UINT32)ubShade | ((UINT32)ubDamageLevel << 8u) | ((UINT32)ubElevation << 16u);
     inst.uiPalette = (UINT32)(usPaletteSlot == kWorldPaletteFail ? 0u : usPaletteSlot);
-    inst.uiOutline = uiOutline;
+    inst.uiOutline = uiOutline | (fIsHdRgba ? 0x80000u : 0u);
     g_worldInstances.push_back(inst);
     return true;
 }
@@ -2918,15 +3108,50 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             }
             else
             {
-                SDL_GPUTextureSamplerBinding tsb[3] = {
+                SDL_GPUTextureSamplerBinding tsb[4] = {
                     { batch.pPageTexture, g_samplerLinear },
                     { g_sunGridTex ? g_sunGridTex : batch.pPageTexture, g_samplerLinear },
                     { g_cloudTex ? g_cloudTex : batch.pPageTexture, g_samplerLinearRepeat ? g_samplerLinearRepeat : g_samplerLinear },
+                    { batch.pNormalTexture ? batch.pNormalTexture : batch.pPageTexture, g_samplerLinear },
                 };
-                SDL_BindGPUFragmentSamplers(rp, 0, tsb, 3);
+                SDL_BindGPUFragmentSamplers(rp, 0, tsb, 4);
                 SDL_PushGPUFragmentUniformData(cmd, 0, &g_lightConstants, sizeof(g_lightConstants));
             }
             SDL_DrawGPUPrimitives(rp, 4, batch.instanceCount, 0, batch.firstInstance);
+        }
+
+        // Draw queued 3D meshes in the same world pass (depth-tested when depth is enabled)
+        if (g_mesh3DPipe && !g_mesh3DDraws.empty())
+        {
+            SDL_BindGPUGraphicsPipeline(rp, g_mesh3DPipe);
+            SDL_PushGPUFragmentUniformData(cmd, 0, &g_lightConstants, sizeof(g_lightConstants));
+            for (const auto& md : g_mesh3DDraws)
+            {
+                auto itM = g_meshResources.find(md.hMesh);
+                if (itM == g_meshResources.end()) continue;
+                const GPUMeshResource& mr = itM->second;
+                SDL_GPUBufferBinding vbb = { mr.vb, 0 };
+                SDL_GPUBufferBinding ibb = { mr.ib, 0 };
+                SDL_BindGPUVertexBuffers(rp, 0, &vbb, 1);
+                SDL_BindGPUIndexBuffer(rp, &ibb, SDL_GPU_INDEXELEMENTSIZE_16BIT);
+
+                MeshVSConstants mvc = {};
+                mvc.ndc_rect[0]     = vsc.fNdcX0;
+                mvc.ndc_rect[1]     = vsc.fNdcY0;
+                mvc.ndc_rect[2]     = vsc.fNdcX1;
+                mvc.ndc_rect[3]     = vsc.fNdcY1;
+                mvc.canvas_size[0]  = vsc.fCanvasW;
+                mvc.canvas_size[1]  = vsc.fCanvasH;
+                mvc.world_origin[0] = md.worldX;
+                mvc.world_origin[1] = md.worldY;
+                mvc.model_params[0] = md.yawRad;
+                mvc.model_params[1] = md.scale;
+                mvc.model_params[2] = md.depthNDC;
+                mvc.model_params[3] = 0.0005f;
+                memcpy(mvc.tint_color, md.tint, sizeof(mvc.tint_color));
+                SDL_PushGPUVertexUniformData(cmd, 0, &mvc, sizeof(mvc));
+                SDL_DrawGPUIndexedPrimitives(rp, mr.indexCount, 1, 0, 0, 0);
+            }
         }
         SDL_SetGPUScissor(rp, &fullScissor);
     }

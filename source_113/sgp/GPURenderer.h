@@ -134,4 +134,23 @@ struct GPUEffectInstance
 
 void GPURendererPushEffect(const GPUEffectInstance& effect);
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 3D Mesh pass (Stage 4: Skeletal/Static 3D characters, vehicles & props)
+// ─────────────────────────────────────────────────────────────────────────────
+struct GPUMeshVertex
+{
+    float x, y, z;
+    float nx, ny, nz;
+    float u, v;
+    float r, g, b, a;
+};
+using GPUMeshHandle = uint32_t; // 0 = invalid
+
+GPUMeshHandle GPURendererCreateMesh(const GPUMeshVertex* pVerts, uint32_t vertCount,
+                                    const uint16_t* pIndices, uint32_t indexCount);
+void GPURendererDestroyMesh(GPUMeshHandle hMesh);
+void GPURendererPushMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScreenY,
+                         float yawRad, float scale, float depthNDC,
+                         float tintR = 1.0f, float tintG = 1.0f, float tintB = 1.0f, float tintA = 1.0f);
+
 void GPURendererWorldLogStats();

@@ -38,12 +38,13 @@ void AtlasDeferredAttachFence(SDL_GPUFence* pFence);
 // Number of buffers still parked, for diagnostics.
 UINT32 AtlasDeferredPending();
 
-enum class AtlasFormat : UINT8 { INDEXED = 0, DIRECT = 1 };
+enum class AtlasFormat : UINT8 { INDEXED = 0, DIRECT = 1, HD_RGBA = 2 };
 
 struct AtlasSpriteDesc
 {
-	SDL_GPUTexture* pTexture;   // GPU Texture containing the sprite
-	float           u0, v0;     // Top-left UV in atlas
+	SDL_GPUTexture* pTexture;       // GPU Texture containing the sprite
+	SDL_GPUTexture* pNormalTexture; // Paired normal map atlas page (DIRECT / HD_RGBA)
+	float           u0, v0;         // Top-left UV in atlas
 	float           u1, v1;     // Bottom-right UV in atlas
 	INT16           sOffsetX;   // Original ETRLE offset X
 	INT16           sOffsetY;   // Original ETRLE offset Y
@@ -130,6 +131,7 @@ private:
 	struct AtlasPage
 	{
 		SDL_GPUTexture* pTexture = nullptr;
+		SDL_GPUTexture* pNormalTexture = nullptr;
 		UINT32 uiWidth = 2048;
 		UINT32 uiHeight = 2048;
 		// Bin-packing state (skyline or shelf allocator)
@@ -145,6 +147,12 @@ private:
 	std::unordered_map<SpriteKey, AtlasSpriteDesc, SpriteKeyHash> m_SpriteRegistry;
 	// HVOBJECT → uiVObjectID, so callers that only have a handle can still reach the atlas.
 	std::unordered_map<HVOBJECT, UINT32> m_HandleToID;
+	// Lowercase relative path under Data-HD/ -> full disk path for O(1) HD PNG override lookup.
+	std::unordered_map<std::string, std::string> m_HdFiles;
+
+	void ScanHDDirectory();
+	bool FindHDSpritePath(const char* pImageFile, UINT16 usSubIndex, UINT16 usTotalCount, std::string& outDiskPath) const;
+	bool FindHDNormalPath(const std::string& spriteDiskPath, std::string& outNormalPath) const;
 
 	// Allocate a slot in the page pool matching eFormat, or create a new page there.
 	// uiVObjectID is used for diagnostics only.
