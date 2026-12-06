@@ -3017,9 +3017,6 @@ void RemoveOneOpponent(SOLDIERTYPE *pSoldier)
  if ( pSoldier->aiData.bOppCnt < 0 )
  {
 	DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("Oppcnt for %d (%s) tried to go below 0", pSoldier->ubID, pSoldier->name ) );
-	#ifdef JA2BETAVERSION
-		ScreenMsg( MSG_FONT_YELLOW, MSG_UI_FEEDBACK,	L"Opponent counter dropped below 0 for person %d (%s). Please inform Sir-tech of this, and what has just been happening in the game.", pSoldier->ubID, pSoldier->name );
-	#endif
 	pSoldier->aiData.bOppCnt = 0;
  }
 

@@ -9452,9 +9452,9 @@ void CalcMuzzleSway( SOLDIERTYPE *pShooter, FLOAT *dMuzzleOffsetX, FLOAT *dMuzzl
 	// completely randomal, allowing perfect (0 deviation) shots to occur even if the Shot Aperture circle is 
 	// gigantic. Of course, the smaller the Aperture, the more likely we are to deviate only a small distance (or none).
 
-	// Start by randomizing the general distance of the muzzle point from the center of the target.
-	// HEADROCK HAM 5: Using a better distribution system for random values.
-	FLOAT RandomMuzzleSway = sqrt((FLOAT)PreRandom( 1000 ) / (FLOAT)1000);
+	// Real ballistic spread concentrates shots near the aim point (bell-shaped) instead of uniform circle area
+	FLOAT u = (FLOAT)PreRandom( 1000 ) / 1000.0f;
+	FLOAT RandomMuzzleSway = powf( u, 1.25f );
 	
 	// Randomize an angle of deviation, in Radians.
 	FLOAT dRandomAngleRadians = (FLOAT)(PreRandom(6283) / 1000.0f);

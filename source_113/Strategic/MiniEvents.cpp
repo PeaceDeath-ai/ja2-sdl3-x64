@@ -51,8 +51,8 @@ extern CHAR16 gzUserDefinedButton1[ 128 ];
 extern CHAR16 gzUserDefinedButton2[ 128 ];
 extern CHAR16 (*pTownNames)[MAX_TOWN_NAME_LENGHT];
 
-static size_t MAX_BUTTON_LENGTH = 60;
-static size_t MAX_BODY_LENGTH = 450;
+static size_t MAX_BUTTON_LENGTH = 120;
+static size_t MAX_BODY_LENGTH = 900;
 
 static UINT32 guiMiniEventsCachedScreen;
 static LuaState gLS;
@@ -69,6 +69,18 @@ static int MiniEventsLua_ScreenMsg(lua_State* LS);
 
 namespace MiniEventHelpers
 {
+	static void PushWideAsUTF8(lua_State* LS, const CHAR16* ws)
+	{
+		if (!ws || !ws[0])
+		{
+			lua_pushstring(LS, "");
+			return;
+		}
+		char buf[1024];
+		int n = WideCharToMultiByte(CP_UTF8, 0, ws, -1, buf, sizeof(buf), NULL, NULL);
+		lua_pushstring(LS, (n > 0) ? buf : "");
+	}
+
 	enum Skills
 	{
 		SKILL_START = 0,
@@ -547,9 +559,7 @@ namespace MiniEventHelpers
 
 					lua_pushboolean(LS, true);
 					MERCPROFILESTRUCT mps = gMercProfiles[vehicle->ubProfile];
-					CHAR8 nickname[50];
-					sprintf(nickname, "%ls", mps.zNickname);
-					lua_pushstring(LS, nickname);
+					PushWideAsUTF8(LS, mps.zNickname);
 					return 2;
 				}
 			}
@@ -597,9 +607,7 @@ namespace MiniEventHelpers
 
 					lua_pushboolean(LS, true);
 					MERCPROFILESTRUCT mps = gMercProfiles[vehicle->ubProfile];
-					CHAR8 nickname[50];
-					sprintf(nickname, "%ls", mps.zNickname);
-					lua_pushstring(LS, nickname);
+					PushWideAsUTF8(LS, mps.zNickname);
 					return 2;
 				}
 			}
@@ -893,10 +901,8 @@ namespace MiniEventHelpers
 			const UINT8 index = Random(foundMercs.size());
 
 			MERCPROFILESTRUCT merc = gMercProfiles[foundMercs[index]->ubProfile];
-			CHAR8 nickname[50];
-			sprintf(nickname, "%ls", merc.zNickname);
 			lua_pushboolean(LS, true);
-			lua_pushstring(LS, nickname);
+			PushWideAsUTF8(LS, merc.zNickname);
 			lua_pushinteger(LS, foundMercs[index]->ubProfile);
 		}
 
@@ -961,10 +967,8 @@ namespace MiniEventHelpers
 			const UINT8 index = Random(foundMercs.size());
 
 			MERCPROFILESTRUCT merc = gMercProfiles[foundMercs[index]->ubProfile];
-			CHAR8 nickname[50];
-			sprintf(nickname, "%ls", merc.zNickname);
 			lua_pushboolean(LS, true);
-			lua_pushstring(LS, nickname);
+			PushWideAsUTF8(LS, merc.zNickname);
 			lua_pushinteger(LS, foundMercs[index]->ubProfile);
 		}
 
@@ -1146,10 +1150,7 @@ namespace MiniEventHelpers
 		const INT8 z = lua_tointeger(LS, 3);
 		CHAR16 sectorName[512];
 		GetSectorIDString(x, y, z, sectorName, FALSE);
-		std::wstring wsSectorName(sectorName);
-		std::string strSectorName(wsSectorName.begin(), wsSectorName.end());
-
-		lua_pushstring(LS, strSectorName.c_str());
+		PushWideAsUTF8(LS, sectorName);
 		return 1;
 	}
 
@@ -1299,10 +1300,8 @@ namespace MiniEventHelpers
 			}
 		}
 
-		CHAR8 nickname[50];
-		sprintf(nickname, "%ls", gMercProfiles[bestSoldier->ubProfile].zNickname);
 		lua_pushinteger(LS, bestStat);
-		lua_pushstring(LS, nickname);
+		PushWideAsUTF8(LS, gMercProfiles[bestSoldier->ubProfile].zNickname);
 		lua_pushinteger(LS, bestSoldier->ubProfile);
 		return 3;
 	}
@@ -1319,11 +1318,8 @@ namespace MiniEventHelpers
 		const INT16 y = lua_tointeger(LS, 2);
 
 		const UINT8 townId = GetTownIdForSector(x, y);
-		CHAR8 townName[MAX_TOWN_NAME_LENGHT];
-		sprintf( townName, "%ls", pTownNames[townId] );
-
 		lua_pushinteger(LS, townId);
-		lua_pushstring( LS, townName );
+		PushWideAsUTF8(LS, pTownNames[townId]);
 		return 2;
 	}
 

@@ -271,6 +271,7 @@ extern void DestroyMapCharInvIOregions();
 //Autoresolve sets this variable which defaults to -1 when not needed.
 INT16 gsEnemyGainedControlOfSectorID = -1;
 INT16 gsCiviliansEatenByMonsters = -1;
+BOOLEAN gfAutoresolveBanditAttack = FALSE;
 
 BOOLEAN ProcessLoyalty();
 //Autoresolve handling -- keyboard input, callbacks
@@ -1890,6 +1891,7 @@ void RenderAutoResolve()
 					{
 						gsEnemyGainedControlOfSectorID = (INT16)SECTOR( gpAR->ubSectorX, gpAR->ubSectorY );
 						gsCiviliansEatenByMonsters = gpAR->ubAliveEnemies;
+						gfAutoresolveBanditAttack = ( GetEnemyEncounterCode() == BANDIT_ATTACK_CODE || guCreatureAttackType == CREATURE_ATTACK_TYPE_BANDIT );
 					}
 					#ifdef NEWMUSIC
 					GlobalSoundID  = MusicSoundValues[ SECTOR( gpAR->ubSectorX, gpAR->ubSectorY ) ].SoundTacticalDeath[0];
@@ -1921,6 +1923,7 @@ void RenderAutoResolve()
 					{
 						gsEnemyGainedControlOfSectorID = (INT16)SECTOR( gpAR->ubSectorX, gpAR->ubSectorY );
 						gsCiviliansEatenByMonsters = gpAR->ubAliveEnemies;
+						gfAutoresolveBanditAttack = ( GetEnemyEncounterCode() == BANDIT_ATTACK_CODE || guCreatureAttackType == CREATURE_ATTACK_TYPE_BANDIT );
 					}
 					LogBattleResults( LOG_DEFEAT );
 					break;

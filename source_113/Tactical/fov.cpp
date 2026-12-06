@@ -26,6 +26,7 @@
 
 #include "connect.h"
 #include "GameSettings.h"
+#include <vector>
 
 /* view directions */
 #define DLEFT			0
@@ -286,6 +287,101 @@ void ExamineSlantRoofFOVSlots( )
 
 }
 
+static BOOLEAN HasUnrevealedRoof( INT32 sGridNo )
+{
+	if ( TileIsOutOfBounds( sGridNo ) )
+	{
+		return FALSE;
+	}
+	if ( gpWorldLevelData[ sGridNo ].pRoofHead != NULL &&
+	     !(gpWorldLevelData[ sGridNo ].pRoofHead->uiFlags & LEVELNODE_HIDDEN) )
+	{
+		return TRUE;
+	}
+	STRUCTURE* pSlant = FindStructure( sGridNo, STRUCTURE_SLANTED_ROOF );
+	if ( pSlant != NULL )
+	{
+		STRUCTURE* pBase = FindBaseStructure( pSlant );
+		if ( pBase != NULL )
+		{
+			LEVELNODE* pSlantNode = FindLevelNodeBasedOnStructure( pBase->sGridNo, pBase );
+			if ( pSlantNode != NULL && !(pSlantNode->uiFlags & LEVELNODE_HIDDEN) )
+			{
+				return TRUE;
+			}
+		}
+	}
+	return FALSE;
+}
+
+static BOOLEAN HasAnyRoofMatchingRoom( INT32 sGridNo, UINT16 usStartRoom )
+{
+	if ( TileIsOutOfBounds( sGridNo ) )
+	{
+		return FALSE;
+	}
+	UINT16 usTileRoom = gusWorldRoomInfo[ sGridNo ];
+	if ( usTileRoom != NO_ROOM && usTileRoom != usStartRoom )
+	{
+		return FALSE;
+	}
+	return ( gpWorldLevelData[ sGridNo ].pRoofHead != NULL ) ||
+	       ( FindStructure( sGridNo, STRUCTURE_SLANTED_ROOF ) != NULL );
+}
+
+static void EnsureRoofRevealedAt( SOLDIERTYPE* pSoldier )
+{
+	INT32 startGridNo = pSoldier->sGridNo;
+	if ( !HasUnrevealedRoof( startGridNo ) )
+	{
+		return;
+	}
+
+	UINT16 usStartRoom = gusWorldRoomInfo[ startGridNo ];
+	if ( usStartRoom != NO_ROOM )
+	{
+		RemoveRoomRoof( startGridNo, usStartRoom, pSoldier );
+		if ( !HasUnrevealedRoof( startGridNo ) )
+		{
+			return;
+		}
+	}
+
+	std::vector<UINT8> visited( WORLD_MAX, 0 );
+	std::vector<INT32> queue;
+	queue.reserve( 256 );
+
+	visited[ startGridNo ] = 1;
+	queue.push_back( startGridNo );
+
+	const size_t kMaxRoofTiles = 1024;
+	for ( size_t head = 0; head < queue.size() && queue.size() < kMaxRoofTiles; ++head )
+	{
+		INT32 cur = queue[ head ];
+		SetGridNoRevealedFlag( cur );
+
+		INT16 col = cur % WORLD_COLS;
+		const INT32 neighbors[4] = {
+			cur - WORLD_COLS,
+			cur + WORLD_COLS,
+			( col > 0 ) ? ( cur - 1 ) : -1,
+			( col + 1 < WORLD_COLS ) ? ( cur + 1 ) : -1
+		};
+		for ( INT32 next : neighbors )
+		{
+			if ( next >= 0 && next < WORLD_MAX && !visited[ next ] && HasAnyRoofMatchingRoom( next, usStartRoom ) )
+			{
+				visited[ next ] = 1;
+				queue.push_back( next );
+			}
+		}
+	}
+
+	InvalidateWorldRedundency();
+	SetRenderFlags( RENDER_FLAG_FULL );
+	CalculateWorldWireFrameTiles( FALSE );
+}
+
 void RevealRoofsAndItems(SOLDIERTYPE *pSoldier, UINT32 itemsToo, BOOLEAN fShowLocators, UINT8 ubLevel, BOOLEAN fForce )
 {
 	INT32		maincnt,markercnt,marker,tilesLeftToSee,prevmarker;
@@ -351,6 +447,13 @@ void RevealRoofsAndItems(SOLDIERTYPE *pSoldier, UINT32 itemsToo, BOOLEAN fShowLo
 
 	// OK, look for doors
 	MercLooksForDoors( pSoldier, TRUE );
+
+	// Fallback for buildings/shacks (e.g. swamp E15) whose roof/slant-roof tiles lack RoomInfo:
+	// flood-fill the entire connected un-roomed roof instead of hiding only a tiny tile/patch.
+	if ( pSoldier->pathing.bLevel == 0 )
+	{
+		EnsureRoofRevealedAt( pSoldier );
+	}
 
 
 	dir = pSoldier->ubDirection;

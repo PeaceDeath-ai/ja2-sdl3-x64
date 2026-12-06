@@ -1191,10 +1191,9 @@ static void PushStrategicDashboardGlassAndBars( void )
 			const float mrF = (float)max( 0, min( 100, (INT32)pSoldier->aiData.bMorale ) ) / 100.0f;
 			const float bx = (float)(cardR.x + 58);
 			const float bw = 136.0f;
-			PushOledProgressBar( bx, (float)(cardR.y + 33), bw, 4.0f, hpF,
-			                     (hpF < 0.45f) ? 0.96f : 0.20f, (hpF < 0.45f) ? 0.24f : 0.88f, 0.42f );
-			PushOledProgressBar( bx, (float)(cardR.y + 39), bw, 3.5f, brF, 0.22f, 0.74f, 0.98f );
-			PushOledProgressBar( bx, (float)(cardR.y + 44), bw, 3.5f, mrF, 0.92f, 0.72f, 0.24f );
+			PushOledProgressBar( bx, (float)(cardR.y + 33), bw, 4.0f, hpF, 0.92f, 0.14f, 0.14f );
+			PushOledProgressBar( bx, (float)(cardR.y + 39), bw, 3.5f, brF, 0.16f, 0.44f, 0.96f );
+			PushOledProgressBar( bx, (float)(cardR.y + 44), bw, 3.5f, mrF, 0.18f, 0.84f, 0.24f );
 		}
 
 		// 4) Separate Floating Inventory Window (right of Portrait Column)
@@ -1685,6 +1684,7 @@ extern INT8 gbCheckForMouseOverItemPos;
 //Autoresolve sets this variable which defaults to -1 when not needed.
 extern INT16 gsEnemyGainedControlOfSectorID;
 extern INT16 gsCiviliansEatenByMonsters;
+extern BOOLEAN gfAutoresolveBanditAttack;
 
 extern BOOLEAN			gfFadeOutDone;
 
@@ -18120,8 +18120,9 @@ void HandlePostAutoresolveMessages()
 	if( gsCiviliansEatenByMonsters >= 1 )
 	{
 		AdjustLoyaltyForCivsEatenByMonsters( (UINT8)SECTORX( gsEnemyGainedControlOfSectorID ), (UINT8)SECTORY( gsEnemyGainedControlOfSectorID ),
-			(UINT8)gsCiviliansEatenByMonsters, ( guCreatureAttackType == CREATURE_ATTACK_TYPE_BANDIT ) );
+			(UINT8)gsCiviliansEatenByMonsters, ( gfAutoresolveBanditAttack || guCreatureAttackType == CREATURE_ATTACK_TYPE_BANDIT ) );
 
+		gfAutoresolveBanditAttack = FALSE;
 		gsCiviliansEatenByMonsters = -2;
 	}
 	else if( gsCiviliansEatenByMonsters == -2 )

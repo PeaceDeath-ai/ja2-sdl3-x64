@@ -720,6 +720,11 @@ void EndCurInteractiveTileCheck( )
 		// Set our currently cycled guy.....
 		if ( gfCycleIntTile )
 		{
+			if ( gCurIntTileStack.bNum <= 0 || gCurIntTileStack.bCur < 0 || gCurIntTileStack.bCur >= gCurIntTileStack.bNum )
+			{
+				gfCycleIntTile = FALSE;
+				return;
+			}
 			// OK, we're over this cycled node
 			pCurIntTile = &( gCurIntTileStack.bTiles[ gCurIntTileStack.bCur ] );
 		}
@@ -729,12 +734,32 @@ void EndCurInteractiveTileCheck( )
 			pCurIntTile = &gCurIntTile;
 		}
 
+		if ( pCurIntTile->pFoundNode == NULL || TileIsOutOfBounds( pCurIntTile->sFoundGridNo ) )
+		{
+			return;
+		}
+
 		gCurIntTile.sGridNo				= pCurIntTile->sFoundGridNo;
 		gCurIntTile.sTileIndex	= pCurIntTile->pFoundNode->usIndex;
 
+		// Validate pStructureData against the tile's live structure list before dereferencing
+		// (LEVELNODE::pStructureData shares a union and can hold sentinel/non-structure values)
+		STRUCTURE *pValidStruct = NULL;
 		if ( pCurIntTile->pFoundNode->pStructureData != NULL )
 		{
-			gCurIntTile.usStructureID			= pCurIntTile->pFoundNode->pStructureData->usStructureID;
+			for ( STRUCTURE *pS = gpWorldLevelData[ pCurIntTile->sFoundGridNo ].pStructureHead; pS != NULL; pS = pS->pNext )
+			{
+				if ( pS == pCurIntTile->pFoundNode->pStructureData )
+				{
+					pValidStruct = pS;
+					break;
+				}
+			}
+		}
+
+		if ( pValidStruct != NULL )
+		{
+			gCurIntTile.usStructureID			= pValidStruct->usStructureID;
 			gCurIntTile.fStructure				= TRUE;
 		}
 		else

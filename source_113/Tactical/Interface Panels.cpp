@@ -8053,7 +8053,8 @@ void RenderTacticalOLEDGlass( void )
 			if ( !isDead )
 			{
 				const float hpFrac = (pSoldier->stats.bLifeMax > 0) ? ((float)pSoldier->stats.bLife / (float)pSoldier->stats.bLifeMax) : 0.0f;
-				const float brFrac = (pSoldier->bBreathMax > 0)     ? ((float)pSoldier->bBreath     / (float)pSoldier->bBreathMax)     : 0.0f;
+				const float brFrac = (float)pSoldier->bBreath / 100.0f;
+				const float brMaxF = (float)pSoldier->bBreathMax / 100.0f;
 				const float moFrac = (float)pSoldier->aiData.bMorale / 100.0f;
 
 				UIPanelDesc bar = {};
@@ -8062,30 +8063,44 @@ void RenderTacticalOLEDGlass( void )
 				bar.alpha = 0.94f;
 				bar.borderR = 0.18f; bar.borderG = 0.22f; bar.borderB = 0.30f; bar.borderA = 0.8f;
 
-				// Vertical HP bar
+				// Vertical HP bar (always classic red)
 				bar.x = (float)sTEAMLifeXY[ posIndex ];
 				bar.y = (float)(sTEAMLifeXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
 				bar.w = (float)TM_LIFEBAR_WIDTH + 0.5f;
 				bar.h = (float)TM_LIFEBAR_HEIGHT;
 				bar.progress = (hpFrac < 0.0f) ? 0.0f : ((hpFrac > 1.0f) ? 1.0f : hpFrac);
-				if ( hpFrac > 0.60f )      { bar.accentR = 0.22f; bar.accentG = 0.96f; bar.accentB = 0.42f; }
-				else if ( hpFrac > 0.30f ) { bar.accentR = 0.98f; bar.accentG = 0.74f; bar.accentB = 0.18f; }
-				else                       { bar.accentR = 1.05f; bar.accentG = 0.20f; bar.accentB = 0.20f; }
+				bar.accentR = 0.92f; bar.accentG = 0.14f; bar.accentB = 0.14f;
 				bar.accentA = 1.0f;
 				UIRenderBridgePushPanel( bar );
 
 				if ( !( pSoldier->flags.uiStatusFlags & SOLDIER_ROBOT ) )
 				{
+					// Vertical Breath/Energy bar (classic blue + dark brown fatigue cap above bBreathMax)
+					const float brY = (float)(sTEAMBreathXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
+					const float brH = (float)TM_LIFEBAR_HEIGHT;
 					bar.x = (float)sTEAMBreathXY[ posIndex ];
-					bar.y = (float)(sTEAMBreathXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
+					bar.y = brY;
+					bar.h = brH;
 					bar.progress = (brFrac < 0.0f) ? 0.0f : ((brFrac > 1.0f) ? 1.0f : brFrac);
-					bar.accentR = 0.20f; bar.accentG = 0.78f; bar.accentB = 1.08f;
+					bar.accentR = 0.16f; bar.accentG = 0.44f; bar.accentB = 0.96f;
 					UIRenderBridgePushPanel( bar );
 
+					if ( brMaxF < 0.99f && brMaxF >= 0.0f )
+					{
+						UIPanelDesc fat = bar;
+						fat.y = brY;
+						fat.h = brH * (1.0f - brMaxF);
+						fat.progress = 1.0f;
+						fat.accentR = 0.36f; fat.accentG = 0.18f; fat.accentB = 0.09f;
+						UIRenderBridgePushPanel( fat );
+					}
+
+					// Vertical Morale bar (classic green)
 					bar.x = (float)sTEAMMoraleXY[ posIndex ];
 					bar.y = (float)(sTEAMMoraleXY[ posIndex + 1 ] - TM_LIFEBAR_HEIGHT);
+					bar.h = (float)TM_LIFEBAR_HEIGHT;
 					bar.progress = (moFrac < 0.0f) ? 0.0f : ((moFrac > 1.0f) ? 1.0f : moFrac);
-					bar.accentR = 0.46f; bar.accentG = 0.90f; bar.accentB = 0.36f;
+					bar.accentR = 0.18f; bar.accentG = 0.84f; bar.accentB = 0.24f;
 					UIRenderBridgePushPanel( bar );
 				}
 
@@ -8195,7 +8210,8 @@ void RenderTacticalOLEDGlass( void )
 				ColorFillVideoSurfaceArea( FRAME_BUFFER, SM_SELMERC_BREATH_X, SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT, SM_SELMERC_BREATH_X + SM_SELMERC_BREATH_WIDTH, SM_SELMERC_BREATH_Y, 0x0021 );
 				ColorFillVideoSurfaceArea( FRAME_BUFFER, SM_SELMERC_MORALE_X, SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT, SM_SELMERC_MORALE_X + SM_SELMERC_MORALE_WIDTH, SM_SELMERC_MORALE_Y, 0x0021 );
 				const float hpFrac = (gpSMCurrentMerc->stats.bLifeMax > 0) ? ((float)gpSMCurrentMerc->stats.bLife / (float)gpSMCurrentMerc->stats.bLifeMax) : 0.0f;
-				const float brFrac = (gpSMCurrentMerc->bBreathMax > 0)     ? ((float)gpSMCurrentMerc->bBreath     / (float)gpSMCurrentMerc->bBreathMax)     : 0.0f;
+				const float brFrac = (float)gpSMCurrentMerc->bBreath / 100.0f;
+				const float brMaxF = (float)gpSMCurrentMerc->bBreathMax / 100.0f;
 				const float moFrac = (float)gpSMCurrentMerc->aiData.bMorale / 100.0f;
 
 				UIPanelDesc bar = {};
@@ -8209,28 +8225,38 @@ void RenderTacticalOLEDGlass( void )
 				bar.w = (float)SM_SELMERC_HEALTH_WIDTH;
 				bar.h = (float)SM_SELMERC_HEALTH_HEIGHT;
 				bar.progress = (hpFrac < 0.0f) ? 0.0f : ((hpFrac > 1.0f) ? 1.0f : hpFrac);
-				if ( hpFrac > 0.60f )      { bar.accentR = 0.22f; bar.accentG = 0.96f; bar.accentB = 0.42f; }
-				else if ( hpFrac > 0.30f ) { bar.accentR = 0.98f; bar.accentG = 0.74f; bar.accentB = 0.18f; }
-				else                       { bar.accentR = 1.05f; bar.accentG = 0.20f; bar.accentB = 0.20f; }
+				bar.accentR = 0.92f; bar.accentG = 0.14f; bar.accentB = 0.14f;
 				bar.accentA = 1.0f;
 				UIRenderBridgePushPanel( bar );
 
 				if ( !(gpSMCurrentMerc->flags.uiStatusFlags & SOLDIER_ROBOT) )
 				{
+					const float brY = (float)(SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT);
+					const float brH = (float)SM_SELMERC_BREATH_HEIGHT;
 					bar.x = (float)SM_SELMERC_BREATH_X;
-					bar.y = (float)(SM_SELMERC_BREATH_Y - SM_SELMERC_BREATH_HEIGHT);
+					bar.y = brY;
 					bar.w = (float)SM_SELMERC_BREATH_WIDTH;
-					bar.h = (float)SM_SELMERC_BREATH_HEIGHT;
+					bar.h = brH;
 					bar.progress = (brFrac < 0.0f) ? 0.0f : ((brFrac > 1.0f) ? 1.0f : brFrac);
-					bar.accentR = 0.20f; bar.accentG = 0.78f; bar.accentB = 1.08f;
+					bar.accentR = 0.16f; bar.accentG = 0.44f; bar.accentB = 0.96f;
 					UIRenderBridgePushPanel( bar );
+
+					if ( brMaxF < 0.99f && brMaxF >= 0.0f )
+					{
+						UIPanelDesc fat = bar;
+						fat.y = brY;
+						fat.h = brH * (1.0f - brMaxF);
+						fat.progress = 1.0f;
+						fat.accentR = 0.36f; fat.accentG = 0.18f; fat.accentB = 0.09f;
+						UIRenderBridgePushPanel( fat );
+					}
 
 					bar.x = (float)SM_SELMERC_MORALE_X;
 					bar.y = (float)(SM_SELMERC_MORALE_Y - SM_SELMERC_MORALE_HEIGHT);
 					bar.w = (float)SM_SELMERC_MORALE_WIDTH;
 					bar.h = (float)SM_SELMERC_MORALE_HEIGHT;
 					bar.progress = (moFrac < 0.0f) ? 0.0f : ((moFrac > 1.0f) ? 1.0f : moFrac);
-					bar.accentR = 0.46f; bar.accentG = 0.90f; bar.accentB = 0.36f;
+					bar.accentR = 0.18f; bar.accentG = 0.84f; bar.accentB = 0.24f;
 					UIRenderBridgePushPanel( bar );
 				}
 			}

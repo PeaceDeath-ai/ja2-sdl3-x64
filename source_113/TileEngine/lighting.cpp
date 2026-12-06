@@ -3934,15 +3934,16 @@ void LightCollectGPULights(void)
 		{
 			cloudCover = (cycloneCloud > 0.66f) ? cycloneCloud : 0.66f;
 			weatherKind = 1.0f;
-			sunStrength *= 0.42f;
-			sunR *= 0.84f; sunG *= 0.92f; sunB *= 1.06f;
+			// Keep daytime rain above nightFactor threshold (sunStrength > 0.52, B/R < 1.12)
+			sunStrength *= isDaylight ? 0.76f : 0.72f;
+			sunR *= 0.92f; sunG *= 0.96f; sunB *= 1.02f;
 		}
 		else if (usWeather == WEATHER_FORECAST_THUNDERSHOWERS)
 		{
 			cloudCover = (cycloneCloud > 0.78f) ? cycloneCloud : 0.78f;
 			weatherKind = 2.0f;
-			sunStrength *= 0.30f;
-			sunR *= 0.76f; sunG *= 0.86f; sunB *= 1.08f;
+			sunStrength *= isDaylight ? 0.66f : 0.65f;
+			sunR *= 0.88f; sunG *= 0.94f; sunB *= 1.03f;
 			// Procedural dramatic lightning pulse every ~9.5s
 			float stormCycle = fmodf(timeSec * 0.37f + sinf(timeSec * 0.19f) * 0.4f, 3.5f);
 			if (stormCycle < 0.08f)
@@ -3954,15 +3955,15 @@ void LightCollectGPULights(void)
 		{
 			cloudCover = (cycloneCloud > 0.58f) ? cycloneCloud : 0.58f;
 			weatherKind = 3.0f;
-			sunStrength *= 0.55f;
-			sunR *= 1.16f; sunG *= 0.92f; sunB *= 0.60f;
+			sunStrength *= isDaylight ? 0.74f : 0.70f;
+			sunR *= 1.14f; sunG *= 0.94f; sunB *= 0.64f;
 		}
 		else if (usWeather == WEATHER_FORECAST_SNOW)
 		{
 			cloudCover = (cycloneCloud > 0.72f) ? cycloneCloud : 0.72f;
 			weatherKind = 4.0f;
-			sunStrength *= 0.50f;
-			sunR *= 0.88f; sunG *= 0.95f; sunB *= 1.08f;
+			sunStrength *= isDaylight ? 0.76f : 0.74f;
+			sunR *= 0.92f; sunG *= 0.96f; sunB *= 1.04f;
 		}
 		else
 		{
@@ -4169,6 +4170,9 @@ void LightCollectGPULights(void)
 	{
 		const BULLET& b = gBullets[uiB];
 		if (!b.fAllocated || !b.fReal || (b.usFlags & BULLET_STOPPED)) continue;
+		// Only tracers and rockets/shells cast dynamic light on the ground; normal bullets stay unlit
+		const bool bLitProj = (b.usFlags & (BULLET_FLAG_TRACER | BULLET_FLAG_MISSILE | BULLET_FLAG_SMALL_MISSILE | BULLET_FLAG_TANK_CANNON)) != 0;
+		if (!bLitProj) continue;
 		INT16 bX = (INT16)FIXEDPT_TO_INT32(b.qCurrX);
 		INT16 bY = (INT16)FIXEDPT_TO_INT32(b.qCurrY);
 		INT16 sDistX = bX - gsRenderCenterX;

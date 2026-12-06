@@ -168,14 +168,14 @@ Events should be formatted as follows:
 			-- example:
 
 			return {
-				BodyText = "This text appears in the main message box body.",
-				TopButtonText = "This is the top button's text.",
-				BottomButtonText = "This is the bottom button's text.",
+				BodyText = "Этот текст отображается в основном теле окна сообщения.",
+				TopButtonText = "Текст верхней кнопки.",
+				BottomButtonText = "Текст нижней кнопки.",
 				Resolution = function(result)
 					if result then
-						CResolveEvent("You clicked the top button")
+						CResolveEvent("Вы нажали верхнюю кнопку")
 					else
-						CResolveEvent("You clicked the bottom button", 3)
+						CResolveEvent("Вы нажали нижнюю кнопку", 3)
 					end
 				end
 			}
@@ -469,23 +469,23 @@ Events =
 			local mercs, sector = GetAllMercsInRandomSector(mercList)
 			local sectorStr = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
-			local BODY = string.format("[%s] Your mercs are feeling a tad hungry when they come across a thicket of bushes covered in red berries. The berries look delicious, but they hesitate. They could be poisonous.", sectorStr)
-			local BTN1 = "Eat the berries."
-			local BTN2 = "Ignore the berries."
+			local BODY = string.format("[%s] Ваши наёмники слегка проголодались и наткнулись на заросли кустов с красными ягодами. Выглядят они аппетитно, но бойцы сомневаются — вдруг ядовитые?", sectorStr)
+			local BTN1 = "Съесть ягоды."
+			local BTN2 = "Пройти мимо."
 			local RESOLVE = function(topButton)
 				if (topButton) then
 					local result, skillOwnerName, skillOwnerId = CCheckForSkill(SKILLS.SURVIVAL, sector.X, sector.Y, sector.Z)
 
 					if result then 
-						CResolveEvent(string.format("[SURVIVAL][No effect] The squad grabs berries by the handful and is about to devour them when %s realizes that they are indeed poisonous and shouts a warning. They throw the berries back into the brush and look a little sad, yet grateful.", skillOwnerName))
+						CResolveEvent(string.format("[ВЫЖИВАНИЕ][Без эффекта] Отряд набирает полные горсти ягод и уже готов их слопать, но %s вовремя замечает, что они ядовиты, и кричит об этом. Бойцы выбрасывают ягоды обратно в кусты — немного расстроенные, но благодарные.", skillOwnerName))
 					else
 						for name, id in pairs(mercs) do
 							CAdjustBreathMax(id, -25)
 						end
-						CResolveEvent("[All: -Breath] The squad grabs berries by the handful and devours them. They are the most delicious berries that they've ever tasted. This is the best decision they've made all day... until it isn't. Their stomachs become incredibly upset and, one they calm down, the team feels drained.")
+						CResolveEvent("[Все: -Энергия] Отряд набирает полные горсти ягод и с аппетитом их уплетает. Вкуснее ягод они в жизни не пробовали. Лучшее решение за весь день... пока не скрутило животы. Когда буря утихает, все чувствуют себя выжатыми.")
 					end
 				else
-					CResolveEvent("[No effect] Not wanting to regret making a stupid decision, the mercs refrain from eating the berries and continue about their day.")
+					CResolveEvent("[Без эффекта] Не желая жалеть о глупом поступке, наёмники воздерживаются от ягод и продолжают путь.")
 				end
 			end
 
@@ -499,17 +499,17 @@ Events =
 			local sectorStr = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your mercs are feeling a tad hungry when they come across a thicket of bushes covered in green berries. The berries look delicious, but they hesitate. They could be poisonous.", sectorStr),
-				TopButtonText = "Eat the berries.",
-				BottomButtonText = "Ignore the berries.",
+				BodyText = string.format("[%s] Ваши наёмники слегка проголодались и наткнулись на заросли кустов с зелёными ягодами. Выглядят они аппетитно, но бойцы сомневаются — вдруг ядовитые?", sectorStr),
+				TopButtonText = "Съесть ягоды.",
+				BottomButtonText = "Пройти мимо.",
 				Resolution = function(topButton)
 					if (topButton) then
 						for name, id in pairs(mercs) do
 							CAdjustMorale(id, 3)
 						end
-						CResolveEvent("[All: +Morale] The squad grabs berries by the handful and devours them. They are the most delicious berries that they've ever tasted. This is the best decision they've made all day.")
+						CResolveEvent("[Все: +Боевой дух] Отряд набирает полные горсти ягод и с аппетитом их уплетает. Вкуснее ягод они в жизни не пробовали. Лучшее решение за весь день!")
 					else
-						CResolveEvent("[No effect] Not wanting to regret making a stupid decision, the mercs refrain from eating the berries and continue about their day.")
+						CResolveEvent("[Без эффекта] Не желая жалеть о глупом поступке, наёмники воздерживаются от ягод и продолжают путь.")
 					end
 				end
 			}
@@ -522,12 +522,12 @@ Events =
 			local sectorStr = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] A gentle rustling in a nearby bush alerts your squad. They drop down and prepare for an ambush. Suddenly, a small puppy runs out towards the team and begins barking in a high-pitched tone and then wags its tail. What is such a small, defenseless puppy doing here?", sectorStr),
-				TopButtonText = "Leave it alone.",
-				BottomButtonText = "Look for its owner.",
+				BodyText = string.format("[%s] Тихий шорох в соседних кустах настораживает отряд. Бойцы падают на землю, готовясь к засаде. Внезапно из зарослей выбегает маленький щенок, звонко тявкает и виляет хвостом. Что такой кроха делает здесь один?", sectorStr),
+				TopButtonText = "Оставить его.",
+				BottomButtonText = "Поискать хозяина.",
 				Resolution = function(topButton)
 					if topButton then
-						CResolveEvent("[No effect] The puppy is unable to charm your squad. They continue on, leaving the puppy to fend for itself.")
+						CResolveEvent("[Без эффекта] Щенку не удаётся растопить сердца ваших наёмников. Отряд идёт дальше, оставляя малыша на произвол судьбы.")
 					else
 						name, id = GetRandomMerc(mercs)
 						for k, v in pairs(mercs) do
@@ -535,7 +535,7 @@ Events =
 							CAdjustBreathMax(v, -10)
 						end
 						
-						CResolveEvent(string.format("[All: -Breath, +Morale] It takes some time, but eventually the squad runs into a young girl desperately shouting into the wild. The puppy leaps from %s's arms and runs to her. She is incredibly relieved and quickly thanks the team before running back towards town.", name))
+						CResolveEvent(string.format("[Все: -Энергия, +Боевой дух] Поиски занимают немало времени, но вскоре отряд встречает молодую девушку, отчаянно зовущую кого-то в чаще. Щенок выпрыгивает из рук %s и бросается к ней. Девушка с облегчением благодарит бойцов и убегает в сторону города.", name))
 					end
 				end
 			}
@@ -551,9 +551,9 @@ Events =
 			expVal, expName = CGetStat(STATS.EXPLOSIVE, sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] A glint coming from a grassy area catches your mercs' attention. The team moves closer, it appears to be a reinforced lockbox of some kind. It's rusted and in poor condition, indicating that it's been here for some time. The team keeps their distance. It could be a trap.", sectorStr),
-				TopButtonText = string.format("Have %s try to pick the lock.", mecName),
-				BottomButtonText = string.format("Have %s detonate the box.", expName),
+				BodyText = string.format("[%s] Блеск в траве привлекает внимание наёмников. Подойдя ближе, они видят потрёпанный усиленный сейф. Он проржавел и явно пролежал здесь не один год. Бойцы держат дистанцию — вдруг ловушка.", sectorStr),
+				TopButtonText = string.format("Пусть %s попробует взломать замок.", mecName),
+				BottomButtonText = string.format("Пусть %s взорвёт ящик.", expName),
 				Resolution = function(topButton)
 					if topButton then
 						if mecVal >= 75 then
@@ -563,14 +563,14 @@ Events =
 								CAdjustStat(id, STATS.MECHANICAL, 1)
 							end
 							
-							CResolveEvent("[Success, +Intel, +MEC] The lockbox swings open to reveal documents in surprisingly good condition. It looks like this was a dead drop for someone. These papers look like they will be very valuable for certain parties.")
+							CResolveEvent("[Успех, +Разведданные, +МЕХ] Сейф распахивается, а внутри — документы в удивительно хорошем состоянии. Похоже, это был чей-то тайник. Эти бумаги явно заинтересуют нужных людей.")
 						else
 							id = GetMercIdFromName(mercs, mecName)
 							if id ~= -1 then
 								CAdjustMorale(id, -1)
 							end
 
-							CResolveEvent(string.format("[Failure][-Morale] %s grows increasingly frustated, making no progress in opening the box. Eventually, their anger gets the better of them and they fire several rounds into the box, to reveal a messy stack of documents full of bullet holes.", mecName))
+							CResolveEvent(string.format("[Провал][-Боевой дух] %s всё сильнее злится, безуспешно ковыряясь в замке. В конце концов нервы сдают, и боец разряжает обойму прямо в ящик, превратив ценные документы в дырявую макулатуру.", mecName))
 						end
 					else
 						id = GetMercIdFromName(mercs, expName)
@@ -580,10 +580,10 @@ Events =
 						end
 
 						if expVal >= 70 then
-							CResolveEvent(string.format("[Success, +EXP] %s waves the squad back to a safe distance and detonates the box. There is a satisfying bang and puff of smoke. That box won't be bothering anyone anymore.", expName))
+							CResolveEvent(string.format("[Успех, +ОПТ] %s отводит отряд на безопасное расстояние и подрывает ящик. Раздаётся сочный хлопок, поднимается облачко дыма. Больше этот хлам никому не помешает.", expName))
 						else
 							CApplyDamage(id, 15)
-							CResolveEvent(string.format("[Success-ish, +EXP, -HP] After setting up a small explosive, %s gleefully presses the big red button and... nothing happens. They then make the rookie mistake of approaching the box when it finally goes off. %s is thrown back, a little worse for wear. Thankfully, they weren't closer.", expName, expName))
+							CResolveEvent(string.format("[Успех(?), +ОПТ, -Здоровье] Заложив небольшой заряд, %s радостно жмёт на большую красную кнопку и... ничего. Затем делает ошибку новичка — подходит проверить ящик, и тут-то рвануло. %s отбрасывает взрывом, слегка помяв. Хорошо хоть ближе не подошёл.", expName, expName))
 						end
 					end
 				end
@@ -597,19 +597,19 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] A small group of soldiers call out, and your mercs quickly turn and raise their weapons at them. The soldiers' hands are raised and their weapons are slung across their backs. \"Don't shoot!\" they say. \"We want to defect.\" Having spoken, they stop walking. It is very quiet.", sectorIdString),
-				TopButtonText = "Accept them, and have them join you as militia.",
-				BottomButtonText = "It could be a trap. Gun them down.",
+				BodyText = string.format("[%s] Небольшая группа солдат окликает отряд; наёмники мгновенно разворачиваются и вскидывают стволы. Но солдаты подняли руки, а оружие закинули за спину. «Не стреляйте! — кричат они. — Мы хотим дезертировать». Сказав это, они замирают. Повисает тишина.", sectorIdString),
+				TopButtonText = "Принять их в ряды ополчения.",
+				BottomButtonText = "Это ловушка. Расстрелять их.",
 				Resolution = function(topButton)
 					if topButton then
 						CCreateMilitia(math.random(2,5), math.random(2,5), math.random(0,2), sector.X, sector.Y)
-						CResolveEvent("[+Militia] They breathe a collective sigh of relief having heard your response. The soldiers cheerfully approach your mercs and introduce themselves. \"Glad that went well,\" one of them says. \"We're all yours now.\"")
+						CResolveEvent("[+Ополчение] Услышав ваш ответ, солдаты с облегчением выдыхают. Они бодро подходят к наёмникам и представляются. «Хорошо, что всё так вышло, — говорит один из них. — Теперь мы полностью в вашем распоряжении».")
 					else
 						for name, id in pairs(mercs) do
 							CApplyDamage(id, math.random(0,20))
 						end
 
-						CResolveEvent("[All: -HP] The soldiers barely finish speaking when your mercs open fire. They're caught by surprise, but a brief firefight ensues as your mercs finish them off.")
+						CResolveEvent("[Все: -Здоровье] Солдаты едва успевают договорить, как ваши наёмники открывают огонь. Враги застигнуты врасплох, но короткая перестрелка всё же завязывается, прежде чем с ними покончено.")
 					end
 				end
 			}
@@ -621,9 +621,9 @@ Events =
 			mercs = Get2RandomMercs(mercList)
 
 			return {
-				BodyText = string.format("You receive a message from one of Miguel's rebel runners, asking to borrow one of your mercs for a few hours. The runner hasn't been entrusted with all of the details, but she is certain that the job won't involve any shooting. Probably. She also says Miguel won't take no for an answer, but he will compensate you for their time."),
-				TopButtonText = string.format("Send %s.", mercs[1].Name),
-				BottomButtonText = string.format("Send %s.", mercs[2].Name),
+				BodyText = string.format("От одного из связных Мигеля приходит сообщение: повстанцам нужен один из ваших наёмников на пару часов. Деталей связная не знает, но уверена, что стрельбы не будет. Наверное. Она также передаёт, что Мигель не примет отказа, но компенсирует потраченное время."),
+				TopButtonText = string.format("Отправить %s.", mercs[1].Name),
+				BottomButtonText = string.format("Отправить %s.", mercs[2].Name),
 				Resolution = function(topButton)
 					CAddIntel(20)
 
@@ -631,12 +631,12 @@ Events =
 						CAdjustStat(mercs[1].Id, STATS.STRENGTH, 1)
 						CAdjustStat(mercs[1].Id, STATS.DEXTERITY, 1)
 						CSendMercOnMiniEvent(mercs[1].Id, 8)
-						CResolveEvent(string.format("[+Intel, %s: +STR, +DEX] It turns out that the job is mostly being a voice of authority while helping out the rebels do odd jobs. It's not very exciting, but at least %s is able to get some exercise in.", mercs[1].Name, mercs[1].Name))
+						CResolveEvent(string.format("[+Разведданные, %s: +СИЛ, +ЛОВ] Выясняется, что задача сводится к роли «авторитетного надзора» и помощи повстанцам по хозяйству. Работа не самая захватывающая, но %s хотя бы размялся.", mercs[1].Name, mercs[1].Name))
 					else
 						CAdjustStat(mercs[2].Id, STATS.STRENGTH, 1)
 						CAdjustStat(mercs[2].Id, STATS.DEXTERITY, 1)
 						CSendMercOnMiniEvent(mercs[2].Id, 8)
-						CResolveEvent(string.format("[+Intel, %s: +STR, +DEX] It turns out that the job is mostly being a voice of authority while helping out the rebels do odd jobs. It's not very exciting, but at least %s is able to get some exercise in.", mercs[2].Name, mercs[2].Name))
+						CResolveEvent(string.format("[+Разведданные, %s: +СИЛ, +ЛОВ] Выясняется, что задача сводится к роли «авторитетного надзора» и помощи повстанцам по хозяйству. Работа не самая захватывающая, но %s хотя бы размялся.", mercs[2].Name, mercs[2].Name))
 					end
 				end
 			}
@@ -649,9 +649,9 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] A group of men leap out of the wilderness and quickly surround your team, weapons drawn. Before anything happens, a voice calls out from behind. \"Whoa, everyone relax and lower your guns. This lot is the reason we can do this. Let 'em go. They'd probably kill you all in a fight anyway.\" The leader winks at your mercs.", sectorIdString),
-				TopButtonText = "Attack the bandits.",
-				BottomButtonText = "Continue on and let the bandits be.",
+				BodyText = string.format("[%s] Из зарослей выскакивает банда вооружённых людей и окружает ваш отряд. Но не успевает прозвучать выстрел, как сзади раздаётся голос: «Эй, опустите стволы. Благодаря этим ребятам мы вообще здесь. Пропустите их — да они вас и так перестреляют». Главарь подмигивает вашим наёмникам.", sectorIdString),
+				TopButtonText = "Атаковать бандитов.",
+				BottomButtonText = "Идти дальше, не трогая бандитов.",
 				Resolution = function(topButton)
 					if topButton then
 						name, id = GetRandomMerc(mercs)
@@ -661,9 +661,9 @@ Events =
 							CApplyDamage(v, math.random(0,20))
 						end
 
-						CResolveEvent(string.format("[All: -HP, %s: +MRK] The bandits relax and begin to form up. With their backs turned, your mercs open fire. Some flee, but others happily engage. They put up a decent fight before the last one drops.", name))
+						CResolveEvent(string.format("[Все: -Здоровье, %s: +МЕТ] Бандиты расслабляются и разворачиваются. Когда они оказываются спиной, ваши наёмники открывают огонь. Кто-то бросается наутёк, остальные отстреливаются, и бой выходит жарким, пока не падает последний бандит.", name))
 					else
-						CResolveEvent("[No effect] The bandits seem a little disappointed as they make way and prepare for their next victim.")
+						CResolveEvent("[Без эффекта] Бандиты слегка разочарованно расступаются, освобождая дорогу и высматривая следующую жертву.")
 					end
 				end
 			}
@@ -690,13 +690,13 @@ Events =
 			name, id = GetRandomMerc(foundMercs)
 
 			return {
-				BodyText = string.format("[Helicopter] \"I didn't think you could get airsick, Cap!\" Skyrider chuckles from the front of the chopper. %s didn't think so either, but is in no shape to say anything. The helicopter isn't the only thing furiously rumbling.", name),
-				TopButtonText = string.format("Have %s try to tough it out.", name),
-				BottomButtonText = string.format("%s vomits.", name),
+				BodyText = string.format("[Вертолёт] «Не думал, что тебя укачает, кэп!» — ухмыляется Скайрайдер из кабины. %s тоже так не думал, но сейчас не в состоянии и слова вымолвить. Грохочет не только двигатель вертолёта.", name),
+				TopButtonText = string.format("Пусть %s терпит изо всех сил.", name),
+				BottomButtonText = string.format("%s не выдерживает.", name),
 				Resolution = function(topButton)
 					if topButton then
 						CAdjustBreathMax(id, -50)
-						CResolveEvent(string.format("[%s: -Breath] Skyrider eventually manages to make the flight smoother, but %s is paler than a ghost by the time that happens. By sheer force of will, their stomach's contents stay there.", name, name))
+						CResolveEvent(string.format("[%s: -Энергия] Скайрайдеру удаётся выровнять машину, но %s к этому моменту бледнее призрака. Невероятным усилием воли содержимое желудка удаётся удержать внутри.", name, name))
 					else
 						for k,v in pairs(foundMercs) do
 							if v == id then
@@ -707,7 +707,7 @@ Events =
 							end
 						end
 
-						CResolveEvent(string.format("[%s: -Breath, -Morale, Everyone else: +Morale] Despite %s's best efforts, they can't keep their stomach down. It gets everywhere, mostly soiling their clothes. Everyone else has a great laugh at their expense.", name, name))
+						CResolveEvent(string.format("[%s: -Энергия, -Боевой дух, Остальные: +Боевой дух] Несмотря на все старания, %s не сдерживается. Достаётся всему вокруг, особенно собственной одежде. Остальные наёмники от души хохочут над бедолагой.", name, name))
 					end
 				end
 			}
@@ -738,9 +738,9 @@ Events =
 			sectorIdString = CGetSectorIDString(x, y, z)
 
 			return {
-				BodyText = string.format("[%s] It's slowly dawning on your team that, having travelled off the beaten path in search of a shortcut, they might be lost. It's probably possible to backtrack, but who knows? They may have actually found a shortcut.", sectorIdString),
-				TopButtonText = "Press onward.",
-				BottomButtonText = "Try to backtrack.",
+				BodyText = string.format("[%s] До отряда постепенно доходит, что в поисках короткого пути они свернули с дороги и, похоже, заблудились. Можно попробовать вернуться по своим следам, а вдруг впереди и правда срезка?", sectorIdString),
+				TopButtonText = "Идти вперёд.",
+				BottomButtonText = "Попытаться вернуться назад.",
 				Resolution = function(topButton)
 					result, skillName, skillId = CCheckForSkill(SKILLS.SURVIVAL, x, y, z)
 
@@ -750,25 +750,25 @@ Events =
 								CAdjustBreathMax(v, -15)
 							end
 
-							CResolveEvent(string.format("[SURVIVAL][All: -Breath] It's definitely no shortcut, but %s is eventually able to get the team back to familiar ground. The trek seems to have taken a bit of energy from everyone, though.", skillName))
+							CResolveEvent(string.format("[ВЫЖИВАНИЕ][Все: -Энергия] Никакой срезкой тут и не пахнет, но %s всё же выводит отряд на знакомую местность. Прогулка изрядно вымотала всех бойцов.", skillName))
 						else
 							lostTime = math.random(3,5)
 							for k,v in pairs(mercsOnFoot) do
 								CSendMercOnMiniEvent(v, lostTime)
 							end
 
-							CResolveEvent(string.format("[TEAM UNAVAILABLE] With a firm belief in the shortcut, your team continues on. After some time, they realize that they are truly lost. It will take a few hours to find their way back."))
+							CResolveEvent(string.format("[ОТРЯД НЕДОСТУПЕН] Твёрдо веря в короткий путь, отряд шагает дальше. Спустя какое-то время становится ясно: они окончательно заблудились. Выход обратно займёт несколько часов."))
 						end
 					else
 						if result then
-							CResolveEvent(string.format("[SURVIVAL][No effect] %s is able to lead the team back the way they came with minimal time wasted.", name))
+							CResolveEvent(string.format("[ВЫЖИВАНИЕ][Без эффекта] %s уверенно выводит отряд обратно по собственным следам почти без потери времени.", name))
 						else
 							for k,v in pairs(mercsOnFoot) do
 								CAdjustBreathMax(v, -20)
 								CAdjustMorale(v, -5)
 							end
 
-							CResolveEvent("[All: -Breath, -Morale] Finding the way back is a long and arduous task. By the time the squad is somewhere they recognize, they're exhausted and miserable.")
+							CResolveEvent("[Все: -Энергия, -Боевой дух] Поиски обратной дороги превращаются в долгую и изнурительную эпопею. Когда отряд наконец выходит к знакомым местам, все вымотаны и злы как черти.")
 						end
 					end
 				end
@@ -818,14 +818,14 @@ Events =
 			end
 
 			return {
-				BodyText = string.format("[%s] What should have been a minor nitpick quickly devolves into a heated argument, and soon enough %s and %s are standing and shouting at each other. It doesn't look like either of them will back down.", sectorIdString, fighters[1].Name, fighters[2].Name),
-				TopButtonText = "Let them fight.",
-				BottomButtonText = "Raise the stakes. $5000 to the winner.",
+				BodyText = string.format("[%s] Мелкая придирка мгновенно перерастает в ожесточённый спор, и вот уже %s и %s стоят грудь в грудь, оря друг на друга. Похоже, никто из них уступать не намерен.", sectorIdString, fighters[1].Name, fighters[2].Name),
+				TopButtonText = "Пусть подерутся.",
+				BottomButtonText = "Поднять ставки: $5000 победителю.",
 				Resolution = function(topButton)
 					if topButton then
 						CApplyDamage(fighters[1].Id, math.random(10,20))
 						CApplyDamage(fighters[2].Id, math.random(10,20))
-						CResolveEvent(string.format("[%s, %s: -HP] It's a spectacular scuffle, and it gives both of them the chance to blow off some steam. In the end, they're both a little bloodied, but more importantly a lot calmer.", fighters[1].Name, fighters[2].Name))
+						CResolveEvent(string.format("[%s, %s: -Здоровье] Выходит знатная потасовка, позволившая обоим выпустить пар. В итоге оба в синяках и ссадинах, зато заметно спокойнее.", fighters[1].Name, fighters[2].Name))
 					else
 						CAddMoneyToPlayerAccount(-5000)
 						winnerIndex = 1
@@ -842,9 +842,9 @@ Events =
 						CAdjustStat(fighters[1].Id, STATS.AGILITY, 1)
 						CAdjustStat(fighters[2].Id, STATS.STRENGTH, 1)
 						CAdjustStat(fighters[2].Id, STATS.AGILITY, 1)
-						CScreenMsg(string.format("Paid $5000 to %s for winning the fistfight.", fighters[winnerIndex].Name))
+						CScreenMsg(string.format("Выплачено $5000 бойцу %s за победу в драке.", fighters[winnerIndex].Name))
 
-						CResolveEvent(string.format("[-$5000][%s: -HP, +STR, +AGI, +Morale, %s: -HP, +STR, +AGI] The promise of extra cash is encouragement enough to not pull punches. It gets ugly. %s and %s go all out and the fight ends with %s as the winner.", fighters[winnerIndex].Name, fighters[loserIndex].Name, fighters[1].Name, fighters[2].Name, fighters[winnerIndex].Name))
+						CResolveEvent(string.format("[-$5000][%s: -Здоровье, +СИЛ, +ЛОВ, +Боевой дух, %s: -Здоровье, +СИЛ, +ЛОВ] Перспектива сорвать куш отменяет любые правила. Драка выходит жёсткой. %s и %s выкладываются на полную, и побеждает %s.", fighters[winnerIndex].Name, fighters[loserIndex].Name, fighters[1].Name, fighters[2].Name, fighters[winnerIndex].Name))
 					end
 				end
 			}
@@ -857,9 +857,9 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] In the distance, your team can see a small group of bloodcats stalking a large group of civilians. While there is safety in numbers, more than a couple civilians will die before the bloodcats can be driven off or fled from.", sectorIdString),
-				TopButtonText = "Try to warn the group of civilians.",
-				BottomButtonText = "There is nothing that can be done.",
+				BodyText = string.format("[%s] Вдалеке отряд замечает стаю кровокотов, выслеживающую большую группу мирных жителей. Хоть людей и много, хищники наверняка растерзают нескольких, прежде чем разбегутся или люди спасутся.", sectorIdString),
+				TopButtonText = "Попытаться предупредить гражданских.",
+				BottomButtonText = "Тут уже ничего не поделаешь.",
 				Resolution = function(topButton)
 					if topButton then
 						bestMrk = 0 
@@ -881,18 +881,18 @@ Events =
 
 						if bestMrk > 95 then
 							CAdjustStat(bestMrkId, STATS.MARKSMANSHIP, 1)
-							CResolveEvent(string.format("[Success: MARKSMANSHIP][%s: +MRK] %s lines up a shot and fires. A moment later, the leading bloodcat drops, the bullet cleanly piercing its head. The noise alerts the civilians and spooks the bloodcats, allowing the panicking crowd to flee to safety.", bestMrkName, bestMrkName))
+							CResolveEvent(string.format("[Успех: МЕТКОСТЬ][%s: +МЕТ] %s прицеливается и спускает курок. Мгновение спустя вожак кровокотов падает с простреленной головой. Выстрел предупреждает людей и пугает стаю — толпа в панике спасается бегством.", bestMrkName, bestMrkName))
 						else
 							for name, id in pairs(mercs) do
 								CAdjustMorale(id, -10)
 							end
-							CResolveEvent("[Failure][-Morale] Your team tries to warn the civilians as best they can - firing their weapons, shouting, making themselves noticeable - but it's too late. The bloodcats strike swiftly and a few civilians are dragged away, never to be seen again.")
+							CResolveEvent("[Провал][-Боевой дух] Отряд изо всех сил пытается предупредить людей — палит в воздух, кричит, машет руками — но слишком поздно. Кровокоты атакуют молниеносно и утаскивают нескольких бедолаг в заросли.")
 						end
 					else
 						for name, id in pairs(mercs) do
 							CAdjustMorale(id, -10)
 						end
-						CResolveEvent("[-Morale] The squad watches helplessly as a few civilians, taken completely by surprise, are mauled and dragged away from the rest. The bloodcats will eat well tonight.")
+						CResolveEvent("[-Боевой дух] Отряд беспомощно наблюдает, как хищники внезапно бросаются на толпу и утаскивают нескольких человек. Сегодня кровокоты поужинают на славу.")
 					end
 				end
 			}
@@ -949,17 +949,17 @@ Events =
 			end
 
 			return {
-				BodyText = string.format("You receive a message from the rebels, asking for extended and more involved support. They're asking for %s specifically, and won't take anyone else. It sounds like they'll be involved in overseeing some rebel maneuvers, and it will take several days for the operation to complete.", selectedName),
-				TopButtonText = string.format("Accept. Send %s.", selectedName),
-				BottomButtonText = string.format("Decline. You can't spare %s right now.", selectedName),
+				BodyText = string.format("Повстанцы присылают запрос на более серьёзную и длительную поддержку. Им нужен именно %s, и никто другой. Похоже, речь идёт о координации вылазок, и операция займёт несколько дней.", selectedName),
+				TopButtonText = string.format("Согласиться. Отправить %s.", selectedName),
+				BottomButtonText = string.format("Отказать. Сейчас нельзя отпустить %s.", selectedName),
 				Resolution = function(topButton)
 					if topButton then
 						hours = math.random(168, 240)
 						CSendMercOnMiniEvent(selectedProfileId, 65535)
-						CResolveEvent(string.format("[%s: UNAVAILABLE] %s begins the trek to the rebel staging area. You're not sure when they'll return, but this had better be worth their absence.", selectedName, selectedName), 1, hours)
-						CScreenMsg(string.format("%s has temporarily left to work with the rebels, and will return in a week or so.", selectedName))
+						CResolveEvent(string.format("[%s: НЕДОСТУПЕН] %s отправляется на базу повстанцев. Неизвестно, когда вернётся, но будем надеяться, оно того стоит.", selectedName, selectedName), 1, hours)
+						CScreenMsg(string.format("%s временно отбыл к повстанцам и вернётся примерно через неделю.", selectedName))
 					else
-						CResolveEvent("[No effect] The rebels will have to manage without your direct support for now. Perhaps another time.")
+						CResolveEvent("[Без эффекта] Повстанцам придётся пока справляться без вашей прямой помощи. Как-нибудь в другой раз.")
 					end
 				end
 			}
@@ -968,13 +968,13 @@ Events =
 	[13] = -- send a merc to San Mona in 24 hours
 	{
 		INIT = function(mercList)
-			CScreenMsg("Unknown contact wants to meet in San Mona in 24 hours!")
+			CScreenMsg("Неизвестный контакт просит о встрече в Сан-Моне через 24 часа!")
 			return {
-				BodyText = "A civilian bumps into one of your mercs and quickly shoves a crumpled wad of paper into their hand. He gives a stern but knowing look, then immediately walks away without a word. Unfolding the paper, it reads \"Have something for you. Meet in San Mona in 24 hours. Don't look for me. I'll find you.\"",
+				BodyText = "Прохожий случайно задевает одного из ваших наёмников и незаметно суёт ему в руку скомканную записку. Бросив многозначительный взгляд, он тут же уходит. В записке сказано: «Есть кое-что для вас. Встретимся в Сан-Моне через 24 часа. Не ищите меня, я сам вас найду».",
 				TopButtonText = "Alright...",
 				BottomButtonText = "Hmm...",
 				Resolution = function(topButton)
-					CResolveEvent("The message has been delivered. Whether you follow up is your decision.", 2, 24)
+					CResolveEvent("Записка получена. Идти на встречу или нет — решать вам.", 2, 24)
 				end
 			}
 		end
@@ -990,20 +990,20 @@ Events =
 			end
 
 			return {
-				BodyText = string.format("[%s] A lone traveller walks towards your team. As he passes, he turns and speaks: \"Could you spare a little money? Actually, a lot of money.\" As he speaks, a large number of bandits emerge from hiding, guns raised. \"So how about some generosity? Say, a thousand a head?\" Your mercs are in a significantly disadvantaged position.", sectorIdString),
-				TopButtonText = "Pay the bandits.",
-				BottomButtonText = "Have your mercs fight their way out.",
+				BodyText = string.format("[%s] Одинокий путник идёт навстречу отряду. Поравнявшись, он останавливается: «Не найдётся ли немного денег? Вернее, много денег». В тот же миг из укрытий вылезает целая толпа бандитов с оружием наперевес. «Как насчёт щедрости? Скажем, по тысяче с носа?» Позиция у вашего отряда крайне невыгодная.", sectorIdString),
+				TopButtonText = "Заплатить бандитам.",
+				BottomButtonText = "Прорываться с боем.",
 				Resolution = function(topButton)
 					if topButton then
 						payment = count * 1000
 						CAddMoneyToPlayerAccount(-payment, true)
-						CScreenMsg(string.format("Paid $%d to bandits.", payment))
-						CResolveEvent(string.format("[-$%d] \"Well, thank you, kind strangers! It was a pleasure meeting you. Have a nice rest of your day!\" The man continues to grin as your mercs move on, and the bandits move off in the opposite direction.", payment))
+						CScreenMsg(string.format("Заплачено $%d бандитам.", payment))
+						CResolveEvent(string.format("[-$%d] «Ну что ж, спасибо, добрые люди! Приятно было поболтать. Удачного дня!» — ухмыляется главарь, пока ваши наёмники уходят, а банда скрывается в противоположном направлении.", payment))
 					else
 						for name, id in pairs(mercs) do
 							CApplyDamage(id, math.random(25,40))
 						end
-						CResolveEvent("[All: -HP] Your team quickly opens fire on the bandits, who respond in kind. However, their weapons aren't well maintained and they aren't well trained, so their position isn't as advantageous as it seemed. You guess you know what the money would have been used for.")
+						CResolveEvent("[Все: -Здоровье] Отряд мгновенно открывает огонь, бандиты отвечают тем же. Впрочем, стволы у них ржавые, а выучка никудышная, так что засада оказывается не такой уж грозной. Теперь понятно, на что им нужны были деньги.")
 					end
 				end
 			}
@@ -1021,24 +1021,24 @@ Events =
 			end
 
 			return {
-				BodyText = string.format("[%s] Well off the beaten path, your team runs into a group of enemy soldiers who are escorting some shackled prisoners. They obviously don't recognize your team. \"Stay back!\" one warns. \"We are transporting dangerous criminals.\" A moment later, two prisoners slip free and sprint into the tall grass.", sectorIdString),
-				TopButtonText = "Try to help free the rest of the prisoners.",
-				BottomButtonText = "Stay back. Let the soldiers try to catch the escapees.",
+				BodyText = string.format("[%s] Вдали от проторенных дорог отряд натыкается на вражеских солдат, конвоирующих закованных пленных. Солдаты явно не узнают ваших бойцов. «Назад! — рявкает один. — Мы ведём опасных преступников». В этот миг двое пленных срываются с места и ныряют в высокую траву.", sectorIdString),
+				TopButtonText = "Помочь освободить остальных пленных.",
+				BottomButtonText = "Не вмешиваться. Пусть солдаты ловят беглецов.",
 				Resolution = function(topButton)
 					if topButton then
 						if count >= math.random(6) then
 							for name, id in pairs(mercs) do
 								CAdjustStat(id, STATS.AGILITY, 1)
 							end
-							CResolveEvent("[Success][All: +AGI] As the soldiers are distracted by the escaping prisoners, your team is able to quickly rush to the rest of the prisoners to free them. Chaos erupts as the prisoners flee in all directions. Most are able to escape as your team withdraws.")
+							CResolveEvent("[Успех][Все: +ЛОВ] Пока солдаты отвлеклись на беглецов, отряд стремительно бросается к остальным пленным и освобождает их. В поднявшейся суматохе почти всем удаётся скрыться, а наёмники отступают.")
 						else
 							for name, id in pairs(mercs) do
 								CApplyDamage(id, math.random(20,30))
 							end
-							CResolveEvent("[Failure][All: -HP] A mix of bad luck and low headcount means that your team fails to free the remainder of the prisoners. Your team will need some patching up as they beat a quick retreat.")
+							CResolveEvent("[Провал][Все: -Здоровье] Невезение и нехватка людей не позволяют освободить остальных пленных. Отряду приходится спешно отступать и зализывать раны.")
 						end
 					else
-						CResolveEvent("[No effect] Your team backs off, wanting to stay out of this encounter. They leave before they can find out what happened to the escapees.")
+						CResolveEvent("[Без эффекта] Отряд отходит в сторону, не желая ввязываться в чужую разборку. Бойцы уходят, так и не узнав судьбу беглецов.")
 					end
 				end
 			}
@@ -1068,9 +1068,9 @@ Events =
 			end
 
 			return {
-				BodyText = string.format("[%s] Driving along a narrow road, your team suddenly finds itself facing a massive group of fallen trees blocking the way forward. The placement of the trees seems somewhat odd, and the mercs have a suspicious feeling about the whole situation.", sectorIdString),
-				TopButtonText = "Clear the path.",
-				BottomButtonText = "Find a way around.",
+				BodyText = string.format("[%s] Двигаясь по узкой дороге, отряд внезапно упирается в огромный завал из поваленных деревьев. Лежат они как-то подозрительно ровно, и у наёмников возникает нехорошее предчувствие.", sectorIdString),
+				TopButtonText = "Расчистить дорогу.",
+				BottomButtonText = "Найти объезд.",
 				Resolution = function(topButton)
 					if topButton then
 						demo, demoName, demoId = CCheckForSkill(SKILLS.DEMOLITIONS, sector.X, sector.Y, sector.Z)
@@ -1078,24 +1078,24 @@ Events =
 
 						if demo == true then
 							CAdjustStat(demoId, STATS.EXPLOSIVE, 1)
-							CResolveEvent(string.format("[Success: DEMOLITIONS][%s: +EXP] The trees are too dense and heavy to remove conventionally, but with the power of explosives, they are destroyed and swept aside with ease.", demoName))
+							CResolveEvent(string.format("[Успех: ВЗРЫВНИК][%s: +ОПТ] Вручную эти брёвна не сдвинуть, но с помощью взрывчатки завал разлетается в щепки за считанные секунды.", demoName))
 						elseif bodybuilder == true then
 							for name, id in pairs(mercs) do
 								CAdjustStat(id, STATS.STRENGTH, 1)
 								CAdjustBreathMax(id, -20)
 							end
 							CAdjustStat(bbId, STATS.LEADERSHIP, 1)
-							CResolveEvent(string.format("[Success: BODYBUILDING][All: +STR, -Breath][%s: +LDR] The trees aren't part of an ambush, but that doesn't make them any easier to clear. It's hard work, but %s is able to make it a little easier on everyone.", bbName, bbName))
+							CResolveEvent(string.format("[Успех: АТЛЕТИКА][Все: +СИЛ, -Энергия][%s: +ЛИД] Никакой засады нет, но легче от этого не становится. Работа тяжёлая, однако %s умело организует процесс, облегчая труд остальным.", bbName, bbName))
 						else
 							for name, id in pairs(mercs) do
 								CAdjustStat(id, STATS.STRENGTH, 1)
 								CAdjustBreathMax(id, -50)
 							end
-							CResolveEvent("[All: +STR, -Breath] The trees aren't part of an ambush, but that doesn't make them any easier to clear. It's hard and exhausting work.")
+							CResolveEvent("[Все: +СИЛ, -Энергия] Засады за завалом не оказалось, но брёвна сами себя не растащат. Работа выдаётся тяжёлой и изматывающей.")
 						end
 					else
 						result, vehicleName = CAdjustVehicleFuel(mercInVehicleId, -15)
-						CResolveEvent(string.format("[%s: -Fuel] The squad attempts to find an alternate way around the obstruction. They eventually find one, but it was quite a roundabout path. You may need to plan to refuel sooner than expected.", vehicleName))
+						CResolveEvent(string.format("[%s: -Топливо] Отряд пытается объехать препятствие. Объезд в итоге находится, но крюк выходит солидный. Стоит задуматься о дозаправке раньше плана.", vehicleName))
 					end
 				end
 			}
@@ -1108,27 +1108,27 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your team hears the unmistakable sounds of a firefight not too far away. Moving closer, they see a group of the Queen's soldiers fighting a small rebel group. It's clear that the rebels are fighting a losing battle. They are outnumbered and pinned in a defensive position. Without intervention, they'll be overwhelmed and killed in a matter of minutes.", sectorIdString),
-				TopButtonText = "Immediately engage to support the rebels.",
-				BottomButtonText = "Wait for an opportune moment to attack.",
+				BodyText = string.format("[%s] Неподалёку слышны отчётливые звуки перестрелки. Подойдя ближе, отряд видит солдат Королевы, прижавших небольшую группу повстанцев. Повстанцы в меньшинстве и явно проигрывают — без помощи их перебьют через пару минут.", sectorIdString),
+				TopButtonText = "Немедленно вступить в бой на стороне повстанцев.",
+				BottomButtonText = "Выждать удачный момент для удара.",
 				Resolution = function(topButton)
 					if topButton then
 						dep, depName, depId = CCheckForSkill(SKILLS.DEPUTY, sector.X, sector.Y, sector.Z)
 
 						if dep == true then
 							CCreateMilitia(math.random(3,5), math.random(0,3), 0, sector.X, sector.Y)
-							CResolveEvent(string.format("[Success: DEPUTY][+Militia] The tide of the battle clearly changes once %s takes charge of the situation. The soldiers are driven off and the remaining rebels place themselves under your command.", depName))
+							CResolveEvent(string.format("[Успех: ОФИЦЕР][+Ополчение] Ход боя мгновенно меняется, как только %s берёт командование на себя. Солдат обращают в бегство, а выжившие повстанцы переходят под ваше начало.", depName))
 						else
 							for name, id in pairs(mercs) do
 								CApplyDamage(id, math.random(20,25))
 							end
-							CResolveEvent("[Failure][All: -HP] Your team rushes in and tries to save the rebels, but the soldiers are able to keep pinning the rebels while the bulk of their group engages your mercs. Your team is able to fend off the soldiers and drive them away, but not before all of the rebels are killed.")
+							CResolveEvent("[Провал][Все: -Здоровье] Отряд бросается на выручку, но солдаты успевают добить зажатых повстанцев, пока основные силы связывают боем ваших наёмников. Врага удаётся отбросить, но спасать уже некого.")
 						end
 					else
 						for name, id in pairs(mercs) do
 							CApplyDamage(id, math.random(15))
 						end
-						CResolveEvent(string.format("[All: -HP] Your team waits for the right moment. Unfortunately, it doesn't come in time. The rebels are wiped out and the soldiers are rummaging through their corpses when your team opens fire. The soldiers are caught off guard, and go down without too much of a fight."))
+						CResolveEvent(string.format("[Все: -Здоровье] Отряд выжидает идеального момента, но он наступает слишком поздно. Повстанцы перебиты, и ваши бойцы открывают огонь, когда солдаты уже мародёрствуют. Застигнутые врасплох враги падают почти без сопротивления."))
 					end
 				end
 			}
@@ -1141,30 +1141,30 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Taking a quick break, your team rests in a secluded area. It's very serene and quiet, until the sound of voices slowly becomes louder and louder. Your mercs aren't sure if the approaching group knows that they aren't alone.", sectorIdString),
-				TopButtonText = "Try to sneak out and take a look.",
-				BottomButtonText = "Wait and see what the group does.",
+				BodyText = string.format("[%s] Отряд делает привал в укромном месте. Вокруг царит тишина и покой, но вдруг издалека доносятся голоса, становящиеся всё громче. Непонятно, знают ли приближающиеся о вашем присутствии.", sectorIdString),
+				TopButtonText = "Незаметно подкрасться и разведать.",
+				BottomButtonText = "Подождать и посмотреть, что будет.",
 				Resolution = function(topButton)
 					if topButton then
 						stealth, stealthName, stealthId = CCheckForSkill(SKILLS.STEALTHY, sector.X, sector.Y, sector.Z)
 						if stealth == true then
-							CResolveEvent(string.format("[Success: STEALTHY] %s's stealth skills prove sufficient enough to remain unnoticed by a large group of bandits. They pass by without incident.", stealthName))
+							CResolveEvent(string.format("[Успех: СКРЫТНОСТЬ] Навыки скрытности %s позволяют остаться незамеченным для крупной шайки бандитов. Те проходят мимо, ничего не заподозрив.", stealthName))
 						else
 							for name, id in pairs(mercs) do
 								CApplyDamage(id, math.random(20,30))
 							end
-							CResolveEvent("[Failure][All: -HP] Your mercs attempt to hide and stay quiet, but a snapped twig just as the group of bandits is passing by alerts them to your team's presence. Everyone is caught scrambling to ready their weapons, and a brief gunfight ensues before the bandits flee.")
+							CResolveEvent("[Провал][Все: -Здоровье] Бойцы пытаются затаиться, но предательски хрустнувшая ветка выдаёт отряд как раз в момент прохода бандитов. Начинается сумбурная перестрелка, после которой бандиты бегут.")
 						end
 					else
 						covops, covopsName, covopsId = CCheckForSkill(SKILLS.COVERT_OPS, sector.X, sector.Y, sector.Z)
 						if covops == true then
 							CAdjustStat(covopsId, STATS.WISDOM, 1)
-							CResolveEvent(string.format("[COVERT OPS][%s: +WIS] A group of soldiers comes out of the brush. %s quickly convinces them they your team is a group of hunters hired by farmers to drive away wildlife. A short chat later, the soldiers move on.", covopsName, covopsName))
+							CResolveEvent(string.format("[ТАЙНЫЕ ОПЕРАЦИИ][%s: +МДР] Из кустов выходят солдаты. %s мгновенно убеждает их, что отряд — это охотники, нанятые фермерами для отстрела дичи. Поболтав пару минут, солдаты уходят.", covopsName, covopsName))
 						else
 							for name, id in pairs(mercs) do
 								CAdjustBreathMax(id, -20)
 							end
-							CResolveEvent("[All: -Breath] A group of soldiers comes out of the brush, but your team was waiting for this. After the scouting party is dealt with, your mercs quickly pack up and leave before anyone comes to investigate the noise.")
+							CResolveEvent("[Все: -Энергия] Из кустов выходят солдаты, но отряд уже наготове. Быстро разобравшись с дозором, наёмники поспешно сворачиваются и уходят, пока на шум не сбежались остальные.")
 						end
 					end
 				end
@@ -1178,19 +1178,19 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your team is approached and surrounded by a group of civilians in heavy cloaks. One of them steps forward to reveal his face, clearly diseased. \"Hello,\" he says weakly. \"As you can see, we've been afflicted with something and must beg you for money for treatment in Cambria.\" As he gestures around, a pistol can be seen under his cloak. \"We'd prefer not to take no as an answer.\"", sectorIdString),
-				TopButtonText = "Give them some money.",
+				BodyText = string.format("[%s] Отряд окружают несколько человек в тяжёлых плащах. Один выступает вперёд и откидывает капюшон — его лицо покрыто язвами. «Приветствую, — сипит он. — Как видите, мы тяжело больны и умоляем дать денег на лечение в Камбрии». При движении под плащом мелькает пистолет. «Отказ не принимается».", sectorIdString),
+				TopButtonText = "Дать им денег.",
 				BottomButtonText = "Refuse.",
 				Resolution = function(topButton)
 					if topButton then
 						CAddMoneyToPlayerAccount(-10000, true)
-						CScreenMsg("Paid $10000 to a group of diseased farmers.")
-						CResolveEvent("[-$10000] A small amount of money is offered at first, but the group presses for more. Your mercs quickly agree, wanting to get away from the diseased group as quickly as possible. After all, it's your cash, not theirs. The group moves on, satisfied.")
+						CScreenMsg("Заплачено $10000 группе больных фермеров.")
+						CResolveEvent("[-$10000] Сначала предлагают мелочь, но толпа требует больше. Наёмники быстро соглашаются, лишь бы скорее уйти от заразных оборванцев. В конце концов, деньги-то ваши, а не их. Довольные нищие уходят.")
 					else
 						doc, docName, docId = CCheckForSkill(SKILLS.PARAMEDIC, sector.X, sector.Y, sector.Z)
 						if doc == true then
 							CAdjustStat(docId, STATS.MEDICAL, 2)
-							CResolveEvent(string.format("[PARAMEDIC][%s: +MED] Your mercs refuse to hand over any money. Before they get too incensed, %s offers to look at them and offer some on the spot care. A quick checkup later, the group is satisfied and moves on.", docName, docName))
+							CResolveEvent(string.format("[МЕДИК][%s: +МЕД] Наёмники отказываются платить. Прежде чем обстановка накаляется, %s предлагает осмотреть больных и оказать помощь на месте. Быстрый осмотр и перевязка успокаивают группу, и они уходят.", docName, docName))
 						else
 							for name, id in pairs(mercs) do
 								CAdjustBreathMax(id, -20)
@@ -1198,7 +1198,7 @@ Events =
 								CAdjustStat(id, STATS.DEXTERITY, -3)
 								CAdjustStat(id, STATS.AGILITY, -3)
 							end
-							CResolveEvent("[All: -Breath, -STR, -DEX, -AGI] The group refuses to take no for an answer. When they get too close to your team, fists start flying. The group is driven off, but your mercs feel a little sick from getting so close.")
+							CResolveEvent("[Все: -Энергия, -СИЛ, -ЛОВ, -ПДВ] Получив отказ, оборванцы подходят вплотную и лезут в драку. Отряд разгоняет наглецов, но после тесного контакта бойцы чувствуют лёгкое недомогание.")
 						end
 					end
 				end
@@ -1212,17 +1212,17 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your mercs are going about their business as an unusually large flock of white birds begins to pass by. They're just far away enough that they might make some good target practice.", sectorIdString),
-				TopButtonText = "Shoot at the birds.",
-				BottomButtonText = "Let the birds pass undisturbed.",
+				BodyText = string.format("[%s] Наёмники спокойно идут по своим делам, как вдруг над головами пролетает огромная стая белых птиц. Летят они на идеальной дистанции для тренировки меткости.", sectorIdString),
+				TopButtonText = "Пострелять по птицам.",
+				BottomButtonText = "Не трогать птиц.",
 				Resolution = function(topButton)
 					if topButton then
 						for name, id in pairs(mercs) do
 							CAdjustStat(id, STATS.MARKSMANSHIP, 1)
 						end
-						CResolveEvent("[All: +MRK] Your team quickly turns this into an impromptu shooting competition. Shots are fired, birds fall from the sky, and a good time was had.")
+						CResolveEvent("[Все: +МЕТ] Отряд с энтузиазмом устраивает спонтанный тир. Гремит стрельба, перья и тушки сыплются с неба — отличная разминка и море веселья.")
 					else
-						CResolveEvent("The shots would be difficult, and the payoff probably minimal. Your team looks down from the sky and resumes their day.")
+						CResolveEvent("Выстрелы непростые, а толку мало. Бойцы отводят взгляд от неба и продолжают путь.")
 					end
 				end
 			}
@@ -1235,9 +1235,9 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your mercs are going about their business as an unusually large flock of black birds begins to pass by. They're just far away enough that they might make some good target practice.", sectorIdString),
-				TopButtonText = "Shoot at the birds.",
-				BottomButtonText = "Let the birds pass undisturbed.",
+				BodyText = string.format("[%s] Наёмники спокойно идут по своим делам, как вдруг над головами пролетает огромная стая чёрных птиц. Летят они на идеальной дистанции для тренировки меткости.", sectorIdString),
+				TopButtonText = "Пострелять по птицам.",
+				BottomButtonText = "Не трогать птиц.",
 				Resolution = function(topButton)
 					if topButton then
 						for name, id in pairs(mercs) do
@@ -1245,9 +1245,9 @@ Events =
 							CAdjustStat(id, STATS.DEXTERITY, -7)
 							CAdjustStat(id, STATS.AGILITY, -7)
 						end
-						CResolveEvent("[All: -STR, -DEX, -AGI] As the first shots are fired, your team notices something odd. They are both further away and larger than expected, and your mercs have just got their attention. The flock of carrion birds rapidly descends on your mercs, swooping everyone with diseased beaks and talons. Your team runs for cover among the trees as the relentless flock overwhelms them.")
+						CResolveEvent("[Все: -СИЛ, -ЛОВ, -ПДВ] После первых же выстрелов бойцы замечают неладное: птицы гораздо крупнее и злее, чем казалось, и теперь вы привлекли их внимание. Стая падальщиков пикирует на отряд, атакуя смрадными клювами и когтями. Наёмники спасаются бегством под кроны деревьев.")
 					else
-						CResolveEvent("The shots would be difficult, and the payoff probably minimal. Your team looks down from the sky and resumes their day.")
+						CResolveEvent("Выстрелы непростые, а толку мало. Бойцы отводят взгляд от неба и продолжают путь.")
 					end
 				end
 			}
@@ -1260,9 +1260,9 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your mercs are going through a small wooded area when they suddenly see a large bloodcat charging directly at them. Did they get too close to its den? Perhaps a fresh kill? Can't know for sure. It's clearly enraged, and there is very little time to react.", sectorIdString),
-				TopButtonText = "Attempt to calm the bloodcat.",
-				BottomButtonText = "Try to shoot the bloodcat.",
+				BodyText = string.format("[%s] Пробираясь через перелесок, отряд нос к носу сталкивается с огромным кровокотом, несущимся прямо на них. Подошли слишком близко к логову? Или к свежей добыче? Ясно одно — зверь в бешенстве, а времени почти нет.", sectorIdString),
+				TopButtonText = "Попытаться успокоить кровокота.",
+				BottomButtonText = "Застрелить кровокота.",
 				Resolution = function(topButton)
 					if topButton then
 						for name, id in pairs(mercs) do
@@ -1270,9 +1270,9 @@ Events =
 							CAdjustStat(id, STATS.DEXTERITY, -5)
 							CAdjustStat(id, STATS.AGILITY, -5)
 						end
-						CResolveEvent("[All: -STR, -DEX, -AGI] It takes about one second to realize that this is an absolutely terrible idea. The bloodcat is ferocious and inflicts severe wounds before your team can grab their weapons and kill it.")
+						CResolveEvent("[Все: -СИЛ, -ЛОВ, -ПДВ] Уже через секунду становится ясно, что идея была чудовищной. Свирепый зверь успевает серьёзно порвать бойцов, прежде чем те хватаются за стволы и приканчивают его.")
 					else
-						CResolveEvent("[No effect] Your mercs quickly grab their weapons as the bloodcat closes down on them. A quick volley drops the bloodcat and it crumples lifelessly at their feet.")
+						CResolveEvent("[Без эффекта] Наёмники молниеносно вскидывают оружие навстречу несущемуся зверю. Короткая очередь сваливает кровокота замертво прямо к их ногам.")
 					end
 				end
 			}
@@ -1285,23 +1285,23 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your mercs are surprised by a small group of bandits yelling and charging over a hill towards them. One by one, the bandits slow and stop. They look at each other, and then at your team. Deciding your mercs aren't easy prey, they turn around and begin to retreat back up the hill.", sectorIdString),
-				TopButtonText = "Chase them down and kill them.",
-				BottomButtonText = "Follow them.",
+				BodyText = string.format("[%s] С холма с воплями на отряд несётся шайка бандитов. Но, разглядев ваших бойцов, налётчики один за другим тормозят. Переглянувшись, они понимают, что добыча не по зубам, и разворачиваются обратно за холм.", sectorIdString),
+				TopButtonText = "Догнать и перебить их.",
+				BottomButtonText = "Проследить за ними.",
 				Resolution = function(topButton)
 					if topButton then
 						for name, id in pairs(mercs) do
 							CAdjustStat(id, STATS.AGILITY, 1)
 						end
-						CResolveEvent("[All: +AGI] Your mercs immediately charge up the hill and open fire. The young bandits are no match and are dispatched quickly.")
+						CResolveEvent("[Все: +ПДВ] Ваши наёмники сходу бросаются на холм и открывают огонь. Юные бандиты не чета профи и быстро отправляются к праотцам.")
 					else
 						scout, scoutName, scoutId = CCheckForSkill(SKILLS.SCOUTING, sector.X, sector.Y, sector.Z)
 						if scout == true then
 							CAddMoneyToPlayerAccount(5000)
-							CScreenMsg("Gained $5000 from bandits' loot.")
-							CResolveEvent(string.format("[Success: SCOUTING][+$5000] There isn't much cover on the other side of the hill, and %s is easily able to watch them retreat back to their camp. Your mercs take a roundabout route to get the drop on the bandits, most of them barely older than teenagers. They quickly surrender their weapons and disperse towards town as your mercs claim the loot left behind.", scoutName))
+							CScreenMsg("Добыто $5000 из тайника бандитов.")
+							CResolveEvent(string.format("[Успех: РАЗВЕДЧИК][+$5000] На том склоне укрытий мало, и %s легко отслеживает отход бандитов до их лагеря. Обойдя с фланга, отряд берёт на мушку шайку, состоящую сплошь из юнцов. Те мгновенно бросают стволы и разбегаются в город, оставив всю добычу.", scoutName))
 						else
-							CResolveEvent("[Failure][No effect] Your squad creeps up to the hilltop, watching the bandits retreat and following them. The bandits notice, and quickly drop their weapons and scatter in all directions. While your team wasn't able to corner them, they at least won't be bothering anyone else anytime soon.")
+							CResolveEvent("[Провал][Без эффекта] Отряд крадётся на вершину холма, выслеживая уходящих бандитов. Но те замечают хвост, бросают оружие и врассыпную исчезают. Поймать их не вышло, но в ближайшее время они вряд ли кому-то ещё досадят.")
 						end
 					end
 				end
@@ -1315,18 +1315,18 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your squad comes across a fork in the path ahead of them. One path looks clear and easy, and the other is overgrown with thorny vines and plants. It looks like both paths will get them to where they're going, but the whole situation feels slightly off - almost as if someone or something is watching. Still, a decision must be made.", sectorIdString),
-				TopButtonText = "Take the clear path.",
-				BottomButtonText = "Take the overgrown path.",
+				BodyText = string.format("[%s] Отряд выходит к развилке. Одна тропа широкая и чистая, вторая заросла колючим кустарником и лианами. Оба пути ведут в нужную сторону, но место какое-то жутковатое — будто кто-то наблюдает из чащи. Нужно выбирать.", sectorIdString),
+				TopButtonText = "Идти по чистой тропе.",
+				BottomButtonText = "Идти через заросли.",
 				Resolution = function(topButton)
 					if topButton then
-						CResolveEvent("[No effect] Your team is on their guard as they walk down the clear path. Jumpy and alert, it turns out that it was just their imagination after all.")
+						CResolveEvent("[Без эффекта] Бойцы идут по чистой тропе, держа палец на спусковом крючке. Напряжение зашкаливает, но вокруг ни души — просто показалось.")
 					else
 						for name, id in pairs(mercs) do
 							CAdjustStat(id, STATS.STRENGTH, -5)
 							CAdjustStat(id, STATS.AGILITY, -5)
 						end
-						CResolveEvent("[All: -STR, -AGI] The overgrown path, as expect, is very unpleasant to walk through. Your mercs are constantly being pricked and scratched by sharp thorns covered in a strange sap. Shortly after emerging from the path, your team begins to feel a little sick.")
+						CResolveEvent("[Все: -СИЛ, -ПДВ] Пробираться через заросли, как и ожидалось, то ещё удовольствие. Колючки со странным едким соком оставляют кучу царапин. Выбравшись на волю, отряд чувствует лёгкое отравление.")
 					end
 				end
 			}
@@ -1339,18 +1339,18 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] An approaching smoke and dust cloud in the distance reveals itself to be a group of enemy soldiers charging towards your team. As the roaring soldiers get closer, your mercs prepare for a fight but notice some silhouettes cresting the hill next to them. They're signalling for your team to get down and take cover.", sectorIdString),
-				TopButtonText = "Take cover.",
-				BottomButtonText = "Attack the soldiers.",
+				BodyText = string.format("[%s] Клубы пыли вдалеке оборачиваются отрядом вражеских солдат, бегущих прямо на вас. Наёмники готовятся к бою, но замечают силуэты на гребне соседнего холма — кто-то отчаянно машет, приказывая залечь в укрытие.", sectorIdString),
+				TopButtonText = "Укрыться.",
+				BottomButtonText = "Атаковать солдат.",
 				Resolution = function(topButton)
 					if topButton then
 						CCreateMilitia(math.random(5,10), math.random(3,5), math.random(0,3), sector.X, sector.Y)
-						CResolveEvent("[+Militia] Your team dives into cover just as the silhouetted figures open fire on the soldiers' flank. They're caught completely by surprise and quickly panic and flee. The rebels descend from the hill to greet your team, and offer to join as militia under your command.")
+						CResolveEvent("[+Ополчение] Ваши бойцы ныряют в укрытия за миг до того, как фигуры на холме открывают фланговый огонь по солдатам. Враги в панике бегут. Повстанцы спускаются с холма, приветствуют отряд и просятся в ополчение под ваше командование.")
 					else
 						for name, id in pairs(mercs) do
 							CApplyDamage(id, math.random(10,20))
 						end
-						CResolveEvent("[All: -HP] Your team attacks the incoming soldiers just as the rebels open fire from the hilltop. The smoke and dust makes it very hard for the rebels to determine friend from foe, who fire into the skirmish. After the area clears, the rebels come down. \"Sorry. We were just trying to help.\" ")
+						CResolveEvent("[Все: -Здоровье] Ваши наёмники бросаются в атаку одновременно с залпом повстанцев с холма. В пыли и дыму союзники не отличают своих от чужих и лупят по всем подряд. Когда бой стихает, повстанцы виновато спускаются: «Простите. Мы просто хотели помочь».")
 					end
 				end
 			}
@@ -1365,14 +1365,14 @@ Events =
 			end
 
 			return {
-				BodyText = "Perhaps it's time to give your mercenaries a chance to relax and unwind. A few drinks should raise everyone's spirits - they just need to find themselves in one of Arulco's many pubs. Tell them to get there in...",
-				TopButtonText = "... 12 hours.",
-				BottomButtonText = "... 24 hours.",
+				BodyText = "Похоже, пора дать наёмникам передышку. Пара стаканчиков в одном из баров Арулько отлично поднимет боевой дух. Прикажите им собраться там через...",
+				TopButtonText = "... 12 часов.",
+				BottomButtonText = "... 24 часа.",
 				Resolution = function(topButton)
 					if topButton then
-						CResolveEvent("You get the message out to everyone: drinks are on you. Just be there in 12 hours.", 3, 12)
+						CResolveEvent("Вы передаёте приказ всем: выпивка за ваш счёт. Сбор через 12 часов.", 3, 12)
 					else
-						CResolveEvent("You get the message out to everyone: drinks are on you. Just be there in 24 hours.", 3, 24)
+						CResolveEvent("Вы передаёте приказ всем: выпивка за ваш счёт. Сбор через 24 часа.", 3, 24)
 					end
 				end
 			}
@@ -1396,23 +1396,23 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] On a trip through town, your team spots an older gentleman carrying a large, intricate vase out his front door. As they get closer, the old man starts to struggle with the vase, sweat pouring from his brow. Under the strain, he loses his balance, and the fragile vase is about to tumble out of his hands.", sectorIdString),
-				TopButtonText = "Try to catch the vase.",
-				BottomButtonText = "Watch the vase fall to the ground.",
+				BodyText = string.format("[%s] Проходя по городу, отряд видит пожилого мужчину, с трудом выносящего из дома огромную изысканную вазу. Пот льёт с него градом, ноги подкашиваются — хрупкая реликвия вот-вот выскользнет из рук.", sectorIdString),
+				TopButtonText = "Попытаться поймать вазу.",
+				BottomButtonText = "Смотреть, как ваза падает.",
 				Resolution = function(topButton)
 					if topButton then
 						ath, athName, athId = CCheckForSkill(SKILLS.ATHLETICS, sector.X, sector.Y, sector.Z)
 						if ath == true then
 							CAddMoneyToPlayerAccount(1000)
-							CScreenMsg("Gained $1000 for delivering a vase.")
-							CResolveEvent(string.format("[Success: ATHLETICS][+$1000] %s races forward and wraps their arms around the vase, preventing tragedy. The old man is relieved and offers to pay your team for the trouble of delivering the vase across town.", athName))
+							CScreenMsg("Получено $1000 за доставку вазы.")
+							CResolveEvent(string.format("[Успех: АТЛЕТИКА][+$1000] %s срывается с места и в прыжке подхватывает вазу, спасая шедевр. Старик счастлив и щедро платит отряду за доставку вазы через весь город.", athName))
 						else
 							CAddMoneyToPlayerAccount(-5000, true)
-							CScreenMsg("Paid $5000 for breaking a vase.")
-							CResolveEvent("[Failure][-$5000] Your squad rushes forward and tries to catch the falling vase, but trip over themselves just as they reach the old man. The vase falls and shatters on the ground. The old man is livid and demands compensation for breaking it. Your mercs pay him more than a fair amount.")
+							CScreenMsg("Выплачено $5000 за разбитую вазу.")
+							CResolveEvent("[Провал][-$5000] Отряд бросается на помощь, но бойцы путаются в ногах прямо перед стариком. Ваза летит на мостовую и разлетается вдребезги. Дед в ярости требует компенсацию, и наёмники платят ему сполна.")
 						end
 					else
-						CResolveEvent("[No effect] Your team watches helplessly as the vase flies out of the old man's hands and hits the ground, shattering into hundreds of pieces. He looks distraught and a little angry. Your mercs exchange a sympathetic glance with him as they continue on, leaving him to deal with the mess.")
+						CResolveEvent("[Без эффекта] Отряд беспомощно наблюдает, как ваза выскальзывает из рук старика и разлетается на сотни осколков. Дед в отчаянии, но наёмники лишь сочувственно кивают и идут дальше, оставляя его с уборкой.")
 					end
 				end
 			}
@@ -1436,8 +1436,8 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] The team is taking a quick break when they're approached by a merchant with a fake smile on his face. \"You must be the mercenaries doing such good work here,\" he says, \"and I have an offer for you. I have some goods that I need an eye kept on for the next few hours. Nothing complicated. Can I count on you?\"", sectorIdString),
-				TopButtonText = "Agree to guard his goods.",
+				BodyText = string.format("[%s] На привале к отряду подходит торговец с приторной улыбкой. «Вы ведь те самые славные наёмники? — начинает он. — У меня есть дельце. Нужно посторожить кое-какой товар пару часов. Ничего сложного. Могу на вас рассчитывать?»", sectorIdString),
+				TopButtonText = "Согласиться посторожить товар.",
 				BottomButtonText = "Decline.",
 				Resolution = function(topButton)
 					if topButton then
@@ -1446,10 +1446,10 @@ Events =
 							CSendMercOnMiniEvent(id, hours)
 						end
 						CAddMoneyToPlayerAccount(7500)
-						CScreenMsg("Gained $7500 for guard duty.")
-						CResolveEvent("[TEAM UNAVAILABLE][+$7500] \"Great! I'll come back when the deal is closed. Shouldn't be more than a few hours.\" Your squad heads to a nondescript building to watch over a large number of heavy crates. Aside from shooing away some curious kids, the time passes uneventfully.")
+						CScreenMsg("Получено $7500 за охрану груза.")
+						CResolveEvent("[ОТРЯД НЕДОСТУПЕН][+$7500] «Отлично! Вернусь, как только закрою сделку. Часа через два». Отряд отправляется на неприметный склад стеречь тяжёлые ящики. Кроме пары любопытных мальчишек, никто не беспокоил.")
 					else
-						CResolveEvent("[No effect] You have plans for your mercs that cannot be delayed. The merchant looks worried, but leaves nonetheless.")
+						CResolveEvent("[Без эффекта] У вас есть дела поважнее. Торговец озадаченно хмурится, но уходит ни с чем.")
 					end
 				end
 			}
@@ -1474,15 +1474,15 @@ Events =
 			townId, townName = CGetTownId(sector.X, sector.Y)
 
 			return {
-				BodyText = string.format("[%s] A kid approaches your group excitedly. \"Hey, you guys are famous!\" he says with a big smile. \"One of my friends keeps going on about how awesome you are! Wanna come hang out with us? Tell us stories? Please?\"", sectorIdString),
-				TopButtonText = "Agree to follow the kid.",
-				BottomButtonText = "Tell him he's got the wrong group.",
+				BodyText = string.format("[%s] К отряду подбегает восторженный паренёк. «Эй, вы же знаменитости! — сияет он. — Мой друг только о вас и твердит! Пойдёмте с нами, расскажете байки о своих подвигах? Ну пожалуйста!»", sectorIdString),
+				TopButtonText = "Пойти с пареньком.",
+				BottomButtonText = "Сказать, что он обознался.",
 				Resolution = function(topButton)
 					if topButton then
 						CAddTownLoyalty(townId, 2500)
-						CResolveEvent(string.format("[%s: +Loyalty] The kid leads your group to a small group of his friends in the middle of town. His excitement never wavers, and all of them press your group for more stories and more details about their adventures. Eventually, they're satisfied and run off.", townName))
+						CResolveEvent(string.format("[%s: +Лояльность] Паренёк ведёт отряд к стайке друзей на центральной площади. Ребятня не унимается, засыпая наёмников вопросами об их приключениях. Наконец, наслушавшись историй, детвора довольная разбегается.", townName))
 					else
-						CResolveEvent("[No effect] The mercs try to calm the kid down and eventually turn him away, saying that he's confused them with another group. He looks crushed as your mercs walk away.")
+						CResolveEvent("[Без эффекта] Наёмники мягко осаживают паренька, говоря, что он перепутал их с другим отрядом. Мальчишка уходит с разбитым сердцем.")
 					end
 				end
 			}
@@ -1495,21 +1495,21 @@ Events =
 			sectorIdString = CGetSectorIDString(sector.X, sector.Y, sector.Z)
 
 			return {
-				BodyText = string.format("[%s] Your group sees what must be one of the few remaining drivers in Arulco. He's standing in front of his car, its engine exposed, scratching his head. Looks like he could use some help.", sectorIdString),
-				TopButtonText = "Stop and help him out.",
-				BottomButtonText = "Continue on.",
+				BodyText = string.format("[%s] Отряд встречает одного из немногих уцелевших водителей в Арулько. Мужик стоит перед машиной с открытым капотом и задумчиво чешет затылок. Похоже, без помощи он не уедет.", sectorIdString),
+				TopButtonText = "Остановиться и помочь.",
+				BottomButtonText = "Ехать дальше.",
 				Resolution = function(topButton)
 					if topButton then
 						tech, techName, techId = CCheckForSkill(SKILLS.TECHNICIAN, sector.X, sector.Y, sector.Z)
 						if tech == true then
 							CAdjustStat(techId, STATS.MECHANICAL, 1)
 							CAddIntel(20)
-							CResolveEvent(string.format("[Success: TECHNICIAN][%s: +MEC][+Intel] Taking a closer look, %s quickly spots the problem and is able to help the man out. He's very grateful. Having driven around quite a bit recently, he shares what info he can about your enemy.", techName, techName))
+							CResolveEvent(string.format("[Успех: ТЕХНИК][%s: +МЕХ][+Разведданные] Заглянув под капот, %s в два счёта находит поломку и чинит мотор. Водитель безмерно благодарен и, поскольку много колесит по стране, делится свежими данными о перемещениях врага.", techName, techName))
 						else
-							CResolveEvent("[Failure][No effect] Try as they might, no one in your squad is able to successfully diagnose the problem. The man thanks them for their help anyway.")
+							CResolveEvent("[Провал][Без эффекта] Как ни старались, никто в отряде не смог разобраться в поломке. Мужик всё равно благодарит за попытку.")
 						end
 					else
-						CResolveEvent("[No effect] Either you don't have the time or the expertise to help him out. Hopefully he'll get back up and running on his own.")
+						CResolveEvent("[Без эффекта] У вас нет ни времени, ни нужных рук. Будем надеяться, мужик как-нибудь сам разберётся.")
 					end
 				end
 			}
@@ -1525,16 +1525,16 @@ Events =
 			end
 
 			return {
-				BodyText = string.format("An opportunity has arisen to infiltrate a facility in Meduna. As a covert ops specialist, %s volunteers for the job. It sounds like there are a number of potential targets, but the number is likely to slim as time passes.", covopsName),
-				TopButtonText = string.format("Send %s.", covopsName),
+				BodyText = string.format("Появилась возможность проникнуть на объект в Медуне. Будучи спецом по тайным операциям, %s вызывается на задание. Целей сейчас несколько, но со временем окно возможностей сузится.", covopsName),
+				TopButtonText = string.format("Отправить %s.", covopsName),
 				BottomButtonText = "Decline.",
 				Resolution = function(topButton)
 					if topButton then
 						CSendMercOnMiniEvent(covopsId, 65535)
-						CScreenMsg(string.format("%s begins moving towards Meduna.", covopsName))
-						CResolveEvent(string.format("[%s: UNAVAILABLE] %s begins preparations to move towards Meduna and should be ready to begin in a couple days.", covopsName, covopsName), 4, 48)
+						CScreenMsg(string.format("%s выдвигается в сторону Медуны.", covopsName))
+						CResolveEvent(string.format("[%s: НЕДОСТУПЕН] %s начинает подготовку к заброске в Медуну и выйдет на связь через пару дней.", covopsName, covopsName), 4, 48)
 					else
-						CResolveEvent("[No effect] You can't spare your covert ops operative at the moment. You pass on the opportunity.")
+						CResolveEvent("[Без эффекта] Сейчас нельзя отпускать оперативника. Вы отказываетесь от операции.")
 					end
 				end
 			}
@@ -1584,19 +1584,19 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "The rebels conclude their actions without the merc you originally sent. Where and when they disappeared to is a mystery.",
+					BodyText = "Повстанцы завершают операцию без вашего бойца. Куда и когда пропал наёмник — остаётся загадкой.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the rebels suffered more losses than expected, but managed to accomplish most of what they set out to do.")
+						CResolveEvent("[Без эффекта] Без вашего специалиста повстанцы понесли более тяжёлые потери, но всё же выполнили большую часть задуманного.")
 					end
 				}
 			end
 			
 			return {
-				BodyText = string.format("The rebels have meticulously planned simultaneous strikes and raids against several targets of opportunity. Over the past few days, %s was trained for a specific role to help out, which was to...", selectedName),
-				TopButtonText = "... oversee and coordinate the teams over radio.",
-				BottomButtonText = "... lead one of the strike teams.",
+				BodyText = string.format("Повстанцы тщательно спланировали серию одновременных налётов. За последние дни %s прошёл спецподготовку под конкретную роль, а именно...", selectedName),
+				TopButtonText = "... координировать группы по рации.",
+				BottomButtonText = "... возглавить одну из ударных групп.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 10, 1, 0)
 					CSendMercOnMiniEvent(selectedProfileId, 1)
@@ -1605,14 +1605,14 @@ HiddenEvents =
 					if topButton then
 						CAddSkill(selectedProfileId, SKILLS.RADIO_OPERATOR)
 						CAdjustStat(selectedProfileId, STATS.WISDOM, 2)
-						CScreenMsg(string.format("%s learned a new skill: Radio Operator", selectedName))
-						CResolveEvent(string.format("[%s: learned Radio Operator skill, +WIS][+Intel] %s reports back in from a rebel camp, and will be ready for assignment again in an hour or so.", selectedName, selectedName))
+						CScreenMsg(string.format("%s изучил новый навык: Радист", selectedName))
+						CResolveEvent(string.format("[%s: получен навык «Радист», +МДР][+Разведданные] %s возвращается с базы повстанцев и будет готов к заданиям примерно через час.", selectedName, selectedName))
 					else
 						CAddSkill(selectedProfileId, SKILLS.DEPUTY)
 						CAdjustStat(selectedProfileId, STATS.MARKSMANSHIP, 2)
 						CAdjustStat(selectedProfileId, STATS.LEADERSHIP, 5)
-						CScreenMsg(string.format("%s learned a new skill: Deputy", selectedName))
-						CResolveEvent(string.format("[%s: learned Deputy skill, +MRK, +LDR][+Intel] %s reports back in from a rebel camp, and will be ready for assignment again in an hour or so.", selectedName, selectedName))
+						CScreenMsg(string.format("%s изучил новый навык: Офицер", selectedName))
+						CResolveEvent(string.format("[%s: получен навык «Офицер», +МЕТ, +ЛИД][+Разведданные] %s возвращается с базы повстанцев и будет готов к заданиям примерно через час.", selectedName, selectedName))
 					end
 				end
 			}
@@ -1635,38 +1635,38 @@ HiddenEvents =
 
 			if count == 0 then
 				return {
-					BodyText = "You've decided not to follow up on that mysterious message.",
+					BodyText = "Вы решили проигнорировать ту загадочную записку.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] Hard to say whether it was the right decision, but better safe than sorry.")
+						CResolveEvent("[Без эффекта] Трудно сказать, правильно ли вы поступили, но бережёного бог бережёт.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("Somewhere between San Mona's many bars, a civilian catches %s's attention. They're being waved towards the outskirts of town. Following him at a distance, %s realizes that they're being led out of town. A bit of unease is settling in.", selectedName, selectedName),
-				TopButtonText = "Follow the civilian.",
-				BottomButtonText = "Stop following and bail out.",
+				BodyText = string.format("Между многочисленными барами Сан-Моны какой-то тип привлекает внимание %s и манит на окраину города. Следуя на дистанции, %s понимает, что его уводят всё дальше от людных мест. Становится не по себе.", selectedName, selectedName),
+				TopButtonText = "Идти за незнакомцем.",
+				BottomButtonText = "Бросить слежку и уйти.",
 				Resolution = function(topButton)
 					if topButton then
 						if count == 1 then
 							-- chance to be ambushed if solo
 							if math.random(100) < 50 then
 								CApplyDamage(selectedProfileId, math.random(15,30))
-								CResolveEvent(string.format("It's an ambush! Fortunately for %s, one of the waiting gunmen is too trigger-happy and opens fire too early. It's a scramble back to town, and %s is lucky to escape alive.", selectedName, selectedName))
+								CResolveEvent(string.format("Засада! К счастью для %s, один из стрелков оказался слишком нервным и пальнул раньше времени. Приходится со всех ног драпать обратно в город — %s чудом уходит живым.", selectedName, selectedName))
 							else
 								CAddMoneyToPlayerAccount(10000)
-								CScreenMsg("Gained $10000 from Kingpin's coffers.")
-								CResolveEvent(string.format("[+$10000] \"You came alone? Bold. We were able to... liberate some funds from Kingpin's coffers. You will be able to put it to better use than us. Good luck.\" %s transfers the money and returns to San Mona.", selectedName))
+								CScreenMsg("Добыто $10000 из казны Кингпина.")
+								CResolveEvent(string.format("[+$10000] «Один пришёл? Смело. Нам удалось... экспроприировать немного денег из заначки Кингпина. Вам они пригодятся больше, чем нам. Удачи». %s забирает деньги и возвращается в Сан-Мону.", selectedName))
 							end
 						else
 							CAddMoneyToPlayerAccount(10000)
-							CScreenMsg("Gained $10000 from Kingpin's coffers.")
-							CResolveEvent("[+$10000] \"We were able to... liberate some funds from Kingpin's coffers. You will be able to put it to better use than us. Good luck.\" The money is transferred to your account and the team returns to San Mona.")
+							CScreenMsg("Добыто $10000 из казны Кингпина.")
+							CResolveEvent("[+$10000] «Нам удалось... экспроприировать немного денег из заначки Кингпина. Вам они пригодятся больше, чем нам. Удачи». Деньги переведены на ваш счёт, а отряд возвращается в Сан-Мону.")
 						end
 					else
-						CResolveEvent("It was too risky. Your team heads back to the relative safety of San Mona. Better safe than sorry.")
+						CResolveEvent("Слишком рискованно. Отряд возвращается под защиту улиц Сан-Моны. Бережёного бог бережёт.")
 					end
 				end
 			}
@@ -1684,11 +1684,11 @@ HiddenEvents =
 
 			if count == 0 then
 				return {
-					BodyText = "It looks like your team can't afford to take a break right now. Another time, perhaps.",
+					BodyText = "Похоже, сейчас ваш отряд не может позволить себе поход в бар. Как-нибудь в другой раз.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] A few of your team voice disappointment, but there's a war to win.")
+						CResolveEvent("[Без эффекта] Кое-кто из бойцов недовольно ворчит, но война сама себя не выиграет.")
 					end
 				}
 			end
@@ -1700,9 +1700,9 @@ HiddenEvents =
 			h2h, h2hName, h2hId = CCheckForSkill(SKILLS.HAND_TO_HAND, x, y, z)
 
 			return {
-				BodyText = string.format("%s's group is unwinding in a pub when a giant of a man crashes into their table, scattering their drinks everywhere. Towering over him is an even larger man, and they're both insulting each other and slurring heavily. The first man picks himself up, roars loudly, and charges back into his adversary, bowling over even more tables. The pub erupts into a brawl. No one wants their drinks spilled, after all.", randomName),
-				TopButtonText = "Join the pub brawl!",
-				BottomButtonText = "Try to calm everyone down and stop fighting.",
+				BodyText = string.format("Группа %s отдыхает в пабе, как вдруг огромный детина влетает прямо в их стол, опрокидывая всю выпивку. Над ним нависает ещё более здоровенный амбал — оба пьяны в стельку и кроют друг друга матом. Первый вскакивает с рёвом и таранит соперника, снося соседние столики. Паб взрывается массовой дракой — никто не прощает пролитую выпивку!", randomName),
+				TopButtonText = "Ввязаться в драку!",
+				BottomButtonText = "Попытаться всех утихомирить.",
 				Resolution = function(topButton)
 					if topButton then
 						for name, id in pairs(mercsInTown) do
@@ -1713,27 +1713,27 @@ HiddenEvents =
 							for name, id in pairs(mercs) do
 							CAdjustStat(id, STATS.STRENGTH, 1)
 							end
-							CResolveEvent(string.format("[All: +Morale, +STR] It's %s's time to shine, and everyone follows their lead. Chairs are thrown, tables are broken, and nothing and no one are left unsmashed. It is a bar brawl that can truly be described as \"epic.\" The carnage is extreme.", h2hName))
+							CResolveEvent(string.format("[Все: +Боевой дух, +СИЛ] Настаёт звёздный час %s, и все следуют его примеру. Летают стулья, трещат столы, целым не остаётся ни один нос. Это побоище можно смело назвать «эпичным». Разгром полный!", h2hName))
 						else
 							CAddMoneyToPlayerAccount(-15000, true)
-							CScreenMsg("Paid $15000 for pub brawl damages.")
-							CResolveEvent("[-$15000][All: +Morale] There's nothing quite like a drunk pub brawl to lift spirits. It turns out to be a fantastic way for your team to unwind. Unfortunately, the owner doesn't see it that way, and asks for compensation for damages.")
+							CScreenMsg("Выплачено $15000 за погром в баре.")
+							CResolveEvent("[-$15000][Все: +Боевой дух] Нет ничего лучше хорошей пьяной драки для поднятия духа. Команда отлично расслабилась. Жаль только, хозяин бара не оценил и выставил счёт за ремонт.")
 						end
 					else
 						townId, townName = CGetTownId(x, y)
 
 						if h2h == true then
 							CAddMoneyToPlayerAccount(-15000, true)
-							CScreenMsg("Paid $15000 for pub brawl damages.")
+							CScreenMsg("Выплачено $15000 за погром в баре.")
 							CAddTownLoyalty(townId, -4000)
-							CResolveEvent(string.format("[HAND TO HAND][-$15000][%s: -Loyalty] Your squad begins trying to cool heads, but %s has other ideas, immediately laying out the two men. %s flies into a rage, and there's not much that can be done aside from paying for the resulting damages.", townName, h2hName, h2hName))
+							CResolveEvent(string.format("[РУКОПАШНЫЙ БОЙ][-$15000][%s: -Лояльность] Отряд пытается разнять буянов, но у %s свои методы — он сходу вырубает обоих громил. %s впадает в раж, и остаётся только заплатить за разгромленное заведение.", townName, h2hName, h2hName))
 						else
 							for name, id in pairs(mercsInTown) do
 								CAdjustMorale(id, 15)
 							end
 
 							CAddTownLoyalty(townId, 4000)
-							CResolveEvent(string.format("[%s: +Loyalty][All: +Morale] After restraining the two men and offering to replace the drinks of the most belligerent patrons, the place calms down a bit. The owner thanks you for your efforts and reimburses you for the drinks.", townName))
+							CResolveEvent(string.format("[%s: +Лояльность][Все: +Боевой дух] Скрутив двух зачинщиков и пообещав налить самым буйным гостям за свой счёт, удаётся погасить конфликт. Хозяин благодарит вас и даже возвращает деньги за выпивку.", townName))
 						end
 
 					end
@@ -1758,11 +1758,11 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your volunteer has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш доброволец бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
@@ -1782,18 +1782,18 @@ HiddenEvents =
 			]]
 
 			poseAsRecruit = {
-				Text = "Pose as a new recruit.",
-				ResolveText = string.format("%s will go through some of the training that the Arulcan army offers. At the very least, it'll be eye-opening to see how the enemy trains, and maybe something can be learned too.", selectedName),
+				Text = "Внедриться под видом новобранца.",
+				ResolveText = string.format("%s пройдёт базовый курс подготовки армии Арулько. Как минимум полезно узнать, чему учат врага, а заодно можно и самому чему-нибудь научиться.", selectedName),
 				EventId = 5
 				}
 			targetArmy = {
-				Text = "Target military facilities.",
-				ResolveText = string.format("There are plenty of potential targets in military facilities. %s will try to infiltrate one.", selectedName),
+				Text = "Нацелиться на военные объекты.",
+				ResolveText = string.format("В Медуне полно военных баз и складов. %s попробует проникнуть на один из таких объектов.", selectedName),
 				EventId = 6
 			}
 			targetGovernment = {
-				Text = "Target government facilities.",
-				ResolveText = string.format("There is likely value in infiltrating government buildings. %s will scope them out for potential targets and information.", selectedName),
+				Text = "Нацелиться на правительственные здания.",
+				ResolveText = string.format("В госучреждениях наверняка хватает ценных сведений. %s проверит их на наличие подходящих целей.", selectedName),
 				EventId = 7
 			}
 
@@ -1813,7 +1813,7 @@ HiddenEvents =
 			end
 
 			return {
-				BodyText = string.format("There are a couple promising leads to follow, but it's likely that %s will only have time for one. What should be pursued?", selectedName),
+				BodyText = string.format("Есть пара многообещающих зацепок, но времени хватит только на одну. На чём сосредоточиться %s?", selectedName),
 				TopButtonText = firstOption.Text,
 				BottomButtonText = secondOption.Text,
 				Resolution = function(topButton)
@@ -1843,28 +1843,28 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			basicTraining = {
-				Text = "Go through physical training.",
-				ResolveText = string.format("%s joins the bulk of the recruits in basic physical training. It'll be a good opportunity to see how the army trains its basic soldier, and %s may benefit personally in the process.", selectedName, selectedName),
+				Text = "Пройти физподготовку.",
+				ResolveText = string.format("%s присоединяется к новобранцам на полосе препятствий. Отличный шанс изучить базовую подготовку солдат, а заодно %s сможет подтянуть собственную форму.", selectedName, selectedName),
 				EventId = 8
 			}
 			specialistTraining = {
-				Text = "Volunteer for specialist training.",
-				ResolveText = string.format("%s opts to see how the Arulcan army chooses and trains its specialists. These are the combat medics, radio operators, and officers that you've encountered before. With any luck, %s will be able to learn something for themselves as well.", selectedName, selectedName),
+				Text = "Записаться на курсы специалистов.",
+				ResolveText = string.format("%s решает посмотреть, как армия отбирает и готовит спецов — медиков, радистов и офицеров. Если повезёт, %s сможет перенять пару приёмов.", selectedName, selectedName),
 				EventId = 9
 			}
 			weaponsTraining = {
-				Text = "Get general weapons training.",
-				ResolveText = string.format("%s decides that weapon familiarity is a skillset lacking in their books. In any case, they'll have an inside look at how the Arulcan army gives weapons training to its soldiers.", selectedName),
+				Text = "Пройти общую огневую подготовку.",
+				ResolveText = string.format("%s решает, что лишняя практика со стволами не помешает. Заодно увидит изнутри, как враг учит своих солдат стрелять.", selectedName),
 				EventId = 10
 			}
 
@@ -1885,7 +1885,7 @@ HiddenEvents =
 
 
 			return {
-				BodyText = string.format("The army apparently has lax recruitment standards, and %s is able to enrol without suspicion. The other recruits are mostly loyalists, with some international mercenaries and military personnel in charge of training and management. There are a couple promising avenues to follow here.", selectedName),
+				BodyText = string.format("Критерии отбора в армию на удивление низкие, и %s без труда зачисляется в часть. Остальные новобранцы — в основном лоялисты под началом иностранных наёмников и кадровых офицеров. Есть пара интересных направлений.", selectedName),
 				TopButtonText = firstOption.Text,
 				BottomButtonText = secondOption.Text,
 				Resolution = function(topButton)
@@ -1915,28 +1915,28 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			stealDocuments = {
-				Text = "Try to steal documents.",
-				ResolveText = string.format("%s will try to leak as many documents as possible to you. There is no specific target in mind - anything and everything should be useful.", selectedName),
+				Text = "Попытаться выкрасть документы.",
+				ResolveText = string.format("%s постарается слить вам максимум секретных бумаг. Конкретной цели нет — пригодится всё, что попадёт под руку.", selectedName),
 				EventId = 11
 			}
 			poisonGarrison = {
-				Text = "Try to poison the garrison.",
-				ResolveText = string.format("Meduna's garrison is formidable, but every soldier needs food and water. %s will look for a vulnerability in that area to try to weaken the city's defenses.", selectedName),
+				Text = "Попытаться отравить гарнизон.",
+				ResolveText = string.format("Гарнизон Медуны мощен, но каждому солдату нужны еда и вода. %s поищет брешь в снабжении, чтобы ослабить оборону города.", selectedName),
 				EventId = 12
 			}
 			sabotageVehicles = {
-				Text = "Try to sabotage military vehicles.",
-				ResolveText = string.format("While you're thankful that you haven't had to face the bulk of the Queen's armour, you realise that you'll have to do it eventually. You direct %s to try to weaken or disable them before your other mercs assault the city.", selectedName),
+				Text = "Устроить диверсию на бронетехнике.",
+				ResolveText = string.format("Пока вам везло не сталкиваться с основными танковыми силами Королевы, но рано или поздно придётся. Вы приказываете %s вывести их из строя до начала штурма.", selectedName),
 				EventId = 13
 			}
 
@@ -1956,7 +1956,7 @@ HiddenEvents =
 			end
 
 			return {
-				BodyText = string.format("After staking out multiple targets, %s has narrowed things down to two vulnerabilities. In the meantime, they are able to give you some temporary intel on enemy positions.", selectedName),
+				BodyText = string.format("Осмотрев несколько объектов, %s сузил круг до двух уязвимых целей. Заодно он передаёт вам свежие данные о позициях противника.", selectedName),
 				TopButtonText = firstOption.Text,
 				BottomButtonText = secondOption.Text,
 				Resolution = function(topButton)
@@ -1987,28 +1987,28 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			siphonFunds = {
-				Text = "Siphon funds.",
-				ResolveText = string.format("%s will look for ways to redirect some of the country's income to your account instead of the Queen's coffers.", selectedName),
+				Text = "Похитить бюджетные средства.",
+				ResolveText = string.format("%s поищет способ перенаправить часть государственных доходов из казны Королевы прямиком на ваш счёт.", selectedName),
 				EventId = 14
 			}
 			stealDocuments = {
-				Text = "Steal documents.",
-				ResolveText = string.format("Arulco is an unbelievably corrupt nation under the Queen's rule. %s will gather documents that will be useful to international parties.", selectedName),
+				Text = "Выкрасть секретные архивы.",
+				ResolveText = string.format("Арулько при Королеве насквозь прогнило от коррупции. %s соберёт компромат, который дорого оценят международные игроки.", selectedName),
 				EventId = 15
 			}
 			stealArtifacts = {
-				Text = "Liberate artifacts.",
-				ResolveText = string.format("The Queen has amassed several culturally significant artifacts from around the country. Stealing these to return to the general public will likely have a very positive effect on how the population views your presence.", selectedName),
+				Text = "Вернуть культурные ценности.",
+				ResolveText = string.format("Королева собрала во дворце множество бесценных реликвий со всей страны. Если украсть их и вернуть народу, авторитет повстанцев взлетит до небес.", selectedName),
 				EventId = 16
 			}
 
@@ -2028,7 +2028,7 @@ HiddenEvents =
 			end
 
 			return {
-				BodyText = string.format("The day-to-day operations of Arulco are largely ignored by the Queen unless it affects her grip on power. To that end, %s should have an easier time operating in non-military buildings. There are a couple of opportunities here. What should be pursued?", selectedName),
+				BodyText = string.format("Королеву мало волнует рутинная работа ведомств, пока её власть в безопасности. Поэтому %s будет проще действовать в гражданских зданиях. Есть две зацепки — какую выбрать?", selectedName),
 				TopButtonText = firstOption.Text,
 				BottomButtonText = secondOption.Text,
 				Resolution = function(topButton)
@@ -2058,19 +2058,19 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("Many of the other recruits are somewhat slow to pick things up, but %s has to constantly act at a lower level of competence than they actually are. It's not hard to act as such, considering how physically taxing this training is. That said, it's been a week of hard work. In that time, %s...", selectedName, selectedName),
-				TopButtonText = "... focussed on general physical fitness.",
-				BottomButtonText = "... tried to pick up a new skill.",
+				BodyText = string.format("Многие новобранцы туговаты на учение, так что %s приходится постоянно прикидываться дилетантом. Скрывать мастерство при таких нагрузках несложно. Неделя адской муштры позади. За это время %s...", selectedName, selectedName),
+				TopButtonText = "... сосредоточился на общей физподготовке.",
+				BottomButtonText = "... попытался освоить новый навык.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 					CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
@@ -2080,7 +2080,7 @@ HiddenEvents =
 						CAdjustStat(selectedProfileId, STATS.STRENGTH, 5)
 						CAdjustStat(selectedProfileId, STATS.AGILITY, 5)
 						CAdjustStat(selectedProfileId, STATS.DEXTERITY, 5)
-						CResolveEvent(string.format("[%s: +HP, +STR, +AGI, +DEX][+Intel] Having a full week to focus on personal improvement, %s wastes no time. They emerge from the training in the best shape they've ever been in. %s will look for an opportunity to desert and will report back in shortly with what they've learned.", selectedName, selectedName, selectedName))
+						CResolveEvent(string.format("[%s: +Здоровье, +СИЛ, +ПДВ, +ЛОВ][+Разведданные] Потратив целую неделю на тренировки, %s не терял времени даром и вышел в лучшей форме за всю жизнь. Скоро %s найдёт момент для побега и доложит о результатах.", selectedName, selectedName, selectedName))
 					else
 						pool = {
 							{
@@ -2118,13 +2118,13 @@ HiddenEvents =
 							index = math.random(#finalPool)
 							learned = finalPool[index].SkillName
 							CAddSkill(selectedProfileId, finalPool[index].SkillId)
-							CResolveEvent(string.format("[%s: learned %s skill][+Intel] A week of dedicated training is just enough to improve oneself for the better, and %s is no exception. A couple new tricks should make them more effective at their role. All that's left is slipping out and reporting back in.", selectedName, learned, selectedName))
+							CResolveEvent(string.format("[%s: получен навык «%s»][+Разведданные] Недели упорных тренировок как раз хватило, чтобы освоить пару новых приёмов, и %s — не исключение. Осталось тихо слинять и выйти на связь.", selectedName, learned, selectedName))
 						else
 							CAdjustStat(selectedProfileId, STATS.LIFE, 5)
 							CAdjustStat(selectedProfileId, STATS.STRENGTH, 5)
 							CAdjustStat(selectedProfileId, STATS.AGILITY, 5)
 							CAdjustStat(selectedProfileId, STATS.DEXTERITY, 5)
-							CResolveEvent(string.format("[%s: +HP, +STR, +AGI, +DEX][+Intel] Having a full week to focus on personal improvement, %s wastes no time. They emerge from the training in the best shape they've ever been in. %s will look for an opportunity to desert and will report back in shortly with what they've learned.", selectedName, selectedName, selectedName))
+							CResolveEvent(string.format("[%s: +Здоровье, +СИЛ, +ПДВ, +ЛОВ][+Разведданные] Потратив целую неделю на тренировки, %s не терял времени даром и вышел в лучшей форме за всю жизнь. Скоро %s найдёт момент для побега и доложит о результатах.", selectedName, selectedName, selectedName))
 						end
 					end
 				end
@@ -2148,11 +2148,11 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
@@ -2161,37 +2161,37 @@ HiddenEvents =
 				{
 					SkillId = SKILLS.PARAMEDIC, 
 					SkillName = "Paramedic",
-					SkillText = "Combat medic training."
+					SkillText = "Курс полевого медика."
 				},
 				{
 					SkillId = SKILLS.TECHNICIAN,
 					SkillName = "Technician",
-					SkillText = "Combat engineer training."
+					SkillText = "Курс боевого инженера."
 				},
 				{
 					SkillId = SKILLS.DEMOLITIONS,
 					SkillName = "Demolitions",
-					SkillText = "Explosives training."
+					SkillText = "Курс сапёра-подрывника."
 				},
 				{
 					SkillId = SKILLS.RADIO_OPERATOR,
-					SkillName = "Radio Operator",
-					SkillText = "Communications training."
+					SkillName = "Радист",
+					SkillText = "Курс связиста."
 				},
 				{
 					SkillId = SKILLS.SCOUTING,
 					SkillName = "Scouting",
-					SkillText = "Reconnaissance training."
+					SkillText = "Курс разведчика."
 				},
 				{
 					SkillId = SKILLS.DEPUTY,
 					SkillName = "Deputy",
-					SkillText = "Leadership training."
+					SkillText = "Курс командира."
 				},
 				{
 					SkillId = SKILLS.NIGHT_OPS,
-					SkillName = "Night Ops",
-					SkillText = "Night operations training."
+					SkillName = "Ночные операции",
+					SkillText = "Курс ночных операций."
 				}
 			}
 
@@ -2225,14 +2225,14 @@ HiddenEvents =
 				secondOption = finalPool[r2]
 			elseif #finalPool == 1 then
 				firstOption = finalPool[1]
-				secondOption = { SkillId = -1, SkillText = "General non-combat training."}
+				secondOption = { SkillId = -1, SkillText = "Общая нестроевая подготовка."}
 			else
-				firstOption = { SkillId = -1, SkillText = "General non-combat training."}
-				secondOption = { SkillId = -2, SkillText = "General weapons training."}
+				firstOption = { SkillId = -1, SkillText = "Общая нестроевая подготовка."}
+				secondOption = { SkillId = -2, SkillText = "Общая огневая подготовка."}
 			end
 
 			return {
-				BodyText = string.format("Surprisingly, there is a wide variety of specialist training available to pursue. There is also a large amount of high-quality equipment available for training, an indication of where national spending goes. A couple of specialist courses pique %s's interest.", selectedName),
+				BodyText = string.format("Удивительно, но выбор курсов для специалистов огромен, а снаряжения не жалеют — сразу видно, куда уходит бюджет страны. %s приглянулись два направления.", selectedName),
 				TopButtonText = firstOption.SkillText, 
 				BottomButtonText = secondOption.SkillText, 
 				Resolution = function(topButton)
@@ -2249,18 +2249,18 @@ HiddenEvents =
 
 					if choice.SkillId > 0 then
 						CAddSkill(selectedProfileId, choice.SkillId)
-						CResolveEvent(string.format("[%s: learned %s skill][+Intel] Whether %s is a quick learner or the quality of the instructors is high, the training pays off quickly, and in spades. %s is able to learn much about the army's specialist training methods, and has picked up something for theirself as well. They'll make their way to San Mona shortly.", selectedName, choice.SkillName, selectedName, selectedName))
+						CResolveEvent(string.format("[%s: получен навык «%s»][+Разведданные] То ли %s схватывает на лету, то ли инструкторы знают своё дело, но учёба окупилась сторицей. %s собирает данные о методиках армии, осваивает новый навык и скоро выдвинется в Сан-Мону.", selectedName, choice.SkillName, selectedName, selectedName))
 					elseif choice.SkillId == -1 then
 						CAdjustStat(selectedProfileId, STATS.LEADERSHIP, 20)
 						CAdjustStat(selectedProfileId, STATS.MECHANICAL, 10)
 						CAdjustStat(selectedProfileId, STATS.MEDICAL, 10)
 						CAdjustStat(selectedProfileId, STATS.EXPLOSIVE, 10)
-						CResolveEvent(string.format("[%s: +LDR, +MEC, +MED, +EXP][+Intel] Whether %s is a quick learner or the quality of the instructors is high, the training pays off quickly, and in spades. %s is able to learn much about the army's specialist training methods, and has picked up something for theirself as well. They'll make their way to San Mona shortly.", selectedName, selectedName, selectedName))
+						CResolveEvent(string.format("[%s: +ЛИД, +МЕХ, +МЕД, +ВЗР][+Разведданные] То ли %s схватывает на лету, то ли инструкторы знают своё дело, но учёба окупилась сторицей. %s изучает методики армии, подтягивает навыки и скоро выдвинется в Сан-Мону.", selectedName, selectedName, selectedName))
 					else -- SkillId == -2
 						CAdjustStat(selectedProfileId, STATS.AGILITY, 2)
 						CAdjustStat(selectedProfileId, STATS.DEXTERITY, 6)
 						CAdjustStat(selectedProfileId, STATS.MARKSMANSHIP, 10)
-						CResolveEvent(string.format("[%s: +AGI, +DEX, +MRK][+Intel] Whether %s is a quick learner or the quality of the instructors is high, the training pays off quickly, and in spades. %s is able to learn much about the army's specialist training methods, and has picked up something for theirself as well. They'll make their way to San Mona shortly.", selectedName, selectedName, selectedName))
+						CResolveEvent(string.format("[%s: +ПДВ, +ЛОВ, +МЕТ][+Разведданные] То ли %s схватывает на лету, то ли инструкторы знают своё дело, но учёба окупилась сторицей. %s изучает методики армии, набивает руку и скоро выдвинется в Сан-Мону.", selectedName, selectedName, selectedName))
 					end
 				end
 			}
@@ -2283,19 +2283,19 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("The weapons training is shockingly fast and effective. The overseas instructors appear to be worth their weight in gold. There's always someone knowledgeable about any given weapon, its most effective uses, and so on. Whether the recruits pick up on that is another question. %s wasted no time and...", selectedName),
-				TopButtonText = "... focussed on general weapons training.",
-				BottomButtonText = "... tried to pick up a new skill.",
+				BodyText = string.format("Огневая подготовка поставлена с пугающей эффективностью — заморские инструкторы отрабатывают каждый цент. По любому стволу всегда найдётся эксперт. Усваивают ли это новобранцы — другой вопрос. %s времени не терял и...", selectedName),
+				TopButtonText = "... сосредоточился на общей стрельбе.",
+				BottomButtonText = "... попытался освоить новый навык.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 					CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
@@ -2304,7 +2304,7 @@ HiddenEvents =
 						CAdjustStat(selectedProfileId, STATS.AGILITY, 2)
 						CAdjustStat(selectedProfileId, STATS.DEXTERITY, 6)
 						CAdjustStat(selectedProfileId, STATS.MARKSMANSHIP, 10)
-						CResolveEvent(string.format("[%s: +AGI, +DEX, +MRK][+Intel] Having a full week to focus on personal improvement, %s wastes no time. They emerge from the training a much better shot than before. %s will look for an opportunity to desert and will report back in shortly with what they've learned.", selectedName, selectedName, selectedName))
+						CResolveEvent(string.format("[%s: +ПДВ, +ЛОВ, +МЕТ][+Разведданные] Неделя интенсивных стрельб не прошла даром — %s теперь бьёт куда точнее прежнего. Скоро %s улучит момент для побега и вернётся к своим.", selectedName, selectedName, selectedName))
 					else
 						pool = {
 							{
@@ -2313,11 +2313,11 @@ HiddenEvents =
 							},
 							{
 								SkillId = SKILLS.HEAVY_WEAPONS,
-								SkillName = "Heavy Weapons"
+								SkillName = "Тяжёлое оружие"
 							},
 							{
 								SkillId = SKILLS.AUTO_WEAPONS,
-								SkillName = "Auto Weapons"
+								SkillName = "Автоматическое оружие"
 							},
 							{
 								SkillId = SKILLS.GUNSLINGER,
@@ -2351,12 +2351,12 @@ HiddenEvents =
 							index = math.random(#pool)
 							learned = pool[index].SkillName
 							CAddSkill(selectedProfileId, pool[index].SkillId)
-							CResolveEvent(string.format("[%s: learned %s skill][+Intel] A week of dedicated training is just enough to improve oneself for the better, and %s is no exception to this. They spent the entire week to specialise in a single weapon family and are now more than familiar with their ins and outs. All that's left is slipping out of training camp and reporting back in.", selectedName, learned, selectedName))
+							CResolveEvent(string.format("[%s: получен навык «%s»][+Разведданные] Недели упорных тренировок хватило, чтобы %s досконально освоил конкретный класс вооружения. Осталось незаметно ускользнуть из лагеря и выйти на связь.", selectedName, learned, selectedName))
 						else
 							CAdjustStat(selectedProfileId, STATS.AGILITY, 2)
 							CAdjustStat(selectedProfileId, STATS.DEXTERITY, 6)
 							CAdjustStat(selectedProfileId, STATS.MARKSMANSHIP, 10)
-						CResolveEvent(string.format("[%s: +AGI, +DEX, +MRK][+Intel] Having a full week to focus on personal improvement, %s wastes no time. They emerge from the training a much better shot than before. %s will look for an opportunity to desert and will report back in shortly with what they've learned.", selectedName, selectedName, selectedName))
+						CResolveEvent(string.format("[%s: +ПДВ, +ЛОВ, +МЕТ][+Разведданные] Неделя интенсивных стрельб не прошла даром — %s теперь бьёт куда точнее прежнего. Скоро %s улучит момент для побега и вернётся к своим.", selectedName, selectedName, selectedName))
 						end
 					end
 				end
@@ -2380,30 +2380,30 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("Over the last week, %s has compiled a sizeable number of documents and is preparing to get them to you. However, it's time to escape. %s has overstayed their welcome and a growing number of people are suspicious. There are a couple potential avenues to get out safely.", selectedName, selectedName),
-				TopButtonText = "Escape on foot at night.",
-				BottomButtonText = "Escape on a vehicle.",
+				BodyText = string.format("За неделю %s собрал внушительную пачку документов и готов их передать. Пора делать ноги: %s слишком долго мозолил всем глаза, и вокруг сгущаются подозрения. Есть два пути отхода.", selectedName, selectedName),
+				TopButtonText = "Уйти пешком под покровом ночи.",
+				BottomButtonText = "Угнать транспорт и прорваться.",
 				Resolution = function(topButton)
 					if topButton then
 						CAddIntel(250)
 						CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 						CSendMercOnMiniEvent(selectedProfileId, math.random(36,72))
-						CResolveEvent(string.format("[+Intel] There's no way that the enemy can completely surround the city, and %s slips out under cover of darkness. It's time-consuming to flee on foot, but %s will be able to rejoin you in a couple days' time.", selectedName, selectedName))
+						CResolveEvent(string.format("[+Разведданные] Враг не способен перекрыть каждый метр вокруг города, и %s ускользает в темноте. Пеший отход занимает пару дней, но скоро %s вернётся в строй.", selectedName, selectedName))
 					else
 						CAddIntel(125)
 						CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 						CSendMercOnMiniEvent(selectedProfileId, math.random(12,24))
-						CResolveEvent(string.format("[+Intel] With the knowledge gained over the last week, %s has little trouble gaining access to the vehicle depot. However, as %s was forced to act swiftly to escape, they were not able to extract as much intel as they'd have liked. Nevertheless, they should be ready for reassignment soon.", selectedName, selectedName))
+						CResolveEvent(string.format("[+Разведданные] Благодаря собранным за неделю пропускам, %s легко проникает в автопарк. Но %s пришлось уходить в спешке, так что часть бумаг осталась за бортом, но вскоре он вернётся к работе.", selectedName, selectedName))
 					end
 				end
 			}
@@ -2426,19 +2426,19 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("Having spent the last week preparing the poison, an opportunity has arisen to poison supplies destined for troops deployed stationed outside of Meduna. %s can complete their mission and then extract to San Mona, but first they need to confirm their target. The poison will likely have a more concentrated effect in Meduna, but weakening troops nationwide may be more beneficial at the moment.", selectedName, selectedName),
-				TopButtonText = "Poison Meduna's garrison.",
-				BottomButtonText = "Poison outgoing supplies.",
+				BodyText = string.format("Подготовив яд, %s находит возможность отравить припасы для частей за пределами Медуны. Перед отходом в Сан-Мону нужно выбрать цель: удар по гарнизону столицы будет мощнее, но ослабить войска по всей стране может быть выгоднее.", selectedName, selectedName),
+				TopButtonText = "Отравить гарнизон Медуны.",
+				BottomButtonText = "Отравить грузы для провинции.",
 				Resolution = function(topButton)
 					if topButton then
 						CSetMercCoordinates(selectedProfileId, 5, 3, 0)
@@ -2451,7 +2451,7 @@ HiddenEvents =
 								end
 							end
 						end
-						CResolveEvent(string.format("[MEDUNA: garrison reduced] %s concentrates the poison in Meduna's supply stores. It should have a noticeable effect before the affected supplies can be condemned. With the poison administered, %s heads for San Mona.", selectedName, selectedName))
+						CResolveEvent(string.format("[МЕДУНА: гарнизон ослаблен] %s выливает яд в продовольственные склады Медуны. Отрава успеет сделать дело до того, как партию спишут. Выполнив задачу, %s уходит в Сан-Мону.", selectedName, selectedName))
 					else
 						CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 						CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
@@ -2471,7 +2471,7 @@ HiddenEvents =
 								end
 							end
 						end
-						CResolveEvent(string.format("[ALL TOWNS EXCEPT MEDUNA: garrison reduced] %s distributes their poison into supplies bound for the various town garrisons across the country. While the effect won't be as drastic as poisoning a single garrison, a slightly weaker enemy force is still something easier to deal with. With the job done, %s begins their exfiltration to San Mona.", selectedName, selectedName))
+						CResolveEvent(string.format("[ВСЕ ГОРОДА КРОМЕ МЕДУНЫ: гарнизон ослаблен] %s подмешивает яд в обозы, отправляющиеся в разные города страны. Эффект слабее, чем удар в одну точку, но потрёпанные гарнизоны по всей стране — тоже подарок. %s начинает отход в Сан-Мону.", selectedName, selectedName))
 					end
 				end
 			}
@@ -2494,19 +2494,19 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("Meduna's armour division undergoes regular maintenance cycles, and %s would be able to exploit that to cripple at least some of the city's defenses. It may also be possible to go for a more destructive route and sabotage both the vehicles and the facility, but it would be unwise to attempt this would solid knowledge of explosives. %s should...", selectedName, selectedName),
-				TopButtonText = "... sabotage the vehicles.",
-				BottomButtonText = "... sabotage the vehicles explosively.",
+				BodyText = string.format("Бронетанковая дивизия Медуны проходит плановое ТО, и %s может этим воспользоваться, чтобы вывести часть машин из строя. Можно пойти дальше и подорвать и технику, и рембазу, но без твёрдых знаний взрывного дела это верная гибель. %s должен...", selectedName, selectedName),
+				TopButtonText = "... тихо вывести танки из строя.",
+				BottomButtonText = "... устроить масштабный подрыв.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 					CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
@@ -2521,7 +2521,7 @@ HiddenEvents =
 							end
 						end
 						CAdjustStat(selectedProfileId, STATS.MECHANICAL, 5)
-						CResolveEvent(string.format("[Success][%s: +MEC] %s is able to gain entry to the army's maintenance facilities. From there, security is surprisingly lax and it's not hard to sabotage the tanks that are in for maintenance. Less effective than destroying them outright, perhaps, but definitely safer. With the job done, %s will make their way out of Meduna and back to San Mona.", selectedName, selectedName, selectedName))
+						CResolveEvent(string.format("[Успех][%s: +МЕХ] %s проникает в ремонтные боксы армии. Охрана на удивление расхлябанная, и испортить танки на ТО не составляет труда. Не так эффектно, как взрыв, зато надёжно и безопасно. Дело сделано, %s уходит в Сан-Мону.", selectedName, selectedName, selectedName))
 					else
 						demo, demoName, demoId = CCheckForSkill(SKILLS.DEMOLITIONS, selectedProfileId)
 						exp, expName, expId = CGetStat(STATS.EXPLOSIVE, selectedProfileId)
@@ -2535,21 +2535,21 @@ HiddenEvents =
 						message = ""
 
 						if value < 50 then
-							message = string.format("[Failure] %s simply lacks the necessary knowledge to cause an explosion effective enough to disable tanks, let alone the facility. As there isn't enough time to act on another plan, %s will flee to San Mona.", selectedName, selectedName)
+							message = string.format("[Провал] У %s попросту не хватает знаний, чтобы заложить заряд нужной мощности. Времени на запасной план нет, и %s вынужден бежать в Сан-Мону ни с чем.", selectedName, selectedName)
 						elseif value < 80 then
 							admin, troop, elite = -2, -3, -2
 							jeep, tank = -2, -math.random(1,3)
-							message = string.format("[Success][MEDUNA: armour division reduced] Carefully placed mini explosives go off across the tanks deployed to defend Meduna. While they aren't powerful enough to completely destroy the vehicles, enough are knocked out to weaken the city's defenses. %s is able to sneak out while the army tries to figure out what happened.", selectedName)
+							message = string.format("[Успех][МЕДУНА: бронетехника ослаблена] Скрытые мини-заряды срабатывают на танках обороны Медуны. Полностью уничтожить машины не вышло, но часть техники выведена из строя. %s незаметно скрывается, пока армия ищет виновных.", selectedName)
 							CSetEnemyGroupVisibility(true)
 						elseif value < 110 then
 							admin, troop, elite = -20, -math.random(5,10), -math.random(3,7)
 							robot, jeep, tank = -math.random(1,4), -2, -2
-							message = string.format("[Success][MEDUNA: garrison reduced] Explosions rock the city as synchronised detonations go off in each of the defending tanks. Most are reduced to scrap, and some of the attached infantry are also caught in the blasts. Meduna's defenses have suffered a blow, and %s uses the chaos to flee to San Mona.", selectedName)
+							message = string.format("[Успех][МЕДУНА: гарнизон ослаблен] Город сотрясает серия синхронных взрывов — рванули танки на позициях. Большинство превратились в груду металлолома, задев и пехоту рядом. Под шумок %s уходит в Сан-Мону.", selectedName)
 							CSetEnemyGroupVisibility(true)
 						else
 							admin, troop, elite = -20, -math.random(10,15), -math.random(10,15)
 							robot, jeep, tank = -math.random(1,4), -10, -10
-							message = string.format("[Success][MEDUNA: garrison severely reduced] A catastrophic explosion ripples through Meduna, originating from the army's maintenance facilities. Secondary explosions follow as deployed tanks go up in flames, their ammo reserved rigged to blow. Meduna's defenses are severely reduced, but there's no time for %s to revel in the destruction - they flee the city in the ensuing chaos.", selectedName)
+							message = string.format("[Успех][МЕДУНА: гарнизон сильно ослаблен] Чудовищный взрыв на рембазе сотрясает всю Медуну, вызывая детонацию боекомплекта на готовых к бою машинах. Оборона города понесла тяжелейший урон, а %s растворяется в хаосе.", selectedName)
 							CSetEnemyGroupVisibility(true)
 						end
 
@@ -2584,32 +2584,32 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("Perhaps unsurprisingly, %s doesn't find very much resistance when learning about how the country handles its funds. The largest area of spending is the military, and a meager amount is sent to keep the mines operable. %s can either do a quick digital smash-and-grab, or spend a few more days to nab a significantly larger amount.", selectedName, selectedName),
-				TopButtonText = "Deposit what you can and get out.",
-				BottomButtonText = "Spend a few days for a big haul.",
+				BodyText = string.format("Неудивительно, что в финансовых потоках страны царит бардак: львиная доля идёт на армию, а на шахты кидают гроши. %s может провернуть быструю цифровую кражу, либо %s задержится на пару дней ради крупного куша.", selectedName, selectedName),
+				TopButtonText = "Забрать сколько можно и уходить.",
+				BottomButtonText = "Рискнуть и остаться ради куша.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 
 					if topButton then
 						CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
 						CAddMoneyToPlayerAccount(75000)
-						CScreenMsg("Stole $75000 from the Queen.")
-						CResolveEvent(string.format("[+$75000] %s simply redirects a small portion of the country's reserves to an overseas bank account, which is then laundered and placed into your warchest. With the task complete, %s will look for an exit and head to San Mona.", selectedName, selectedName))
+						CScreenMsg("Похищено $75000 у Королевы.")
+						CResolveEvent(string.format("[+$75000] %s перенаправляет часть резервов на офшорный счёт, откуда деньги отмываются и падают в ваш бюджет. Задание выполнено, %s ищет выход из города в сторону Сан-Моны.", selectedName, selectedName))
 					else
 						CSendMercOnMiniEvent(selectedProfileId, math.random(120,144))
 						CAddMoneyToPlayerAccount(500000)
-						CScreenMsg("Stole $500000 from the Queen.")
-						CResolveEvent(string.format("[+$500000] %s is able to deposit a huge amount of cash into your account. %s will need to spend a few days covering their tracks and silencing otherwise mouthy people. Once that's done, they'll report back in from San Mona.", selectedName, selectedName))
+						CScreenMsg("Похищено $500000 у Королевы.")
+						CResolveEvent(string.format("[+$500000] %s переводит на ваш счёт колоссальную сумму. Затем %s потратит пару дней, чтобы замести следы и заткнуть лишние рты, после чего выйдет на связь из Сан-Моны.", selectedName, selectedName))
 					end
 				end
 			}
@@ -2632,41 +2632,41 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("As it turns out, there is a wealth of information to be had. %s was able to gather this over the last week, and is ready to extract. However, some of the intel that was recovered could be used to sway some soldiers to your side. Doing so would render some intel no longer accurate or relevant. How should %s proceed?", selectedName, selectedName),
-				TopButtonText = "Extract with the intel.",
-				BottomButtonText = "Try to convince some soldiers to join you.",
+				BodyText = string.format("Сведения оказались золотой жилой — %s целую неделю собирал компромат и готов к эвакуации. Но часть данных можно пустить в дело прямо сейчас, переманив вражеских солдат на вашу сторону, хотя тогда эти сведения потеряют ценность. Как поступить %s?", selectedName, selectedName),
+				TopButtonText = "Эвакуироваться с данными.",
+				BottomButtonText = "Попытаться переманить солдат.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 					CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
 
 					if topButton then
 						CAddIntel(500)
-						CResolveEvent(string.format("[+Intel] %s finalises their escape plan and transmits the intel to you. It's a sizeable amount, and should prove useful. %s will extract to San Mona and will be ready for reassignment in about a day.", selectedName, selectedName))
+						CResolveEvent(string.format("[+Разведданные] %s завершает план отхода и передаёт собранный массив данных. Информации много, она пригодится. %s уходит в Сан-Мону и будет готов к работе через сутки.", selectedName, selectedName))
 					else
 						CAddIntel(250)
 						leadership, _, __ = CGetStat(STATS.LEADERSHIP, selectedProfileId)
 						
 						message = ""
 						if leadership < 25 then
-							message = string.format("[Failure][+Intel] %s lacks the charisma and leadership to convince anyone to join your side. With some intel now useless and their cover blown, %s is forced to flee Meduna to safe ground - San Mona.", selectedName, selectedName)
+							message = string.format("[Провал][+Разведданные] У %s не хватает харизмы и лидерских качеств, чтобы кого-то переубедить. Часть данных сгорела, прикрытие раскрыто — %s срочно бежит из Медуны в безопасную Сан-Мону.", selectedName, selectedName)
 						elseif leadership < 70 then
 							CCreateMilitia(0, 10, 10, 5, 3)
 							CAdjustStat(selectedProfileId, STATS.LEADERSHIP, 3)
-							message = string.format("[Success][+Intel][%s: +LDR] Through a mix of blackmail, charm, and wits, %s was able to recruit a good chunk of soldiers to defect to the rebels' cause. They are ready and waiting for orders in San Mona. %s will catch up to them in a day or so to clean up loose ends and deliver the rest of the intel.", selectedName, selectedName, selectedName)
+							message = string.format("[Успех][+Разведданные][%s: +ЛИД] Смешав шантаж, обаяние и смекалку, %s уговаривает солидную группу солдат перейти к повстанцам. Они уже ждут приказов в Сан-Моне, а %s догонит их через день с остатками сведений.", selectedName, selectedName, selectedName)
 						else
 							CCreateMilitia(0, 0, 25, 5, 3)
 							CAdjustStat(selectedProfileId, STATS.LEADERSHIP, 3)
-							message = string.format("[Success][+Intel][%s: +LDR] A large squad of the Queen's elites are swayed by %s to abandon her and join the rebel cause. They take their best equipment and are ready for orders in San Mona. %s will catch up to them in a day or so to clean up loose ends and deliver the rest of the intel.", selectedName, selectedName, selectedName)
+							message = string.format("[Успех][+Разведданные][%s: +ЛИД] Целый взвод элиты Королевы поддаётся уговорам %s и бросает хозяйку ради повстанцев. Бойцы прихватывают лучшее снаряжение и ждут приказов в Сан-Моне. %s подтянется через день с остатком данных.", selectedName, selectedName, selectedName)
 						end
 						CResolveEvent(message)
 					end
@@ -2691,19 +2691,19 @@ HiddenEvents =
 			if selectedProfileId == -1 then
 				-- merc was dismissed/fired/other?
 				return {
-					BodyText = "Your covert ops operative has disappeared. Where and when remains a mystery.",
+					BodyText = "Ваш тайный агент бесследно исчез. Где и когда — неизвестно.",
 					TopButtonText = "OK",
 					BottomButtonText = "OK",
 					Resolution = function(topButton)
-						CResolveEvent("[No effect] With your nominated merc gone, the infiltration window closes.")
+						CResolveEvent("[Без эффекта] С исчезновением агента окно для внедрения закрывается.")
 					end
 				}
 			end
 
 			return {
-				BodyText = string.format("A large number of Arulcan cultural artifacts are part of the Queen's personal collection. The populace would be ecstatic to see even a small number of them returned to their original places. Alternatively, there are also a decent number of international collectors looking to obtain these relics for a handsome price.", selectedName, selectedName),
-				TopButtonText = "Return the artifacts to the locals.",
-				BottomButtonText = "Sell to private buyers. The public will never know.",
+				BodyText = string.format("В личной коллекции Королевы полно культурных ценностей Арулько. Народ будет счастлив увидеть хотя бы часть реликвий на прежних местах. С другой стороны, за рубежом коллекционеры готовы отвалить за них кругленькую сумму.", selectedName, selectedName),
+				TopButtonText = "Вернуть артефакты местным.",
+				BottomButtonText = "Продать частникам — народ не узнает.",
 				Resolution = function(topButton)
 					CSetMercCoordinates(selectedProfileId, 5, 3, 0)
 					CSendMercOnMiniEvent(selectedProfileId, math.random(24,48))
@@ -2720,11 +2720,11 @@ HiddenEvents =
 						CAddTownLoyalty(TOWNS.MEDUNA, 10000)
 						CAddTownLoyalty(TOWNS.CHITZENA, 10000)
 						CAdjustStat(selectedProfileId, STATS.WISDOM, 2)
-						CResolveEvent(string.format("[ALL TOWNS: +Loyalty][%s: +WIS] %s is able to smuggle a few small relics out of the palace without anyone noticing. They'll need to spend a day or so to organise their return, and then will be ready for reassignment from San Mona.", selectedName, selectedName))
+						CResolveEvent(string.format("[ВСЕ ГОРОДА: +Лояльность][%s: +МДР] %s умудряется незаметно вынести из дворца несколько реликвий. Потребуется около суток на их возвращение владельцам, после чего агент доложит из Сан-Моны.", selectedName, selectedName))
 					else
 						CAddMoneyToPlayerAccount(100000)
-						CScreenMsg("Gained $100000 by smuggling Arulcan artifacts.")
-						CResolveEvent(string.format("[+$100000] %s is able to smuggle a few small relics out of the palace without anyone noticing. It'll take about a day to organise international export, but %s immediately has buyers for the goods. With the task completed, they will make their way out of Meduna to San Mona for reassignment.", selectedName, selectedName))
+						CScreenMsg("Выручено $100000 за контрабанду артефактов Арулько.")
+						CResolveEvent(string.format("[+$100000] %s умудряется незаметно вынести из дворца несколько реликвий. Вывоз за границу займёт около суток, но %s уже нашёл покупателей. Сделав дело, агент отправится из Медуны в Сан-Мону.", selectedName, selectedName))
 					end
 				end
 			}

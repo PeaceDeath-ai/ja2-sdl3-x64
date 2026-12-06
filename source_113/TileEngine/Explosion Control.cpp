@@ -6789,13 +6789,13 @@ void ExplosionCollectGPUEffects(void)
 		}
 	}
 
-	// Render gunfire muzzle flashes + dynamic point lights (0.0s -> 0.12s)
+	// Render gunfire muzzle flashes, dynamic point lights (0.0s -> 0.12s), and gunsmoke wisps (0.02s -> 0.50s)
 	for (UINT32 m = 0; m < 16; ++m)
 	{
 		GPUMuzzleFlash& mf = g_gpuMuzzleFlashes[m];
 		if (!mf.bActive) continue;
 		float ageSec = (float)(nowMS - mf.uiStartMS) * 0.001f;
-		if (ageSec >= 0.12f)
+		if (ageSec >= 0.50f)
 		{
 			mf.bActive = false;
 			continue;
@@ -6807,23 +6807,44 @@ void ExplosionCollectGPUEffects(void)
 		sScreenX += viewCenterX - gsRenderWorldOffsetX;
 		sScreenY += viewCenterY - gsRenderWorldOffsetY - 24;
 
-		// Offset light forward along shooter's facing direction (0=N .. 7=NW)
+		// Offset light & barrel smoke forward along shooter's facing direction (0=N .. 7=NW)
 		static const float kDirOffX[8] = {  0.0f,  18.0f,  26.0f,  18.0f,  0.0f, -18.0f, -26.0f, -18.0f };
 		static const float kDirOffY[8] = { -16.0f, -11.0f,  0.0f,  11.0f, 16.0f,  11.0f,   0.0f, -11.0f };
 		const UINT8 dir = mf.ubDirection & 7;
 
-		float lt = 1.0f - (ageSec / 0.12f);
-		// Only emit the dynamic point light (JA2 already renders the exact barrel-aligned muzzle flash sprite)
-		WorldLight muzzleLight = {};
-		muzzleLight.fPosX      = (float)sScreenX + kDirOffX[dir];
-		muzzleLight.fPosY      = (float)sScreenY + kDirOffY[dir];
-		muzzleLight.fRadius    = 175.0f;
-		muzzleLight.fIntensity = 1.75f * lt;
-		muzzleLight.fColor[0]  = 1.0f;
-		muzzleLight.fColor[1]  = 0.78f;
-		muzzleLight.fColor[2]  = 0.38f;
-		muzzleLight.fColor[3]  = 1.0f;
-		WorldRenderBridgeAddLight(muzzleLight);
+		if (ageSec < 0.12f)
+		{
+			float lt = 1.0f - (ageSec / 0.12f);
+			WorldLight muzzleLight = {};
+			muzzleLight.fPosX      = (float)sScreenX + kDirOffX[dir];
+			muzzleLight.fPosY      = (float)sScreenY + kDirOffY[dir];
+			muzzleLight.fRadius    = 175.0f;
+			muzzleLight.fIntensity = 1.75f * lt;
+			muzzleLight.fColor[0]  = 1.0f;
+			muzzleLight.fColor[1]  = 0.78f;
+			muzzleLight.fColor[2]  = 0.38f;
+			muzzleLight.fColor[3]  = 1.0f;
+			WorldRenderBridgeAddLight(muzzleLight);
+		}
+
+		if (ageSec >= 0.02f)
+		{
+			float sp = (ageSec - 0.02f) / 0.48f;
+			WorldEffect gunSmoke = {};
+			gunSmoke.fPosX = (float)sScreenX + kDirOffX[dir] * (1.0f + sp * 0.45f);
+			gunSmoke.fPosY = (float)sScreenY + kDirOffY[dir] * (1.0f + sp * 0.35f) - sp * 14.0f;
+			gunSmoke.fSizeX = 8.0f + sp * 12.0f;
+			gunSmoke.fSizeY = gunSmoke.fSizeX * 0.85f;
+			gunSmoke.fColor[0] = 0.72f * ambFactor;
+			gunSmoke.fColor[1] = 0.73f * ambFactor;
+			gunSmoke.fColor[2] = 0.76f * ambFactor;
+			gunSmoke.fColor[3] = 0.32f * (1.0f - sp);
+			gunSmoke.fParams[0] = 10.0f + ageSec * 1.8f;
+			gunSmoke.fParams[1] = 0.0f; // volumetric gunsmoke wisp
+			gunSmoke.fParams[2] = 0.55f;
+			gunSmoke.fParams[3] = (float)m * 1.9f;
+			WorldRenderBridgePushEffect(gunSmoke);
+		}
 	}
 
 	// Render bullet impact ricochet sparks & material dust puffs (0.0s -> 0.45s)
@@ -6863,7 +6884,20 @@ void ExplosionCollectGPUEffects(void)
 			dustEff.fParams[3] = im.fSeed;
 			WorldRenderBridgePushEffect(dustEff);
 		}
-		// Streaked ricochet sparks
+		// Streaked ricochet sparks + micro spark light on metal hits
+		if (im.ubMaterial == PHYSICS_MAT_METAL && ageSec < 0.08f)
+		{
+			WorldLight sparkLight = {};
+			sparkLight.fPosX      = (float)sScreenX;
+			sparkLight.fPosY      = (float)sScreenY;
+			sparkLight.fRadius    = 85.0f;
+			sparkLight.fIntensity = 1.20f * (1.0f - ageSec / 0.08f);
+			sparkLight.fColor[0]  = 1.0f;
+			sparkLight.fColor[1]  = 0.85f;
+			sparkLight.fColor[2]  = 0.48f;
+			sparkLight.fColor[3]  = 1.0f;
+			WorldRenderBridgeAddLight(sparkLight);
+		}
 		if (ageSec < 0.22f)
 		{
 			float sp = ageSec / 0.22f;
