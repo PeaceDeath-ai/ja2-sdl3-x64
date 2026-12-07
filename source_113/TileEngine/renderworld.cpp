@@ -1335,6 +1335,13 @@ static bool TryPushSoldier3D(SOLDIERTYPE* pSoldier, INT16 sZLevel)
 	else if (pSoldier->bTeam == MILITIA_TEAM) teamKind = 2;
 	else if (pSoldier->bTeam == CIV_TEAM) teamKind = 3;
 
+	if (isMoving && ubStance < 2 && pSoldier->pathing.bLevel == 0 &&
+	    !(pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE))
+	{
+		ExplosionTriggerFootprint(pSoldier->ubID, (float)pSoldier->sX, (float)pSoldier->sY,
+		                          pSoldier->ubDirection, (pSoldier->bBleeding > 0));
+	}
+
 	return WorldRenderBridgePushSoldier3D(
 		(float)sFootX, (float)sFootY, yawRad, depthNDC,
 		ubStance, animTimeSec, isMoving, isAiming,

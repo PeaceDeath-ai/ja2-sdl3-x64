@@ -7722,6 +7722,10 @@ void SOLDIERTYPE::EVENT_BeginMercTurn( BOOLEAN fFromRealTime, INT32 iRealTimeCou
 					if ( iBlood != NOBLOOD )
 					{
 						DropBlood( this, (INT8)iBlood, this->bVisible );
+						if (gGameSettings.fOptions[TOPTION_BLOOD_N_GORE] && (INT8)iBlood > 0)
+						{
+							ExplosionTriggerBloodSplat(this->sX, this->sY, 1, this->sX, this->sY + 1);
+						}
 					}
 				}
 			}
@@ -10549,6 +10553,25 @@ UINT8 SOLDIERTYPE::SoldierTakeDamage( INT8 bHeight, INT16 sLifeDeduct, INT16 sBr
 			if ( this->bInSector )
 			{
 				DropBlood( this, ubBlood, this->bVisible );
+
+				// GPU blood trail: a persistent dark splat at the feet plus a short
+				// spray along the incoming hit direction (gore level is already
+				// respected above via TOPTION_BLOOD_N_GORE / DropBlood path).
+				if (gGameSettings.fOptions[TOPTION_BLOOD_N_GORE])
+				{
+					INT16 sFromX = this->sX;
+					INT16 sFromY = this->sY;
+					if (sSourceGrid != NOWHERE)
+					{
+						ConvertGridNoToCenterCellXY(sSourceGrid, &sFromX, &sFromY);
+					}
+					else if (ubAttacker < NOBODY)
+					{
+						sFromX = ubAttacker->sX;
+						sFromY = ubAttacker->sY;
+					}
+					ExplosionTriggerBloodSplat(this->sX, this->sY, ubBlood, sFromX, sFromY);
+				}
 			}
 		}
 	}

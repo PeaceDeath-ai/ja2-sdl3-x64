@@ -48,8 +48,9 @@
 #ifdef JA2EDITOR
 	#include "Summary Info.h"
 	#include "Button Defines.h"
-	#include "Animation Data.h"
 #endif
+	#include "Animation Data.h"
+	#include "Explosion Control.h"
 
 
 #define	SET_MOVEMENTCOST( a, b, c, d )				( ( gubWorldMovementCosts[ a ][ b ][ c ] < d ) ? ( gubWorldMovementCosts[ a ][ b ][ c ] = d ) : 0 );
@@ -3273,6 +3274,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 #endif
 	memset(gubWorldRoomHidden, TRUE, sizeof(gubWorldRoomHidden));
 	RoofFadeReset();
+	ExplosionClearGroundDebris();
 
 	SetRelativeStartAndEndPercentage(0, 59, 61, L"Loading items...");
 	RenderProgressBar(0, 100);

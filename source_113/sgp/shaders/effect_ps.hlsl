@@ -217,6 +217,65 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         return float4(col * input.params.z, mask * input.color.a);
     }
 
+    // ── Type 7: Blood splat / pool (persistent ground decal) ──────────────────
+    // params.x = angle, params.z = stretch (spray elongation), params.w = seed.
+    // Color carries the blood tint; alpha is the base opacity.
+    if (type >= 6.5f && type < 7.5f) {
+        float ang = time;
+        float ca = cos(ang), sa = sin(ang);
+        float2 ruv = float2(input.uv.x * ca - input.uv.y * sa,
+                            input.uv.x * sa + input.uv.y * ca);
+        float2 suv = float2(ruv.x, ruv.y / max(0.55f, intensity));
+
+        // Irregular puddle: a few FBM-ish sine lobes break the perfect ellipse.
+        float baseR = length(suv);
+        float wobble = 0.18f * sin(atan2(suv.y, suv.x) * 3.0f + seed * 17.0f)
+                     + 0.10f * sin(atan2(suv.y, suv.x) * 7.0f - seed * 9.0f)
+                     + 0.06f * sin(suv.x * 9.0f + seed * 5.0f) * sin(suv.y * 8.0f - seed * 3.0f);
+        float edge = 0.86f + wobble;
+        float shape = 1.0f - smoothstep(edge - 0.18f, edge + 0.06f, baseR);
+        if (shape < 0.01f) discard;
+
+        // Dark core, slightly lighter rim, a faint wet specular glint.
+        float core = 1.0f - smoothstep(0.0f, 0.78f, baseR);
+        float speck = 0.90f + 0.10f * hash(floor((suv + 2.0f) * 11.0f) + seed * 13.0f);
+        float glint = pow(saturate(1.0f - length(suv - float2(-0.18f, -0.12f)) * 3.2f), 4.0f) * 0.18f;
+        float3 col = input.color.rgb * (0.55f + 0.45f * core) * speck
+                   + float3(0.25f, 0.06f, 0.05f) * glint;
+        float alpha = shape * input.color.a * (0.72f + 0.28f * core);
+        return float4(col, saturate(alpha));
+    }
+
+    // ── Type 8: Boot print (persistent ground decal) ──────────────────────────
+    // params.x = angle (along stride), params.w = seed. A bloody print uses a
+    // reddish color and seed > 100 (baked by the CPU spawn).
+    if (type >= 7.5f && type < 8.5f) {
+        float ang = time;
+        float ca = cos(ang), sa = sin(ang);
+        float2 ruv = float2(input.uv.x * ca - input.uv.y * sa,
+                            input.uv.x * sa + input.uv.y * ca);
+
+        // Sole: a rounded rectangle, slightly pinched at the arch.
+        float arch = 1.0f - 0.18f * exp(-ruv.x * ruv.x * 10.0f) * smoothstep(-0.15f, 0.25f, ruv.y);
+        float2 box = abs(ruv) - float2(0.34f * arch, 0.78f);
+        float outside = length(max(box, 0.0f));
+        float inside  = min(max(box.x, box.y), 0.0f);
+        float soleD = outside + inside;
+        float sole = 1.0f - smoothstep(-0.06f, 0.08f, soleD);
+
+        // Heel pad and toe pad are a bit darker / more solid than the arch.
+        float heel = smoothstep(0.15f, -0.20f, ruv.y) * smoothstep(-0.92f, -0.55f, ruv.y);
+        float toe  = smoothstep(0.20f, 0.55f, ruv.y) * smoothstep(0.95f, 0.65f, ruv.y);
+        float tread = 0.72f + 0.18f * heel + 0.14f * toe;
+        tread *= 0.88f + 0.12f * hash(floor((ruv + 2.0f) * 18.0f) + seed * 7.0f);
+
+        float mask = sole * tread;
+        if (mask < 0.01f) discard;
+
+        float3 col = input.color.rgb * (0.75f + 0.25f * tread);
+        return float4(col, saturate(mask * input.color.a));
+    }
+
     // ── Type 5: Atmospheric Weather Particle (Rain Streak / Ground Splash / Sand / Snow) ──
     {
         if (d > 1.0f) discard;

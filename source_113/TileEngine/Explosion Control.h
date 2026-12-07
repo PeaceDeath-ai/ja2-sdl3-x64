@@ -188,5 +188,10 @@ void HandleRoofDestruction( INT32 sGridNo, INT16 sDamage );
 void ExplosionCollectGPUEffects(void);
 void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection = 0, bool bEjectCasing = true);
 void ExplosionTriggerImpactFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubMaterial);
+// Persistent ground litter and tracks. These never expire on their own: the sector
+// fills with brass and boot prints until the map is unloaded.
+void ExplosionTriggerFootprint(UINT8 ubSoldierID, float fGridX, float fGridY, UINT8 ubDirection, bool bBloody);
+void ExplosionTriggerBloodSplat(INT16 sWorldX, INT16 sWorldY, UINT8 ubIntensity, INT16 sFromX, INT16 sFromY);
+void ExplosionClearGroundDebris(void);
 
 #endif

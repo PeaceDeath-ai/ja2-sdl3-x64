@@ -6583,6 +6583,8 @@ static UINT32         g_nextMuzzleSlot = 0;
 // Ejected brass casings. A real casing is a 2 cm cylinder, so it cannot use Jolt
 // (one rigid body per shot would be absurd); a closed-form ballistic arc with a
 // couple of bounces and rolling friction is exact enough and costs nothing.
+// Casings never expire: they land, settle and stay on the ground, so sustained
+// fire from a machine gun leaves an actual pile of brass in the sector.
 struct GPUShellCasing
 {
 	float  fGridX;    // continuous world grid position
@@ -6593,12 +6595,51 @@ struct GPUShellCasing
 	float  fVelZ;     // meters / second
 	float  fAngle;    // visual tumble, radians
 	float  fAngVel;
-	UINT32 uiStartMS;
+	bool   bSettled;  // physics finished, only rasterisation left
 	bool   bActive;
 };
-static GPUShellCasing g_gpuShells[24] = {};
+static const UINT32 kMaxShellCasings = 192;
+static GPUShellCasing g_gpuShells[kMaxShellCasings] = {};
 static UINT32         g_nextShellSlot = 0;
 static UINT32         g_lastShellStepMS = 0;
+
+// Persistent ground decals: blood pools and boot prints. Also eternal within the
+// sector; the ring buffer only drops the oldest when the pool is full.
+enum GroundDecalKind : UINT8
+{
+	DECAL_KIND_BLOOD     = 0,
+	DECAL_KIND_FOOTPRINT = 1,
+};
+
+struct GPUGroundDecal
+{
+	float  fGridX;
+	float  fGridY;
+	float  fAngle;    // screen-space rotation, radians
+	float  fSize;     // half-extent, game pixels
+	float  fStretch;  // elongation along the direction of travel / impact
+	float  fSeed;
+	UINT8  ubKind;
+	bool   bActive;
+};
+static const UINT32 kMaxGroundDecals = 320;
+static GPUGroundDecal g_gpuDecals[kMaxGroundDecals] = {};
+static UINT32         g_nextDecalSlot = 0;
+
+// Per-soldier footprint pacing: one print per ~0.17 s and only after a real stride.
+static UINT32 g_footprintLastMS[256] = {};
+static float  g_footprintLastX[256] = {};
+static float  g_footprintLastY[256] = {};
+
+// The isometric projection skews directions 2:1, so the screen angle of a world
+// heading has to be derived through the same transform the sprites use.
+static void GroundDecalScreenAngle(INT16 sCellDX, INT16 sCellDY, float* pfAngle)
+{
+	if (sCellDX == 0 && sCellDY == 0) { sCellDX = 0; sCellDY = 1; }
+	INT16 sScreenX = 0, sScreenY = 0;
+	FromCellToScreenCoordinates((INT16)(sCellDX * 8), (INT16)(sCellDY * 8), &sScreenX, &sScreenY);
+	*pfAngle = (float)atan2((double)sScreenY, (double)sScreenX);
+}
 
 void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection, bool bEjectCasing)
 {
@@ -6616,7 +6657,7 @@ void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection
 	if (bEjectCasing)
 	{
 		GPUShellCasing& sc = g_gpuShells[g_nextShellSlot];
-		g_nextShellSlot = (g_nextShellSlot + 1) % 24;
+		g_nextShellSlot = (g_nextShellSlot + 1) % kMaxShellCasings;
 		sc.fGridX    = (float)sWorldX + (((float)(rand() % 100) - 50.0f) * 0.01f);
 		sc.fGridY    = (float)sWorldY + (((float)(rand() % 100) - 50.0f) * 0.01f);
 		sc.fHeightM  = 1.05f + (float)(rand() % 12) * 0.01f;
@@ -6625,9 +6666,122 @@ void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection
 		sc.fVelZ     = 2.4f + (float)(rand() % 20) * 0.05f;
 		sc.fAngle    = (float)(rand() % 628) * 0.01f;
 		sc.fAngVel   = 14.0f + (float)(rand() % 12) * 1.2f;
-		sc.uiStartMS = mf.uiStartMS;
+		sc.bSettled  = false;
 		sc.bActive   = true;
 	}
+}
+
+void ExplosionTriggerFootprint(UINT8 ubSoldierID, float fGridX, float fGridY, UINT8 ubDirection, bool bBloody)
+{
+	if (ubDirection < 1 || ubDirection > 8)
+	{
+		return;
+	}
+
+	const UINT32 uiNow = GetJA2Clock();
+	const UINT8  ubIdx = ubSoldierID;
+
+	if (g_footprintLastMS[ubIdx] != 0)
+	{
+		if (uiNow - g_footprintLastMS[ubIdx] < 170)
+		{
+			return;
+		}
+		// A soldier shuffling in place must not carve a black hole into the floor.
+		const float fDX = fGridX - g_footprintLastX[ubIdx];
+		const float fDY = fGridY - g_footprintLastY[ubIdx];
+		if (fDX * fDX + fDY * fDY < 0.16f)
+		{
+			return;
+		}
+	}
+
+	g_footprintLastMS[ubIdx] = uiNow;
+	g_footprintLastX[ubIdx]  = fGridX;
+	g_footprintLastY[ubIdx]  = fGridY;
+
+	// JA2 heading order: 1 = north, then clockwise in 45-degree steps.
+	static const INT16 sDirX[9] = { 0, 0, 1, 1, 1, 0, -1, -1, -1 };
+	static const INT16 sDirY[9] = { 0, -1, -1, 0, 1, 1, 1, 0, -1 };
+
+	GPUGroundDecal& d = g_gpuDecals[g_nextDecalSlot];
+	g_nextDecalSlot = (g_nextDecalSlot + 1) % kMaxGroundDecals;
+
+	d.fGridX   = fGridX;
+	d.fGridY   = fGridY;
+	GroundDecalScreenAngle(sDirX[ubDirection], sDirY[ubDirection], &d.fAngle);
+	d.fAngle  += 1.57079633f; // the sole's long axis runs along the stride line
+	d.fSize    = 3.0f + (float)(rand() % 9) * 0.1f;
+	d.fStretch = 1.0f;
+	d.fSeed    = (float)(rand() % 1000) * 0.001f;
+	d.ubKind   = DECAL_KIND_FOOTPRINT;
+	if (bBloody)
+	{
+		// A wounded man smears his own print; tint is baked into the colour below.
+		d.fSeed += 100.0f;
+	}
+	d.bActive  = true;
+}
+
+void ExplosionTriggerBloodSplat(INT16 sWorldX, INT16 sWorldY, UINT8 ubIntensity, INT16 sFromX, INT16 sFromY)
+{
+	if (ubIntensity == 0)
+	{
+		return;
+	}
+
+	INT16 sDX = sWorldX - sFromX;
+	INT16 sDY = sWorldY - sFromY;
+	if (sDX == 0 && sDY == 0)
+	{
+		sDY = 1;
+	}
+
+	// One pool at the feet, plus a couple of arterial sprays thrown along the
+	// bullet path. Capped at three stamps per hit so a machine-gun burst cannot
+	// eat the whole decal ring in a second.
+	const UINT32 uiCount = 1 + (ubIntensity > 1 ? 1 : 0) + (ubIntensity > 3 ? 1 : 0);
+
+	for (UINT32 i = 0; i < uiCount; ++i)
+	{
+		GPUGroundDecal& d = g_gpuDecals[g_nextDecalSlot];
+		g_nextDecalSlot = (g_nextDecalSlot + 1) % kMaxGroundDecals;
+
+		const float fSpread = (i == 0) ? 0.30f : (0.75f + (float)i * 0.45f);
+		const float fJitterX = ((float)(rand() % 100) - 50.0f) * 0.01f;
+		const float fJitterY = ((float)(rand() % 100) - 50.0f) * 0.01f;
+
+		d.fGridX   = (float)sWorldX + (float)sDX * fSpread + fJitterX;
+		d.fGridY   = (float)sWorldY + (float)sDY * fSpread + fJitterY;
+		d.fSize    = 4.2f + (float)ubIntensity * 0.9f + (float)(rand() % 22) * 0.1f;
+		d.fStretch = (i == 0) ? 1.0f : (1.35f + (float)i * 0.25f);
+		d.fSeed    = (float)(rand() % 1000) * 0.001f;
+		GroundDecalScreenAngle(sDX, sDY, &d.fAngle);
+		d.ubKind   = DECAL_KIND_BLOOD;
+		d.bActive  = true;
+	}
+}
+
+void ExplosionClearGroundDebris(void)
+{
+	for (UINT32 i = 0; i < kMaxShellCasings; ++i)
+	{
+		g_gpuShells[i].bActive  = false;
+		g_gpuShells[i].bSettled = false;
+	}
+	for (UINT32 i = 0; i < kMaxGroundDecals; ++i)
+	{
+		g_gpuDecals[i].bActive = false;
+	}
+	for (UINT32 i = 0; i < 256; ++i)
+	{
+		g_footprintLastMS[i] = 0;
+		g_footprintLastX[i]  = 0.0f;
+		g_footprintLastY[i]  = 0.0f;
+	}
+	g_nextShellSlot = 0;
+	g_nextDecalSlot = 0;
+	g_lastShellStepMS = 0;
 }
 
 struct GPUImpactFlash
@@ -6937,56 +7091,100 @@ void ExplosionCollectGPUEffects(void)
 		}
 	}
 
-	// Render ejected brass casings (0.0s -> 3.0s): ballistic arc, two bounces,
-	// rolling friction, then a short fade. Updates run once per frame for the whole
-	// pool, so a burst of fire cannot double-integrate a single casing.
+	// Persistent ground litter: blood pools and boot prints. They are re-pushed
+	// into the effect stream every frame and never age out; only the ring buffer
+	// drops the oldest stamp once the sector has seen enough traffic.
+	for (UINT32 di = 0; di < kMaxGroundDecals; ++di)
+	{
+		GPUGroundDecal& d = g_gpuDecals[di];
+		if (!d.bActive) continue;
+
+		INT16 sDistX = (INT16)(d.fGridX + 0.5f) - gsRenderCenterX;
+		INT16 sDistY = (INT16)(d.fGridY + 0.5f) - gsRenderCenterY;
+		INT16 sScreenX, sScreenY;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY;
+
+		if (sScreenX < gsVIEWPORT_START_X - 48 || sScreenX > gsVIEWPORT_END_X + 48) continue;
+		if (sScreenY < gsVIEWPORT_START_Y - 32 || sScreenY > gsVIEWPORT_END_Y + 48) continue;
+
+		WorldEffect decal = {};
+		decal.fPosX      = (float)sScreenX;
+		decal.fPosY      = (float)sScreenY;
+		decal.fSizeX     = d.fSize;
+		decal.fSizeY     = d.fSize;
+		decal.fParams[0] = d.fAngle;
+		decal.fParams[2] = d.fStretch;
+		decal.fParams[3] = d.fSeed;
+
+		if (d.ubKind == DECAL_KIND_BLOOD)
+		{
+			decal.fColor[0] = 0.30f;
+			decal.fColor[1] = 0.028f;
+			decal.fColor[2] = 0.024f;
+			decal.fColor[3] = 0.85f;
+			decal.fParams[1] = 7.0f;
+		}
+		else
+		{
+			const bool bBloody = (d.fSeed >= 100.0f);
+			decal.fColor[0] = bBloody ? 0.34f : 0.20f;
+			decal.fColor[1] = bBloody ? 0.09f : 0.17f;
+			decal.fColor[2] = bBloody ? 0.07f : 0.14f;
+			decal.fColor[3] = 0.30f;
+			decal.fParams[1] = 8.0f;
+		}
+		WorldRenderBridgePushEffect(decal);
+	}
+
+	// Persistent ejected brass: ballistic arc, two bounces, then the casing simply
+	// stays where it landed. Integration runs once per frame for the whole pool,
+	// so a burst of fire cannot double-integrate a single casing.
 	{
 		UINT32 stepMs = (g_lastShellStepMS == 0) ? 16 : (nowMS - g_lastShellStepMS);
 		g_lastShellStepMS = nowMS;
 		float dt = (float)stepMs * 0.001f;
 		if (dt > 0.05f) dt = 0.05f;
 
-		for (UINT32 sh = 0; sh < 24; ++sh)
+		for (UINT32 sh = 0; sh < kMaxShellCasings; ++sh)
 		{
 			GPUShellCasing& sc = g_gpuShells[sh];
 			if (!sc.bActive) continue;
 
-			float ageSec = (float)(nowMS - sc.uiStartMS) * 0.001f;
-			if (ageSec >= 3.0f)
+			if (!sc.bSettled)
 			{
-				sc.bActive = false;
-				continue;
-			}
+				sc.fVelZ   -= 9.8f * dt;
+				sc.fHeightM += sc.fVelZ * dt;
+				sc.fGridX  += sc.fVelX * dt;
+				sc.fGridY  += sc.fVelY * dt;
+				sc.fAngle  += sc.fAngVel * dt;
 
-			sc.fVelZ   -= 9.8f * dt;
-			sc.fHeightM += sc.fVelZ * dt;
-			sc.fGridX  += sc.fVelX * dt;
-			sc.fGridY  += sc.fVelY * dt;
-			sc.fAngle  += sc.fAngVel * dt;
-
-			if (sc.fHeightM <= 0.0f)
-			{
-				sc.fHeightM = 0.0f;
-				if (sc.fVelZ < -0.9f)
+				if (sc.fHeightM <= 0.0f)
 				{
-					// Hard bounce: keep a third of the vertical energy, shed speed.
-					sc.fVelZ   = -sc.fVelZ * 0.32f;
-					sc.fVelX  *= 0.55f;
-					sc.fVelY  *= 0.55f;
-					sc.fAngVel *= 0.55f;
-				}
-				else
-				{
-					// Settled: slide a little and stop tumbling.
-					sc.fVelZ   = 0.0f;
-					sc.fVelX  *= 0.80f;
-					sc.fVelY  *= 0.80f;
-					sc.fAngVel *= 0.88f;
-					if (sc.fVelX * sc.fVelX + sc.fVelY * sc.fVelY < 0.02f)
+					sc.fHeightM = 0.0f;
+					if (sc.fVelZ < -0.9f)
 					{
-						sc.fVelX = 0.0f;
-						sc.fVelY = 0.0f;
-						sc.fAngVel = 0.0f;
+						// Hard bounce: keep a third of the vertical energy, shed speed.
+						sc.fVelZ   = -sc.fVelZ * 0.32f;
+						sc.fVelX  *= 0.55f;
+						sc.fVelY  *= 0.55f;
+						sc.fAngVel *= 0.55f;
+					}
+					else
+					{
+						// Settled: slide a little and stop tumbling.
+						sc.fVelZ   = 0.0f;
+						sc.fVelX  *= 0.80f;
+						sc.fVelY  *= 0.80f;
+						sc.fAngVel *= 0.88f;
+						if (sc.fVelX * sc.fVelX + sc.fVelY * sc.fVelY < 0.02f)
+						{
+							sc.fVelX   = 0.0f;
+							sc.fVelY   = 0.0f;
+							sc.fAngVel = 0.0f;
+							sc.bSettled = true;
+						}
 					}
 				}
 			}
@@ -6996,11 +7194,10 @@ void ExplosionCollectGPUEffects(void)
 			INT16 sScreenX, sScreenY;
 			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
 			sScreenX += viewCenterX - gsRenderWorldOffsetX;
-			sScreenY += viewCenterY - gsRenderWorldOffsetY - (INT16)(sc.fHeightM * 46.0f) - 22;
+			sScreenY += viewCenterY - gsRenderWorldOffsetY - (INT16)(sc.fHeightM * 46.0f);
 
-			float fadeAlpha = (3.0f - ageSec) / 0.55f;
-			if (fadeAlpha > 1.0f) fadeAlpha = 1.0f;
-			if (fadeAlpha < 0.0f) fadeAlpha = 0.0f;
+			if (sScreenX < gsVIEWPORT_START_X - 16 || sScreenX > gsVIEWPORT_END_X + 16) continue;
+			if (sScreenY < gsVIEWPORT_START_Y - 16 || sScreenY > gsVIEWPORT_END_Y + 16) continue;
 
 			WorldEffect shell = {};
 			shell.fPosX = (float)sScreenX;
@@ -7012,7 +7209,7 @@ void ExplosionCollectGPUEffects(void)
 			shell.fColor[0] = 0.68f;
 			shell.fColor[1] = 0.48f;
 			shell.fColor[2] = 0.16f;
-			shell.fColor[3] = fadeAlpha;
+			shell.fColor[3] = 1.0f;
 			shell.fParams[0] = sc.fAngle;
 			shell.fParams[1] = 6.0f;      // effect type: brass casing
 			shell.fParams[2] = 1.0f;
