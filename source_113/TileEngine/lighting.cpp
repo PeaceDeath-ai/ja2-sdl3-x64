@@ -3882,10 +3882,12 @@ static void RebuildAndUploadSunGrid(void)
 			snprintf(sectorName, sizeof(sectorName), "%c%d", 'A' + (gWorldSectorY - 1), gWorldSectorX);
 		WorldRenderBridgeSetSectorName(sectorName);
 
-		// One-shot dump of sector's 2D LAND tiles to Data-HD/sectors/<sectorName>_land.bmp (6400x3200)
-		char bmpPath[128];
-		snprintf(bmpPath, sizeof(bmpPath), "Data-HD/sectors/%s_land.bmp", sectorName);
-		if (GetFileAttributesA(bmpPath) == INVALID_FILE_ATTRIBUTES)
+		// Auto-generate Data-HD/sectors/<sectorName>_land_hd.bmp on first sector entry if no HD texture exists
+		char pngPath[128], hdBmpPath[128];
+		snprintf(pngPath, sizeof(pngPath), "Data-HD/sectors/%s_land_hd.png", sectorName);
+		snprintf(hdBmpPath, sizeof(hdBmpPath), "Data-HD/sectors/%s_land_hd.bmp", sectorName);
+		if (GetFileAttributesA(pngPath) == INVALID_FILE_ATTRIBUTES &&
+			GetFileAttributesA(hdBmpPath) == INVALID_FILE_ATTRIBUTES)
 		{
 			CreateDirectoryA("Data-HD", NULL);
 			CreateDirectoryA("Data-HD\\sectors", NULL);
@@ -3943,7 +3945,7 @@ static void RebuildAndUploadSunGrid(void)
 						}
 					}
 				}
-				FILE* fp = fopen(bmpPath, "wb");
+				FILE* fp = fopen(hdBmpPath, "wb");
 				if (fp)
 				{
 					uint32_t w = 6400, h = 3200, imgSize = w * h * 4, fileSize = 54 + imgSize;
@@ -3958,6 +3960,7 @@ static void RebuildAndUploadSunGrid(void)
 					fwrite(hdr, 1, 54, fp);
 					fwrite(bmpPixels.data(), 4, (size_t)w * h, fp);
 					fclose(fp);
+					WorldRenderBridgeSetSectorName(sectorName);
 				}
 		}
 	}

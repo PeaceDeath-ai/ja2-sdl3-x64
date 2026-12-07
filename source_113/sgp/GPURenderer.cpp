@@ -423,7 +423,7 @@ bool WorldRenderBridgeHasSectorGround()
 void WorldRenderBridgeSetSectorName(const char* sectorName)
 {
     if (!sectorName || !sectorName[0]) return;
-    if (g_currentSectorName == sectorName) return;
+    if (g_currentSectorName == sectorName && g_hasSectorGround) return;
     g_currentSectorName = sectorName;
     g_hasSectorGround = false;
     if (g_dev && g_sectorGroundTex)
@@ -440,7 +440,13 @@ void WorldRenderBridgeSetSectorName(const char* sectorName)
     if (!pixels || w <= 0 || h <= 0)
     {
         if (pixels) stbi_image_free(pixels);
-        return;
+        path = std::string("Data-HD/sectors/") + sectorName + "_land_hd.bmp";
+        pixels = stbi_load(path.c_str(), &w, &h, &c, 4);
+        if (!pixels || w <= 0 || h <= 0)
+        {
+            if (pixels) stbi_image_free(pixels);
+            return;
+        }
     }
 
     SDL_GPUTextureCreateInfo tci = {};
