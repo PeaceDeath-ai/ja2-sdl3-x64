@@ -28,6 +28,9 @@
 #include "SmokeEffects.h"
 #include "Explosion Control.h"
 #include "Bullets.h"
+#include "physics.h"
+#include "Animation Control.h"
+#include "Weapons.h"
 
 
 UINT32 guiShieldGraphic = 0;
@@ -1279,6 +1282,64 @@ static inline BOOLEAN IsWorldLayerGpuAllowed(UINT32 uiRowFlags, BOOLEAN fGpuExit
 	        uiRowFlags == TILES_DYNAMIC_STRUCTURES || uiRowFlags == TILES_DYNAMIC_ROOF ||
 	        uiRowFlags == TILES_DYNAMIC_ONROOF || uiRowFlags == TILES_DYNAMIC_TOPMOST ||
 	        fGpuExitGrid) ? TRUE : FALSE;
+}
+
+static bool TryPushSoldier3D(SOLDIERTYPE* pSoldier, INT16 sZLevel)
+{
+	// Disabled: 3D soldier rigs lack full JA2 animation coverage and exact frame timings.
+	return false;
+	if (!gWorldOwnsBlits || pSoldier == NULL)
+		return false;
+	if ((pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) != 0)
+		return false;
+	// Currently Mixamo rigged 3D is active for female mercs (mixamo_female.glb); males stay on 2.5D sprites until male_for_mixamo is rigged
+	if (pSoldier->ubBodyType != REGFEMALE)
+		return false;
+
+	const INT16 sDistX = (INT16)pSoldier->dXPos - gsRenderCenterX;
+	const INT16 sDistY = (INT16)pSoldier->dYPos - gsRenderCenterY;
+	INT16 sFootX = 0, sFootY = 0;
+	FromCellToScreenCoordinates(sDistX, sDistY, &sFootX, &sFootY);
+	sFootX += ((gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2) - gsRenderWorldOffsetX;
+	sFootY += ((gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2) - gsRenderWorldOffsetY
+		- (pSoldier->pathing.bLevel ? 50 : 0);
+
+	const float depthNDC = 0.999f - (min(32767.0f, max(0.0f, (float)sZLevel)) / 32767.0f) * 0.998f;
+	const float yawRad = ((float)pSoldier->ubDirection - 1.0f) * 0.78539816f;
+	uint8_t ubStance = 0;
+	if (pSoldier->stats.bLife == 0) ubStance = 3;
+	else if (PTR_PRONE) ubStance = 2;
+	else if (PTR_CROUCHED) ubStance = 1;
+
+	const uint8_t isMoving = (pSoldier->pathing.sFinalDestination != pSoldier->sGridNo && ubStance < 2) ? 1 : 0;
+	const uint8_t isAiming = ((gAnimControl[pSoldier->usAnimState].uiFlags & (ANIM_FIRE | ANIM_FIREREADY)) != 0) ? 1 : 0;
+	const float animTimeSec = (ubStance == 3)
+		? 3.0f
+		: ((float)(GetJA2Clock() % 60000) * 0.001f + (float)(pSoldier->ubID % 17) * 0.37f);
+
+	const uint8_t hasHelmet = pSoldier->inv[HELMETPOS].exists() ? 1 : 0;
+	const uint8_t hasVest   = pSoldier->inv[VESTPOS].exists() ? 1 : 0;
+	uint8_t weaponKind = 0;
+	if (pSoldier->inv[HANDPOS].exists())
+	{
+		const UINT16 usHand = pSoldier->inv[HANDPOS].usItem;
+		if (usHand < MAXITEMS && (Item[usHand].usItemClass & IC_GUN))
+		{
+			weaponKind = (Weapon[Item[usHand].ubClassIndex].ubWeaponClass == HANDGUNCLASS) ? 1 : 2;
+		}
+	}
+
+	const uint8_t isFemale = (pSoldier->ubBodyType == REGFEMALE) ? 1 : 0;
+	uint8_t teamKind = 0;
+	if (pSoldier->bTeam == ENEMY_TEAM) teamKind = 1;
+	else if (pSoldier->bTeam == MILITIA_TEAM) teamKind = 2;
+	else if (pSoldier->bTeam == CIV_TEAM) teamKind = 3;
+
+	return WorldRenderBridgePushSoldier3D(
+		(float)sFootX, (float)sFootY, yawRad, depthNDC,
+		ubStance, animTimeSec, isMoving, isAiming,
+		hasHelmet, hasVest, weaponKind,
+		isFemale, teamKind, 1.0f);
 }
 
 static inline void ComputeGpuTileShadeAndElev(const LEVELNODE* pNode, UINT32 uiRowFlags,
@@ -2571,13 +2632,20 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									if ((uiFlags & (TILES_MARKED | TILES_DIRTY)) == 0 &&
 										gWorldDepthIsLive && IsWorldLayerGpuAllowed(uiRowFlags, FALSE))
 									{
-										UINT8 ubPhysShade = DEFAULT_SHADE_LEVEL, ubPhysElev = 0;
-										ComputeGpuTileShadeAndElev(pNode, uiRowFlags, sTileHeight, FALSE, FALSE, &ubPhysShade, &ubPhysElev);
-										const UINT32 uiOutline = fShadowBlitter ? 0u : 1u;
-										if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubPhysShade, 0, ubPhysElev, uiOutline))
+										if (!fShadowBlitter && gWorldOwnsBlits && PhysicsHasActive3DProjectileAt(uiTileIndex))
 										{
-											WorldLayerCountPush(uiRowFlags);
-											fGpuPhysOwned = gWorldOwnsBlits;
+											fGpuPhysOwned = TRUE;
+										}
+										else
+										{
+											UINT8 ubPhysShade = DEFAULT_SHADE_LEVEL, ubPhysElev = 0;
+											ComputeGpuTileShadeAndElev(pNode, uiRowFlags, sTileHeight, FALSE, FALSE, &ubPhysShade, &ubPhysElev);
+											const UINT32 uiOutline = fShadowBlitter ? 0u : 1u;
+											if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubPhysShade, 0, ubPhysElev, uiOutline))
+											{
+												WorldLayerCountPush(uiRowFlags);
+												fGpuPhysOwned = gWorldOwnsBlits;
+											}
 										}
 									}
 
@@ -2718,7 +2786,11 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 
 									if (fMerc)
 									{
-										if (!fPixelate && pShadeTable != NULL && WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
+										if (!fPixelate && TryPushSoldier3D(pSoldier, sZLevel))
+										{
+											fGpuOwnsThisBlit = TRUE;
+										}
+										else if (!fPixelate && pShadeTable != NULL && WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
 										{
 											fGpuOwnsThisBlit = gWorldOwnsBlits;
 										}
@@ -2808,14 +2880,21 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 										BOOLEAN fGpuOwnsMerc = FALSE;
 										if (!fPixelate && fMerc)
 										{
-											// Phase 4: Push merc/corpse sprite to GPU world pass with active shade table (both clipped and unclipped).
-											if (pShadeTable != NULL && WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
+											if (TryPushSoldier3D(pSoldier, sZLevel))
 											{
-												fGpuOwnsMerc = gWorldOwnsBlits;
+												fGpuOwnsMerc = TRUE;
 											}
-											if (hVObjectAlpha != NULL && pShadeTable != NULL)
+											else
 											{
-												WorldRenderBridgePushMerc(hVObjectAlpha, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
+												// Phase 4: Push merc/corpse sprite to GPU world pass with active shade table (both clipped and unclipped).
+												if (pShadeTable != NULL && WorldRenderBridgePushMerc(hVObject, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable))
+												{
+													fGpuOwnsMerc = gWorldOwnsBlits;
+												}
+												if (hVObjectAlpha != NULL && pShadeTable != NULL)
+												{
+													WorldRenderBridgePushMerc(hVObjectAlpha, usImageIndex, sXPos, sYPos, sZLevel, pShadeTable);
+												}
 											}
 										}
 
@@ -3532,6 +3611,7 @@ UINT32 cnt = 0;
 	LightCollectGPULights();
 	SmokeCollectGPUEffects();
 	ExplosionCollectGPUEffects();
+	PhysicsCollectGPUMeshes();
 	BulletsCollectGPUTracers();
 	gWorldDepthIsLive = WorldRenderBridgeDepthIsActive();
 	gWorldOwnsBlits   = WorldRenderBridgeOwnsBlits();

@@ -358,6 +358,40 @@ float4 ps_main(PS_INPUT input) : SV_Target {
 
     float4 baseColor = shade_tex.SampleLevel(shade_smp, shadeUV, 0);
 
+    // Palette-safe 4-neighbor (N/S/E/W) edge-aware anti-aliasing on the logical canvas.
+    // Softens harsh 1999 pixel-art stair-stepping on faces, camo, and terrain
+    // without bleeding transparent (0) or shadow (255) sentinels or blurring sharp outlines.
+    {
+        int2 ic = clamp((int2)aPos, int2(0, 0), (int2)aSize - 1);
+        int2 maxC = (int2)aSize - 1;
+        uint sL = (uint)round(atlas_tex.Load(int3(clamp(ic + int2(-1,  0), int2(0, 0), maxC), 0)).r * 65535.0f);
+        uint sR = (uint)round(atlas_tex.Load(int3(clamp(ic + int2( 1,  0), int2(0, 0), maxC), 0)).r * 65535.0f);
+        uint sU = (uint)round(atlas_tex.Load(int3(clamp(ic + int2( 0, -1), int2(0, 0), maxC), 0)).r * 65535.0f);
+        uint sD = (uint)round(atlas_tex.Load(int3(clamp(ic + int2( 0,  1), int2(0, 0), maxC), 0)).r * 65535.0f);
+
+        if (sL != stored || sR != stored || sU != stored || sD != stored) {
+            float3 avgCol = baseColor.rgb;
+            float  wSum = 1.0f;
+            float  lumaC = dot(baseColor.rgb, float3(0.299f, 0.587f, 0.114f));
+
+            uint nb[4] = { sL, sR, sU, sD };
+            [unroll]
+            for (int k = 0; k < 4; ++k) {
+                uint sn = nb[k];
+                if (sn > 0u && sn != 255u && sn != stored) {
+                    float3 nc = shade_tex.SampleLevel(shade_smp, float2(((float)(sn - 1u) + 0.5f) / 256.0f, rowV), 0).rgb;
+                    float lumaN = dot(nc, float3(0.299f, 0.587f, 0.114f));
+                    // Only blend across moderate contrast steps to preserve crisp outlines
+                    float sim = saturate(1.0f - abs(lumaN - lumaC) * 3.2f);
+                    float w = 0.22f * sim;
+                    avgCol += nc * w;
+                    wSum += w;
+                }
+            }
+            baseColor.rgb = avgCol / wSum;
+        }
+    }
+
     // Software Sharp-Bilinear upscaling across 8bpp palette-indexed texels when magnified (eliminates jagged pixel blocks)
     if (aPxWidth.x < 0.90f || aPxWidth.y < 0.90f) {
         float2 aCenter = floor(aPos - 0.5f) + 0.5f;
@@ -423,7 +457,10 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     float2 texelGrad = clamp(float2(hR - hL, hD - hU), -0.22f, 0.22f);
     float2 lumaGrad = clamp(float2(ddx(baseLuma), ddy(baseLuma)), -0.14f, 0.14f);
     float2 combinedGrad = texelGrad * 0.72f + lumaGrad * 0.28f;
-    float3 surfNormal = normalize(float3(-combinedGrad.x * 2.6f, -combinedGrad.y * 2.6f, 1.0f));
+    bool   isMerc = ((input.outline & 0x80000u) != 0u);
+    float  normalGain = isMerc ? 4.4f : 2.6f;
+    float3 surfNormal = normalize(float3(-combinedGrad.x * normalGain, -combinedGrad.y * normalGain, 1.0f));
+    float  mercRimMask = isMerc ? ((idxL < 0.0005f || idxR < 0.0005f || idxU < 0.0005f || idxD < 0.0005f) ? 1.0f : 0.0f) : 0.0f;
     float3 viewDir3 = float3(0.0f, 0.25f, 0.968f);
     float  wetness = 0.0f;
     float  puddleMask = 0.0f;
@@ -515,12 +552,65 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float3 halfSun = normalize(sunVec3 + viewDir3);
         float  specPow = lerp(18.0f, 52.0f, puddleMask);
         float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
-        float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f) * effectiveSun * (1.0f - nightFactor * 0.6f);
+        float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f + (isMerc ? 0.04f : 0.0f)) * effectiveSun * (1.0f - nightFactor * 0.6f);
         baseColor.rgb = baseColor.rgb * lerp(1.0f, microRelief, 0.45f + 0.55f * effectiveSun) + sun_color.rgb * (specRaw * specStrength);
+        if (mercRimMask > 0.5f) {
+            float3 rimCol = lerp(float3(0.45f, 0.58f, 0.82f), sun_color.rgb, effectiveSun);
+            baseColor.rgb += rimCol * (0.08f + 0.10f * effectiveSun) * max(0.30f, shadowFactor);
+        }
+
+        // Animated foliage rustle, dappled canopy light & grass wind waves
+        if (!isMerc) {
+            float greenDom = saturate((baseColor.g - max(baseColor.r, baseColor.b) * 0.90f - 0.012f) * 10.0f);
+            // Also catch JA2's golden/olive/dry savanna grass, reeds, and bushes (R,G > B)
+            float warmVeg  = saturate((min(baseColor.r, baseColor.g) - baseColor.b * 1.12f - 0.02f) * 8.0f);
+            float vegMask  = max(greenDom, warmVeg * 0.85f);
+            if (vegMask > 0.05f) {
+                float tWind = weather_params.x;
+                if (elevRaw > 0u && elevRaw < 250u) {
+                    // Tree/bush/reed canopy: subtle 1-texel leaf/stalk rustle + dappled sunlight
+                    float rustle = sin(tWind * 2.1f + gridP.x * 1.3f + gridP.y * 0.9f + input.pixelPos.y * 0.08f);
+                    int2 swOff = int2((int)round(rustle * 0.65f), 0);
+                    if (swOff.x != 0) {
+                        int2 swCoord = clamp((int2)aPos + swOff, int2(0, 0), (int2)aSize - 1);
+                        uint swStored = (uint)round(atlas_tex.Load(int3(swCoord, 0)).r * 65535.0f);
+                        if (swStored > 0u && swStored != 255u && swStored != stored) {
+                            float3 swCol = shade_tex.SampleLevel(shade_smp, float2(((float)(swStored - 1u) + 0.5f) / 256.0f, rowV), 0).rgb;
+                            float swGreen = saturate((swCol.g - max(swCol.r, swCol.b) * 0.90f) * 8.0f);
+                            float swWarm  = saturate((min(swCol.r, swCol.g) - swCol.b * 1.12f - 0.02f) * 8.0f);
+                            float swVeg   = max(swGreen, swWarm * 0.85f);
+                            baseColor.rgb = lerp(baseColor.rgb, swCol, 0.35f * swVeg * vegMask);
+                        }
+                    }
+                    if (greenDom > 0.05f) {
+                        float2 canopyUV = gridP * 1.45f + float2(tWind * 0.42f, tWind * 0.18f);
+                        float gapWave = sin(canopyUV.x * 3.1f + sin(canopyUV.y * 2.3f)) * cos(canopyUV.y * 2.7f - tWind * 0.7f);
+                        float dapple = smoothstep(-0.25f, 0.75f, gapWave);
+                        float sunStr = effectiveSun * (1.0f - nightFactor * 0.75f);
+                        baseColor.rgb *= lerp(0.86f, 1.16f, dapple * greenDom);
+                        baseColor.rgb += float3(0.22f, 0.34f, 0.06f) * (dapple * dapple * sunStr * greenDom * 0.28f);
+                    }
+                } else if (elevRaw == 0u) {
+                    // Ground grass (both green & golden/olive): gentle rolling breeze
+                    float gWave1 = sin(gridP.x * 1.9f + gridP.y * 1.0f - tWind * 2.2f);
+                    float gWave2 = cos(gridP.x * 0.9f - gridP.y * 2.1f - tWind * 1.5f);
+                    float grassRipple = saturate((gWave1 * 0.65f + gWave2 * 0.35f) * 0.5f + 0.5f);
+                    baseColor.rgb *= lerp(0.92f, 1.11f, grassRipple * vegMask);
+                    baseColor.rgb += sun_color.rgb * (grassRipple * grassRipple * effectiveSun * (1.0f - nightFactor) * vegMask * 0.03f);
+                }
+            }
+        }
 
         // Subtle cool sky dome bounce keeps natural foliage hue alive inside cloud shadow
-        float3 skyBounce = float3(0.014f, 0.028f, 0.064f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.45f + coreDepth * 0.45f));
+        float3 skyBounce = float3(0.018f, 0.036f, 0.082f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.55f + coreDepth * 0.55f + (1.0f - shadowFactor) * 0.35f));
         baseColor.rgb += skyBounce;
+
+        // Procedural micro-detail grain for ground, stone, plaster, and metal surfaces
+        if (!isMerc) {
+            float microGrain = dmgNoise(gridP * 14.5f + input.pixelPos * 0.04f) - 0.5f;
+            float grainAmp = (elevRaw == 0u) ? 0.075f : 0.055f;
+            baseColor.rgb *= (1.0f + microGrain * grainAmp);
+        }
 
         if (nightFactor < 0.85f && weatherKind < 1.5f) {
             float shafts = ComputeSunShafts(gridP, sun_color.w, saturate(cloudTrans + litBreakRim * 0.22f));

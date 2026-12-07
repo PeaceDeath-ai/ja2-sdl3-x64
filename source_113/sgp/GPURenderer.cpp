@@ -16,6 +16,11 @@
 #include "gpu_shaders.h"   // kQuadVS_DXIL[], kQuadPS_DXIL[]  (FROZEN, proven)
 #include "gpu_shaders_world.h"  // kWorldVS_DXIL[], kWorldPS_DXIL[]
 
+#define CGLTF_IMPLEMENTATION
+#include "third_party/cgltf.h"
+#define STB_IMAGE_IMPLEMENTATION
+#include "third_party/stb_image.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -156,14 +161,16 @@ static std::vector<GPUEffectInstance> g_gpuEffects;
 static SDL_GPUGraphicsPipeline*       g_effectPipe     = nullptr;
 static SDL_GPUBuffer*                 g_effectInstBuf  = nullptr;
 static SDL_GPUTransferBuffer*         g_effectInstXfer = nullptr;
-static const Uint32                   kMaxEffects      = 512;
+static const Uint32                   kMaxEffects      = 2048;
 
 // ── 3D Mesh Pipeline (Stage 4: Characters / Vehicles / Props) ─────────────────
 struct GPUMeshResource
 {
-    SDL_GPUBuffer* vb = nullptr;
-    SDL_GPUBuffer* ib = nullptr;
-    Uint32 indexCount = 0;
+    SDL_GPUBuffer*  vb = nullptr;
+    SDL_GPUBuffer*  ib = nullptr;
+    Uint32          indexCount = 0;
+    SDL_GPUTexture* tex = nullptr;
+    bool            ownsTex = false;
 };
 struct GPUMeshDraw
 {
@@ -171,6 +178,10 @@ struct GPUMeshDraw
     float worldX, worldY;
     float yawRad, scale, depthNDC;
     float tint[4];
+    bool  useSkinning = false;
+    uint32_t boneCount = 0;
+    std::vector<float> boneMats;
+    SDL_GPUTexture* texOverride = nullptr;
 };
 struct MeshVSConstants
 {
@@ -180,10 +191,24 @@ struct MeshVSConstants
     float model_params[4]; // x=yawRad, y=scale, z=depthNDC, w=depthScale
     float tint_color[4];
 };
+struct BoneConstants
+{
+    float bones[80 * 16];
+    float skin_params[4]; // x = useSkinning
+};
 static SDL_GPUGraphicsPipeline*                         g_mesh3DPipe = nullptr;
+static SDL_GPUTexture*                                  g_defaultWhiteTex = nullptr;
+static std::unordered_map<std::string, SDL_GPUTexture*> g_texCache;
 static std::unordered_map<GPUMeshHandle, GPUMeshResource> g_meshResources;
 static std::vector<GPUMeshDraw>                         g_mesh3DDraws;
 static GPUMeshHandle                                    g_nextMeshHandle = 1;
+static GPUMeshHandle                                    g_debrisMesh     = 0;
+static GPUMeshHandle                                    g_grenadeMesh    = 0;
+static GPUMeshHandle                                    g_rocketMesh     = 0;
+static GPUMeshHandle                                    g_propBarrelMesh = 0;
+static GPUMeshHandle                                    g_propCrateMesh  = 0;
+static GPUMeshHandle                                    g_propLampMesh   = 0;
+static void ResetCharacterRigHandles();
 
 // ── HDR + Bloom + ACES Post-Process Pipeline ─────────────────────────────────
 static const SDL_GPUTextureFormat kHDRFormat = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
@@ -1605,9 +1630,9 @@ static bool BuildWorldPipeline()
     // ── 3D Mesh Pipeline (Stage 4) ───────────────────────────────────────────
     {
         SDL_GPUShader* mvs = MakeShader(g_dev, kMesh3DVS_DXIL, sizeof(kMesh3DVS_DXIL),
-                                        SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
+                                        SDL_GPU_SHADERSTAGE_VERTEX, 0, 2);
         SDL_GPUShader* mps = MakeShader(g_dev, kMesh3DPS_DXIL, sizeof(kMesh3DPS_DXIL),
-                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 1);
+                                        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
         if (mvs && mps)
         {
             static const SDL_GPUVertexAttribute kMeshAttrs[] = {
@@ -1615,6 +1640,8 @@ static bool BuildWorldPipeline()
                 { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 12 }, // normal
                 { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, 24 }, // uv
                 { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 32 }, // color
+                { 4, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 48 }, // joints
+                { 5, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 64 }, // weights
             };
             SDL_GPUVertexBufferDescription mvbd = {};
             mvbd.slot       = 0;
@@ -1625,7 +1652,7 @@ static bool BuildWorldPipeline()
             mvis.vertex_buffer_descriptions = &mvbd;
             mvis.num_vertex_buffers         = 1;
             mvis.vertex_attributes          = kMeshAttrs;
-            mvis.num_vertex_attributes      = 4;
+            mvis.num_vertex_attributes      = 6;
 
             SDL_GPUGraphicsPipelineCreateInfo mpci = pci;
             mpci.vertex_shader              = mvs;
@@ -1671,12 +1698,26 @@ static void ShutdownWorld()
         if (g_effectInstBuf)   { SDL_ReleaseGPUBuffer(g_dev, g_effectInstBuf);           g_effectInstBuf   = nullptr; }
         if (g_effectInstXfer)  { SDL_ReleaseGPUTransferBuffer(g_dev, g_effectInstXfer);  g_effectInstXfer  = nullptr; }
         if (g_mesh3DPipe)      { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_mesh3DPipe);     g_mesh3DPipe      = nullptr; }
+        if (g_defaultWhiteTex) { SDL_ReleaseGPUTexture(g_dev, g_defaultWhiteTex);          g_defaultWhiteTex = nullptr; }
+        for (auto& kv : g_texCache)
+        {
+            if (kv.second) SDL_ReleaseGPUTexture(g_dev, kv.second);
+        }
+        g_texCache.clear();
         for (auto& kv : g_meshResources)
         {
             if (kv.second.vb) SDL_ReleaseGPUBuffer(g_dev, kv.second.vb);
             if (kv.second.ib) SDL_ReleaseGPUBuffer(g_dev, kv.second.ib);
+            if (kv.second.ownsTex && kv.second.tex) SDL_ReleaseGPUTexture(g_dev, kv.second.tex);
         }
         g_meshResources.clear();
+        g_debrisMesh = 0;
+        g_grenadeMesh = 0;
+        g_rocketMesh = 0;
+        ResetCharacterRigHandles();
+        g_propBarrelMesh = 0;
+        g_propCrateMesh = 0;
+        g_propLampMesh = 0;
     }
     g_worldReady       = false;
     g_worldPaletteRows = 0;
@@ -2081,8 +2122,89 @@ GPUMeshHandle GPURendererCreateMesh(const GPUMeshVertex* pVerts, uint32_t vertCo
 
     GPUMeshHandle handle = g_nextMeshHandle++;
     if (g_nextMeshHandle == 0) g_nextMeshHandle = 1;
-    g_meshResources[handle] = { vb, ib, indexCount };
+    g_meshResources[handle] = { vb, ib, indexCount, nullptr, false };
     return handle;
+}
+
+static SDL_GPUTexture* CreateGPUTextureRGBA8(const uint8_t* rgba, uint32_t w, uint32_t h)
+{
+    if (!g_dev || !rgba || w == 0 || h == 0)
+        return nullptr;
+
+    SDL_GPUTextureCreateInfo tci = {};
+    tci.type                 = SDL_GPU_TEXTURETYPE_2D;
+    tci.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    tci.width                = w;
+    tci.height               = h;
+    tci.layer_count_or_depth = 1;
+    tci.num_levels           = 1;
+    SDL_GPUTexture* tex = SDL_CreateGPUTexture(g_dev, &tci);
+    if (!tex) return nullptr;
+
+    const Uint32 sz = w * h * 4;
+    SDL_GPUTransferBufferCreateInfo tbi = { SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, sz, 0 };
+    SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(g_dev, &tbi);
+    if (!xfer)
+    {
+        SDL_ReleaseGPUTexture(g_dev, tex);
+        return nullptr;
+    }
+    void* mapped = SDL_MapGPUTransferBuffer(g_dev, xfer, false);
+    if (mapped)
+    {
+        memcpy(mapped, rgba, sz);
+        SDL_UnmapGPUTransferBuffer(g_dev, xfer);
+    }
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+    if (cmd)
+    {
+        SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+        if (cp)
+        {
+            SDL_GPUTextureTransferInfo src = {};
+            src.transfer_buffer = xfer;
+            src.pixels_per_row  = w;
+            src.rows_per_layer  = h;
+            SDL_GPUTextureRegion dst = {};
+            dst.texture = tex;
+            dst.w       = w;
+            dst.h       = h;
+            dst.d       = 1;
+            SDL_UploadToGPUTexture(cp, &src, &dst, false);
+            SDL_EndGPUCopyPass(cp);
+        }
+        SDL_SubmitGPUCommandBuffer(cmd);
+    }
+    SDL_ReleaseGPUTransferBuffer(g_dev, xfer);
+    return tex;
+}
+
+static SDL_GPUTexture* EnsureDefaultWhiteTex()
+{
+    if (!g_defaultWhiteTex && g_dev)
+    {
+        const uint8_t white[4] = { 255, 255, 255, 255 };
+        g_defaultWhiteTex = CreateGPUTextureRGBA8(white, 1, 1);
+    }
+    return g_defaultWhiteTex;
+}
+
+GPUMeshHandle GPURendererCreateMeshEx(const GPUMeshVertex* pVerts, uint32_t vertCount,
+                                      const uint16_t* pIndices, uint32_t indexCount,
+                                      const uint8_t* pTextureRGBA, uint32_t texW, uint32_t texH)
+{
+    GPUMeshHandle h = GPURendererCreateMesh(pVerts, vertCount, pIndices, indexCount);
+    if (h != 0 && pTextureRGBA && texW > 0 && texH > 0)
+    {
+        SDL_GPUTexture* tex = CreateGPUTextureRGBA8(pTextureRGBA, texW, texH);
+        if (tex)
+        {
+            g_meshResources[h].tex = tex;
+            g_meshResources[h].ownsTex = true;
+        }
+    }
+    return h;
 }
 
 GPUMeshHandle GPURendererLoadOBJMesh(const char* pFilePath,
@@ -2208,7 +2330,1055 @@ GPUMeshHandle GPURendererLoadOBJMesh(const char* pFilePath,
 
     if (verts.empty() || indices.empty())
         return 0;
-    return GPURendererCreateMesh(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size());
+
+    // Optional texture lookup: <name>.png alongside <name>.obj
+    std::string pngPath(pFilePath);
+    size_t dot = pngPath.find_last_of('.');
+    if (dot != std::string::npos) pngPath.replace(dot, std::string::npos, ".png");
+    else pngPath += ".png";
+    int tw = 0, th = 0, tc = 0;
+    uint8_t* pixels = stbi_load(pngPath.c_str(), &tw, &th, &tc, 4);
+    GPUMeshHandle h = GPURendererCreateMeshEx(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size(),
+                                              pixels, (uint32_t)tw, (uint32_t)th);
+    if (pixels) stbi_image_free(pixels);
+    return h;
+}
+
+GPUMeshHandle GPURendererLoadGLTFMesh(const char* pFilePath,
+                                      float defaultR, float defaultG, float defaultB, float defaultA)
+{
+    if (!pFilePath || !pFilePath[0])
+        return 0;
+
+    cgltf_options opts = {};
+    cgltf_data* data = nullptr;
+    if (cgltf_parse_file(&opts, pFilePath, &data) != cgltf_result_success)
+        return 0;
+
+    if (cgltf_load_buffers(&opts, data, pFilePath) != cgltf_result_success)
+    {
+        cgltf_free(data);
+        return 0;
+    }
+
+    std::vector<GPUMeshVertex> verts;
+    std::vector<uint16_t> indices;
+    uint8_t* texPixels = nullptr;
+    int texW = 0, texH = 0, texC = 0;
+
+    // Extract first baseColor texture if present (embedded bufferView or external URI)
+    for (cgltf_size m = 0; m < data->materials_count && !texPixels; ++m)
+    {
+        const cgltf_material& mat = data->materials[m];
+        if (!mat.has_pbr_metallic_roughness) continue;
+        const cgltf_texture* tex = mat.pbr_metallic_roughness.base_color_texture.texture;
+        if (!tex || !tex->image) continue;
+        const cgltf_image* img = tex->image;
+        if (img->buffer_view && img->buffer_view->buffer && img->buffer_view->buffer->data)
+        {
+            const uint8_t* buf = (const uint8_t*)img->buffer_view->buffer->data + img->buffer_view->offset;
+            texPixels = stbi_load_from_memory(buf, (int)img->buffer_view->size, &texW, &texH, &texC, 4);
+        }
+        else if (img->uri)
+        {
+            std::string dir(pFilePath);
+            size_t sl = dir.find_last_of("/\\");
+            std::string full = (sl != std::string::npos) ? (dir.substr(0, sl + 1) + img->uri) : img->uri;
+            texPixels = stbi_load(full.c_str(), &texW, &texH, &texC, 4);
+        }
+    }
+
+    for (cgltf_size mi = 0; mi < data->meshes_count; ++mi)
+    {
+        const cgltf_mesh& mesh = data->meshes[mi];
+        for (cgltf_size pi = 0; pi < mesh.primitives_count; ++pi)
+        {
+            const cgltf_primitive& prim = mesh.primitives[pi];
+            if (prim.type != cgltf_primitive_type_triangles) continue;
+
+            const cgltf_accessor* accPos    = nullptr;
+            const cgltf_accessor* accNorm   = nullptr;
+            const cgltf_accessor* accUV     = nullptr;
+            const cgltf_accessor* accCol    = nullptr;
+            const cgltf_accessor* accJoints = nullptr;
+            const cgltf_accessor* accWeights= nullptr;
+
+            for (cgltf_size ai = 0; ai < prim.attributes_count; ++ai)
+            {
+                const cgltf_attribute& attr = prim.attributes[ai];
+                switch (attr.type)
+                {
+                    case cgltf_attribute_type_position: accPos = attr.data; break;
+                    case cgltf_attribute_type_normal:   accNorm = attr.data; break;
+                    case cgltf_attribute_type_texcoord: if (attr.index == 0) accUV = attr.data; break;
+                    case cgltf_attribute_type_color:    if (attr.index == 0) accCol = attr.data; break;
+                    case cgltf_attribute_type_joints:   if (attr.index == 0) accJoints = attr.data; break;
+                    case cgltf_attribute_type_weights:  if (attr.index == 0) accWeights = attr.data; break;
+                    default: break;
+                }
+            }
+            if (!accPos || verts.size() + accPos->count >= 65530) continue;
+
+            const uint16_t baseVert = (uint16_t)verts.size();
+            for (cgltf_size vi = 0; vi < accPos->count; ++vi)
+            {
+                GPUMeshVertex gv = {};
+                float p[3] = {0,0,0}, n[3] = {0,1,0}, uv[2] = {0,0}, col[4] = {defaultR, defaultG, defaultB, defaultA};
+                cgltf_accessor_read_float(accPos, vi, p, 3);
+                if (accNorm) cgltf_accessor_read_float(accNorm, vi, n, 3);
+                if (accUV)   cgltf_accessor_read_float(accUV, vi, uv, 2);
+                if (accCol)  cgltf_accessor_read_float(accCol, vi, col, 4);
+                gv.x = p[0]; gv.y = p[1]; gv.z = p[2];
+                gv.nx = n[0]; gv.ny = n[1]; gv.nz = n[2];
+                gv.u = uv[0]; gv.v = uv[1];
+                gv.r = col[0]; gv.g = col[1]; gv.b = col[2]; gv.a = col[3];
+                if (accJoints && accWeights)
+                {
+                    cgltf_uint j[4] = {0,0,0,0};
+                    float w[4] = {1,0,0,0};
+                    cgltf_accessor_read_uint(accJoints, vi, j, 4);
+                    cgltf_accessor_read_float(accWeights, vi, w, 4);
+                    for (int k = 0; k < 4; ++k) { gv.joints[k] = (float)j[k]; gv.weights[k] = w[k]; }
+                }
+                verts.push_back(gv);
+            }
+
+            if (prim.indices)
+            {
+                for (cgltf_size ii = 0; ii < prim.indices->count; ++ii)
+                {
+                    indices.push_back(baseVert + (uint16_t)cgltf_accessor_read_index(prim.indices, ii));
+                }
+            }
+            else
+            {
+                for (cgltf_size vi = 0; vi < accPos->count; ++vi)
+                    indices.push_back(baseVert + (uint16_t)vi);
+            }
+        }
+    }
+
+    cgltf_free(data);
+    GPUMeshHandle h = 0;
+    if (!verts.empty() && !indices.empty())
+    {
+        h = GPURendererCreateMeshEx(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size(),
+                                    texPixels, (uint32_t)texW, (uint32_t)texH);
+    }
+    if (texPixels) stbi_image_free(texPixels);
+    return h;
+}
+
+GPUMeshHandle GPURendererGetDebrisMesh()
+{
+    if (g_debrisMesh != 0 && g_meshResources.find(g_debrisMesh) != g_meshResources.end())
+        return g_debrisMesh;
+
+    // Faceted 3D brick/chunk mesh (flat-shaded per face for crisp tumbling highlights)
+    struct Face { float p[4][3]; float n[3]; };
+    const float hx = 0.95f, hy = 0.55f, hz = 0.65f;
+    const Face faces[6] = {
+        { {{-hx,-hy, hz}, { hx,-hy, hz}, { hx, hy, hz}, {-hx, hy, hz}}, { 0, 0, 1} },
+        { {{ hx,-hy,-hz}, {-hx,-hy,-hz}, {-hx, hy,-hz}, { hx, hy,-hz}}, { 0, 0,-1} },
+        { {{-hx, hy, hz}, { hx, hy, hz}, { hx, hy,-hz}, {-hx, hy,-hz}}, { 0, 1, 0} },
+        { {{-hx,-hy,-hz}, { hx,-hy,-hz}, { hx,-hy, hz}, {-hx,-hy, hz}}, { 0,-1, 0} },
+        { {{ hx,-hy, hz}, { hx,-hy,-hz}, { hx, hy,-hz}, { hx, hy, hz}}, { 1, 0, 0} },
+        { {{-hx,-hy,-hz}, {-hx,-hy, hz}, {-hx, hy, hz}, {-hx, hy,-hz}}, {-1, 0, 0} },
+    };
+
+    std::vector<GPUMeshVertex> verts;
+    std::vector<uint16_t> indices;
+    verts.reserve(24);
+    indices.reserve(36);
+    for (int f = 0; f < 6; ++f)
+    {
+        uint16_t base = (uint16_t)verts.size();
+        for (int c = 0; c < 4; ++c)
+        {
+            GPUMeshVertex v = {};
+            v.x = faces[f].p[c][0]; v.y = faces[f].p[c][1]; v.z = faces[f].p[c][2];
+            v.nx = faces[f].n[0];   v.ny = faces[f].n[1];   v.nz = faces[f].n[2];
+            v.u = (c == 1 || c == 2) ? 1.0f : 0.0f;
+            v.v = (c >= 2) ? 1.0f : 0.0f;
+            v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+            verts.push_back(v);
+        }
+        indices.push_back(base + 0); indices.push_back(base + 1); indices.push_back(base + 2);
+        indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 3);
+    }
+
+    g_debrisMesh = GPURendererCreateMesh(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size());
+    return g_debrisMesh;
+}
+
+void WorldRenderBridgePushDebrisMesh(float worldScreenX, float worldScreenY, float yawRad, float scale, float depthNDC, uint8_t ubMaterial, float alpha)
+{
+    GPUMeshHandle hMesh = GPURendererGetDebrisMesh();
+    if (!hMesh) return;
+
+    float r = 0.32f, g = 0.16f, b = 0.11f; // brick
+    switch (ubMaterial)
+    {
+        case 1: r = 0.26f; g = 0.17f; b = 0.10f; break; // wood
+        case 2: r = 0.28f; g = 0.30f; b = 0.33f; break; // metal
+        case 3: r = 0.18f; g = 0.19f; b = 0.21f; break; // roof slate
+        case 4: r = 0.20f; g = 0.15f; b = 0.10f; break; // earth/dirt
+        default: break;
+    }
+    GPURendererPushMesh(hMesh, worldScreenX, worldScreenY, yawRad, scale, depthNDC, r, g, b, alpha);
+}
+
+static void AppendMeshBox(std::vector<GPUMeshVertex>& verts, std::vector<uint16_t>& indices,
+                          float cx, float cy, float cz, float hx, float hy, float hz,
+                          float r, float g, float b)
+{
+    struct Face { float p[4][3]; float n[3]; };
+    const Face faces[6] = {
+        { {{cx-hx,cy-hy,cz+hz}, {cx+hx,cy-hy,cz+hz}, {cx+hx,cy+hy,cz+hz}, {cx-hx,cy+hy,cz+hz}}, { 0, 0, 1} },
+        { {{cx+hx,cy-hy,cz-hz}, {cx-hx,cy-hy,cz-hz}, {cx-hx,cy+hy,cz-hz}, {cx+hx,cy+hy,cz-hz}}, { 0, 0,-1} },
+        { {{cx-hx,cy+hy,cz+hz}, {cx+hx,cy+hy,cz+hz}, {cx+hx,cy+hy,cz-hz}, {cx-hx,cy+hy,cz-hz}}, { 0, 1, 0} },
+        { {{cx-hx,cy-hy,cz-hz}, {cx+hx,cy-hy,cz-hz}, {cx+hx,cy-hy,cz+hz}, {cx-hx,cy-hy,cz+hz}}, { 0,-1, 0} },
+        { {{cx+hx,cy-hy,cz+hz}, {cx+hx,cy-hy,cz-hz}, {cx+hx,cy+hy,cz-hz}, {cx+hx,cy+hy,cz+hz}}, { 1, 0, 0} },
+        { {{cx-hx,cy-hy,cz-hz}, {cx-hx,cy-hy,cz+hz}, {cx-hx,cy+hy,cz+hz}, {cx-hx,cy+hy,cz-hz}}, {-1, 0, 0} },
+    };
+    for (int f = 0; f < 6; ++f)
+    {
+        uint16_t base = (uint16_t)verts.size();
+        for (int c = 0; c < 4; ++c)
+        {
+            GPUMeshVertex v = {};
+            v.x = faces[f].p[c][0]; v.y = faces[f].p[c][1]; v.z = faces[f].p[c][2];
+            v.nx = faces[f].n[0];   v.ny = faces[f].n[1];   v.nz = faces[f].n[2];
+            v.u = (c == 1 || c == 2) ? 1.0f : 0.0f;
+            v.v = (c >= 2) ? 1.0f : 0.0f;
+            v.r = r; v.g = g; v.b = b; v.a = 1.0f;
+            verts.push_back(v);
+        }
+        indices.push_back(base + 0); indices.push_back(base + 1); indices.push_back(base + 2);
+        indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 3);
+    }
+}
+
+GPUMeshHandle GPURendererGetGrenadeMesh()
+{
+    if (g_grenadeMesh != 0 && g_meshResources.find(g_grenadeMesh) != g_meshResources.end())
+        return g_grenadeMesh;
+
+    g_grenadeMesh = GPURendererLoadOBJMesh("Data-HD/models/grenade.obj", 0.85f, 0.85f, 0.85f, 1.0f);
+    if (g_grenadeMesh != 0)
+        return g_grenadeMesh;
+
+    // Procedural faceted 3D grenade (olive body + tapered caps + steel fuze lever)
+    std::vector<GPUMeshVertex> verts;
+    std::vector<uint16_t> indices;
+    const int segs = 8;
+    const float radMid = 0.52f, radCap = 0.34f;
+    const float yBot = -0.58f, yLow = -0.30f, yHigh = 0.30f, yTop = 0.55f;
+    const float ringsY[4] = { yBot, yLow, yHigh, yTop };
+    const float ringsR[4] = { radCap, radMid, radMid, radCap };
+
+    for (int r = 0; r < 3; ++r)
+    {
+        for (int s = 0; s < segs; ++s)
+        {
+            float a0 = (float)s * 6.2831853f / (float)segs;
+            float a1 = (float)(s + 1) * 6.2831853f / (float)segs;
+            float am = (a0 + a1) * 0.5f;
+            float nx = cosf(am), nz = sinf(am);
+            float ny = (r == 0) ? -0.45f : (r == 2 ? 0.45f : 0.0f);
+            float nlen = sqrtf(nx * nx + ny * ny + nz * nz);
+            nx /= nlen; ny /= nlen; nz /= nlen;
+
+            uint16_t base = (uint16_t)verts.size();
+            float p[4][3] = {
+                { cosf(a0) * ringsR[r],     ringsY[r],     sinf(a0) * ringsR[r] },
+                { cosf(a1) * ringsR[r],     ringsY[r],     sinf(a1) * ringsR[r] },
+                { cosf(a1) * ringsR[r + 1], ringsY[r + 1], sinf(a1) * ringsR[r + 1] },
+                { cosf(a0) * ringsR[r + 1], ringsY[r + 1], sinf(a0) * ringsR[r + 1] }
+            };
+            for (int c = 0; c < 4; ++c)
+            {
+                GPUMeshVertex v = {};
+                v.x = p[c][0]; v.y = p[c][1]; v.z = p[c][2];
+                v.nx = nx; v.ny = ny; v.nz = nz;
+                v.u = (c == 1 || c == 2) ? 1.0f : 0.0f;
+                v.v = (c >= 2) ? 1.0f : 0.0f;
+                v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+                verts.push_back(v);
+            }
+            indices.push_back(base + 0); indices.push_back(base + 1); indices.push_back(base + 2);
+            indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 3);
+        }
+    }
+    // Top cap, bottom cap, steel fuze head & spoon lever
+    AppendMeshBox(verts, indices, 0.0f,  0.65f, 0.0f, 0.20f, 0.14f, 0.20f, 0.72f, 0.74f, 0.76f);
+    AppendMeshBox(verts, indices, 0.30f, 0.36f, 0.0f, 0.12f, 0.34f, 0.10f, 0.55f, 0.58f, 0.60f);
+    AppendMeshBox(verts, indices, 0.0f, -0.60f, 0.0f, 0.24f, 0.06f, 0.24f, 0.85f, 0.85f, 0.85f);
+
+    g_grenadeMesh = GPURendererCreateMesh(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size());
+    return g_grenadeMesh;
+}
+
+GPUMeshHandle GPURendererGetRocketMesh()
+{
+    if (g_rocketMesh != 0 && g_meshResources.find(g_rocketMesh) != g_meshResources.end())
+        return g_rocketMesh;
+
+    g_rocketMesh = GPURendererLoadOBJMesh("Data-HD/models/rocket.obj", 0.85f, 0.85f, 0.85f, 1.0f);
+    if (g_rocketMesh != 0)
+        return g_rocketMesh;
+
+    // Procedural RPG/40mm projectile oriented along +X axis (nose at +X, tail fins at -X)
+    std::vector<GPUMeshVertex> verts;
+    std::vector<uint16_t> indices;
+    AppendMeshBox(verts, indices,  0.00f, 0.0f, 0.0f, 0.70f, 0.22f, 0.22f, 0.88f, 0.88f, 0.88f); // main body
+    AppendMeshBox(verts, indices,  0.90f, 0.0f, 0.0f, 0.26f, 0.16f, 0.16f, 0.95f, 0.85f, 0.45f); // warhead tip
+    AppendMeshBox(verts, indices,  1.22f, 0.0f, 0.0f, 0.12f, 0.09f, 0.09f, 0.85f, 0.25f, 0.20f); // fuze nose
+    AppendMeshBox(verts, indices, -0.82f, 0.0f, 0.0f, 0.24f, 0.34f, 0.06f, 0.45f, 0.48f, 0.50f); // vertical fins
+    AppendMeshBox(verts, indices, -0.82f, 0.0f, 0.0f, 0.24f, 0.06f, 0.34f, 0.45f, 0.48f, 0.50f); // horizontal fins
+
+    g_rocketMesh = GPURendererCreateMesh(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size());
+    return g_rocketMesh;
+}
+
+void WorldRenderBridgePushProjectileMesh(float worldScreenX, float worldScreenY, float yawRad, float scale, float depthNDC, uint8_t ubKind, float r, float g, float b, float alpha)
+{
+    GPUMeshHandle hMesh = (ubKind == 1) ? GPURendererGetRocketMesh() : GPURendererGetGrenadeMesh();
+    if (!hMesh) return;
+    GPURendererPushMesh(hMesh, worldScreenX, worldScreenY, yawRad, scale, depthNDC, r, g, b, alpha);
+}
+
+static SDL_GPUTexture* GetCachedPNGTexture(const char* pFilePath)
+{
+    if (!pFilePath || !pFilePath[0]) return nullptr;
+    auto it = g_texCache.find(pFilePath);
+    if (it != g_texCache.end()) return it->second;
+    int tw = 0, th = 0, tc = 0;
+    uint8_t* pixels = stbi_load(pFilePath, &tw, &th, &tc, 4);
+    if (!pixels)
+    {
+        g_texCache[pFilePath] = nullptr;
+        return nullptr;
+    }
+    SDL_GPUTexture* tex = CreateGPUTextureRGBA8(pixels, (uint32_t)tw, (uint32_t)th);
+    stbi_image_free(pixels);
+    g_texCache[pFilePath] = tex;
+    return tex;
+}
+
+static void Mat4Identity(float* m)
+{
+    memset(m, 0, 16 * sizeof(float));
+    m[0] = m[5] = m[10] = m[15] = 1.0f;
+}
+
+static void Mat4Mul(float* out, const float* a, const float* b)
+{
+    float r[16];
+    for (int col = 0; col < 4; ++col)
+    {
+        for (int row = 0; row < 4; ++row)
+        {
+            r[col * 4 + row] = a[0 * 4 + row] * b[col * 4 + 0]
+                             + a[1 * 4 + row] * b[col * 4 + 1]
+                             + a[2 * 4 + row] * b[col * 4 + 2]
+                             + a[3 * 4 + row] * b[col * 4 + 3];
+        }
+    }
+    memcpy(out, r, 16 * sizeof(float));
+}
+
+static void Mat4FromTRS(float* out, const float* t, const float* q, const float* s)
+{
+    float x = q[0], y = q[1], z = q[2], w = q[3];
+    float len = sqrtf(x*x + y*y + z*z + w*w);
+    if (len > 1e-6f) { x /= len; y /= len; z /= len; w /= len; }
+    else { x = y = z = 0.0f; w = 1.0f; }
+
+    float xx = x*x, yy = y*y, zz = z*z;
+    float xy = x*y, xz = x*z, yz = y*z;
+    float wx = w*x, wy = w*y, wz = w*z;
+
+    out[0]  = (1.0f - 2.0f * (yy + zz)) * s[0];
+    out[1]  = (2.0f * (xy + wz))        * s[0];
+    out[2]  = (2.0f * (xz - wy))        * s[0];
+    out[3]  = 0.0f;
+
+    out[4]  = (2.0f * (xy - wz))        * s[1];
+    out[5]  = (1.0f - 2.0f * (xx + zz)) * s[1];
+    out[6]  = (2.0f * (yz + wx))        * s[1];
+    out[7]  = 0.0f;
+
+    out[8]  = (2.0f * (xz + wy))        * s[2];
+    out[9]  = (2.0f * (yz - wx))        * s[2];
+    out[10] = (1.0f - 2.0f * (xx + yy)) * s[2];
+    out[11] = 0.0f;
+
+    out[12] = t[0];
+    out[13] = t[1];
+    out[14] = t[2];
+    out[15] = 1.0f;
+}
+
+static void QuatSlerp(float* out, const float* a, const float* b, float t)
+{
+    float dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+    float b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
+    if (dot < 0.0f) { dot = -dot; b0 = -b0; b1 = -b1; b2 = -b2; b3 = -b3; }
+    if (dot > 0.9995f)
+    {
+        for (int i = 0; i < 4; ++i) out[i] = a[i] + t * ((i==0?b0:(i==1?b1:(i==2?b2:b3))) - a[i]);
+    }
+    else
+    {
+        float theta0 = acosf(dot);
+        float theta = theta0 * t;
+        float s0 = cosf(theta) - dot * sinf(theta) / sinf(theta0);
+        float s1 = sinf(theta) / sinf(theta0);
+        out[0] = s0 * a[0] + s1 * b0;
+        out[1] = s0 * a[1] + s1 * b1;
+        out[2] = s0 * a[2] + s1 * b2;
+        out[3] = s0 * a[3] + s1 * b3;
+    }
+    float len = sqrtf(out[0]*out[0] + out[1]*out[1] + out[2]*out[2] + out[3]*out[3]);
+    if (len > 1e-6f) { for (int i = 0; i < 4; ++i) out[i] /= len; }
+}
+
+struct AnimChannel
+{
+    int jointIdx = -1;
+    int pathType = 0; // 0=T, 1=R, 2=S
+    std::vector<float> times;
+    std::vector<float> values;
+};
+
+struct AnimClip
+{
+    float duration = 1.0f;
+    std::vector<AnimChannel> channels;
+};
+
+struct CharacterRig
+{
+    bool triedLoad = false;
+    bool valid = false;
+    GPUMeshHandle bodyMesh = 0;
+    uint32_t jointCount = 0;
+    int parentIdx[80] = {};
+    float bindT[80][3] = {};
+    float bindR[80][4] = {};
+    float bindS[80][3] = {};
+    float invBind[80][16] = {};
+    float rootParentMat[16] = {};
+    int idxHead = -1, idxSpine03 = -1, idxHandR = -1, idxLowerArmR = -1;
+    std::unordered_map<std::string, AnimClip> clips;
+};
+
+static CharacterRig g_maleRig;
+static CharacterRig g_femaleRig;
+static GPUMeshHandle g_gunPistolMesh = 0;
+static GPUMeshHandle g_gunRifleMesh  = 0;
+static GPUMeshHandle g_equipHelmetMesh = 0;
+static GPUMeshHandle g_hairMaleMesh  = 0;
+static GPUMeshHandle g_hairFemaleMesh = 0;
+static bool          g_equipLoaded   = false;
+
+static void ResetCharacterRigHandles()
+{
+    g_maleRig.triedLoad = false; g_maleRig.valid = false; g_maleRig.bodyMesh = 0;
+    g_femaleRig.triedLoad = false; g_femaleRig.valid = false; g_femaleRig.bodyMesh = 0;
+    g_gunPistolMesh = 0;
+    g_gunRifleMesh = 0;
+    g_equipHelmetMesh = 0;
+    g_hairMaleMesh = 0;
+    g_hairFemaleMesh = 0;
+    g_equipLoaded = false;
+}
+
+static void LoadCharacterRig(CharacterRig& rig, const char* gltfPath, const char* animGlbPath)
+{
+    if (rig.triedLoad) return;
+    rig.triedLoad = true;
+
+    cgltf_options opts = {};
+    cgltf_data* data = nullptr;
+    if (cgltf_parse_file(&opts, gltfPath, &data) != cgltf_result_success)
+        return;
+    if (cgltf_load_buffers(&opts, data, gltfPath) != cgltf_result_success)
+    {
+        cgltf_free(data);
+        return;
+    }
+    if (data->skins_count == 0 || data->meshes_count == 0)
+    {
+        cgltf_free(data);
+        return;
+    }
+
+    // Load largest mesh (full body)
+    const cgltf_mesh* bestMesh = &data->meshes[0];
+    cgltf_size bestVerts = 0;
+    for (cgltf_size mi = 0; mi < data->meshes_count; ++mi)
+    {
+        for (cgltf_size pi = 0; pi < data->meshes[mi].primitives_count; ++pi)
+        {
+            for (cgltf_size ai = 0; ai < data->meshes[mi].primitives[pi].attributes_count; ++ai)
+            {
+                if (data->meshes[mi].primitives[pi].attributes[ai].type == cgltf_attribute_type_position)
+                {
+                    if (data->meshes[mi].primitives[pi].attributes[ai].data->count > bestVerts)
+                    {
+                        bestVerts = data->meshes[mi].primitives[pi].attributes[ai].data->count;
+                        bestMesh = &data->meshes[mi];
+                    }
+                }
+            }
+        }
+    }
+
+    std::vector<GPUMeshVertex> verts;
+    std::vector<uint16_t> indices;
+    for (cgltf_size pi = 0; pi < bestMesh->primitives_count; ++pi)
+    {
+        const cgltf_primitive& prim = bestMesh->primitives[pi];
+        if (prim.type != cgltf_primitive_type_triangles) continue;
+        const cgltf_accessor *aPos=nullptr, *aNorm=nullptr, *aUV=nullptr, *aJ=nullptr, *aW=nullptr;
+        for (cgltf_size ai = 0; ai < prim.attributes_count; ++ai)
+        {
+            const auto& at = prim.attributes[ai];
+            if (at.type == cgltf_attribute_type_position) aPos = at.data;
+            else if (at.type == cgltf_attribute_type_normal) aNorm = at.data;
+            else if (at.type == cgltf_attribute_type_texcoord && at.index == 0) aUV = at.data;
+            else if (at.type == cgltf_attribute_type_joints && at.index == 0) aJ = at.data;
+            else if (at.type == cgltf_attribute_type_weights && at.index == 0) aW = at.data;
+        }
+        if (!aPos || verts.size() + aPos->count >= 65530) continue;
+        uint16_t baseV = (uint16_t)verts.size();
+        for (cgltf_size vi = 0; vi < aPos->count; ++vi)
+        {
+            GPUMeshVertex gv = {};
+            float p[3]={0,0,0}, n[3]={0,1,0}, uv[2]={0,0};
+            cgltf_accessor_read_float(aPos, vi, p, 3);
+            if (aNorm) cgltf_accessor_read_float(aNorm, vi, n, 3);
+            if (aUV)   cgltf_accessor_read_float(aUV, vi, uv, 2);
+            gv.x=p[0]; gv.y=p[1]; gv.z=p[2];
+            gv.nx=n[0]; gv.ny=n[1]; gv.nz=n[2];
+            gv.u=uv[0]; gv.v=uv[1];
+            gv.r=1.0f; gv.g=1.0f; gv.b=1.0f; gv.a=1.0f;
+            if (aJ && aW)
+            {
+                cgltf_uint j[4]={0,0,0,0}; float w[4]={1,0,0,0};
+                cgltf_accessor_read_uint(aJ, vi, j, 4);
+                cgltf_accessor_read_float(aW, vi, w, 4);
+                for (int k=0; k<4; ++k) { gv.joints[k]=(float)j[k]; gv.weights[k]=w[k]; }
+            }
+            verts.push_back(gv);
+        }
+        if (prim.indices)
+        {
+            for (cgltf_size ii = 0; ii < prim.indices->count; ++ii)
+                indices.push_back(baseV + (uint16_t)cgltf_accessor_read_index(prim.indices, ii));
+        }
+    }
+    if (verts.empty() || indices.empty()) { cgltf_free(data); return; }
+
+    uint8_t* rigTexPixels = nullptr;
+    int rigTexW = 0, rigTexH = 0, rigTexC = 0;
+    for (cgltf_size m = 0; m < data->materials_count && !rigTexPixels; ++m)
+    {
+        const cgltf_material& mat = data->materials[m];
+        if (!mat.has_pbr_metallic_roughness) continue;
+        const cgltf_texture* tex = mat.pbr_metallic_roughness.base_color_texture.texture;
+        if (!tex || !tex->image) continue;
+        const cgltf_image* img = tex->image;
+        if (img->buffer_view && img->buffer_view->buffer && img->buffer_view->buffer->data)
+        {
+            const uint8_t* buf = (const uint8_t*)img->buffer_view->buffer->data + img->buffer_view->offset;
+            rigTexPixels = stbi_load_from_memory(buf, (int)img->buffer_view->size, &rigTexW, &rigTexH, &rigTexC, 4);
+        }
+    }
+    rig.bodyMesh = GPURendererCreateMeshEx(verts.data(), (uint32_t)verts.size(), indices.data(), (uint32_t)indices.size(),
+                                           rigTexPixels, (uint32_t)rigTexW, (uint32_t)rigTexH);
+    if (rigTexPixels) stbi_image_free(rigTexPixels);
+
+    const cgltf_skin& skin = data->skins[0];
+    rig.jointCount = (uint32_t)((skin.joints_count > 80) ? 80 : skin.joints_count);
+    std::unordered_map<const cgltf_node*, int> nodeToJoint;
+    std::unordered_map<std::string, int> nameToJoint;
+    for (uint32_t j = 0; j < rig.jointCount; ++j)
+    {
+        const cgltf_node* nd = skin.joints[j];
+        nodeToJoint[nd] = (int)j;
+        if (nd->name)
+        {
+            nameToJoint[nd->name] = (int)j;
+            if (strcmp(nd->name, "Head") == 0 || strcmp(nd->name, "mixamorig:Head") == 0) rig.idxHead = (int)j;
+            else if (strcmp(nd->name, "spine_03") == 0 || strcmp(nd->name, "mixamorig:Spine2") == 0) rig.idxSpine03 = (int)j;
+            else if (strcmp(nd->name, "hand_r") == 0 || strcmp(nd->name, "mixamorig:RightHand") == 0) rig.idxHandR = (int)j;
+            else if (strcmp(nd->name, "lowerarm_r") == 0 || strcmp(nd->name, "mixamorig:RightForeArm") == 0) rig.idxLowerArmR = (int)j;
+        }
+        rig.bindT[j][0] = nd->has_translation ? nd->translation[0] : 0.0f;
+        rig.bindT[j][1] = nd->has_translation ? nd->translation[1] : 0.0f;
+        rig.bindT[j][2] = nd->has_translation ? nd->translation[2] : 0.0f;
+        rig.bindR[j][0] = nd->has_rotation ? nd->rotation[0] : 0.0f;
+        rig.bindR[j][1] = nd->has_rotation ? nd->rotation[1] : 0.0f;
+        rig.bindR[j][2] = nd->has_rotation ? nd->rotation[2] : 0.0f;
+        rig.bindR[j][3] = nd->has_rotation ? nd->rotation[3] : 1.0f;
+        rig.bindS[j][0] = nd->has_scale ? nd->scale[0] : 1.0f;
+        rig.bindS[j][1] = nd->has_scale ? nd->scale[1] : 1.0f;
+        rig.bindS[j][2] = nd->has_scale ? nd->scale[2] : 1.0f;
+        if (skin.inverse_bind_matrices)
+            cgltf_accessor_read_float(skin.inverse_bind_matrices, j, rig.invBind[j], 16);
+        else
+            Mat4Identity(rig.invBind[j]);
+    }
+    for (uint32_t j = 0; j < rig.jointCount; ++j)
+    {
+        auto itP = nodeToJoint.find(skin.joints[j]->parent);
+        rig.parentIdx[j] = (itP != nodeToJoint.end()) ? itP->second : -1;
+    }
+    Mat4Identity(rig.rootParentMat);
+    if (rig.jointCount > 0 && skin.joints[0]->parent && nodeToJoint.find(skin.joints[0]->parent) == nodeToJoint.end())
+    {
+        cgltf_node_transform_world(skin.joints[0]->parent, rig.rootParentMat);
+        // Strip parent Armature scale (e.g. Mixamo FBX->GLB 0.01) while preserving rotation
+        // so inverseBindMatrices (which already bake 100x) produce ~1.8m world height.
+        for (int col = 0; col < 3; ++col)
+        {
+            float* c = &rig.rootParentMat[col * 4];
+            float len = std::sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]);
+            if (len > 1e-6f)
+            {
+                c[0] /= len;
+                c[1] /= len;
+                c[2] /= len;
+            }
+        }
+    }
+    cgltf_free(data);
+
+    // Load animations from external animGlbPath OR embedded inside gltfPath itself
+    const char* animSourcePath = (animGlbPath && animGlbPath[0]) ? animGlbPath : gltfPath;
+    cgltf_data* animData = nullptr;
+    if (cgltf_parse_file(&opts, animSourcePath, &animData) == cgltf_result_success)
+    {
+        if (cgltf_load_buffers(&opts, animData, animGlbPath) == cgltf_result_success)
+        {
+            for (cgltf_size ai = 0; ai < animData->animations_count; ++ai)
+            {
+                const cgltf_animation& anim = animData->animations[ai];
+                if (!anim.name) continue;
+                AnimClip clip;
+                clip.duration = 0.01f;
+                for (cgltf_size ci = 0; ci < anim.channels_count; ++ci)
+                {
+                    const cgltf_animation_channel& ch = anim.channels[ci];
+                    if (!ch.target_node || !ch.target_node->name || !ch.sampler || !ch.sampler->input || !ch.sampler->output)
+                        continue;
+                    auto itJ = nameToJoint.find(ch.target_node->name);
+                    if (itJ == nameToJoint.end()) continue;
+                    int ptype = -1;
+                    if (ch.target_path == cgltf_animation_path_type_translation) ptype = 0;
+                    else if (ch.target_path == cgltf_animation_path_type_rotation) ptype = 1;
+                    else if (ch.target_path == cgltf_animation_path_type_scale) ptype = 2;
+                    if (ptype < 0) continue;
+
+                    AnimChannel ac;
+                    ac.jointIdx = itJ->second;
+                    ac.pathType = ptype;
+                    const cgltf_size nKeys = ch.sampler->input->count;
+                    ac.times.resize(nKeys);
+                    for (cgltf_size k = 0; k < nKeys; ++k)
+                    {
+                        cgltf_accessor_read_float(ch.sampler->input, k, &ac.times[k], 1);
+                        if (ac.times[k] > clip.duration) clip.duration = ac.times[k];
+                    }
+                    const cgltf_size nComp = (ptype == 1) ? 4 : 3;
+                    ac.values.resize(nKeys * nComp);
+                    for (cgltf_size k = 0; k < nKeys; ++k)
+                        cgltf_accessor_read_float(ch.sampler->output, k, &ac.values[k * nComp], nComp);
+                    clip.channels.push_back(std::move(ac));
+                }
+                rig.clips[anim.name] = std::move(clip);
+            }
+        }
+        cgltf_free(animData);
+    }
+
+    rig.valid = (rig.bodyMesh != 0 && rig.jointCount > 0);
+}
+
+static void EvaluateRigPose(const CharacterRig& rig, const char* clipName, float timeSec, bool loop,
+                            float outSkinMats[80][16], float outWorldMats[80][16])
+{
+    float locT[80][3], locR[80][4], locS[80][3];
+    for (uint32_t j = 0; j < rig.jointCount; ++j)
+    {
+        memcpy(locT[j], rig.bindT[j], 12);
+        memcpy(locR[j], rig.bindR[j], 16);
+        memcpy(locS[j], rig.bindS[j], 12);
+    }
+
+    auto itClip = rig.clips.find(clipName ? clipName : "Idle_Loop");
+    if (itClip == rig.clips.end()) itClip = rig.clips.find("Idle_Loop");
+    if (itClip != rig.clips.end())
+    {
+        const AnimClip& clip = itClip->second;
+        float t = timeSec;
+        if (clip.duration > 0.001f)
+        {
+            if (loop) t = fmodf(t, clip.duration);
+            else if (t > clip.duration) t = clip.duration;
+            if (t < 0.0f) t = 0.0f;
+        }
+        for (const auto& ch : clip.channels)
+        {
+            if (ch.times.empty()) continue;
+            const size_t nComp = (ch.pathType == 1) ? 4 : 3;
+            size_t k0 = 0, k1 = 0;
+            float alpha = 0.0f;
+            if (t <= ch.times.front()) { k0 = k1 = 0; }
+            else if (t >= ch.times.back()) { k0 = k1 = ch.times.size() - 1; }
+            else
+            {
+                auto it = std::upper_bound(ch.times.begin(), ch.times.end(), t);
+                k1 = (size_t)(it - ch.times.begin());
+                k0 = k1 - 1;
+                float dt = ch.times[k1] - ch.times[k0];
+                alpha = (dt > 1e-6f) ? ((t - ch.times[k0]) / dt) : 0.0f;
+            }
+            const float* v0 = &ch.values[k0 * nComp];
+            const float* v1 = &ch.values[k1 * nComp];
+            if (ch.pathType == 0)
+            {
+                for (int c = 0; c < 3; ++c) locT[ch.jointIdx][c] = v0[c] + alpha * (v1[c] - v0[c]);
+            }
+            else if (ch.pathType == 1)
+            {
+                QuatSlerp(locR[ch.jointIdx], v0, v1, alpha);
+            }
+            else
+            {
+                for (int c = 0; c < 3; ++c) locS[ch.jointIdx][c] = v0[c] + alpha * (v1[c] - v0[c]);
+            }
+        }
+    }
+
+    for (uint32_t j = 0; j < rig.jointCount; ++j)
+    {
+        float lm[16];
+        Mat4FromTRS(lm, locT[j], locR[j], locS[j]);
+        if (rig.parentIdx[j] >= 0 && rig.parentIdx[j] < (int)j)
+            Mat4Mul(outWorldMats[j], outWorldMats[rig.parentIdx[j]], lm);
+        else
+            Mat4Mul(outWorldMats[j], rig.rootParentMat, lm);
+        Mat4Mul(outSkinMats[j], outWorldMats[j], rig.invBind[j]);
+    }
+}
+
+static void EnsureEquipmentMeshes()
+{
+    if (g_equipLoaded) return;
+    g_equipLoaded = true;
+
+    g_gunPistolMesh  = GPURendererLoadOBJMesh("Data-HD/models/guns/Pistol_1.obj", 0.35f, 0.36f, 0.38f, 1.0f);
+    g_gunRifleMesh   = GPURendererLoadOBJMesh("Data-HD/models/guns/AssaultRifle_1.obj", 0.32f, 0.34f, 0.32f, 1.0f);
+    g_hairMaleMesh   = GPURendererLoadGLTFMesh("Data-HD/models/characters/Hair_SimpleParted.gltf");
+    g_hairFemaleMesh = GPURendererLoadGLTFMesh("Data-HD/models/characters/Hair_Long.gltf");
+
+    // Rounded 10-sided tactical combat helmet dome (no boxy cubes)
+    {
+        std::vector<GPUMeshVertex> v; std::vector<uint16_t> idx;
+        const int segs = 10;
+        const float rBot = 0.135f, rMid = 0.125f, rTop = 0.055f;
+        const float yBot = 0.07f, yMid = 0.15f, yTop = 0.21f;
+        auto addBand = [&](float y0, float y1, float r0, float r1)
+        {
+            for (int s = 0; s < segs; ++s)
+            {
+                float a0 = (float)s * 6.2831853f / (float)segs;
+                float a1 = (float)(s + 1) * 6.2831853f / (float)segs;
+                float am = (a0 + a1) * 0.5f;
+                float nx = cosf(am), nz = sinf(am), ny = 0.45f;
+                float nl = sqrtf(nx*nx + ny*ny + nz*nz);
+                nx /= nl; ny /= nl; nz /= nl;
+                uint16_t base = (uint16_t)v.size();
+                float p[4][3] = {
+                    { cosf(a0)*r0, y0, sinf(a0)*r0 }, { cosf(a1)*r0, y0, sinf(a1)*r0 },
+                    { cosf(a1)*r1, y1, sinf(a1)*r1 }, { cosf(a0)*r1, y1, sinf(a0)*r1 }
+                };
+                for (int c = 0; c < 4; ++c)
+                {
+                    GPUMeshVertex vx = { p[c][0], p[c][1], p[c][2], nx, ny, nz, 0.0f, 0.0f, 0.24f, 0.30f, 0.20f, 1.0f };
+                    v.push_back(vx);
+                }
+                idx.push_back(base+0); idx.push_back(base+1); idx.push_back(base+2);
+                idx.push_back(base+0); idx.push_back(base+2); idx.push_back(base+3);
+            }
+        };
+        addBand(yBot, yMid, rBot, rMid);
+        addBand(yMid, yTop, rMid, rTop);
+        g_equipHelmetMesh = GPURendererCreateMesh(v.data(), (uint32_t)v.size(), idx.data(), (uint32_t)idx.size());
+    }
+}
+
+bool WorldRenderBridgePushSoldier3D(float footScreenX, float footScreenY, float yawRad, float depthNDC,
+                                    uint8_t ubStance, float animTimeSec, uint8_t isMoving, uint8_t isAiming,
+                                    uint8_t hasHelmet, uint8_t hasVest, uint8_t weaponKind,
+                                    uint8_t isFemale, uint8_t teamKind, float alpha)
+{
+    if (ubStance == 2 && !isFemale) // Prone: fall back to original sprite for non-Mixamo rigs
+        return false;
+
+    CharacterRig& rig = isFemale ? g_femaleRig : g_maleRig;
+    bool usingMeshy = false;
+    bool isMixamo = false;
+    if (!rig.triedLoad)
+    {
+        if (isFemale)
+        {
+            LoadCharacterRig(rig, "Data-HD/models/characters/mixamo_female.glb", nullptr);
+        }
+        if (!rig.valid)
+        {
+            rig.triedLoad = false;
+            const char* meshyPath = isFemale
+                ? "Data-HD/models/characters/meshy_female.glb"
+                : "Data-HD/models/characters/meshy_male.glb";
+            LoadCharacterRig(rig, meshyPath, "Data-HD/models/characters/UAL1_Standard.glb");
+        }
+        if (!rig.valid)
+        {
+            rig.triedLoad = false;
+            const char* modelPath = isFemale
+                ? "Data-HD/models/characters/Superhero_Female_FullBody.gltf"
+                : "Data-HD/models/characters/Superhero_Male_FullBody.gltf";
+            LoadCharacterRig(rig, modelPath, "Data-HD/models/characters/UAL1_Standard.glb");
+        }
+    }
+    if (!rig.valid)
+        return false;
+
+    isMixamo = (rig.clips.find("Rifle_Idle") != rig.clips.end());
+
+    // Check if the loaded rig already carries its own embedded texture (Meshy GLB)
+    {
+        auto itM = g_meshResources.find(rig.bodyMesh);
+        if (itM != g_meshResources.end() && itM->second.tex != nullptr)
+            usingMeshy = true;
+    }
+
+    SDL_GPUTexture* outfitTex = nullptr;
+    if (!usingMeshy)
+    {
+        const char* texPath = nullptr;
+        if (isFemale)
+        {
+            if (teamKind == 1)      texPath = "Data-HD/models/characters/T_Enemy_Female.png";
+            else if (teamKind == 2) texPath = "Data-HD/models/characters/T_Militia_Female.png";
+            else if (teamKind == 3) texPath = "Data-HD/models/characters/T_Civ_Female.png";
+            else                    texPath = "Data-HD/models/characters/T_Merc_Female.png";
+        }
+        else
+        {
+            if (teamKind == 1)      texPath = "Data-HD/models/characters/T_Enemy_Male.png";
+            else if (teamKind == 2) texPath = "Data-HD/models/characters/T_Militia_Male.png";
+            else if (teamKind == 3) texPath = "Data-HD/models/characters/T_Civ_Male.png";
+            else                    texPath = "Data-HD/models/characters/T_Merc_Male.png";
+        }
+        outfitTex = GetCachedPNGTexture(texPath);
+    }
+
+    const char* clipName = isMixamo ? "Idle" : "Idle_Loop";
+    bool loop = true;
+    float evalTime = animTimeSec;
+    if (isMixamo)
+    {
+        if (ubStance == 3) { clipName = "Dying"; loop = false; }
+        else if (ubStance == 2) { clipName = isMoving ? "Prone_Forward" : "Prone_Idle"; }
+        else if (ubStance == 1) { clipName = isMoving ? "Crouched_Walking" : "Crouch_Idle"; }
+        else if (isMoving) { clipName = (weaponKind == 2) ? "Rifle_Run" : "Running"; evalTime *= 1.4f; }
+        else if (isAiming && weaponKind > 0) { clipName = (weaponKind == 1) ? "Shooting" : "Rifle_Aiming_Idle"; }
+        else if (weaponKind == 2) { clipName = "Rifle_Idle"; }
+        else if (weaponKind == 1) { clipName = "Pistol_Idle"; }
+    }
+    else
+    {
+        if (ubStance == 3) { clipName = "Death01"; loop = false; }
+        else if (ubStance == 1) { clipName = isMoving ? "Crouch_Fwd_Loop" : "Crouch_Idle_Loop"; if (isMoving) evalTime *= 2.4f; }
+        else if (isMoving) { clipName = "Jog_Fwd_Loop"; evalTime *= 2.4f; }
+        else if (isAiming && weaponKind > 0) { clipName = (weaponKind == 1) ? "Pistol_Idle_Loop" : "Pistol_Aim_Neutral"; }
+    }
+
+    float skinMats[80][16], worldMats[80][16];
+    EvaluateRigPose(rig, clipName, evalTime, loop, skinMats, worldMats);
+
+    const float sc = isFemale ? 23.6f : 25.0f;
+    // Models face +Z; rotate -90 deg so +Z aligns with +X yaw=0
+    const float modelYaw = yawRad - 1.5707963f;
+
+    // Ground contact shadow beneath feet (fParams[0]=5.0 disables blast underGlow)
+    {
+        WorldEffect shadow = {};
+        shadow.fPosX = footScreenX;
+        shadow.fPosY = footScreenY + 1.0f;
+        shadow.fSizeX = (ubStance == 3) ? 18.0f : 12.0f;
+        shadow.fSizeY = shadow.fSizeX * 0.45f;
+        shadow.fColor[0] = 0.02f; shadow.fColor[1] = 0.02f; shadow.fColor[2] = 0.02f;
+        shadow.fColor[3] = 0.58f * alpha;
+        shadow.fParams[0] = 5.0f;
+        shadow.fParams[1] = 0.0f;
+        shadow.fParams[2] = 1.05f;
+        shadow.fParams[3] = 1.0f;
+        WorldRenderBridgePushEffect(shadow);
+    }
+
+    float tR = 1.0f, tG = 1.0f, tB = 1.0f;
+    if (usingMeshy)
+    {
+        if (teamKind == 1)      { tR = 0.92f; tG = 0.48f; tB = 0.45f; } // enemy red tint
+        else if (teamKind == 2) { tR = 0.62f; tG = 0.80f; tB = 1.05f; } // militia blue tint
+        else if (teamKind == 3) { tR = 1.02f; tG = 0.98f; tB = 0.88f; } // civilian warm tint
+    }
+
+    GPUMeshDraw d;
+    d.hMesh       = rig.bodyMesh;
+    d.worldX      = footScreenX;
+    d.worldY      = footScreenY;
+    d.yawRad      = modelYaw;
+    d.scale       = sc;
+    d.depthNDC    = depthNDC;
+    d.tint[0]     = tR; d.tint[1] = tG; d.tint[2] = tB; d.tint[3] = alpha;
+    d.useSkinning = true;
+    d.boneCount   = rig.jointCount;
+    d.boneMats.assign(&skinMats[0][0], &skinMats[0][0] + rig.jointCount * 16);
+    d.texOverride = outfitTex;
+    g_mesh3DDraws.push_back(d);
+
+    // Attach 3D gun (Meshy models already include baked helmet/gear/hair)
+    EnsureEquipmentMeshes();
+    if (ubStance < 3 && ((!usingMeshy && hasHelmet) || weaponKind > 0))
+    {
+        const float cy = cosf(modelYaw), sy = sinf(modelYaw);
+        auto pushAtBone = [&](GPUMeshHandle hM, int boneIdx, float eqScale, float eqYaw, float fwdOff, float yOff)
+        {
+            if (!hM || boneIdx < 0 || boneIdx >= (int)rig.jointCount) return;
+            const float bx = worldMats[boneIdx][12];
+            const float by = worldMats[boneIdx][13] + yOff;
+            const float bz = worldMats[boneIdx][14];
+            float sx = footScreenX + (bx * cy - bz * sy) * sc;
+            float syScr = footScreenY + (bx * sy + bz * cy) * sc * 0.5f - by * sc;
+            if (fwdOff != 0.0f)
+            {
+                sx    += cosf(eqYaw) * fwdOff * sc;
+                syScr += sinf(eqYaw) * fwdOff * sc * 0.5f;
+            }
+            GPURendererPushMesh(hM, sx, syScr, eqYaw, eqScale, depthNDC - 0.0005f, 1.0f, 1.0f, 1.0f, alpha);
+        };
+
+        if (!usingMeshy && hasHelmet) pushAtBone(g_equipHelmetMesh, rig.idxHead, sc, modelYaw, 0.0f, 0.0f);
+        if (weaponKind > 0 && rig.idxHandR >= 0)
+        {
+            float gunYaw = modelYaw + 1.5707963f; // default forward (+Z of model -> +X of gun)
+            if (isAiming && rig.idxLowerArmR >= 0)
+            {
+                float dx = worldMats[rig.idxHandR][12] - worldMats[rig.idxLowerArmR][12];
+                float dz = worldMats[rig.idxHandR][14] - worldMats[rig.idxLowerArmR][14];
+                if (dx*dx + dz*dz > 1e-4f)
+                    gunYaw = modelYaw + atan2f(dz, dx);
+            }
+            else if (!isAiming)
+            {
+                // Relaxed carry angle slightly across front of body
+                gunYaw = modelYaw + 1.15f;
+            }
+            if (weaponKind == 1) pushAtBone(g_gunPistolMesh, rig.idxHandR, sc * 0.14f, gunYaw, 0.05f, 0.0f);
+            else                 pushAtBone(g_gunRifleMesh,  rig.idxHandR, sc * 0.24f, gunYaw, 0.04f, -0.02f);
+        }
+    }
+    return true;
+}
+
+static GPUMeshHandle GetPropMesh(uint8_t ubPropKind)
+{
+    if (ubPropKind == 0)
+    {
+        if (g_propBarrelMesh != 0 && g_meshResources.find(g_propBarrelMesh) != g_meshResources.end())
+            return g_propBarrelMesh;
+        g_propBarrelMesh = GPURendererLoadOBJMesh("Data-HD/models/barrel.obj", 0.85f, 0.85f, 0.85f, 1.0f);
+        if (g_propBarrelMesh != 0) return g_propBarrelMesh;
+
+        // Cylindrical fuel/explosive barrel with steel ribs & hazard stripe
+        std::vector<GPUMeshVertex> v; std::vector<uint16_t> idx;
+        const int segs = 10;
+        const float rBody = 0.52f, rRib = 0.56f;
+        auto addRing = [&](float y0, float y1, float r0, float r1, float cr, float cg, float cb)
+        {
+            for (int s = 0; s < segs; ++s)
+            {
+                float a0 = (float)s * 6.2831853f / (float)segs;
+                float a1 = (float)(s + 1) * 6.2831853f / (float)segs;
+                float am = (a0 + a1) * 0.5f;
+                float nx = cosf(am), nz = sinf(am);
+                uint16_t base = (uint16_t)v.size();
+                float p[4][3] = {
+                    { cosf(a0)*r0, y0, sinf(a0)*r0 }, { cosf(a1)*r0, y0, sinf(a1)*r0 },
+                    { cosf(a1)*r1, y1, sinf(a1)*r1 }, { cosf(a0)*r1, y1, sinf(a0)*r1 }
+                };
+                for (int c = 0; c < 4; ++c)
+                {
+                    GPUMeshVertex vx = { p[c][0], p[c][1], p[c][2], nx, 0.0f, nz, 0.0f, 0.0f, cr, cg, cb, 1.0f };
+                    v.push_back(vx);
+                }
+                idx.push_back(base+0); idx.push_back(base+1); idx.push_back(base+2);
+                idx.push_back(base+0); idx.push_back(base+2); idx.push_back(base+3);
+            }
+        };
+        addRing(0.00f, 0.65f, rBody, rBody, 0.72f, 0.18f, 0.14f);
+        addRing(0.65f, 0.78f, rRib,  rRib,  0.32f, 0.34f, 0.36f); // bottom rib
+        addRing(0.78f, 1.15f, rBody, rBody, 0.85f, 0.68f, 0.16f); // yellow hazard band
+        addRing(1.15f, 1.28f, rRib,  rRib,  0.32f, 0.34f, 0.36f); // top rib
+        addRing(1.28f, 1.85f, rBody, rBody, 0.72f, 0.18f, 0.14f);
+        AppendMeshBox(v, idx, 0.0f, 1.86f, 0.0f, 0.36f, 0.04f, 0.36f, 0.36f, 0.38f, 0.40f); // lid
+        g_propBarrelMesh = GPURendererCreateMesh(v.data(), (uint32_t)v.size(), idx.data(), (uint32_t)idx.size());
+        return g_propBarrelMesh;
+    }
+    if (ubPropKind == 1)
+    {
+        if (g_propCrateMesh != 0 && g_meshResources.find(g_propCrateMesh) != g_meshResources.end())
+            return g_propCrateMesh;
+        g_propCrateMesh = GPURendererLoadOBJMesh("Data-HD/models/crate.obj", 0.85f, 0.85f, 0.85f, 1.0f);
+        if (g_propCrateMesh != 0) return g_propCrateMesh;
+
+        // Tactical wooden supply crate with reinforced corner framing & metal clasp
+        std::vector<GPUMeshVertex> v; std::vector<uint16_t> idx;
+        AppendMeshBox(v, idx, 0.0f, 0.70f, 0.0f, 0.68f, 0.68f, 0.68f, 0.56f, 0.40f, 0.24f); // wood body
+        AppendMeshBox(v, idx, 0.0f, 1.38f, 0.0f, 0.72f, 0.08f, 0.72f, 0.46f, 0.32f, 0.18f); // top rim
+        AppendMeshBox(v, idx, 0.0f, 0.06f, 0.0f, 0.72f, 0.06f, 0.72f, 0.44f, 0.30f, 0.18f); // base rim
+        AppendMeshBox(v, idx, 0.0f, 1.15f, 0.70f, 0.14f, 0.10f, 0.04f, 0.45f, 0.48f, 0.52f); // clasp
+        g_propCrateMesh = GPURendererCreateMesh(v.data(), (uint32_t)v.size(), idx.data(), (uint32_t)idx.size());
+        return g_propCrateMesh;
+    }
+    if (g_propLampMesh != 0 && g_meshResources.find(g_propLampMesh) != g_meshResources.end())
+        return g_propLampMesh;
+    g_propLampMesh = GPURendererLoadOBJMesh("Data-HD/models/lamp.obj", 0.85f, 0.85f, 0.85f, 1.0f);
+    if (g_propLampMesh != 0) return g_propLampMesh;
+
+    std::vector<GPUMeshVertex> v; std::vector<uint16_t> idx;
+    AppendMeshBox(v, idx, 0.0f, 0.20f, 0.0f, 0.24f, 0.20f, 0.24f, 0.28f, 0.30f, 0.32f); // base
+    AppendMeshBox(v, idx, 0.0f, 2.20f, 0.0f, 0.10f, 1.80f, 0.10f, 0.34f, 0.36f, 0.38f); // pole
+    AppendMeshBox(v, idx, 0.28f, 3.95f, 0.0f, 0.36f, 0.08f, 0.12f, 0.38f, 0.40f, 0.42f); // arm
+    AppendMeshBox(v, idx, 0.56f, 3.82f, 0.0f, 0.18f, 0.10f, 0.16f, 1.00f, 0.88f, 0.58f); // warm bulb housing
+    g_propLampMesh = GPURendererCreateMesh(v.data(), (uint32_t)v.size(), idx.data(), (uint32_t)idx.size());
+    return g_propLampMesh;
+}
+
+void WorldRenderBridgePushProp3D(float tileScreenX, float tileScreenY, float yawRad, float scale, float depthNDC,
+                                 uint8_t ubPropKind, float r, float g, float b, float alpha)
+{
+    GPUMeshHandle hMesh = GetPropMesh(ubPropKind);
+    if (!hMesh) return;
+    GPURendererPushMesh(hMesh, tileScreenX, tileScreenY, yawRad, scale, depthNDC, r, g, b, alpha);
 }
 
 void GPURendererDestroyMesh(GPUMeshHandle hMesh)
@@ -2219,6 +3389,7 @@ void GPURendererDestroyMesh(GPUMeshHandle hMesh)
     {
         if (it->second.vb) SDL_ReleaseGPUBuffer(g_dev, it->second.vb);
         if (it->second.ib) SDL_ReleaseGPUBuffer(g_dev, it->second.ib);
+        if (it->second.ownsTex && it->second.tex) SDL_ReleaseGPUTexture(g_dev, it->second.tex);
     }
     g_meshResources.erase(it);
 }
@@ -2230,16 +3401,45 @@ void GPURendererPushMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScr
     if (hMesh == 0 || g_meshResources.find(hMesh) == g_meshResources.end())
         return;
     GPUMeshDraw d;
-    d.hMesh    = hMesh;
-    d.worldX   = worldScreenX;
-    d.worldY   = worldScreenY;
-    d.yawRad   = yawRad;
-    d.scale    = scale;
-    d.depthNDC = depthNDC;
-    d.tint[0]  = tintR;
-    d.tint[1]  = tintG;
-    d.tint[2]  = tintB;
-    d.tint[3]  = tintA;
+    d.hMesh       = hMesh;
+    d.worldX      = worldScreenX;
+    d.worldY      = worldScreenY;
+    d.yawRad      = yawRad;
+    d.scale       = scale;
+    d.depthNDC    = depthNDC;
+    d.tint[0]     = tintR;
+    d.tint[1]     = tintG;
+    d.tint[2]     = tintB;
+    d.tint[3]     = tintA;
+    d.useSkinning = false;
+    g_mesh3DDraws.push_back(d);
+}
+
+void GPURendererPushSkinnedMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScreenY,
+                                float yawRad, float scale, float depthNDC,
+                                const float* pBoneMatrices4x4, uint32_t boneCount,
+                                float tintR, float tintG, float tintB, float tintA)
+{
+    if (hMesh == 0 || g_meshResources.find(hMesh) == g_meshResources.end())
+        return;
+    GPUMeshDraw d;
+    d.hMesh       = hMesh;
+    d.worldX      = worldScreenX;
+    d.worldY      = worldScreenY;
+    d.yawRad      = yawRad;
+    d.scale       = scale;
+    d.depthNDC    = depthNDC;
+    d.tint[0]     = tintR;
+    d.tint[1]     = tintG;
+    d.tint[2]     = tintB;
+    d.tint[3]     = tintA;
+    if (pBoneMatrices4x4 && boneCount > 0)
+    {
+        uint32_t cnt = (boneCount > 64) ? 64 : boneCount;
+        d.useSkinning = true;
+        d.boneCount = cnt;
+        d.boneMats.assign(pBoneMatrices4x4, pBoneMatrices4x4 + cnt * 16);
+    }
     g_mesh3DDraws.push_back(d);
 }
 
@@ -2730,8 +3930,8 @@ bool WorldRenderBridgePushMerc(HVOBJECT hVObject, UINT16 usImageIndex,
 		GPURendererWorldPush(*pDesc, sXPos, sYPos, fShadowDepth, 0, usSlot, 0, 0, 0x40000u);
 	}
 
-	// ubShade = 0 because pShadeTable already incorporates the active shade level; ubElevation = 255 (vertical soldier)
-	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot, 0, 255, 0);
+	// ubShade = 0 because pShadeTable already incorporates the active shade level; ubElevation = 255 (vertical soldier); 0x80000u = enhanced 2.5D character relief
+	return GPURendererWorldPush(*pDesc, sXPos, sYPos, fDepthNDC, 0, usSlot, 0, 255, 0x80000u);
 }
 
 void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
@@ -3264,6 +4464,10 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
                 SDL_BindGPUVertexBuffers(rp, 0, &vbb, 1);
                 SDL_BindGPUIndexBuffer(rp, &ibb, SDL_GPU_INDEXELEMENTSIZE_16BIT);
 
+                SDL_GPUTexture* boundTex = md.texOverride ? md.texOverride : (mr.tex ? mr.tex : EnsureDefaultWhiteTex());
+                SDL_GPUTextureSamplerBinding msb = { boundTex, g_samplerLinear };
+                SDL_BindGPUFragmentSamplers(rp, 0, &msb, 1);
+
                 MeshVSConstants mvc = {};
                 mvc.ndc_rect[0]     = vsc.fNdcX0;
                 mvc.ndc_rect[1]     = vsc.fNdcY0;
@@ -3279,6 +4483,17 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
                 mvc.model_params[3] = 0.0005f;
                 memcpy(mvc.tint_color, md.tint, sizeof(mvc.tint_color));
                 SDL_PushGPUVertexUniformData(cmd, 0, &mvc, sizeof(mvc));
+
+                BoneConstants bc = {};
+                if (md.useSkinning && !md.boneMats.empty())
+                {
+                    bc.skin_params[0] = 1.0f;
+                    const size_t maxFloats = sizeof(bc.bones) / sizeof(float);
+                    const size_t copyCount = (md.boneMats.size() < maxFloats) ? md.boneMats.size() : maxFloats;
+                    memcpy(bc.bones, md.boneMats.data(), copyCount * sizeof(float));
+                }
+                SDL_PushGPUVertexUniformData(cmd, 1, &bc, sizeof(bc));
+
                 SDL_DrawGPUIndexedPrimitives(rp, mr.indexCount, 1, 0, 0, 0);
             }
         }
