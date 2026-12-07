@@ -88,6 +88,21 @@ float Bayer4x4(float2 screenPx) {
     return (kBayer4x4[ip.y * 4 + ip.x] + 0.5f) * 0.0625f;
 }
 
+// Material-aware specular for vertical walls (see world_ps.hlsl). The 16bpp pool
+// is used by roofs and walls alike, so the elevation marker plus the albedo tint
+// are the only available hints: bluish glass glints sharply, neutral metal
+// moderately, warm masonry keeps the plain term.
+void ApplyMaterialSpecular(float3 albedo, inout float specStrength, inout float specPow) {
+    float mx = max(albedo.r, max(albedo.g, albedo.b));
+    float mn = min(albedo.r, min(albedo.g, albedo.b));
+    float sat = (mx > 0.001f) ? (mx - mn) / mx : 0.0f;
+    float glassMask = saturate((albedo.b - albedo.r * 1.08f) * 7.0f) *
+                      saturate((albedo.b - albedo.g * 0.96f) * 9.0f);
+    float metalMask = (1.0f - saturate(sat * 4.5f)) * smoothstep(0.10f, 0.40f, mx) * (1.0f - glassMask);
+    specStrength *= 1.0f + glassMask * 1.10f + metalMask * 0.50f;
+    specPow = lerp(specPow, lerp(34.0f, 78.0f, glassMask), saturate(glassMask + metalMask * 0.45f));
+}
+
 float GridRayLit(float2 gridPos, float2 dir, float tanElev, float gridSize, float rayZ, float selfSkip, float startBias) {
     float invGrid = 1.0f / max(1.0f, gridSize);
     float minVis = 1.0f;
@@ -461,8 +476,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float  microRelief = lerp(0.84f, 1.18f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
         float3 halfSun = normalize(sunVec3 + viewDir3);
         float  specPow = lerp(18.0f, 52.0f, puddleMask);
-        float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
         float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f + ((elevRaw == 255u) ? 0.055f : 0.0f)) * effectiveSun * (1.0f - nightFactor * 0.6f);
+        // Material-aware highlight: vertical walls only, and never on HD RGBA
+        // sprites (bit 0x80000 means "HD" here, not "merc").
+        if (!isHdRgba && elevRaw == 255u) {
+            ApplyMaterialSpecular(baseColor.rgb, specStrength, specPow);
+        }
+        float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
         baseColor.rgb = baseColor.rgb * lerp(1.0f, microRelief, 0.45f + 0.55f * effectiveSun) + sun_color.rgb * (specRaw * specStrength);
 
         float3 skyBounce = float3(0.014f, 0.028f, 0.064f) * (lumaOrig * (1.0f - nightFactor) * (cloudCoverAmt * 0.45f + coreDepth * 0.45f));

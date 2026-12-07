@@ -106,6 +106,25 @@ float Bayer4x4(float2 screenPx) {
     return (kBayer4x4[ip.y * 4 + ip.x] + 0.5f) * 0.0625f;
 }
 
+// Material-aware specular for vertical walls. The 8bpp sprites carry no material
+// ID, so the albedo itself is the only hint we have: bluish window glass should
+// glint sharply, neutral grey corrugated metal should glint moderately, and warm
+// brick/wood/concrete keeps the plain wall term. The masks are soft so a muddy
+// palette tile never snaps between two looks.
+void ApplyMaterialSpecular(float3 albedo, inout float specStrength, inout float specPow) {
+    float mx = max(albedo.r, max(albedo.g, albedo.b));
+    float mn = min(albedo.r, min(albedo.g, albedo.b));
+    float sat = (mx > 0.001f) ? (mx - mn) / mx : 0.0f;
+    // Window glass: blue dominates red, i.e. pale sky reflections on dark panes.
+    float glassMask = saturate((albedo.b - albedo.r * 1.08f) * 7.0f) *
+                      saturate((albedo.b - albedo.g * 0.96f) * 9.0f);
+    // Grey metal: near-neutral albedo with real brightness (tin roofs, doors).
+    float metalMask = (1.0f - saturate(sat * 4.5f)) * smoothstep(0.10f, 0.40f, mx) * (1.0f - glassMask);
+    specStrength *= 1.0f + glassMask * 1.10f + metalMask * 0.50f;
+    // Tighter lobe: a glass glare has to read as a highlight, not a wash.
+    specPow = lerp(specPow, lerp(34.0f, 78.0f, glassMask), saturate(glassMask + metalMask * 0.45f));
+}
+
 float GridRayLit(float2 gridPos, float2 dir, float tanElev, float gridSize, float rayZ, float selfSkip, float startBias) {
     float invGrid = 1.0f / max(1.0f, gridSize);
     float minVis = 1.0f;
@@ -610,8 +629,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float  microRelief = lerp(0.84f, 1.18f, saturate(dot(surfNormal, sunVec3) * 0.5f + 0.5f));
         float3 halfSun = normalize(sunVec3 + viewDir3);
         float  specPow = lerp(18.0f, 52.0f, puddleMask);
-        float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
         float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f + (isMerc ? 0.04f : 0.0f) + ((elevRaw == 255u) ? 0.055f : 0.0f)) * effectiveSun * (1.0f - nightFactor * 0.6f);
+        // Material-aware highlight: only walls qualify (elevRaw 255) and mercs are
+        // excluded because they are pushed with the same elevation marker.
+        if (!isMerc && elevRaw == 255u) {
+            ApplyMaterialSpecular(baseColor.rgb, specStrength, specPow);
+        }
+        float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
         baseColor.rgb = baseColor.rgb * lerp(1.0f, microRelief, 0.45f + 0.55f * effectiveSun) + sun_color.rgb * (specRaw * specStrength);
         if (mercRimMask > 0.5f) {
             float3 rimCol = lerp(float3(0.45f, 0.58f, 0.82f), sun_color.rgb, effectiveSun);
