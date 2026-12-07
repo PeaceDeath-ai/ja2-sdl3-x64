@@ -2050,6 +2050,11 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 							}
 
 							// specific code for node types on a per-tile basis
+							if (gWorldOwnsBlits && WorldRenderBridgeHasSectorGround() && uiRowFlags == TILES_STATIC_LAND)
+							{
+								pNode = pNode->pNext;
+								continue;
+							}
 							switch (uiRowFlags)
 							{
 							case TILES_STATIC_LAND:

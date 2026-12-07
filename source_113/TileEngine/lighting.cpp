@@ -3842,6 +3842,125 @@ static void RebuildAndUploadSunGrid(void)
 	}
 
 	WorldRenderBridgeUpdateSunGrid(sunHeightsSmooth.data(), cols2, rows2, wallHeightsSmooth.data());
+
+	// Populate 160x160 Terrain Material ID grid for procedural PBR terrain pass
+	{
+		std::vector<UINT8> terrainGrid((size_t)WORLD_COLS * (size_t)WORLD_ROWS, 0);
+		for (UINT32 r = 0; r < WORLD_ROWS; ++r)
+		{
+			for (UINT32 c = 0; c < WORLD_COLS; ++c)
+			{
+				UINT32 idx = r * WORLD_COLS + c;
+				UINT8 matId = 0; // default: grass/meadow
+				LEVELNODE* pLand = gpWorldLevelData[idx].pLandHead;
+				if (pLand != nullptr && pLand->usIndex < NUMBEROFTILES)
+				{
+					UINT32 fType = gTileDatabase[pLand->usIndex].fType;
+					if (fType == REGWATERTEXTURE || fType == DEEPWATERTEXTURE)
+						matId = 5; // water
+					else if (fType == ROAD)
+						matId = 3; // asphalt/road
+					else if (fType == THIRDTEXTURE || fType == FOURTHTEXTURE)
+						matId = 1; // dirt/soil
+					else if (fType == FIFTHTEXTURE || fType == SIXTHTEXTURE)
+						matId = 2; // sand/gravel
+					else if (fType >= FIRSTFLOOR && fType <= FOURTHFLOOR)
+						matId = 4; // stone/concrete/floor
+				}
+				terrainGrid[idx] = matId;
+			}
+		}
+		WorldRenderBridgeUpdateTerrainGrid(terrainGrid.data(), WORLD_COLS, WORLD_ROWS);
+	}
+
+	// Notify GPU renderer of active sector name for Baked HD Sector Ground
+	{
+		char sectorName[32];
+		if (gbWorldSectorZ > 0)
+			snprintf(sectorName, sizeof(sectorName), "%c%d_b%d", 'A' + (gWorldSectorY - 1), gWorldSectorX, (int)gbWorldSectorZ);
+		else
+			snprintf(sectorName, sizeof(sectorName), "%c%d", 'A' + (gWorldSectorY - 1), gWorldSectorX);
+		WorldRenderBridgeSetSectorName(sectorName);
+
+		// One-shot dump of sector's 2D LAND tiles to Data-HD/sectors/<sectorName>_land.bmp (6400x3200)
+		char bmpPath[128];
+		snprintf(bmpPath, sizeof(bmpPath), "Data-HD/sectors/%s_land.bmp", sectorName);
+		if (GetFileAttributesA(bmpPath) == INVALID_FILE_ATTRIBUTES)
+		{
+			CreateDirectoryA("Data-HD", NULL);
+			CreateDirectoryA("Data-HD\\sectors", NULL);
+			std::vector<uint32_t> bmpPixels(6400u * 3200u, 0xFF000000u);
+			uint32_t* dstPixels = bmpPixels.data();
+			int pitchPx = 6400;
+				for (UINT32 r = 0; r < WORLD_ROWS; ++r)
+				{
+					for (UINT32 c = 0; c < WORLD_COLS; ++c)
+					{
+						LEVELNODE* pLand = gpWorldLevelData[r * WORLD_COLS + c].pLandHead;
+						if (!pLand || pLand->usIndex >= NUMBEROFTILES) continue;
+						TILE_ELEMENT* pTe = &gTileDatabase[pLand->usIndex];
+						HVOBJECT hVObj = pTe->hTileSurface;
+						if (!hVObj || pTe->usRegionIndex >= hVObj->usNumberOfObjects) continue;
+						ETRLEObject* pObj = &hVObj->pETRLEObject[pTe->usRegionIndex];
+						if (!pObj || !hVObj->pPixData || !hVObj->pPaletteEntry) continue;
+
+						int baseX = ((int)c - (int)r) * 20 + 3200 + pObj->sOffsetX;
+						int baseY = ((int)c + (int)r) * 10 + pObj->sOffsetY;
+						const uint8_t* src = (const uint8_t*)hVObj->pPixData + pObj->uiDataOffset;
+						int y = 0, x = 0;
+						while (y < pObj->usHeight)
+						{
+							uint8_t ctrl = *src++;
+							if (ctrl == 0) { ++y; x = 0; continue; }
+							if (ctrl & 0x80)
+							{
+								x += (ctrl & 0x7F);
+							}
+							else
+							{
+								int run = ctrl & 0x7F;
+								int py = baseY + y;
+								if (py >= 0 && py < 3200)
+								{
+									uint32_t* rowPtr = dstPixels + py * pitchPx;
+									for (int k = 0; k < run; ++k, ++x)
+									{
+										uint8_t idx = *src++;
+										int px = baseX + x;
+										if (px >= 0 && px < 6400)
+										{
+											SGPPaletteEntry pe = hVObj->pPaletteEntry[idx];
+											rowPtr[px] = 0xFF000000u | ((uint32_t)pe.peRed << 16) | ((uint32_t)pe.peGreen << 8) | (uint32_t)pe.peBlue;
+										}
+									}
+								}
+								else
+								{
+									src += run;
+									x += run;
+								}
+							}
+						}
+					}
+				}
+				FILE* fp = fopen(bmpPath, "wb");
+				if (fp)
+				{
+					uint32_t w = 6400, h = 3200, imgSize = w * h * 4, fileSize = 54 + imgSize;
+					uint8_t hdr[54] = {
+						'B','M', (uint8_t)fileSize, (uint8_t)(fileSize>>8), (uint8_t)(fileSize>>16), (uint8_t)(fileSize>>24),
+						0,0,0,0, 54,0,0,0, 40,0,0,0,
+						(uint8_t)w, (uint8_t)(w>>8), 0,0,
+						(uint8_t)(-(int32_t)h), (uint8_t)((-(int32_t)h)>>8), (uint8_t)((-(int32_t)h)>>16), (uint8_t)((-(int32_t)h)>>24),
+						1,0, 32,0, 0,0,0,0,
+						(uint8_t)imgSize, (uint8_t)(imgSize>>8), (uint8_t)(imgSize>>16), (uint8_t)(imgSize>>24)
+					};
+					fwrite(hdr, 1, 54, fp);
+					fwrite(bmpPixels.data(), 4, (size_t)w * h, fp);
+					fclose(fp);
+				}
+		}
+	}
 	if (nonZeroCells > 0)
 	{
 		s_sunGridDirty = false;

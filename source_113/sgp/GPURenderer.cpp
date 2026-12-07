@@ -221,6 +221,7 @@ static SDL_GPUTexture*         g_bloomTexB      = nullptr;
 static Uint32                  g_hdrW           = 0;
 static Uint32                  g_hdrH           = 0;
 static SDL_GPUGraphicsPipeline* g_bloomPipe     = nullptr;
+static SDL_GPUGraphicsPipeline* g_terrainPipe   = nullptr;
 static SDL_GPUGraphicsPipeline* g_tonemapPipe   = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlayPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlaySwapPipe = nullptr;
@@ -382,6 +383,113 @@ void GPURendererUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows
 void WorldRenderBridgeUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows, const UINT8* pWallGrid)
 {
     GPURendererUpdateSunGrid(pHeightGrid, cols, rows, pWallGrid);
+}
+
+// ── Terrain Material ID Grid (160x160 R8_UNORM) ─────────────────────────────
+static SDL_GPUTexture*        g_terrainGridTex   = nullptr;
+static SDL_GPUTransferBuffer* g_terrainGridXfer  = nullptr;
+static std::vector<UINT8>     g_terrainGridCPU;
+static Uint32                 g_terrainGridCols  = 160;
+static Uint32                 g_terrainGridRows  = 160;
+static bool                   g_terrainGridDirty = false;
+
+void WorldRenderBridgeUpdateTerrainGrid(const UINT8* pTerrainGrid, UINT32 cols, UINT32 rows)
+{
+    if (!pTerrainGrid || cols == 0 || rows == 0) return;
+    if (g_terrainGridCols != cols || g_terrainGridRows != rows)
+    {
+        if (g_dev && (g_terrainGridTex || g_terrainGridXfer))
+        {
+            SDL_WaitForGPUIdle(g_dev);
+            if (g_terrainGridXfer) { SDL_ReleaseGPUTransferBuffer(g_dev, g_terrainGridXfer); g_terrainGridXfer = nullptr; }
+            if (g_terrainGridTex)  { SDL_ReleaseGPUTexture(g_dev, g_terrainGridTex);            g_terrainGridTex  = nullptr; }
+        }
+    }
+    g_terrainGridCols = cols;
+    g_terrainGridRows = rows;
+    g_terrainGridCPU.assign(pTerrainGrid, pTerrainGrid + (size_t)cols * (size_t)rows);
+    g_terrainGridDirty = true;
+}
+
+static SDL_GPUTexture* g_sectorGroundTex = nullptr;
+static bool            g_hasSectorGround = false;
+static std::string     g_currentSectorName;
+
+bool WorldRenderBridgeHasSectorGround()
+{
+    return g_hasSectorGround && g_sectorGroundTex != nullptr;
+}
+
+void WorldRenderBridgeSetSectorName(const char* sectorName)
+{
+    if (!sectorName || !sectorName[0]) return;
+    if (g_currentSectorName == sectorName) return;
+    g_currentSectorName = sectorName;
+    g_hasSectorGround = false;
+    if (g_dev && g_sectorGroundTex)
+    {
+        SDL_WaitForGPUIdle(g_dev);
+        SDL_ReleaseGPUTexture(g_dev, g_sectorGroundTex);
+        g_sectorGroundTex = nullptr;
+    }
+    if (!g_dev) return;
+
+    std::string path = std::string("Data-HD/sectors/") + sectorName + "_land_hd.png";
+    int w = 0, h = 0, c = 0;
+    uint8_t* pixels = stbi_load(path.c_str(), &w, &h, &c, 4);
+    if (!pixels || w <= 0 || h <= 0)
+    {
+        if (pixels) stbi_image_free(pixels);
+        return;
+    }
+
+    SDL_GPUTextureCreateInfo tci = {};
+    tci.type                 = SDL_GPU_TEXTURETYPE_2D;
+    tci.format               = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    tci.width                = (Uint32)w;
+    tci.height               = (Uint32)h;
+    tci.layer_count_or_depth = 1;
+    tci.num_levels           = 1;
+    g_sectorGroundTex = SDL_CreateGPUTexture(g_dev, &tci);
+    if (g_sectorGroundTex)
+    {
+        Uint32 byteSize = (Uint32)w * (Uint32)h * 4u;
+        SDL_GPUTransferBufferCreateInfo tbci = {};
+        tbci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        tbci.size  = byteSize;
+        SDL_GPUTransferBuffer* xfer = SDL_CreateGPUTransferBuffer(g_dev, &tbci);
+        if (xfer)
+        {
+            void* mp = SDL_MapGPUTransferBuffer(g_dev, xfer, false);
+            if (mp)
+            {
+                memcpy(mp, pixels, byteSize);
+                SDL_UnmapGPUTransferBuffer(g_dev, xfer);
+                SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g_dev);
+                if (cmd)
+                {
+                    SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+                    SDL_GPUTextureTransferInfo src = {};
+                    src.transfer_buffer = xfer;
+                    src.pixels_per_row  = (Uint32)w;
+                    src.rows_per_layer  = (Uint32)h;
+                    SDL_GPUTextureRegion dst = {};
+                    dst.texture = g_sectorGroundTex;
+                    dst.w       = (Uint32)w;
+                    dst.h       = (Uint32)h;
+                    dst.d       = 1;
+                    SDL_UploadToGPUTexture(cp, &src, &dst, false);
+                    SDL_EndGPUCopyPass(cp);
+                    SDL_SubmitGPUCommandBuffer(cmd);
+                }
+            }
+            SDL_ReleaseGPUTransferBuffer(g_dev, xfer);
+        }
+        g_hasSectorGround = true;
+        DBGC(0, "[GPU/Terrain] Loaded HD sector ground '%s' (%dx%d)", path.c_str(), w, h);
+    }
+    stbi_image_free(pixels);
 }
 
 void GPURendererSetSunParams(float dirX, float dirY, float tanElev, float strength,
@@ -977,6 +1085,22 @@ static bool BuildPipeline()
         bpci.target_info.num_color_targets         = 1;
         g_bloomPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &bpci);
 
+        SDL_GPUShader* terps = MakeShader(g_dev, kTerrainPS_DXIL, sizeof(kTerrainPS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 3, 2);
+        if (terps) {
+            SDL_GPUGraphicsPipelineCreateInfo terpci = {};
+            terpci.vertex_shader   = qvs;
+            terpci.fragment_shader = terps;
+            terpci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+            terpci.target_info.color_target_descriptions = &bcd;
+            terpci.target_info.num_color_targets         = 1;
+            terpci.target_info.has_depth_stencil_target  = true;
+            terpci.target_info.depth_stencil_format      = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+            terpci.depth_stencil_state.enable_depth_test  = false;
+            terpci.depth_stencil_state.enable_depth_write = false;
+            g_terrainPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &terpci);
+            SDL_ReleaseGPUShader(g_dev, terps);
+        }
+
         SDL_GPUColorTargetDescription tcd = {};
         tcd.format = swapFmt;
         SDL_GPUGraphicsPipelineCreateInfo tpci = {};
@@ -1332,6 +1456,7 @@ void GPURendererShutdown()
         if (g_samplerLinear){SDL_ReleaseGPUSampler(g_dev, g_samplerLinear);      g_samplerLinear = nullptr; }
         if (g_samplerLinearRepeat){SDL_ReleaseGPUSampler(g_dev, g_samplerLinearRepeat); g_samplerLinearRepeat = nullptr; }
         if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
+        if (g_terrainPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_terrainPipe);   g_terrainPipe   = nullptr; }
         if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
         if (g_uiOverlayPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe);     g_uiOverlayPipe     = nullptr; }
         if (g_uiOverlaySwapPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlaySwapPipe); g_uiOverlaySwapPipe = nullptr; }
@@ -4049,6 +4174,51 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         SDL_UploadToGPUTexture(cp, &srcInfo, &dstRegion, /*cycle=*/true);
 
         // Upload Sun Grid occlusion heightmap when dirty (or create fallback 160x160 zeroed)
+        if (!g_terrainGridTex || g_terrainGridDirty)
+        {
+            if (!g_terrainGridTex)
+            {
+                SDL_GPUTextureCreateInfo tgci = {};
+                tgci.type                 = SDL_GPU_TEXTURETYPE_2D;
+                tgci.format               = SDL_GPU_TEXTUREFORMAT_R8_UNORM;
+                tgci.usage                = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+                tgci.width                = g_terrainGridCols;
+                tgci.height               = g_terrainGridRows;
+                tgci.layer_count_or_depth = 1;
+                tgci.num_levels           = 1;
+                g_terrainGridTex = SDL_CreateGPUTexture(g_dev, &tgci);
+            }
+            const Uint32 tgPixels = g_terrainGridCols * g_terrainGridRows;
+            if (!g_terrainGridXfer)
+            {
+                SDL_GPUTransferBufferCreateInfo txt = {};
+                txt.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+                txt.size  = tgPixels;
+                g_terrainGridXfer = SDL_CreateGPUTransferBuffer(g_dev, &txt);
+            }
+            if (g_terrainGridTex && g_terrainGridXfer && g_terrainGridCPU.size() >= tgPixels)
+            {
+                void* mp = SDL_MapGPUTransferBuffer(g_dev, g_terrainGridXfer, true);
+                if (mp)
+                {
+                    memcpy(mp, g_terrainGridCPU.data(), tgPixels);
+                    SDL_UnmapGPUTransferBuffer(g_dev, g_terrainGridXfer);
+                    SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+                    SDL_GPUTextureTransferInfo src = {};
+                    src.transfer_buffer = g_terrainGridXfer;
+                    src.pixels_per_row  = g_terrainGridCols;
+                    src.rows_per_layer  = g_terrainGridRows;
+                    SDL_GPUTextureRegion dst = {};
+                    dst.texture = g_terrainGridTex;
+                    dst.w       = g_terrainGridCols;
+                    dst.h       = g_terrainGridRows;
+                    dst.d       = 1;
+                    SDL_UploadToGPUTexture(cp, &src, &dst, false);
+                    SDL_EndGPUCopyPass(cp);
+                }
+            }
+            g_terrainGridDirty = false;
+        }
         if (!g_sunGridTex || g_sunGridDirty)
         {
             if (g_sunGridCPU.empty())
@@ -4256,6 +4426,21 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     }
 
     SDL_GPURenderPass* rp = SDL_BeginGPURenderPass(cmd, &ct, 1, pDti);
+    if (!constWorld.empty() && g_hasSectorGround && g_terrainPipe && g_sectorGroundTex && g_sunGridTex && g_cloudTex) {
+        SDL_BindGPUGraphicsPipeline(rp, g_terrainPipe);
+        float qRect[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
+        SDL_PushGPUVertexUniformData(cmd, 0, qRect, sizeof(qRect));
+        SDL_PushGPUFragmentUniformData(cmd, 0, &g_lightConstants, sizeof(g_lightConstants));
+        float tConsts[4] = { (float)iW, (float)iH, 0.0f, 0.0f };
+        SDL_PushGPUFragmentUniformData(cmd, 1, tConsts, sizeof(tConsts));
+        SDL_GPUTextureSamplerBinding tBindings[3] = {
+            { g_sectorGroundTex, g_samplerLinear },
+            { g_sunGridTex,      g_samplerLinear },
+            { g_cloudTex,        g_samplerLinear }
+        };
+        SDL_BindGPUFragmentSamplers(rp, 0, tBindings, 3);
+        SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+    }
     SDL_BindGPUGraphicsPipeline(rp, g_pipe);
 
     const bool bHasCustomBase = (constWorld.empty() && g_uiBaseSceneActive && g_uiBaseSceneTex != nullptr);

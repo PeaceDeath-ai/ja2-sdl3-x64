@@ -92,6 +92,13 @@ void WorldRenderBridgeAddLight(const WorldLight& light);
 // Updates the Sun Grid occlusion heightmap (R=sun obstacles, G=solid walls only for point lights)
 void WorldRenderBridgeUpdateSunGrid(const UINT8* pHeightGrid, UINT32 cols, UINT32 rows, const UINT8* pWallGrid = nullptr);
 
+// Updates the 160x160 Terrain Material ID grid (0=grass, 1=dirt, 2=sand, 3=road, 4=stone/floor, 5=water)
+void WorldRenderBridgeUpdateTerrainGrid(const UINT8* pTerrainGrid, UINT32 cols, UINT32 rows);
+
+// Sets active sector name (e.g. "A9", "C13") and loads Data-HD/sectors/<name>_land_hd.png if present
+void WorldRenderBridgeSetSectorName(const char* sectorName);
+bool WorldRenderBridgeHasSectorGround();
+
 // Sets directional sun/moon raymarch parameters and camera screen->grid mapping
 void WorldRenderBridgeSetSunParams(float dirX, float dirY, float tanElev, float strength,
                                     float camGridX, float camGridY, float viewOffX, float viewOffY,
@@ -118,3 +125,11 @@ struct WorldEffect
 };
 
 void WorldRenderBridgePushEffect(const WorldEffect& effect);
+void WorldRenderBridgePushDebrisMesh(float worldScreenX, float worldScreenY, float yawRad, float scale, float depthNDC, uint8_t ubMaterial, float alpha);
+void WorldRenderBridgePushProjectileMesh(float worldScreenX, float worldScreenY, float yawRad, float scale, float depthNDC, uint8_t ubKind, float r, float g, float b, float alpha);
+bool WorldRenderBridgePushSoldier3D(float footScreenX, float footScreenY, float yawRad, float depthNDC,
+                                    uint8_t ubStance, float animTimeSec, uint8_t isMoving, uint8_t isAiming,
+                                    uint8_t hasHelmet, uint8_t hasVest, uint8_t weaponKind,
+                                    uint8_t isFemale, uint8_t teamKind, float alpha);
+void WorldRenderBridgePushProp3D(float tileScreenX, float tileScreenY, float yawRad, float scale, float depthNDC,
+                                 uint8_t ubPropKind, float r, float g, float b, float alpha);
