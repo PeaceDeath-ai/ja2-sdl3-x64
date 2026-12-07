@@ -361,7 +361,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     // Palette-safe 4-neighbor (N/S/E/W) edge-aware anti-aliasing on the logical canvas.
     // Softens harsh 1999 pixel-art stair-stepping on faces, camo, and terrain
     // without bleeding transparent (0) or shadow (255) sentinels or blurring sharp outlines.
-    {
+    if ((input.outline & 0x80000u) == 0u) {
         int2 ic = clamp((int2)aPos, int2(0, 0), (int2)aSize - 1);
         int2 maxC = (int2)aSize - 1;
         uint sL = (uint)round(atlas_tex.Load(int3(clamp(ic + int2(-1,  0), int2(0, 0), maxC), 0)).r * 65535.0f);

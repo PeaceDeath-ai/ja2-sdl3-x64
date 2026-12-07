@@ -222,6 +222,7 @@ static Uint32                  g_hdrW           = 0;
 static Uint32                  g_hdrH           = 0;
 static SDL_GPUGraphicsPipeline* g_bloomPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_terrainPipe   = nullptr;
+static SDL_GPUGraphicsPipeline* g_grassPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_tonemapPipe   = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlayPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlaySwapPipe = nullptr;
@@ -1107,6 +1108,25 @@ static bool BuildPipeline()
             SDL_ReleaseGPUShader(g_dev, terps);
         }
 
+        SDL_GPUShader* gvs = MakeShader(g_dev, kGrassVS_DXIL, sizeof(kGrassVS_DXIL), SDL_GPU_SHADERSTAGE_VERTEX,   3, 1);
+        SDL_GPUShader* gps = MakeShader(g_dev, kGrassPS_DXIL, sizeof(kGrassPS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 1);
+        if (gvs && gps) {
+            SDL_GPUGraphicsPipelineCreateInfo gpci = {};
+            gpci.vertex_shader   = gvs;
+            gpci.fragment_shader = gps;
+            gpci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+            gpci.target_info.color_target_descriptions = &bcd;
+            gpci.target_info.num_color_targets         = 1;
+            gpci.target_info.has_depth_stencil_target  = true;
+            gpci.target_info.depth_stencil_format      = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+            gpci.depth_stencil_state.enable_depth_test  = true;
+            gpci.depth_stencil_state.enable_depth_write = true;
+            gpci.depth_stencil_state.compare_op        = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+            g_grassPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &gpci);
+        }
+        if (gvs) SDL_ReleaseGPUShader(g_dev, gvs);
+        if (gps) SDL_ReleaseGPUShader(g_dev, gps);
+
         SDL_GPUColorTargetDescription tcd = {};
         tcd.format = swapFmt;
         SDL_GPUGraphicsPipelineCreateInfo tpci = {};
@@ -1463,6 +1483,7 @@ void GPURendererShutdown()
         if (g_samplerLinearRepeat){SDL_ReleaseGPUSampler(g_dev, g_samplerLinearRepeat); g_samplerLinearRepeat = nullptr; }
         if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
         if (g_terrainPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_terrainPipe);   g_terrainPipe   = nullptr; }
+        if (g_grassPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_grassPipe);     g_grassPipe     = nullptr; }
         if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
         if (g_uiOverlayPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe);     g_uiOverlayPipe     = nullptr; }
         if (g_uiOverlaySwapPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlaySwapPipe); g_uiOverlaySwapPipe = nullptr; }
@@ -4446,6 +4467,32 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         };
         SDL_BindGPUFragmentSamplers(rp, 0, tBindings, 3);
         SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);
+    }
+    if (!constWorld.empty() && g_grassPipe && g_terrainGridTex && g_sunGridTex && g_sectorGroundTex) {
+        SDL_BindGPUGraphicsPipeline(rp, g_grassPipe);
+        float windStr = 0.95f + g_lightConstants.fPadding[1] * 1.15f;
+        float gvsConsts[12] = {
+            g_lightConstants.fCamParams[0], g_lightConstants.fCamParams[1],
+            g_lightConstants.fCamParams[2], g_lightConstants.fCamParams[3],
+            (float)iW, (float)iH, g_lightConstants.fPadding[0], windStr,
+            g_lightConstants.fSunColor[0], g_lightConstants.fSunColor[1],
+            g_lightConstants.fSunColor[2], g_lightConstants.fSunColor[3]
+        };
+        SDL_PushGPUVertexUniformData(cmd, 0, gvsConsts, sizeof(gvsConsts));
+        float gpsConsts[8] = {
+            g_lightConstants.fSunColor[0], g_lightConstants.fSunColor[1],
+            g_lightConstants.fSunColor[2], g_lightConstants.fSunParams[3],
+            g_lightConstants.fAmbient[0], g_lightConstants.fAmbient[1],
+            g_lightConstants.fAmbient[2], g_lightConstants.fAmbient[3]
+        };
+        SDL_PushGPUFragmentUniformData(cmd, 0, gpsConsts, sizeof(gpsConsts));
+        SDL_GPUTextureSamplerBinding gvBindings[3] = {
+            { g_terrainGridTex,  g_samplerLinear },
+            { g_sunGridTex,      g_samplerLinear },
+            { g_sectorGroundTex, g_samplerLinear }
+        };
+        SDL_BindGPUVertexSamplers(rp, 0, gvBindings, 3);
+        SDL_DrawGPUPrimitives(rp, 5, 20736, 0, 0);
     }
     SDL_BindGPUGraphicsPipeline(rp, g_pipe);
 
