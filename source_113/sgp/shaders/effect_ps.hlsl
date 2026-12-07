@@ -191,6 +191,31 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         return float4(matCol * shade * grain * input.color.rgb, input.color.a);
     }
 
+    // ── Type 6: Ejected Brass Casing (ballistics solved on the CPU) ───────────
+    // params.x = tumble angle, params.w = per-casing seed, color.a = fade.
+    if (type >= 5.5f && type < 6.5f) {
+        if (d > 1.0f) discard;
+        float ang = time;
+        float ca = cos(ang), sa = sin(ang);
+        float2 ruv = float2(input.uv.x * ca - input.uv.y * sa,
+                            input.uv.x * sa + input.uv.y * ca);
+        // Elongated tube with a wider rim at the base of the cartridge.
+        float tube = smoothstep(0.94f, 0.64f, abs(ruv.y)) *
+                     smoothstep(1.04f, 0.74f, abs(ruv.x));
+        float rim = smoothstep(0.28f, 0.12f, abs(ruv.x - 0.74f)) *
+                    smoothstep(0.46f, 0.28f, abs(ruv.y));
+        float mask = saturate(tube + rim * 0.55f);
+        if (mask < 0.08f) discard;
+        // Cylindrical shading plus a specular sweep that travels with the tumble,
+        // so a spinning casing flashes instead of reading as a flat pixel.
+        float cyl = 0.55f + 0.45f * cos(ruv.y * 1.9f + 1.5708f);
+        float sheen = pow(saturate(1.0f - abs(ruv.y + 0.35f) * 1.6f), 3.0f);
+        float sparkle = 0.75f + 0.25f * sin(ang * 3.0f + seed * 6.28318f);
+        float3 col = input.color.rgb * (0.85f + cyl * 0.55f) +
+                     float3(1.0f, 0.95f, 0.75f) * sheen * sparkle * 0.9f;
+        return float4(col * input.params.z, mask * input.color.a);
+    }
+
     // ── Type 5: Atmospheric Weather Particle (Rain Streak / Ground Splash / Sand / Snow) ──
     {
         if (d > 1.0f) discard;

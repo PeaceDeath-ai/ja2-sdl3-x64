@@ -6580,7 +6580,27 @@ struct GPUMuzzleFlash
 static GPUMuzzleFlash g_gpuMuzzleFlashes[16] = {};
 static UINT32         g_nextMuzzleSlot = 0;
 
-void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection)
+// Ejected brass casings. A real casing is a 2 cm cylinder, so it cannot use Jolt
+// (one rigid body per shot would be absurd); a closed-form ballistic arc with a
+// couple of bounces and rolling friction is exact enough and costs nothing.
+struct GPUShellCasing
+{
+	float  fGridX;    // continuous world grid position
+	float  fGridY;
+	float  fHeightM;  // above the ground plane, meters
+	float  fVelX;     // grid cells / second
+	float  fVelY;
+	float  fVelZ;     // meters / second
+	float  fAngle;    // visual tumble, radians
+	float  fAngVel;
+	UINT32 uiStartMS;
+	bool   bActive;
+};
+static GPUShellCasing g_gpuShells[24] = {};
+static UINT32         g_nextShellSlot = 0;
+static UINT32         g_lastShellStepMS = 0;
+
+void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection, bool bEjectCasing)
 {
 	GPUMuzzleFlash& mf = g_gpuMuzzleFlashes[g_nextMuzzleSlot];
 	g_nextMuzzleSlot = (g_nextMuzzleSlot + 1) % 16;
@@ -6589,6 +6609,25 @@ void ExplosionTriggerMuzzleFlash(INT16 sWorldX, INT16 sWorldY, UINT8 ubDirection
 	mf.uiStartMS   = GetJA2Clock();
 	mf.ubDirection = ubDirection;
 	mf.bActive     = true;
+
+	// Eject a casing on the same event. In the isometric view a world velocity of
+	// (0, -v) reads as "right and slightly up" on screen, i.e. out of a right-handed
+	// shooter's ejection port, regardless of which way the muzzle points.
+	if (bEjectCasing)
+	{
+		GPUShellCasing& sc = g_gpuShells[g_nextShellSlot];
+		g_nextShellSlot = (g_nextShellSlot + 1) % 24;
+		sc.fGridX    = (float)sWorldX + (((float)(rand() % 100) - 50.0f) * 0.01f);
+		sc.fGridY    = (float)sWorldY + (((float)(rand() % 100) - 50.0f) * 0.01f);
+		sc.fHeightM  = 1.05f + (float)(rand() % 12) * 0.01f;
+		sc.fVelX     = ((float)(rand() % 100) - 50.0f) * 0.06f;
+		sc.fVelY     = -(5.5f + (float)(rand() % 30) * 0.1f);
+		sc.fVelZ     = 2.4f + (float)(rand() % 20) * 0.05f;
+		sc.fAngle    = (float)(rand() % 628) * 0.01f;
+		sc.fAngVel   = 14.0f + (float)(rand() % 12) * 1.2f;
+		sc.uiStartMS = mf.uiStartMS;
+		sc.bActive   = true;
+	}
 }
 
 struct GPUImpactFlash
@@ -6895,6 +6934,88 @@ void ExplosionCollectGPUEffects(void)
 			gunSmoke.fParams[2] = 0.55f;
 			gunSmoke.fParams[3] = (float)m * 1.9f;
 			WorldRenderBridgePushEffect(gunSmoke);
+		}
+	}
+
+	// Render ejected brass casings (0.0s -> 3.0s): ballistic arc, two bounces,
+	// rolling friction, then a short fade. Updates run once per frame for the whole
+	// pool, so a burst of fire cannot double-integrate a single casing.
+	{
+		UINT32 stepMs = (g_lastShellStepMS == 0) ? 16 : (nowMS - g_lastShellStepMS);
+		g_lastShellStepMS = nowMS;
+		float dt = (float)stepMs * 0.001f;
+		if (dt > 0.05f) dt = 0.05f;
+
+		for (UINT32 sh = 0; sh < 24; ++sh)
+		{
+			GPUShellCasing& sc = g_gpuShells[sh];
+			if (!sc.bActive) continue;
+
+			float ageSec = (float)(nowMS - sc.uiStartMS) * 0.001f;
+			if (ageSec >= 3.0f)
+			{
+				sc.bActive = false;
+				continue;
+			}
+
+			sc.fVelZ   -= 9.8f * dt;
+			sc.fHeightM += sc.fVelZ * dt;
+			sc.fGridX  += sc.fVelX * dt;
+			sc.fGridY  += sc.fVelY * dt;
+			sc.fAngle  += sc.fAngVel * dt;
+
+			if (sc.fHeightM <= 0.0f)
+			{
+				sc.fHeightM = 0.0f;
+				if (sc.fVelZ < -0.9f)
+				{
+					// Hard bounce: keep a third of the vertical energy, shed speed.
+					sc.fVelZ   = -sc.fVelZ * 0.32f;
+					sc.fVelX  *= 0.55f;
+					sc.fVelY  *= 0.55f;
+					sc.fAngVel *= 0.55f;
+				}
+				else
+				{
+					// Settled: slide a little and stop tumbling.
+					sc.fVelZ   = 0.0f;
+					sc.fVelX  *= 0.80f;
+					sc.fVelY  *= 0.80f;
+					sc.fAngVel *= 0.88f;
+					if (sc.fVelX * sc.fVelX + sc.fVelY * sc.fVelY < 0.02f)
+					{
+						sc.fVelX = 0.0f;
+						sc.fVelY = 0.0f;
+						sc.fAngVel = 0.0f;
+					}
+				}
+			}
+
+			INT16 sDistX = (INT16)(sc.fGridX + 0.5f) - gsRenderCenterX;
+			INT16 sDistY = (INT16)(sc.fGridY + 0.5f) - gsRenderCenterY;
+			INT16 sScreenX, sScreenY;
+			FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+			sScreenX += viewCenterX - gsRenderWorldOffsetX;
+			sScreenY += viewCenterY - gsRenderWorldOffsetY - (INT16)(sc.fHeightM * 46.0f) - 22;
+
+			float fadeAlpha = (3.0f - ageSec) / 0.55f;
+			if (fadeAlpha > 1.0f) fadeAlpha = 1.0f;
+			if (fadeAlpha < 0.0f) fadeAlpha = 0.0f;
+
+			WorldEffect shell = {};
+			shell.fPosX = (float)sScreenX;
+			shell.fPosY = (float)sScreenY;
+			shell.fSizeX = 3.6f;
+			shell.fSizeY = 3.6f;
+			shell.fColor[0] = 0.95f;
+			shell.fColor[1] = 0.72f;
+			shell.fColor[2] = 0.28f;
+			shell.fColor[3] = fadeAlpha;
+			shell.fParams[0] = sc.fAngle;
+			shell.fParams[1] = 6.0f;      // effect type: brass casing
+			shell.fParams[2] = 1.0f;
+			shell.fParams[3] = (float)sh * 0.37f;
+			WorldRenderBridgePushEffect(shell);
 		}
 	}
 

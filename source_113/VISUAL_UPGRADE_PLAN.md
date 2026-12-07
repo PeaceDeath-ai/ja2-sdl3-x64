@@ -32,7 +32,10 @@
 
 ### Этап 4 — HD-тайлсеты зданий и пропсов (Вариант 2)
 - Авто-дамп уникальных тайлов стен, дверей, окон и крыш в `Data-HD/tilesets/` с апскейлом в `32-bit RGBA` и рендером через `world_direct_ps.hlsl` (снятие ограничения 256-цветной палитры).
+- [DONE] `081030e65`: загрузчик HD RGBA (`SpriteAtlas.cpp: ScanHDDirectory/FindHDSpritePath`), нормали `_n.png` + Sobel-фолбэк, 2.5D relief lighting в `world_direct_ps.hlsl`, генератор `tools/generate_hd_assets.py`. Ассеты `gamedir/Data-HD/tilesets/` — 11 560 PNG (untracked, генерируются скриптом).
 
 ### Этап 5 — Боевые эффекты и атмосфера (VFX & Post-Processing)
 - Объёмные трассеры, искры рикошетов, гильзы, вспышки выстрелов с динамическим светом, мягкий дым от гранат и взрывов.
 - Тонкая настройка HDR/Bloom (`tonemap_ps.hlsl`, `bloom_ps.hlsl`) и лёгкий туман по глубине.
+- [DONE] Трассеры, искры, дым, огонь, ударная волна, обломки, вспышки и динамический свет — `effect_ps.hlsl` Types 0–4 + `Explosion Control.cpp`/`bullets.cpp`; туман по глубине — `depthHaze` в `world_ps.hlsl`/`world_direct_ps.hlsl`.
+- [DONE] Гильзы выстрелов: Type 6 в `effect_ps.hlsl` (латунный цилиндр с бликом от вращения), пул `GPUShellCasing[24]` в `Explosion Control.cpp` с аналитической баллистикой (подскок, два отскока, трение, затухание 3 с); спавн в `ExplosionTriggerMuzzleFlash` только для `IC_GUN`.

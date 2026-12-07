@@ -98,7 +98,8 @@ INT32	CreateBullet( SoldierID ubFirerID, BOOLEAN fFake, UINT16 usFlags,UINT16 fr
 			gTacticalStatus.ubAttackBusyCount++;
 			if (ubFirerID != NOBODY)
 			{
-				ExplosionTriggerMuzzleFlash(ubFirerID->sX, ubFirerID->sY, ubFirerID->ubDirection);
+				ExplosionTriggerMuzzleFlash(ubFirerID->sX, ubFirerID->sY, ubFirerID->ubDirection,
+				                            (Item[fromItem].usItemClass & IC_GUN) != 0);
 			}
 		}
 		DebugAttackBusy( String( "Creating a new bullet for %d.	ABC now %d\n", ubFirerID, gTacticalStatus.ubAttackBusyCount) );
