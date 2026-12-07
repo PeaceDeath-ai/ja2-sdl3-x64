@@ -332,7 +332,7 @@ static BOOLEAN HasAnyRoofMatchingRoom( INT32 sGridNo, UINT16 usStartRoom )
 static void EnsureRoofRevealedAt( SOLDIERTYPE* pSoldier )
 {
 	INT32 startGridNo = pSoldier->sGridNo;
-	if ( !HasUnrevealedRoof( startGridNo ) )
+	if ( TileIsOutOfBounds( startGridNo ) )
 	{
 		return;
 	}
@@ -340,11 +340,33 @@ static void EnsureRoofRevealedAt( SOLDIERTYPE* pSoldier )
 	UINT16 usStartRoom = gusWorldRoomInfo[ startGridNo ];
 	if ( usStartRoom != NO_ROOM )
 	{
-		RemoveRoomRoof( startGridNo, usStartRoom, pSoldier );
+		// Even if the tile directly above the merc is already hidden (e.g. loaded save),
+		// ensure any lingering perimeter/eave roof tiles around the room are cleared once.
+		static UINT16 s_usLastCleanedRoom = NO_ROOM;
+		static INT16  s_sLastCleanedSectorX = -1;
+		static INT16  s_sLastCleanedSectorY = -1;
+		static INT8   s_bLastCleanedSectorZ = -1;
+		if ( HasUnrevealedRoof( startGridNo ) ||
+		     s_usLastCleanedRoom != usStartRoom ||
+		     s_sLastCleanedSectorX != gWorldSectorX ||
+		     s_sLastCleanedSectorY != gWorldSectorY ||
+		     s_bLastCleanedSectorZ != gbWorldSectorZ )
+		{
+			s_usLastCleanedRoom = usStartRoom;
+			s_sLastCleanedSectorX = gWorldSectorX;
+			s_sLastCleanedSectorY = gWorldSectorY;
+			s_bLastCleanedSectorZ = gbWorldSectorZ;
+			RemoveRoomRoof( startGridNo, usStartRoom, gubWorldRoomHidden[ usStartRoom ] ? pSoldier : NULL );
+		}
 		if ( !HasUnrevealedRoof( startGridNo ) )
 		{
 			return;
 		}
+	}
+
+	if ( !HasUnrevealedRoof( startGridNo ) )
+	{
+		return;
 	}
 
 	std::vector<UINT8> visited( WORLD_MAX, 0 );

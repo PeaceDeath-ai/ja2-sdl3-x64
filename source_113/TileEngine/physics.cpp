@@ -20,6 +20,9 @@
 	#include "Map Information.h"	// added by Shadooow
 #include "connect.h"
 #include "PATHAI.H"
+#include "WorldRenderBridge.h"
+#include "lighting.h"
+#include "renderworld.h"
 
 
 //forward declarations of common classes to eliminate includes
@@ -2993,4 +2996,140 @@ BOOLEAN GetArtilleryLaunchParams(UINT32 sStartingGridNo, UINT32 sTargetGridNo, U
 	(*pdDegrees) 	= dDegrees;
 
 	return TRUE;
+}
+
+static bool IsProjectile3DItem(UINT16 usItem, UINT8* pOutKind, float* pOutR, float* pOutG, float* pOutB)
+{
+	if (usItem == NONE || usItem >= MAXITEMS)
+		return false;
+
+	const UINT32 itemClass = Item[usItem].usItemClass;
+	if ((itemClass & (IC_GRENADE | IC_EXPLOSV)) == 0)
+		return false;
+
+	UINT8 ubKind = (itemClass & IC_GRENADE) ? 0 : 1;
+	float r = 0.28f, g = 0.36f, b = 0.22f; // military olive drab
+
+	const UINT8 ubExpType = Explosive[Item[usItem].ubClassIndex].ubType;
+	switch (ubExpType)
+	{
+		case EXPLOSV_TEARGAS:
+			r = 0.26f; g = 0.62f; b = 0.24f; break;
+		case EXPLOSV_MUSTGAS:
+			r = 0.66f; g = 0.56f; b = 0.16f; break;
+		case EXPLOSV_SMOKE:
+		case EXPLOSV_SMOKE_DEBRIS:
+			r = 0.54f; g = 0.56f; b = 0.60f; break;
+		case EXPLOSV_SIGNAL_SMOKE:
+			r = 0.78f; g = 0.24f; b = 0.16f; break;
+		case EXPLOSV_BURNABLEGAS:
+			r = 0.72f; g = 0.36f; b = 0.14f; break;
+		case EXPLOSV_FLASHBANG:
+			r = 0.42f; g = 0.46f; b = 0.52f; break;
+		case EXPLOSV_SMOKE_FIRERETARDANT:
+			r = 0.70f; g = 0.76f; b = 0.82f; break;
+		case EXPLOSV_NORMAL:
+			break;
+		default:
+			// C4/TNT/mines/detonators when thrown
+			ubKind = 0;
+			r = 0.58f; g = 0.28f; b = 0.18f;
+			break;
+	}
+
+	if (pOutKind) *pOutKind = ubKind;
+	if (pOutR) *pOutR = r;
+	if (pOutG) *pOutG = g;
+	if (pOutB) *pOutB = b;
+	return true;
+}
+
+bool PhysicsHasActive3DProjectileAt(INT32 sGridNo)
+{
+	for (UINT32 i = 0; i < guiNumObjectSlots; ++i)
+	{
+		const REAL_OBJECT* pObj = &ObjectSlots[i];
+		if (!pObj->fAllocated || !pObj->fAlive || !pObj->fVisible || pObj->fTestObject)
+			continue;
+		if (pObj->sGridNo == sGridNo && IsProjectile3DItem(pObj->Obj.usItem, nullptr, nullptr, nullptr, nullptr))
+			return true;
+	}
+	return false;
+}
+
+void PhysicsCollectGPUMeshes(void)
+{
+	if (!WorldRenderBridgeOwnsBlits())
+		return;
+
+	const INT16 viewCenterX = (gsVIEWPORT_END_X - gsVIEWPORT_START_X) / 2;
+	const INT16 viewCenterY = (gsVIEWPORT_END_Y - gsVIEWPORT_START_Y) / 2;
+	const float ambFactor = max(0.28f, 1.0f - (float)LightGetAmbient() / 16.0f);
+
+	for (UINT32 i = 0; i < guiNumObjectSlots; ++i)
+	{
+		const REAL_OBJECT* pObj = &ObjectSlots[i];
+		if (!pObj->fAllocated || !pObj->fAlive || !pObj->fVisible || pObj->fTestObject)
+			continue;
+		if (TileIsOutOfBounds(pObj->sGridNo) || !GridNoOnScreen(pObj->sGridNo))
+			continue;
+
+		UINT8 ubKind = 0;
+		float r = 1.0f, g = 1.0f, b = 1.0f;
+		if (!IsProjectile3DItem(pObj->Obj.usItem, &ubKind, &r, &g, &b))
+			continue;
+
+		const INT16 sDistX = (INT16)pObj->Position.x - gsRenderCenterX;
+		const INT16 sDistY = (INT16)pObj->Position.y - gsRenderCenterY;
+		INT16 sScreenX = 0, sScreenY = 0;
+		FromCellToScreenCoordinates(sDistX, sDistY, &sScreenX, &sScreenY);
+		sScreenX += viewCenterX - gsRenderWorldOffsetX;
+		sScreenY += viewCenterY - gsRenderWorldOffsetY;
+
+		const float elevPx = (float)CONVERT_HEIGHTUNITS_TO_PIXELS((INT16)pObj->Position.z);
+
+		// Ground shadow directly beneath airborne projectile
+		if (elevPx > 2.0f)
+		{
+			WorldEffect shadow = {};
+			shadow.fPosX = (float)sScreenX;
+			shadow.fPosY = (float)sScreenY;
+			shadow.fSizeX = (ubKind == 1) ? 9.0f : 6.5f;
+			shadow.fSizeY = shadow.fSizeX * 0.5f;
+			shadow.fColor[0] = 0.04f; shadow.fColor[1] = 0.04f; shadow.fColor[2] = 0.04f;
+			shadow.fColor[3] = 0.48f * max(0.25f, 1.0f - elevPx / 180.0f);
+			shadow.fParams[0] = 0.2f;
+			shadow.fParams[1] = 0.0f;
+			shadow.fParams[2] = 0.95f;
+			shadow.fParams[3] = (float)(i % 17);
+			WorldRenderBridgePushEffect(shadow);
+		}
+
+		float yawRad = (float)(pObj->sGridNo % 37) * 0.43f;
+		const float speedSq = (float)(pObj->Velocity.x * pObj->Velocity.x + pObj->Velocity.y * pObj->Velocity.y + pObj->Velocity.z * pObj->Velocity.z);
+		if (ubKind == 1 && speedSq > 0.05f)
+		{
+			INT16 vxScr = 0, vyScr = 0;
+			FromCellToScreenCoordinates((INT16)(pObj->Velocity.x * 10.0f), (INT16)(pObj->Velocity.y * 10.0f), &vxScr, &vyScr);
+			yawRad = atan2f((float)vyScr * 2.0f, (float)vxScr);
+		}
+		else if (speedSq > 1.0f)
+		{
+			yawRad = pObj->dLifeSpan * 11.0f + (float)i * 0.7f;
+		}
+
+		const float scale = (ubKind == 1) ? 6.5f : 5.2f;
+		WorldRenderBridgePushProjectileMesh(
+			(float)sScreenX,
+			(float)sScreenY - elevPx,
+			yawRad,
+			scale,
+			0.12f,
+			ubKind,
+			r * ambFactor,
+			g * ambFactor,
+			b * ambFactor,
+			1.0f
+		);
+	}
 }

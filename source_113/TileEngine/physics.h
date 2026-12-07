@@ -172,6 +172,8 @@ void CalculateLaunchItemParamsForThrow( SOLDIERTYPE *pSoldier, INT32 sGridNo, UI
 
 // SIMULATE WORLD
 void SimulateWorld(	);
+void PhysicsCollectGPUMeshes(void);
+bool PhysicsHasActive3DProjectileAt(INT32 sGridNo);
 
 
 BOOLEAN	SavePhysicsTableToSaveGameFile( HWFILE hFile );

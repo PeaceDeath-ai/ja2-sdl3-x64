@@ -2430,6 +2430,15 @@ BOOLEAN ExpAffect( INT32 sBombGridNo, INT32 sGridNo, UINT32 uiDist, UINT16 usIte
 			( bOverTerrainType == FLAT_GROUND || bOverTerrainType == DIRT_ROAD || bOverTerrainType == LOW_GRASS || bOverTerrainType == HIGH_GRASS || bOverTerrainType == PAVED_ROAD ) &&
 			uiDist == 0 &&
 			bLevel == 0 &&
+			!HasItemFlag( usItem, JUMP_GRENADE ) )
+		{
+			PhysicsSpawnMaterialDebris( sGridNo, sGridNo, 5, 4 /* earth/gravel */, 0.25f );
+		}
+
+		if ( pExplosive->ubType == EXPLOSV_NORMAL &&
+			( bOverTerrainType == FLAT_GROUND || bOverTerrainType == DIRT_ROAD || bOverTerrainType == LOW_GRASS || bOverTerrainType == HIGH_GRASS || bOverTerrainType == PAVED_ROAD ) &&
+			uiDist == 0 &&
+			bLevel == 0 &&
 			!HasItemFlag( usItem, JUMP_GRENADE ) &&
 			sWoundAmt > (INT16)Random( 100 ) )
 			//Random( 50 ) < 15 && 
@@ -6553,6 +6562,8 @@ struct GPUBlastPlume
 	UINT32 uiExplosionID;
 	float  fSeed;
 	float  fBlastScale;
+	UINT8  ubExpType;
+	bool   bIsGasOnly;
 	bool   bActive;
 };
 static GPUBlastPlume g_gpuPlumes[16] = {};
@@ -6643,10 +6654,17 @@ void ExplosionCollectGPUEffects(void)
 			// Scale blast volume/radius from explosive item properties
 			UINT16 usExpItem = gExplosionData[i].Params.usItem;
 			float rawRad = 4.0f;
+			UINT8 ubExpType = EXPLOSV_NORMAL;
 			if (usExpItem > 0 && usExpItem < MAXITEMS && (Item[usExpItem].usItemClass & IC_EXPLOSV))
 			{
 				rawRad = (float)Explosive[Item[usExpItem].ubClassIndex].ubRadius;
+				ubExpType = Explosive[Item[usExpItem].ubClassIndex].ubType;
 			}
+			pl.ubExpType   = ubExpType;
+			pl.bIsGasOnly  = (ubExpType == EXPLOSV_TEARGAS || ubExpType == EXPLOSV_MUSTGAS ||
+			                  ubExpType == EXPLOSV_SMOKE || ubExpType == EXPLOSV_SIGNAL_SMOKE ||
+			                  ubExpType == EXPLOSV_SMOKE_DEBRIS || ubExpType == EXPLOSV_SMOKE_FIRERETARDANT ||
+			                  ubExpType == EXPLOSV_CREATUREGAS);
 			pl.fBlastScale = max(0.65f, min(2.20f, rawRad / 4.0f));
 			pl.bActive     = true;
 		}
@@ -6674,6 +6692,39 @@ void ExplosionCollectGPUEffects(void)
 
 		float seed = pl.fSeed;
 		const float bScale = pl.fBlastScale;
+
+		if (pl.bIsGasOnly)
+		{
+			// Initial hissing gas/smoke release (bridges the 1.4s animation until SmokeCollectGPUEffects takes over)
+			float gr = 0.62f, gg = 0.65f, gb = 0.68f;
+			if (pl.ubExpType == EXPLOSV_TEARGAS) { gr = 0.42f; gg = 0.84f; gb = 0.28f; }
+			else if (pl.ubExpType == EXPLOSV_MUSTGAS) { gr = 0.92f; gg = 0.76f; gb = 0.14f; }
+			else if (pl.ubExpType == EXPLOSV_SIGNAL_SMOKE) { gr = 0.98f; gg = 0.30f; gb = 0.12f; }
+			else if (pl.ubExpType == EXPLOSV_CREATUREGAS) { gr = 0.34f; gg = 0.90f; gb = 0.48f; }
+			else if (pl.ubExpType == EXPLOSV_SMOKE_FIRERETARDANT) { gr = 0.86f; gg = 0.92f; gb = 0.98f; }
+
+			float sp = min(1.0f, ageSec / 2.4f);
+			float fadeIn = min(1.0f, ageSec / 0.20f);
+			float fadeOut = max(0.0f, 1.0f - sp);
+			for (int p = 0; p < 4; ++p)
+			{
+				float ang = seed * 2.3f + (float)p * 1.57f;
+				float spread = (6.0f + (float)p * 5.0f) * bScale * sqrtf(sp);
+				WorldEffect gasPuff = {};
+				gasPuff.fPosX = (float)sScreenX + cosf(ang) * spread;
+				gasPuff.fPosY = (float)sScreenY + sinf(ang) * spread * 0.42f - 6.0f - sp * 14.0f;
+				gasPuff.fSizeX = (44.0f + (float)p * 10.0f) * bScale * (0.55f + sp * 0.85f);
+				gasPuff.fSizeY = gasPuff.fSizeX * 0.75f;
+				gasPuff.fColor[0] = gr; gasPuff.fColor[1] = gg; gasPuff.fColor[2] = gb;
+				gasPuff.fColor[3] = 0.76f * fadeIn * fadeOut;
+				gasPuff.fParams[0] = 2.5f + sp * 2.2f + (float)p * 0.3f;
+				gasPuff.fParams[1] = 0.0f;
+				gasPuff.fParams[2] = 1.25f;
+				gasPuff.fParams[3] = seed + (float)p * 3.7f;
+				WorldRenderBridgePushEffect(gasPuff);
+			}
+			continue;
+		}
 
 		// 1. Screen-Space Refraction Shockwave (0.0s -> 0.35s) - 2:1 isometric ground plane
 		if (ageSec < 0.35f)
@@ -6958,17 +7009,15 @@ void ExplosionCollectGPUEffects(void)
 
 		// Elevated 3D chunk position (1m ≈ 22 screen pixels vertically in isometric)
 		float elevPx = info.fHeightM * 22.0f;
-		WorldEffect chunkEff = {};
-		chunkEff.fPosX = (float)sScreenX;
-		chunkEff.fPosY = (float)sScreenY - elevPx;
-		chunkEff.fSizeX = info.fSize;
-		chunkEff.fSizeY = info.fSize;
-		chunkEff.fColor[0] = ambFactor; chunkEff.fColor[1] = ambFactor; chunkEff.fColor[2] = ambFactor;
-		chunkEff.fColor[3] = info.fAlpha;
-		chunkEff.fParams[0] = info.fAngle;
-		chunkEff.fParams[1] = 4.0f; // type 4 = 3D-shaded tumbling debris chunk
-		chunkEff.fParams[2] = (float)info.ubMaterial;
-		chunkEff.fParams[3] = (float)(d % 37);
-		WorldRenderBridgePushEffect(chunkEff);
+		float meshScale = (info.ubMaterial == 4) ? (info.fSize * 0.28f) : (info.fSize * 0.36f);
+		WorldRenderBridgePushDebrisMesh(
+			(float)sScreenX,
+			(float)sScreenY - elevPx,
+			info.fAngle,
+			meshScale,
+			0.15f,
+			info.ubMaterial,
+			info.fAlpha
+		);
 	}
 }

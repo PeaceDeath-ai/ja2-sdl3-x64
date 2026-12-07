@@ -1245,23 +1245,23 @@ void SmokeCollectGPUEffects(void)
 		const UINT16 uMask = FromSmokeTypeToWorldFlags(sm.bType);
 		const INT32 cx = sm.sGridNo % WORLD_COLS;
 		const INT32 cy = sm.sGridNo / WORLD_COLS;
-		const INT32 rad = __max(1, (INT32)sm.ubRadius);
+		const INT32 rad = __max(2, (INT32)sm.ubRadius);
 
-		float r = 0.58f, g = 0.60f, b = 0.64f, a = 0.56f;
+		float r = 0.62f, g = 0.65f, b = 0.68f, a = 0.80f;
 		switch (sm.bType)
 		{
 			case TEARGAS_SMOKE_EFFECT:
-				r = 0.50f; g = 0.78f; b = 0.34f; a = 0.54f; break;
+				r = 0.42f; g = 0.84f; b = 0.28f; a = 0.78f; break;
 			case MUSTARDGAS_SMOKE_EFFECT:
-				r = 0.88f; g = 0.72f; b = 0.14f; a = 0.62f; break;
+				r = 0.92f; g = 0.76f; b = 0.14f; a = 0.84f; break;
 			case BURNABLEGAS_SMOKE_EFFECT:
-				r = 0.88f; g = 0.44f; b = 0.16f; a = 0.58f; break;
+				r = 0.92f; g = 0.44f; b = 0.14f; a = 0.78f; break;
 			case CREATURE_SMOKE_EFFECT:
-				r = 0.36f; g = 0.88f; b = 0.48f; a = 0.58f; break;
+				r = 0.34f; g = 0.90f; b = 0.48f; a = 0.78f; break;
 			case SIGNAL_SMOKE_EFFECT:
-				r = 0.96f; g = 0.32f; b = 0.14f; a = 0.68f; break;
+				r = 0.98f; g = 0.30f; b = 0.12f; a = 0.84f; break;
 			case FIRERETARDANT_SMOKE_EFFECT:
-				r = 0.84f; g = 0.90f; b = 0.96f; a = 0.58f; break;
+				r = 0.86f; g = 0.92f; b = 0.98f; a = 0.78f; break;
 			default:
 				break;
 		}
@@ -1303,25 +1303,25 @@ void SmokeCollectGPUEffects(void)
 				WorldEffect baseCloud = {};
 				baseCloud.fPosX = (float)sScreenX + jx;
 				baseCloud.fPosY = (float)sScreenY + jy - 6.0f;
-				baseCloud.fSizeX = 52.0f * szScale;
-				baseCloud.fSizeY = 36.0f * szScale;
+				baseCloud.fSizeX = 64.0f * szScale;
+				baseCloud.fSizeY = 44.0f * szScale;
 				baseCloud.fColor[0] = r; baseCloud.fColor[1] = g; baseCloud.fColor[2] = b; baseCloud.fColor[3] = a;
 				baseCloud.fParams[0] = s_fSmokeTime * 0.85f + 10.0f + seed;
 				baseCloud.fParams[1] = 0.0f; // type 0 = volumetric FBM smoke
-				baseCloud.fParams[2] = 0.68f;
+				baseCloud.fParams[2] = 1.25f;
 				baseCloud.fParams[3] = seed;
 				WorldRenderBridgePushEffect(baseCloud);
 
 				// Layer 2: rising turbulent upper wisp for 3D volume
 				WorldEffect upperWisp = {};
 				upperWisp.fPosX = (float)sScreenX - jx * 0.6f;
-				upperWisp.fPosY = (float)sScreenY + jy - 20.0f;
-				upperWisp.fSizeX = 40.0f * szScale;
-				upperWisp.fSizeY = 30.0f * szScale;
-				upperWisp.fColor[0] = r * 1.08f; upperWisp.fColor[1] = g * 1.08f; upperWisp.fColor[2] = b * 1.08f; upperWisp.fColor[3] = a * 0.65f;
+				upperWisp.fPosY = (float)sScreenY + jy - 22.0f;
+				upperWisp.fSizeX = 50.0f * szScale;
+				upperWisp.fSizeY = 38.0f * szScale;
+				upperWisp.fColor[0] = r * 1.08f; upperWisp.fColor[1] = g * 1.08f; upperWisp.fColor[2] = b * 1.08f; upperWisp.fColor[3] = a * 0.72f;
 				upperWisp.fParams[0] = s_fSmokeTime * 1.25f + 15.0f + seed * 1.3f;
 				upperWisp.fParams[1] = 0.0f;
-				upperWisp.fParams[2] = 0.55f;
+				upperWisp.fParams[2] = 1.05f;
 				upperWisp.fParams[3] = seed + 3.1f;
 				WorldRenderBridgePushEffect(upperWisp);
 			}

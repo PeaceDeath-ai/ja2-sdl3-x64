@@ -143,16 +143,30 @@ struct GPUMeshVertex
     float nx, ny, nz;
     float u, v;
     float r, g, b, a;
+    float joints[4];
+    float weights[4];
 };
 using GPUMeshHandle = uint32_t; // 0 = invalid
 
 GPUMeshHandle GPURendererCreateMesh(const GPUMeshVertex* pVerts, uint32_t vertCount,
                                     const uint16_t* pIndices, uint32_t indexCount);
+GPUMeshHandle GPURendererCreateMeshEx(const GPUMeshVertex* pVerts, uint32_t vertCount,
+                                      const uint16_t* pIndices, uint32_t indexCount,
+                                      const uint8_t* pTextureRGBA, uint32_t texW, uint32_t texH);
 GPUMeshHandle GPURendererLoadOBJMesh(const char* pFilePath,
                                      float defaultR = 0.85f, float defaultG = 0.85f, float defaultB = 0.85f, float defaultA = 1.0f);
+GPUMeshHandle GPURendererLoadGLTFMesh(const char* pFilePath,
+                                      float defaultR = 1.0f, float defaultG = 1.0f, float defaultB = 1.0f, float defaultA = 1.0f);
+GPUMeshHandle GPURendererGetDebrisMesh();
+GPUMeshHandle GPURendererGetGrenadeMesh();
+GPUMeshHandle GPURendererGetRocketMesh();
 void GPURendererDestroyMesh(GPUMeshHandle hMesh);
 void GPURendererPushMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScreenY,
                          float yawRad, float scale, float depthNDC,
                          float tintR = 1.0f, float tintG = 1.0f, float tintB = 1.0f, float tintA = 1.0f);
+void GPURendererPushSkinnedMesh(GPUMeshHandle hMesh, float worldScreenX, float worldScreenY,
+                                float yawRad, float scale, float depthNDC,
+                                const float* pBoneMatrices4x4, uint32_t boneCount,
+                                float tintR = 1.0f, float tintG = 1.0f, float tintB = 1.0f, float tintA = 1.0f);
 
 void GPURendererWorldLogStats();

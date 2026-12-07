@@ -301,6 +301,25 @@ void RemoveRoomRoof( INT32 sGridNo, UINT16 usRoomNum, SOLDIERTYPE *pSoldier )
 			// Get XY
 			ConvertGridNoToXY( cnt, &sX, &sY );
 			SetRecalculateWireFrameFlagRadius( sX, sY, 2 );
+
+			// Also hide roof/slant-roof tiles sitting on adjacent NO_ROOM perimeter wall/eave tiles
+			for ( INT32 dy = -1; dy <= 1; ++dy )
+			{
+				for ( INT32 dx = -1; dx <= 1; ++dx )
+				{
+					if ( dx == 0 && dy == 0 ) continue;
+					INT32 nbr = cnt + dy * WORLD_COLS + dx;
+					if ( nbr >= 0 && nbr < WORLD_MAX &&
+					     gusWorldRoomInfo[ nbr ] == NO_ROOM &&
+					     ( gpWorldLevelData[ nbr ].pRoofHead != NULL || FindStructure( nbr, STRUCTURE_SLANTED_ROOF ) != NULL ) )
+					{
+						SetGridNoRevealedFlag( nbr );
+						RemoveRoofIndexFlagsFromTypeRange( nbr, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_REVEAL );
+						if ( gGameExternalOptions.fHideExploredRoomRoofStructures )
+							RemoveOnRoofIndexFlagsFromTypeRange( nbr, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_REVEAL );
+					}
+				}
+			}
 		}
 	}
 

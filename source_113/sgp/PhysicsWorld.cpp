@@ -395,7 +395,7 @@ void PhysicsSpawnMaterialDebris(INT32 sGridNo, INT32 sEpicenterGridNo, UINT32 ui
 			slot.fAngle     = (float)(rand() % 628) * 0.01f;
 			slot.fAngSpeed  = ((float)(rand() % 100) - 50.0f) * 0.25f;
 			slot.fAge       = 0.0f;
-			slot.fMaxAge    = 3.5f + (float)(rand() % 15) * 0.1f;
+			slot.fMaxAge    = 1.6f + (float)(rand() % 8) * 0.1f;
 			slot.bActive    = true;
 		}
 	}

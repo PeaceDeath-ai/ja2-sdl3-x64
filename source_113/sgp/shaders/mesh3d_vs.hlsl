@@ -1,4 +1,4 @@
-// mesh3d_vs.hlsl — Vertex stage for 3D skeletal/static character & vehicle meshes in JA2 2.5D isometric view.
+// mesh3d_vs.hlsl — Vertex stage for 3D skeletal/static character, prop & vehicle meshes in JA2 2.5D isometric view.
 cbuffer MeshVSConstants : register(b0, space1) {
     float4 ndc_rect;      // letterboxed canvas NDC (x0, y0_top, x1, y1_bottom)
     float2 canvas_size;   // logical game canvas size in pixels
@@ -7,11 +7,18 @@ cbuffer MeshVSConstants : register(b0, space1) {
     float4 tint_color;    // RGBA tint
 };
 
+cbuffer BoneConstants : register(b1, space1) {
+    float4x4 bones[80];
+    float4   skin_params; // x = useSkinning (>0.5 enabled)
+};
+
 struct VS_INPUT {
-    float3 inPos    : TEXCOORD0; // local space: X right, Y up, Z towards camera
-    float3 inNormal : TEXCOORD1;
-    float2 inUV     : TEXCOORD2;
-    float4 inColor  : TEXCOORD3;
+    float3 inPos     : TEXCOORD0; // local space: X right, Y up, Z towards camera
+    float3 inNormal  : TEXCOORD1;
+    float2 inUV      : TEXCOORD2;
+    float4 inColor   : TEXCOORD3;
+    float4 inJoints  : TEXCOORD4;
+    float4 inWeights : TEXCOORD5;
 };
 
 struct VS_OUTPUT {
@@ -25,17 +32,33 @@ struct VS_OUTPUT {
 VS_OUTPUT vs_main(VS_INPUT input) {
     VS_OUTPUT output;
 
+    float3 localPos  = input.inPos;
+    float3 localNorm = input.inNormal;
+
+    if (skin_params.x > 0.5f) {
+        int j0 = clamp((int)input.inJoints.x, 0, 79);
+        int j1 = clamp((int)input.inJoints.y, 0, 79);
+        int j2 = clamp((int)input.inJoints.z, 0, 79);
+        int j3 = clamp((int)input.inJoints.w, 0, 79);
+        float4x4 skinMat = bones[j0] * input.inWeights.x
+                         + bones[j1] * input.inWeights.y
+                         + bones[j2] * input.inWeights.z
+                         + bones[j3] * input.inWeights.w;
+        localPos  = mul(skinMat, float4(localPos, 1.0f)).xyz;
+        localNorm = normalize(mul((float3x3)skinMat, localNorm));
+    }
+
     float c = cos(model_params.x);
     float s = sin(model_params.x);
     float sc = model_params.y;
 
-    float rx = (input.inPos.x * c - input.inPos.z * s) * sc;
-    float rz = (input.inPos.x * s + input.inPos.z * c) * sc;
-    float ry = input.inPos.y * sc;
+    float rx = (localPos.x * c - localPos.z * s) * sc;
+    float rz = (localPos.x * s + localPos.z * c) * sc;
+    float ry = localPos.y * sc;
 
-    float nx = input.inNormal.x * c - input.inNormal.z * s;
-    float nz = input.inNormal.x * s + input.inNormal.z * c;
-    output.worldNorm = normalize(float3(nx, input.inNormal.y, nz));
+    float nx = localNorm.x * c - localNorm.z * s;
+    float nz = localNorm.x * s + localNorm.z * c;
+    output.worldNorm = normalize(float3(nx, localNorm.y, nz));
 
     // 2:1 isometric projection into JA2 canvas pixels (Y grows downward)
     float2 pixelPos = float2(

@@ -7,6 +7,7 @@ under gamedir/Data-HD/ for SpriteAtlasManager.
 """
 
 import argparse
+import concurrent.futures
 import os
 import struct
 from pathlib import Path
@@ -138,7 +139,7 @@ def upscale_hd_rgba(rgba: np.ndarray, scale: int) -> np.ndarray:
     return out
 
 
-def process_sti_bytes(data: bytes, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int) -> int:
+def process_sti_bytes(data: bytes, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int, skip_existing: bool = False) -> int:
     if len(data) < 64 or data[:4] != b"STCI":
         return 0
 
@@ -168,6 +169,10 @@ def process_sti_bytes(data: bytes, rel_no_ext: str, out_root: Path, scale: int, 
     target_dir.mkdir(parents=True, exist_ok=True)
 
     for idx in range(count):
+        out_rgba_path = target_dir / f"{idx}.png"
+        out_norm_path = target_dir / f"{idx}_n.png"
+        if skip_existing and out_rgba_path.exists() and out_norm_path.exists():
+            continue
         off, length, _ox, _oy, sh, sw = struct.unpack_from("<IIhhHH", data, sub_offset + idx * 16)
         if sw == 0 or sh == 0 or sw * scale > 2040 or sh * scale > 2040:
             continue
@@ -179,20 +184,19 @@ def process_sti_bytes(data: bytes, rel_no_ext: str, out_root: Path, scale: int, 
         hd_rgba = upscale_hd_rgba(rgba, scale)
         hd_norm = generate_multiscale_normal_map(hd_rgba)
 
-        Image.fromarray(hd_rgba, mode="RGBA").save(target_dir / f"{idx}.png", optimize=True)
-        Image.fromarray(hd_norm, mode="RGBA").save(target_dir / f"{idx}_n.png", optimize=True)
+        Image.fromarray(hd_rgba, mode="RGBA").save(out_rgba_path, optimize=False)
+        Image.fromarray(hd_norm, mode="RGBA").save(out_norm_path, optimize=False)
         written += 1
 
     return written
 
 
-def process_sti(sti_path: Path, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int) -> int:
-    return process_sti_bytes(sti_path.read_bytes(), rel_no_ext, out_root, scale, max_subimages)
+def process_sti(sti_path: Path, rel_no_ext: str, out_root: Path, scale: int, max_subimages: int, skip_existing: bool = False) -> int:
+    return process_sti_bytes(sti_path.read_bytes(), rel_no_ext, out_root, scale, max_subimages, skip_existing)
 
 
-def process_slf_archive(slf_path: Path, out_root: Path, scale: int, filter_prefix: str, max_files: int, max_subimages: int) -> int:
-    total = 0
-    processed_files = 0
+def process_slf_archive(slf_path: Path, out_root: Path, scale: int, filter_prefix: str, max_files: int, max_subimages: int, skip_existing: bool = False, workers: int = 8) -> int:
+    jobs = []
     with slf_path.open("rb") as f:
         hdr = f.read(532)
         if len(hdr) < 532:
@@ -218,13 +222,25 @@ def process_slf_archive(slf_path: Path, out_root: Path, scale: int, filter_prefi
             f.seek(offset, os.SEEK_SET)
             sti_bytes = f.read(length)
             rel_no_ext = Path(rel).with_suffix("").as_posix()
-            n = process_sti_bytes(sti_bytes, rel_no_ext, out_root, scale, max_subimages)
+            jobs.append((sti_bytes, rel_no_ext))
+            if max_files > 0 and len(jobs) >= max_files:
+                break
+
+    total = 0
+    if workers > 1 and len(jobs) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(process_sti_bytes, b, r, out_root, scale, max_subimages, skip_existing): r for b, r in jobs}
+            for fut in concurrent.futures.as_completed(futs):
+                n = fut.result()
+                total += n
+                if n > 0:
+                    print(f"[SLF] {futs[fut]}: {n} HD sprites + normal maps")
+    else:
+        for b, r in jobs:
+            n = process_sti_bytes(b, r, out_root, scale, max_subimages, skip_existing)
             total += n
             if n > 0:
-                processed_files += 1
-                print(f"[SLF] {rel_no_ext}: {n} HD sprites + normal maps")
-            if max_files > 0 and processed_files >= max_files:
-                break
+                print(f"[SLF] {r}: {n} HD sprites + normal maps")
     return total
 
 
@@ -238,11 +254,13 @@ def main():
     parser.add_argument("--scale", type=int, default=2, choices=[2, 4], help="Upscale factor (2 or 4)")
     parser.add_argument("--max-files", type=int, default=0, help="Limit number of .STI files (0 = all)")
     parser.add_argument("--max-subimages", type=int, default=0, help="Limit subimages per .STI (0 = all)")
+    parser.add_argument("--skip-existing", action="store_true", help="Skip sprites whose HD PNG and normal map already exist")
+    parser.add_argument("--workers", type=int, default=8, help="Parallel worker threads for SLF batch conversion")
     args = parser.parse_args()
 
     out_root = Path(args.out)
     if args.slf:
-        total_sprites = process_slf_archive(Path(args.slf), out_root, args.scale, args.slf_filter, args.max_files, args.max_subimages)
+        total_sprites = process_slf_archive(Path(args.slf), out_root, args.scale, args.slf_filter, args.max_files, args.max_subimages, args.skip_existing, args.workers)
         print(f"DONE: generated {total_sprites} HD sprite pairs from {args.slf} into {out_root}")
         return
 

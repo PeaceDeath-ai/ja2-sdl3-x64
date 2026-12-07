@@ -223,6 +223,26 @@ static Uint32                  g_hdrH           = 0;
 static SDL_GPUGraphicsPipeline* g_bloomPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_terrainPipe   = nullptr;
 static SDL_GPUGraphicsPipeline* g_grassPipe     = nullptr;
+static SDL_GPUGraphicsPipeline* g_wall3dPipe    = nullptr;
+static SDL_GPUBuffer*           g_wall3dBuf     = nullptr;
+static SDL_GPUTransferBuffer*   g_wall3dXfer    = nullptr;
+static const Uint32             kMaxWall3D      = 8192;
+
+struct Wall3DInstance {
+    float    gridX, gridY;
+    float    orient;
+    float    heightPx;
+    float    depthNDC;
+    uint32_t matId;
+    float    pad0, pad1;
+};
+static std::vector<Wall3DInstance> g_wall3dList;
+
+void WorldRenderBridgePushWall3D(float gridX, float gridY, float orient, float heightPx, float depthNDC, uint32_t matId)
+{
+    if (g_wall3dList.size() < kMaxWall3D)
+        g_wall3dList.push_back({ gridX, gridY, orient, heightPx, depthNDC, matId, 0.0f, 0.0f });
+}
 static SDL_GPUGraphicsPipeline* g_tonemapPipe   = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlayPipe     = nullptr;
 static SDL_GPUGraphicsPipeline* g_uiOverlaySwapPipe = nullptr;
@@ -1127,6 +1147,33 @@ static bool BuildPipeline()
         if (gvs) SDL_ReleaseGPUShader(g_dev, gvs);
         if (gps) SDL_ReleaseGPUShader(g_dev, gps);
 
+        SDL_GPUShaderCreateInfo w3vsci = {};
+        w3vsci.code               = kWall3DVS_DXIL;
+        w3vsci.code_size          = sizeof(kWall3DVS_DXIL);
+        w3vsci.entrypoint         = "vs_main";
+        w3vsci.format             = SDL_GPU_SHADERFORMAT_DXIL;
+        w3vsci.stage              = SDL_GPU_SHADERSTAGE_VERTEX;
+        w3vsci.num_uniform_buffers = 1;
+        w3vsci.num_storage_buffers = 1;
+        SDL_GPUShader* w3vs = SDL_CreateGPUShader(g_dev, &w3vsci);
+        SDL_GPUShader* w3ps = MakeShader(g_dev, kWall3DPS_DXIL, sizeof(kWall3DPS_DXIL), SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 1);
+        if (w3vs && w3ps) {
+            SDL_GPUGraphicsPipelineCreateInfo wpci = {};
+            wpci.vertex_shader   = w3vs;
+            wpci.fragment_shader = w3ps;
+            wpci.primitive_type  = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+            wpci.target_info.color_target_descriptions = &bcd;
+            wpci.target_info.num_color_targets         = 1;
+            wpci.target_info.has_depth_stencil_target  = true;
+            wpci.target_info.depth_stencil_format      = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+            wpci.depth_stencil_state.enable_depth_test  = true;
+            wpci.depth_stencil_state.enable_depth_write = true;
+            wpci.depth_stencil_state.compare_op        = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+            g_wall3dPipe = SDL_CreateGPUGraphicsPipeline(g_dev, &wpci);
+        }
+        if (w3vs) SDL_ReleaseGPUShader(g_dev, w3vs);
+        if (w3ps) SDL_ReleaseGPUShader(g_dev, w3ps);
+
         SDL_GPUColorTargetDescription tcd = {};
         tcd.format = swapFmt;
         SDL_GPUGraphicsPipelineCreateInfo tpci = {};
@@ -1484,6 +1531,9 @@ void GPURendererShutdown()
         if (g_bloomPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_bloomPipe);     g_bloomPipe     = nullptr; }
         if (g_terrainPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_terrainPipe);   g_terrainPipe   = nullptr; }
         if (g_grassPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_grassPipe);     g_grassPipe     = nullptr; }
+        if (g_wall3dPipe)    { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_wall3dPipe);    g_wall3dPipe    = nullptr; }
+        if (g_wall3dBuf)     { SDL_ReleaseGPUBuffer(g_dev, g_wall3dBuf);               g_wall3dBuf     = nullptr; }
+        if (g_wall3dXfer)    { SDL_ReleaseGPUTransferBuffer(g_dev, g_wall3dXfer);     g_wall3dXfer    = nullptr; }
         if (g_tonemapPipe)   { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_tonemapPipe);   g_tonemapPipe   = nullptr; }
         if (g_uiOverlayPipe)     { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlayPipe);     g_uiOverlayPipe     = nullptr; }
         if (g_uiOverlaySwapPipe) { SDL_ReleaseGPUGraphicsPipeline(g_dev, g_uiOverlaySwapPipe); g_uiOverlaySwapPipe = nullptr; }
@@ -4493,6 +4543,50 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         };
         SDL_BindGPUVertexSamplers(rp, 0, gvBindings, 3);
         SDL_DrawGPUPrimitives(rp, 5, 20736, 0, 0);
+    }
+    if (!constWorld.empty() && g_wall3dPipe && !g_wall3dList.empty()) {
+        if (!g_wall3dBuf) {
+            SDL_GPUBufferCreateInfo bci = {};
+            bci.usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
+            bci.size  = kMaxWall3D * sizeof(Wall3DInstance);
+            g_wall3dBuf = SDL_CreateGPUBuffer(g_dev, &bci);
+        }
+        if (!g_wall3dXfer) {
+            SDL_GPUTransferBufferCreateInfo tci = {};
+            tci.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+            tci.size  = kMaxWall3D * sizeof(Wall3DInstance);
+            g_wall3dXfer = SDL_CreateGPUTransferBuffer(g_dev, &tci);
+        }
+        if (g_wall3dBuf && g_wall3dXfer) {
+            Uint32 bytes = (Uint32)(g_wall3dList.size() * sizeof(Wall3DInstance));
+            void* mp = SDL_MapGPUTransferBuffer(g_dev, g_wall3dXfer, true);
+            if (mp) {
+                memcpy(mp, g_wall3dList.data(), bytes);
+                SDL_UnmapGPUTransferBuffer(g_dev, g_wall3dXfer);
+                SDL_EndGPURenderPass(rp);
+                SDL_GPUCopyPass* wcp = SDL_BeginGPUCopyPass(cmd);
+                SDL_GPUTransferBufferLocation src = { g_wall3dXfer, 0 };
+                SDL_GPUBufferRegion dst = { g_wall3dBuf, 0, bytes };
+                SDL_UploadToGPUBuffer(wcp, &src, &dst, false);
+                SDL_EndGPUCopyPass(wcp);
+                SDL_GPUColorTargetInfo ctLoad = ct;
+                ctLoad.load_op = SDL_GPU_LOADOP_LOAD;
+                SDL_GPUDepthStencilTargetInfo dtiLoad = *pDti;
+                dtiLoad.load_op = SDL_GPU_LOADOP_LOAD;
+                rp = SDL_BeginGPURenderPass(cmd, &ctLoad, 1, pDti ? &dtiLoad : nullptr);
+            }
+            SDL_BindGPUGraphicsPipeline(rp, g_wall3dPipe);
+            float wvsConsts[8] = {
+                g_lightConstants.fCamParams[0], g_lightConstants.fCamParams[1],
+                g_lightConstants.fCamParams[2], g_lightConstants.fCamParams[3],
+                (float)iW, (float)iH, 0.0f, 0.0f
+            };
+            SDL_PushGPUVertexUniformData(cmd, 0, wvsConsts, sizeof(wvsConsts));
+            SDL_PushGPUFragmentUniformData(cmd, 0, &g_lightConstants, sizeof(g_lightConstants));
+            SDL_BindGPUVertexStorageBuffers(rp, 0, &g_wall3dBuf, 1);
+            SDL_DrawGPUPrimitives(rp, 36, (Uint32)g_wall3dList.size(), 0, 0);
+        }
+        g_wall3dList.clear();
     }
     SDL_BindGPUGraphicsPipeline(rp, g_pipe);
 

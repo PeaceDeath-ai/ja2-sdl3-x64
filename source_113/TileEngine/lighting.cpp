@@ -3898,8 +3898,16 @@ static void RebuildAndUploadSunGrid(void)
 				{
 					for (UINT32 c = 0; c < WORLD_COLS; ++c)
 					{
-						LEVELNODE* pLand = gpWorldLevelData[r * WORLD_COLS + c].pLandHead;
-						if (!pLand || pLand->usIndex >= NUMBEROFTILES) continue;
+						LEVELNODE* landStack[8];
+						int landCount = 0;
+						for (LEVELNODE* pN = gpWorldLevelData[r * WORLD_COLS + c].pLandHead; pN && landCount < 8; pN = pN->pNext)
+						{
+							landStack[landCount++] = pN;
+						}
+						for (int li = landCount - 1; li >= 0; --li)
+						{
+							LEVELNODE* pLand = landStack[li];
+							if (!pLand || pLand->usIndex >= NUMBEROFTILES) continue;
 						TILE_ELEMENT* pTe = &gTileDatabase[pLand->usIndex];
 						HVOBJECT hVObj = pTe->hTileSurface;
 						if (!hVObj || pTe->usRegionIndex >= hVObj->usNumberOfObjects) continue;
@@ -3942,6 +3950,7 @@ static void RebuildAndUploadSunGrid(void)
 									x += run;
 								}
 							}
+						}
 						}
 					}
 				}
