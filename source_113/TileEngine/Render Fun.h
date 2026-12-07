@@ -29,6 +29,13 @@ BOOLEAN InAHiddenRoom( INT32 sGridNo, UINT16 *pusRoomNo );
 
 void SetGridNoRevealedFlag( INT32 sGridNo );
 
+// Smooth roof dissolve for the GPU world pass. Instead of hiding a room roof on a
+// single frame, the roof keeps being submitted with a Bayer-dithered opacity for a
+// short time (see RoofFadeDitherLevel) and only then gets the regular LEVELNODE_HIDDEN.
+BOOLEAN RoofFadeBegin( INT32 sGridNo );
+UINT8   RoofFadeDitherLevel( INT32 sGridNo ); // 15 = no fade in flight; 0..14 = remaining opacity
+void    RoofFadeReset( void );
+
 void ExamineGridNoForSlantRoofExtraGraphic( INT32 sCheckGridNo );
 
 void SetRecalculateWireFrameFlagRadius(INT16 sX, INT16 sY, INT16 sRadius);

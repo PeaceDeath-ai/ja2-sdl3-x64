@@ -92,6 +92,20 @@ float ignNoise(float2 screenPos) {
     return frac(52.9829189f * frac(dot(screenPos, float2(0.06711056f, 0.00583715f))));
 }
 
+// 4x4 ordered dither matrix (0..1), used by the roof dissolve. Stable in screen
+// space so the pattern does not crawl frame to frame while a roof fades out.
+static const float kBayer4x4[16] = {
+     0.0f,  8.0f,  2.0f, 10.0f,
+    12.0f,  4.0f, 14.0f,  6.0f,
+     3.0f, 11.0f,  1.0f,  9.0f,
+    15.0f,  7.0f, 13.0f,  5.0f
+};
+
+float Bayer4x4(float2 screenPx) {
+    int2 ip = (int2)screenPx & 3;
+    return (kBayer4x4[ip.y * 4 + ip.x] + 0.5f) * 0.0625f;
+}
+
 float GridRayLit(float2 gridPos, float2 dir, float tanElev, float gridSize, float rayZ, float selfSkip, float startBias) {
     float invGrid = 1.0f / max(1.0f, gridSize);
     float minVis = 1.0f;
@@ -163,6 +177,33 @@ float PointLightVisible(float2 pixelGrid, float2 lightScreenPos, float gridSize)
         if (maxBlock >= 0.98f) return 0.0f;
     }
     return 1.0f - maxBlock;
+}
+
+// Contact ambient occlusion from the Sun Grid height map (see terrain_ps.hlsl).
+// Ground fragments darken next to walls/props, vertical fragments get a soft
+// footing gradient, so buildings read as sunk into the earth.
+float ComputeContactAO(float2 gridP, float gSize) {
+    float invGrid = 1.0f / max(1.0f, gSize);
+    float nearAO = 0.0f;
+    float farAO  = 0.0f;
+    [unroll]
+    for (int i = 0; i < 8; ++i) {
+        float ang = (float)i * 0.78539816f;
+        float2 d  = float2(cos(ang), sin(ang));
+        float2 sN = gridP + d * 0.55f;
+        float2 sF = gridP + d * 1.15f;
+        float hN = 0.0f, hF = 0.0f;
+        if (sN.x >= 0.0f && sN.y >= 0.0f && sN.x < gSize && sN.y < gSize)
+            hN = sun_grid_tex.SampleLevel(sun_grid_smp, sN * invGrid, 0).r * 255.0f;
+        if (sF.x >= 0.0f && sF.y >= 0.0f && sF.x < gSize && sF.y < gSize)
+            hF = sun_grid_tex.SampleLevel(sun_grid_smp, sF * invGrid, 0).r * 255.0f;
+        nearAO += smoothstep(8.0f, 46.0f, hN);
+        farAO  += smoothstep(8.0f, 46.0f, hF);
+    }
+    nearAO /= 8.0f;
+    farAO  /= 8.0f;
+    float occl = saturate(nearAO * 0.78f + farAO * 0.42f);
+    return 1.0f - occl * 0.52f;
 }
 
 float dmgHash(float2 p) {
@@ -299,6 +340,16 @@ float3 ACESFilm(float3 x) {
 }
 
 float4 ps_main(PS_INPUT input) : SV_Target {
+    // Smooth roof dissolve (renderworld.cpp): outline bits 24..27 hold the remaining
+    // opacity (0..15) while 0x10000000 marks the fade active. Ordered dithering keeps
+    // the 8bpp palette look instead of turning the roof into a modern translucency.
+    if ((input.outline & 0x10000000u) != 0u) {
+        uint fadeOpacity = (input.outline >> 24u) & 0xFu;
+        if (fadeOpacity == 0u || Bayer4x4(input.pos.xy) >= (float)fadeOpacity / 15.0f) {
+            discard;
+        }
+    }
+
     uint aw = 1u, ah = 1u;
     atlas_tex.GetDimensions(aw, ah);
     float2 aSize = float2(max(1u, aw), max(1u, ah));
@@ -458,7 +509,8 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     float2 lumaGrad = clamp(float2(ddx(baseLuma), ddy(baseLuma)), -0.14f, 0.14f);
     float2 combinedGrad = texelGrad * 0.72f + lumaGrad * 0.28f;
     bool   isMerc = ((input.outline & 0x80000u) != 0u);
-    float  normalGain = isMerc ? 4.4f : 2.6f;
+    uint   elevRaw = (input.shade >> 16u) & 0xFFu;
+    float  normalGain = isMerc ? 4.4f : ((elevRaw == 255u) ? 3.4f : 2.6f);
     float3 surfNormal = normalize(float3(-combinedGrad.x * normalGain, -combinedGrad.y * normalGain, 1.0f));
     float  mercRimMask = isMerc ? ((idxL < 0.0005f || idxR < 0.0005f || idxU < 0.0005f || idxD < 0.0005f) ? 1.0f : 0.0f) : 0.0f;
     float3 viewDir3 = float3(0.0f, 0.25f, 0.968f);
@@ -466,7 +518,6 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     float  puddleMask = 0.0f;
 
     // Sun Grid directional raymarched shadows + drifting clouds + sun shafts + Day/Night/Weather grading
-    uint elevRaw = (input.shade >> 16u) & 0xFFu;
     float2 sunSamplePos = input.pixelPos;
     if (elevRaw == 255u) {
         float vertH = (1.0f - saturate(input.localUV.y)) * 24.0f;
@@ -475,6 +526,14 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         sunSamplePos.y += (float)elevRaw;
     }
     float2 gridP = ScreenToGrid(sunSamplePos);
+
+    // Contact AO: ground darkens near wall footings, verticals darken towards their base.
+    if (elevRaw == 0u) {
+        baseColor.rgb *= ComputeContactAO(gridP, sun_color.w);
+    } else if (elevRaw == 255u) {
+        float foot = saturate((input.localUV.y - 0.62f) / 0.38f);
+        baseColor.rgb *= lerp(1.0f, 0.80f, foot * foot);
+    }
 
     if (sun_params.w > 0.01f) {
         float baseRayZ = 6.0f;
@@ -552,7 +611,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float3 halfSun = normalize(sunVec3 + viewDir3);
         float  specPow = lerp(18.0f, 52.0f, puddleMask);
         float  specRaw = pow(saturate(dot(surfNormal, halfSun)), specPow);
-        float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f + (isMerc ? 0.04f : 0.0f)) * effectiveSun * (1.0f - nightFactor * 0.6f);
+        float  specStrength = (0.045f + wetness * 0.11f + puddleMask * 0.22f + (isMerc ? 0.04f : 0.0f) + ((elevRaw == 255u) ? 0.055f : 0.0f)) * effectiveSun * (1.0f - nightFactor * 0.6f);
         baseColor.rgb = baseColor.rgb * lerp(1.0f, microRelief, 0.45f + 0.55f * effectiveSun) + sun_color.rgb * (specRaw * specStrength);
         if (mercRimMask > 0.5f) {
             float3 rimCol = lerp(float3(0.45f, 0.58f, 0.82f), sun_color.rgb, effectiveSun);

@@ -3272,6 +3272,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	//LOADDATA(gubWorldRoomInfo, pBuffer, sizeof(INT8)*WORLD_MAX);
 #endif
 	memset(gubWorldRoomHidden, TRUE, sizeof(gubWorldRoomHidden));
+	RoofFadeReset();
 
 	SetRelativeStartAndEndPercentage(0, 59, 61, L"Loading items...");
 	RenderProgressBar(0, 100);

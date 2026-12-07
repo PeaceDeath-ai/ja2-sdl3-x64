@@ -44,6 +44,38 @@ float2 ScreenToGrid(float2 px) {
     return float2(cam_params.x + dCX * 0.1f, cam_params.y + dCY * 0.1f);
 }
 
+// Contact ambient occlusion from the Sun Grid height map.
+// .r carries the combined top height of roofs (55), walls (50), trees (65) and
+// obstacles (22) above the tile floor, so a ring of neighbours around the current
+// cell measures how enclosed that ground point is. Two radii (tight wall footing,
+// wider room falloff) make buildings and props visually sink into the terrain
+// instead of looking like decals pasted on top of it.
+float ComputeContactAO(float2 gridP, float gSize) {
+    float invGrid = 1.0f / max(1.0f, gSize);
+    float nearAO = 0.0f;
+    float farAO  = 0.0f;
+    [unroll]
+    for (int i = 0; i < 8; ++i) {
+        float ang = (float)i * 0.78539816f;
+        float2 d  = float2(cos(ang), sin(ang));
+        float2 sN = gridP + d * 0.55f;
+        float2 sF = gridP + d * 1.15f;
+        float hN = 0.0f, hF = 0.0f;
+        if (sN.x >= 0.0f && sN.y >= 0.0f && sN.x < gSize && sN.y < gSize)
+            hN = sun_grid_tex.SampleLevel(sun_grid_smp, sN * invGrid, 0).r * 255.0f;
+        if (sF.x >= 0.0f && sF.y >= 0.0f && sF.x < gSize && sF.y < gSize)
+            hF = sun_grid_tex.SampleLevel(sun_grid_smp, sF * invGrid, 0).r * 255.0f;
+        nearAO += smoothstep(8.0f, 46.0f, hN);
+        farAO  += smoothstep(8.0f, 46.0f, hF);
+    }
+    nearAO /= 8.0f;
+    farAO  /= 8.0f;
+    // A solid wall (>= 46) reads as 1.0, furniture/fences (22) as ~0.45; the far
+    // ring contributes only half as much so open plazas stay clean.
+    float occl = saturate(nearAO * 0.78f + farAO * 0.42f);
+    return 1.0f - occl * 0.52f;
+}
+
 float ComputeSunVis(float2 gridP) {
     if (sun_params.w <= 0.01f) return 1.0f;
     float gSize = sun_color.w;
@@ -86,12 +118,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         albedo *= lerp(0.94f, 1.07f, breeze * vegMask);
     }
 
+    float albedoAOVis = ComputeContactAO(gridP, gSize);
     float sunVis = ComputeSunVis(gridP);
     float cloudCoverAmt = saturate(weather_params.y);
     float shadowFactor = lerp(1.0f, sunVis * (1.0f - cloudCoverAmt * 0.45f), saturate(sun_params.w));
 
     float3 amb = max(ambient_light.rgb, float3(0.22f, 0.24f, 0.28f));
-    float3 col = albedo * (amb * 0.45f + sun_color.rgb * (shadowFactor * 0.85f));
+    float3 col = albedo * albedoAOVis * (amb * 0.45f + sun_color.rgb * (shadowFactor * 0.85f));
 
     if (ambient_light.a > 0.5f && num_lights > 0u) {
         uint count = min(num_lights, 48u);

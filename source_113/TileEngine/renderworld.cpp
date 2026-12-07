@@ -2789,6 +2789,20 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 									}
 									const UINT32 uiLayerOutline = fIsTilePointer ? 0x20000u : 0u;
 
+									// Smooth roof dissolve (Render Fun.cpp): while a room roof fades out it
+									// keeps being submitted with a dithered opacity in outline bits 24..27,
+									// flagged by 0x10000000. Level 0 = fully discarded, 15 = opaque.
+									UINT32 uiFadeOutline = 0;
+									if (uiRowFlags == TILES_STATIC_ROOF || uiRowFlags == TILES_DYNAMIC_ROOF ||
+									    uiRowFlags == TILES_STATIC_ONROOF || uiRowFlags == TILES_DYNAMIC_ONROOF)
+									{
+										const UINT8 ubFade = RoofFadeDitherLevel(uiTileIndex);
+										if (ubFade < 15)
+										{
+											uiFadeOutline = 0x10000000u | ((UINT32)ubFade << 24);
+										}
+									}
+
 									if (fMerc)
 									{
 										if (!fPixelate && TryPushSoldier3D(pSoldier, sZLevel))
@@ -2800,7 +2814,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 											fGpuOwnsThisBlit = gWorldOwnsBlits;
 										}
 									}
-									else if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubGpuShade, ubGpuDmg, ubGpuElev, uiLayerOutline))
+									else if (WorldRenderBridgePush(hVObject, usImageIndex, sXPos, sYPos, sZLevel, ubGpuShade, ubGpuDmg, ubGpuElev, uiLayerOutline | uiFadeOutline))
 									{
 										fGpuOwnsThisBlit = gWorldOwnsBlits;
 									}

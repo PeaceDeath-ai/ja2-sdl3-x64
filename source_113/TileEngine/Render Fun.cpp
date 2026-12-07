@@ -8,6 +8,8 @@
 	#include "Fog Of War.h"
 	#include "Dialogue Control.h"
 	#include "random.h"
+	#include "WorldRenderBridge.h"
+	#include <vector>
 
 // Room Information
 //UINT8						gubWorldRoomInfo[ WORLD_MAX ];
@@ -16,6 +18,112 @@
 UINT16*						gusWorldRoomInfo = NULL;
 UINT8						gubWorldRoomHidden[ MAX_ROOMS ];
 
+
+// ── Smooth roof dissolve ─────────────────────────────────────────────────────
+// Rendering a roof that is about to be hidden is decided in renderworld.cpp: as
+// long as a fade is in flight the roof node keeps its normal flags and the GPU
+// instance is tagged with the remaining opacity in outline bits 24..27 plus the
+// 0x10000000 fade-active flag. When the timer runs out the regular
+// LEVELNODE_HIDDEN path is applied exactly once.
+static const UINT32 kRoofFadeDurationMs = 300;
+// WORLD_MAX is a runtime value (guiWorldCols * guiWorldRows), so the fade clock is
+// a dynamic table sized when the room database starts.
+static std::vector<UINT32> s_roofFadeStart; // 0 = no fade in flight
+
+static inline void RoofFadeEnsureSize(void)
+{
+	if (s_roofFadeStart.size() != (size_t)WORLD_MAX)
+	{
+		s_roofFadeStart.assign((size_t)WORLD_MAX, 0u);
+	}
+}
+
+static inline UINT32 RoofFadeClock(void)
+{
+	// GetTickCount() is monotonic; +1 keeps 0 reserved for "no fade in flight".
+	return (UINT32)GetTickCount() | 1u;
+}
+
+void RoofFadeReset(void)
+{
+	s_roofFadeStart.assign((size_t)WORLD_MAX, 0u);
+}
+
+static BOOLEAN RoofFadeEnabled(void)
+{
+	// The CPU blit path cannot dither, so without GPU-owned blits the old instant
+	// hide is the only correct behaviour. Basements/caves hide no roofs anyway.
+	return WorldRenderBridgeOwnsBlits() && !gfBasement && !gfCaves;
+}
+
+static BOOLEAN RoofFadeActive(INT32 sGridNo)
+{
+	return (!TileIsOutOfBounds(sGridNo) &&
+	        (size_t)sGridNo < s_roofFadeStart.size() &&
+	        s_roofFadeStart[sGridNo] != 0) ? TRUE : FALSE;
+}
+
+BOOLEAN RoofFadeBegin(INT32 sGridNo)
+{
+	if (TileIsOutOfBounds(sGridNo) || !RoofFadeEnabled())
+	{
+		return FALSE;
+	}
+	RoofFadeEnsureSize();
+	const UINT32 cur = s_roofFadeStart[sGridNo];
+	if (cur == 0 || (cur & 0x80000000u) != 0u)
+	{
+		s_roofFadeStart[sGridNo] = RoofFadeClock();
+	}
+	return TRUE;
+}
+
+static void RoofFadeCommit(INT32 sGridNo, UINT32 uiNow)
+{
+	SetRoofIndexFlagsFromTypeRange(sGridNo, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_HIDDEN);
+	if (gGameExternalOptions.fHideExploredRoomRoofStructures)
+	{
+		SetOnRoofIndexFlagsFromTypeRange(sGridNo, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_HIDDEN);
+	}
+	// Mark "hidden at uiNow". The high bit keeps the marker distinct from a live
+	// fade; DitherLevel returns 0 for every roof node of this tile within the same
+	// tick, so the commit frame is discarded as a whole rather than half opaque.
+	s_roofFadeStart[sGridNo] = uiNow | 0x80000000u;
+}
+
+UINT8 RoofFadeDitherLevel(INT32 sGridNo)
+{
+	if (TileIsOutOfBounds(sGridNo) || (size_t)sGridNo >= s_roofFadeStart.size())
+	{
+		return 15;
+	}
+	const UINT32 started = s_roofFadeStart[sGridNo];
+	if (started == 0)
+	{
+		return 15;
+	}
+	const UINT32 now = RoofFadeClock();
+	if ((started & 0x80000000u) != 0u)
+	{
+		// Committed: discard the rest of this tick, then report "no fade" so the
+		// (now HIDDEN) roof is simply not submitted any more.
+		return (started == (now | 0x80000000u)) ? 0 : 15;
+	}
+	const UINT32 elapsed = (now >= started) ? (now - started) : 0;
+	if (elapsed >= kRoofFadeDurationMs)
+	{
+		// Apply the real hide now. Returning 0 makes this very frame render the
+		// roof fully discarded, so there is no one-frame opaque pop.
+		RoofFadeCommit(sGridNo, now);
+		return 0;
+	}
+	UINT32 level = 15u - (elapsed * 15u) / kRoofFadeDurationMs;
+	if (level < 1u)
+	{
+		level = 1u;
+	}
+	return (UINT8)level;
+}
 
 BOOLEAN InitRoomDatabase( )
 {
@@ -110,9 +218,14 @@ void SetGridNoRevealedFlag( INT32 sGridNo )
 	// Set hidden flag, for any roofs
 	//SetRoofIndexFlagsFromTypeRange( sGridNo, FIRSTROOF, FOURTHROOF, LEVELNODE_HIDDEN	);
 	// anv: we possibly can put other things on roof
-	SetRoofIndexFlagsFromTypeRange( sGridNo, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_HIDDEN );
+	if ( !RoofFadeBegin( sGridNo ) )
+	{
+		SetRoofIndexFlagsFromTypeRange( sGridNo, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_HIDDEN );
+	}
 	// anv: hide stuff on roof in explored rooms at ground level view (sandbags and other crap)
-	if( gGameExternalOptions.fHideExploredRoomRoofStructures )
+	// With a dissolve in flight the structures on the roof are hidden by RoofFadeCommit
+	// together with the roof itself, so the whole room disappears as one smooth unit.
+	if( gGameExternalOptions.fHideExploredRoomRoofStructures && !RoofFadeActive( sGridNo ) )
 		SetOnRoofIndexFlagsFromTypeRange( sGridNo, FIRSTTEXTURE, FIRSTSWITCHES, LEVELNODE_HIDDEN );
 
 	// ATE: Do this only if we are in a room...
