@@ -207,12 +207,13 @@ float4 ps_main(PS_INPUT input) : SV_Target {
         float mask = saturate(tube + rim * 0.55f);
         if (mask < 0.08f) discard;
         // Cylindrical shading plus a specular sweep that travels with the tumble,
-        // so a spinning casing flashes instead of reading as a flat pixel.
+        // so a spinning casing flashes instead of reading as a flat pixel. The
+        // range stays under ~1.0: a brass casing must not trip the HDR bloom.
         float cyl = 0.55f + 0.45f * cos(ruv.y * 1.9f + 1.5708f);
         float sheen = pow(saturate(1.0f - abs(ruv.y + 0.35f) * 1.6f), 3.0f);
         float sparkle = 0.75f + 0.25f * sin(ang * 3.0f + seed * 6.28318f);
-        float3 col = input.color.rgb * (0.85f + cyl * 0.55f) +
-                     float3(1.0f, 0.95f, 0.75f) * sheen * sparkle * 0.9f;
+        float3 col = input.color.rgb * (0.62f + cyl * 0.42f) +
+                     float3(1.0f, 0.95f, 0.75f) * sheen * sparkle * 0.24f;
         return float4(col * input.params.z, mask * input.color.a);
     }
 

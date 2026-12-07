@@ -7005,11 +7005,13 @@ void ExplosionCollectGPUEffects(void)
 			WorldEffect shell = {};
 			shell.fPosX = (float)sScreenX;
 			shell.fPosY = (float)sScreenY;
-			shell.fSizeX = 3.6f;
-			shell.fSizeY = 3.6f;
-			shell.fColor[0] = 0.95f;
-			shell.fColor[1] = 0.72f;
-			shell.fColor[2] = 0.28f;
+			// fSize is a half-extent (effect_vs builds pos + corner * size), so this
+			// is a ~2.7 px quad: a visible spark of brass, not a glowing billboard.
+			shell.fSizeX = 1.35f;
+			shell.fSizeY = 1.35f;
+			shell.fColor[0] = 0.68f;
+			shell.fColor[1] = 0.48f;
+			shell.fColor[2] = 0.16f;
 			shell.fColor[3] = fadeAlpha;
 			shell.fParams[0] = sc.fAngle;
 			shell.fParams[1] = 6.0f;      // effect type: brass casing
