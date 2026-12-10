@@ -6934,6 +6934,7 @@ void ExplosionCollectGPUEffects(void)
 			effWave.fParams[2] = 1.25f;
 			effWave.fParams[3] = seed;
 			WorldRenderBridgePushEffect(effWave);
+			WorldRenderBridgePushGrassTrampler((float)pl.sWorldX / 10.0f, (float)pl.sWorldY / 10.0f, 3.5f, 2.0f * (1.0f - wp));
 		}
 
 		// 2. Lingering Volumetric Smoke Column (0.08s -> durSmoke)

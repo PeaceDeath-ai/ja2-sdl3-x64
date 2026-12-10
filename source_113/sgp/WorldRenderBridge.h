@@ -102,6 +102,13 @@ bool WorldRenderBridgeHasSectorGround();
 // Pushes a 3D wall slab for the current frame (replaces flat 2D wall sprites)
 void WorldRenderBridgePushWall3D(float gridX, float gridY, float orient, float heightPx, float depthNDC, uint32_t matId);
 
+// Pushes a grass trampler (soldier/explosion) in grid coordinates
+void WorldRenderBridgePushGrassTrampler(float gridX, float gridY, float radius, float strength);
+
+// UI Theme selector: 0 = Oled Glass (default), 1 = Military Khaki
+void WorldRenderBridgeSetUITheme(int themeId);
+int  WorldRenderBridgeGetUITheme();
+
 // Sets directional sun/moon raymarch parameters and camera screen->grid mapping
 void WorldRenderBridgeSetSunParams(float dirX, float dirY, float tanElev, float strength,
                                     float camGridX, float camGridY, float viewOffX, float viewOffY,

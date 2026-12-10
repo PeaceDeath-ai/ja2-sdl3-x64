@@ -781,22 +781,12 @@ INT8	CountNumSkillTraitsSelected( BOOLEAN fIncludeNoneSkill )
 
 UINT8 GetIMPMaxMajorTraits( void )
 {
-	UINT8 ubMaxMajor = gSkillTraitValues.ubNumberOfMajorTraitsAllowedForIMP;
-	if ( gGameOptions.ubDifficultyLevel == DIF_LEVEL_INSANE )
-	{
-		ubMaxMajor += 3;
-	}
-	return min( ubMaxMajor, gSkillTraitValues.ubNumberOfMajorTraitsAllowed );
+	return min( (UINT8)10, gSkillTraitValues.ubNumberOfMajorTraitsAllowed );
 }
 
 UINT8 GetIMPMaxTotalTraits( void )
 {
-	UINT8 ubMaxTotal = gSkillTraitValues.ubMaxNumberOfTraitsForIMP;
-	if ( gGameOptions.ubDifficultyLevel == DIF_LEVEL_INSANE )
-	{
-		ubMaxTotal += 3;
-	}
-	return min( ubMaxTotal, gSkillTraitValues.ubMaxNumberOfTraits );
+	return min( (UINT8)10, gSkillTraitValues.ubMaxNumberOfTraits );
 }
 
 

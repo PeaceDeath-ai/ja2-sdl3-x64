@@ -132,6 +132,25 @@ UINT32		guiOptPrevButton;
 INT32		giOptPrevBtnImage;
 
 // Done Button
+extern void        WorldRenderBridgeSetUITheme(int themeId);
+extern int         WorldRenderBridgeGetUITheme();
+extern const char* WorldRenderBridgeGetUIThemeName();
+INT32 guiThemeButton = -1;
+static void UpdateThemeButtonText(INT32 btnId)
+{
+	wchar_t wbuf[128];
+	swprintf(wbuf, 128, L"Theme: %S", WorldRenderBridgeGetUIThemeName());
+	SpecifyButtonText(btnId, wbuf);
+}
+void BtnThemeCallback(GUI_BUTTON *btn, INT32 reason)
+{
+	if (reason & MSYS_CALLBACK_REASON_LBUTTON_UP)
+	{
+		WorldRenderBridgeSetUITheme(WorldRenderBridgeGetUITheme() + 1);
+		UpdateThemeButtonText(guiThemeButton);
+	}
+}
+
 void BtnDoneCallback(GUI_BUTTON *btn,INT32 reason);
 extern UINT32	guiDoneButton; // symbol already declared globally in AimArchives.cpp (jonathanl)
 INT32		giDoneBtnImage;
@@ -1073,6 +1092,15 @@ BOOLEAN EnterOptionsScreen()
 													TEXT_CJUSTIFIED,
 													OPT_DONE_BTN_X, OPT_DONE_BTN_Y, BUTTON_TOGGLE, MSYS_PRIORITY_HIGH,
 													DEFAULT_MOVE_CALLBACK, BtnDoneCallback);
+	guiThemeButton = CreateIconAndTextButton( giDoneBtnImage,
+													L"",
+													OPT_BUTTON_FONT2,
+													OPT_BUTTON_ON_COLOR, DEFAULT_SHADOW,
+													OPT_BUTTON_OFF_COLOR, DEFAULT_SHADOW,
+													TEXT_CJUSTIFIED,
+													OPT_DONE_BTN_X - 140, OPT_DONE_BTN_Y, BUTTON_TOGGLE, MSYS_PRIORITY_HIGH,
+													DEFAULT_MOVE_CALLBACK, BtnThemeCallback);
+	if (guiThemeButton != -1) { SetButtonOLEDStyle( guiThemeButton, TRUE ); ResizeButton( guiThemeButton, 132, 26 ); UpdateThemeButtonText(guiThemeButton); }
 //	SpecifyDisabledButtonStyle( guiBobbyRAcceptOrder, DISABLED_STYLE_SHADED );
 
 	SetButtonOLEDStyle( guiOptGotoSaveGameBtn, TRUE ); ResizeButton( guiOptGotoSaveGameBtn,  70, 26 );
@@ -1187,6 +1215,7 @@ void ExitOptionsScreen()
 	RemoveButton( guiOptNextButton );// ary-05/05/2009 : more option screen toggles
 	RemoveButton( guiOptPrevButton );
 	RemoveButton( guiDoneButton );
+	if (guiThemeButton != -1) { RemoveButton( guiThemeButton ); guiThemeButton = -1; }
 
 	UnloadButtonImage( giOptionsButtonImages );
 	UnloadButtonImage( giGotoLoadBtnImage );

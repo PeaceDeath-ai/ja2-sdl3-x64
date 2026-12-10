@@ -956,6 +956,20 @@ void KeyChange(UINT32 usParam, UINT32 uiParam, UINT8 ufKeyState)
 
 	if (ufKeyState == TRUE)
 	{
+		if (gfCurrentStringInputState && !gfCtrlState && !gfAltState)
+		{
+			BYTE kbState[256] = {};
+			if (GetKeyboardState(kbState))
+			{
+				WCHAR wbuf[4] = {};
+				UINT sc = (uiParam & SCAN_CODE_MASK) >> 16;
+				if (ToUnicode((UINT)usParam, sc, kbState, wbuf, 4, 0) == 1 &&
+					((wbuf[0] >= 0x0410 && wbuf[0] <= 0x044F) || wbuf[0] == 0x0401 || wbuf[0] == 0x0451))
+				{
+					ubChar = (UINT16)wbuf[0];
+				}
+			}
+		}
 		if (ubChar == SPACE || ubKey == VK_SPACE)
 		{
 			DBGC(0, "[KEY-SPACE] KeyDown SPACE: ubChar=%u, ubKey=%u, strInput=%d", (UINT)ubChar, (UINT)ubKey, (int)gfCurrentStringInputState);

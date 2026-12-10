@@ -221,6 +221,7 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     // params.x = angle, params.z = stretch (spray elongation), params.w = seed.
     // Color carries the blood tint; alpha is the base opacity.
     if (type >= 6.5f && type < 7.5f) {
+        discard;
         float ang = time;
         float ca = cos(ang), sa = sin(ang);
         float2 ruv = float2(input.uv.x * ca - input.uv.y * sa,

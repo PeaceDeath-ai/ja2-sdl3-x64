@@ -105,5 +105,11 @@ float4 ps_main(float4 pos : SV_Position, float2 uv : TEXCOORD0) : SV_Target {
         hdr = lerp(saturate(hdr), mapped, blend);
     }
 
+    // Subtle cinematic split-toning: cool shadow depth + warm sunlit highlights
+    float luma = dot(hdr, float3(0.299f, 0.587f, 0.114f));
+    float3 shadowTint = float3(0.95f, 0.98f, 1.05f);
+    float3 hiTint     = float3(1.03f, 1.01f, 0.96f);
+    hdr *= lerp(shadowTint, hiTint, smoothstep(0.15f, 0.75f, luma));
+
     return float4(saturate(hdr), 1.0f);
 }

@@ -32,6 +32,9 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <filesystem>
+#include <system_error>
+#include <cctype>
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Internal state
@@ -237,6 +240,84 @@ struct Wall3DInstance {
     float    pad0, pad1;
 };
 static std::vector<Wall3DInstance> g_wall3dList;
+
+static int g_uiThemeId = 0;
+static std::vector<std::string> g_uiThemes;
+static SDL_GPUTexture* g_uiThemeBgTex = nullptr;
+static std::string     g_uiThemeBgPath;
+static bool            g_uiThemeBgDirty = false;
+
+// Backdrop surfaces are theme-specific, so they live in a cache keyed by "theme:name".
+// Switching the theme must drop the cached surfaces and force the active backdrop to reload.
+static void InvalidateThemedBackdropCache();
+
+static void EnsureUIThemesLoaded()
+{
+    if (!g_uiThemes.empty()) return;
+    FILE* f = fopen("Themes/themes.txt", "r");
+    if (f)
+    {
+        char line[256];
+        while (fgets(line, sizeof(line), f))
+        {
+            std::string s(line);
+            while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ' || s.back() == '\t'))
+                s.pop_back();
+            size_t start = s.find_first_not_of(" \t");
+            if (start == std::string::npos) continue;
+            s = s.substr(start);
+            if (s.empty() || s[0] == '#' || s[0] == ';') continue;
+            g_uiThemes.push_back(s);
+        }
+        fclose(f);
+    }
+    if (g_uiThemes.empty())
+    {
+        g_uiThemes.push_back("Oled Glass");
+        g_uiThemes.push_back("Military Khaki");
+    }
+}
+
+void WorldRenderBridgeSetUITheme(int themeId)
+{
+    EnsureUIThemesLoaded();
+    if (g_uiThemes.empty()) { g_uiThemeId = 0; return; }
+    const int newId = ((themeId % (int)g_uiThemes.size()) + (int)g_uiThemes.size()) % (int)g_uiThemes.size();
+    if (newId == g_uiThemeId)
+        return;
+    g_uiThemeId = newId;
+    g_uiThemeBgDirty = true;
+    InvalidateThemedBackdropCache();
+}
+
+int WorldRenderBridgeGetUITheme()
+{
+    EnsureUIThemesLoaded();
+    return g_uiThemeId;
+}
+
+const char* WorldRenderBridgeGetUIThemeName()
+{
+    EnsureUIThemesLoaded();
+    if (g_uiThemes.empty()) return "Oled Glass";
+    return g_uiThemes[g_uiThemeId % (int)g_uiThemes.size()].c_str();
+}
+
+static float  g_grassTramplers[16 * 4] = {};
+static Uint32 g_grassTramplerCount = 0;
+
+void WorldRenderBridgePushGrassTrampler(float gridX, float gridY, float radius, float strength)
+{
+    if (g_grassTramplerCount < 16)
+    {
+        Uint32 idx = g_grassTramplerCount * 4;
+        g_grassTramplers[idx + 0] = gridX;
+        g_grassTramplers[idx + 1] = gridY;
+        g_grassTramplers[idx + 2] = radius;
+        g_grassTramplers[idx + 3] = strength;
+        ++g_grassTramplerCount;
+    }
+}
 
 void WorldRenderBridgePushWall3D(float gridX, float gridY, float orient, float heightPx, float depthNDC, uint32_t matId)
 {
@@ -656,30 +737,295 @@ void UIRenderBridgeSetBaseScene(const void* pBGRA, int srcW, int srcH, int srcPi
 }
 
 static std::unordered_map<std::string, SDL_Surface*> g_themedBackdropCache;
-static std::string g_activeThemedBackdropName;
+static std::string g_activeThemedBackdropName;   // logical key (e.g. bg_main_menu)
+static std::string g_activeThemedBackdropPath;   // actual file path of current slide
+static std::string g_lastResolvedBackdropPath;   // set by resolver for the most recent load
+static std::string g_lastSlidePath;
+static SDL_Surface* g_lastSlideSurface = nullptr;
 static float g_activeThemedScreenW = 0.0f;
 static float g_activeThemedScreenH = 0.0f;
+
+struct ThemedSlideshowState
+{
+    std::string logicalKey;
+    std::string themeName;
+    std::vector<std::string> files; // full paths with extension
+    size_t index = 0;
+    Uint64 lastSwitchMs = 0;
+};
+static std::unordered_map<std::string, ThemedSlideshowState> g_themedSlideshows;
+static constexpr Uint64 kThemedSlideshowIntervalMs = 8000;
+
+static void ResetThemedSlideshow()
+{
+    g_themedSlideshows.clear();
+}
+
+static void InvalidateThemedBackdropCache()
+{
+    for (auto& entry : g_themedBackdropCache)
+    {
+        if (entry.second)
+            SDL_DestroySurface(entry.second);
+    }
+    g_themedBackdropCache.clear();
+    if (g_lastSlideSurface)
+    {
+        SDL_DestroySurface(g_lastSlideSurface);
+        g_lastSlideSurface = nullptr;
+    }
+    g_lastSlidePath.clear();
+    // Force the screen that is currently on display to re-request its backdrop so the
+    // crossfade picks up the artwork of the freshly selected theme instead of the old one.
+    g_activeThemedBackdropName.clear();
+    g_activeThemedBackdropPath.clear();
+    g_lastResolvedBackdropPath.clear();
+    g_activeThemedScreenW = 0.0f;
+    g_activeThemedScreenH = 0.0f;
+    ResetThemedSlideshow();
+}
+
+static SDL_Surface* LoadSurfaceFromFile(const std::string& path)
+{
+    if (path.empty())
+        return nullptr;
+
+    // SDL_LoadPNG is fast for PNG but not for JPEG; stbi handles all supported formats.
+    int w = 0, h = 0, channels = 0;
+    uint8_t* pixels = stbi_load(path.c_str(), &w, &h, &channels, 4);
+    if (pixels && w > 0 && h > 0)
+    {
+        SDL_Surface* pRaw = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_RGBA32, pixels, w * 4);
+        SDL_Surface* pConverted = pRaw ? SDL_ConvertSurface(pRaw, SDL_PIXELFORMAT_ARGB8888) : nullptr;
+        if (pRaw)
+            SDL_DestroySurface(pRaw);
+        stbi_image_free(pixels);
+        if (pConverted)
+            return pConverted;
+        return nullptr;
+    }
+    if (pixels)
+        stbi_image_free(pixels);
+
+    // Fallback to SDL loader (may support formats stbi doesn't in this build).
+    SDL_Surface* pSurface = SDL_LoadPNG(path.c_str());
+    if (!pSurface)
+        return nullptr;
+    if (pSurface->format == SDL_PIXELFORMAT_ARGB8888)
+        return pSurface;
+    SDL_Surface* pARGB = SDL_ConvertSurface(pSurface, SDL_PIXELFORMAT_ARGB8888);
+    SDL_DestroySurface(pSurface);
+    return pARGB;
+}
+
+static SDL_Surface* LoadThemedBackdropFile(const std::string& baseNoExt)
+{
+    // Themes ship PNG by convention, but hand-picked reference art is often JPEG.
+    // Load whichever exists, keeping PNG as the preferred format.
+    static const char* kExtensions[] = { ".png", ".jpg", ".jpeg" };
+    for (const char* ext : kExtensions)
+    {
+        const std::string path = baseNoExt + ext;
+        SDL_Surface* pSurface = LoadSurfaceFromFile(path);
+        if (pSurface)
+            return pSurface;
+    }
+    return nullptr;
+}
+
+static bool HasImageExtension(const std::string& path)
+{
+    const size_t dot = path.find_last_of('.');
+    if (dot == std::string::npos)
+        return false;
+    std::string ext = path.substr(dot);
+    for (char& c : ext) c = (char)tolower((unsigned char)c);
+    return ext == ".png" || ext == ".jpg" || ext == ".jpeg";
+}
+
+static std::vector<std::string> CollectBackdropSlides(const std::string& dirPath)
+{
+    std::vector<std::string> out;
+    std::error_code ec;
+    if (!std::filesystem::exists(dirPath, ec) || !std::filesystem::is_directory(dirPath, ec))
+        return out;
+    for (const auto& entry : std::filesystem::directory_iterator(dirPath, ec))
+    {
+        if (ec) break;
+        if (!entry.is_regular_file(ec))
+            continue;
+        const std::string p = entry.path().string();
+        if (HasImageExtension(p))
+            out.push_back(p);
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+static std::string BackdropFolderAlias(const char* name)
+{
+    std::string n = name ? name : "";
+    if (n.rfind("bg_", 0) == 0) return n.substr(3);
+    if (n.rfind("ls_", 0) == 0) return n.substr(3);
+    return n;
+}
+
+static std::vector<std::string> ResolveBackdropSlides(const char* logicalKey)
+{
+    std::vector<std::string> slides;
+    if (!logicalKey || !logicalKey[0])
+        return slides;
+
+    const std::string theme = WorldRenderBridgeGetUIThemeName();
+    const std::string alias = BackdropFolderAlias(logicalKey);
+    const std::string dirs[] = {
+        std::string("Themes/") + theme + "/" + logicalKey,
+        std::string("Themes/") + theme + "/" + alias
+    };
+    for (const std::string& dir : dirs)
+    {
+        slides = CollectBackdropSlides(dir);
+        if (!slides.empty())
+            return slides;
+    }
+    return slides;
+}
+
+static SDL_Surface* GetOrLoadBackdropSurfaceByPath(const std::string& path)
+{
+    if (path.empty())
+        return nullptr;
+
+    // Slideshow slides are decoded on demand (not permanently cached) to avoid
+    // holding hundreds of MB of ARGB8888 surfaces for large photo folders.
+    // Cache only the single most-recently-requested slide path.
+    if (path == g_lastSlidePath && g_lastSlideSurface)
+        return g_lastSlideSurface;
+
+    SDL_Surface* pARGB = LoadSurfaceFromFile(path);
+    if (g_lastSlideSurface)
+    {
+        SDL_DestroySurface(g_lastSlideSurface);
+        g_lastSlideSurface = nullptr;
+    }
+    g_lastSlidePath = path;
+    g_lastSlideSurface = pARGB;
+    if (pARGB)
+    {
+        DBGC(0, "[GPU/Backdrop] loaded slide '%s' (%dx%d)", path.c_str(), pARGB->w, pARGB->h);
+    }
+    return pARGB;
+}
+
+static std::string ResolveBackdropSlidePath(const char* logicalKey, bool* pIsSlideshow)
+{
+    if (pIsSlideshow) *pIsSlideshow = false;
+    if (!logicalKey || !logicalKey[0])
+        return {};
+
+    const std::string theme = WorldRenderBridgeGetUIThemeName();
+    const std::string stateKey = theme + ":" + logicalKey;
+    std::vector<std::string> slides = ResolveBackdropSlides(logicalKey);
+    if (!slides.empty())
+    {
+        if (pIsSlideshow) *pIsSlideshow = true;
+        const Uint64 now = SDL_GetTicks();
+        ThemedSlideshowState& st = g_themedSlideshows[stateKey];
+        const bool sameContext = (st.logicalKey == logicalKey && st.themeName == theme && st.files == slides);
+        if (!sameContext)
+        {
+            st.logicalKey = logicalKey;
+            st.themeName = theme;
+            st.files = slides;
+            st.index = 0;
+            st.lastSwitchMs = now;
+        }
+        else
+        {
+            if (st.files.empty())
+            {
+                st.files = slides;
+                st.index = 0;
+                st.lastSwitchMs = now;
+            }
+            else if (st.lastSwitchMs == 0)
+            {
+                st.lastSwitchMs = now;
+            }
+            else if ((now - st.lastSwitchMs) >= kThemedSlideshowIntervalMs)
+            {
+                // Advance by whole intervals; keeps cadence stable even on low FPS/hitches.
+                const Uint64 steps = (now - st.lastSwitchMs) / kThemedSlideshowIntervalMs;
+                st.index = (st.index + (size_t)steps) % st.files.size();
+                st.lastSwitchMs += steps * kThemedSlideshowIntervalMs;
+            }
+        }
+
+        if (st.files.empty())
+            return {};
+        if (st.index >= st.files.size())
+            st.index = 0;
+        return st.files[st.index];
+    }
+
+    // No slideshow folder: fall back to single themed file resolution (legacy behavior).
+    g_themedSlideshows.erase(stateKey);
+    return {};
+}
 
 static SDL_Surface* GetOrLoadThemedBackdropSurface(const char* name)
 {
     if (!name || !name[0])
+    {
+        g_lastResolvedBackdropPath.clear();
         return nullptr;
+    }
 
-    std::string key(name);
+    bool isSlideshow = false;
+    const std::string slidePath = ResolveBackdropSlidePath(name, &isSlideshow);
+    if (isSlideshow)
+    {
+        g_lastResolvedBackdropPath = slidePath;
+        return GetOrLoadBackdropSurfaceByPath(slidePath);
+    }
+
+    const std::string key = std::string(WorldRenderBridgeGetUIThemeName()) + ":" + name;
     auto it = g_themedBackdropCache.find(key);
     if (it != g_themedBackdropCache.end())
+    {
+        g_lastResolvedBackdropPath = key;
         return it->second;
+    }
 
-    std::string paths[2] = {
-        std::string("Data-1.13/BACKDROPS_HD/") + key + ".png",
-        std::string("BACKDROPS_HD/") + key + ".png"
+    std::string paths[4] = {
+        std::string("Themes/") + WorldRenderBridgeGetUIThemeName() + "/" + name,
+        std::string("Themes/Oled Glass/") + name,
+        std::string("Data-1.13/BACKDROPS_HD/") + name,
+        std::string("BACKDROPS_HD/") + name
     };
     SDL_Surface* pLoaded = nullptr;
+    std::string resolvedFile;
     for (const std::string& path : paths)
     {
-        pLoaded = SDL_LoadPNG(path.c_str());
+        static const char* kExtensions[] = { ".png", ".jpg", ".jpeg" };
+        // Probe which actual file exists (for identity) while loading.
+        for (const char* ext : kExtensions)
+        {
+            const std::string candidate = path + ext;
+            std::error_code ec;
+            if (std::filesystem::exists(candidate, ec))
+            {
+                resolvedFile = candidate;
+                break;
+            }
+        }
+        pLoaded = LoadThemedBackdropFile(path);
         if (pLoaded)
+        {
+            if (resolvedFile.empty()) resolvedFile = path;
             break;
+        }
+        resolvedFile.clear();
     }
 
     SDL_Surface* pARGB = nullptr;
@@ -697,9 +1043,10 @@ static SDL_Surface* GetOrLoadThemedBackdropSurface(const char* name)
     }
 
     g_themedBackdropCache[key] = pARGB;
+    g_lastResolvedBackdropPath = resolvedFile.empty() ? key : resolvedFile;
     if (pARGB)
     {
-        DBGC(0, "[GPU/Backdrop] loaded '%s' (%dx%d)", key.c_str(), pARGB->w, pARGB->h);
+        DBGC(0, "[GPU/Backdrop] loaded '%s' (%dx%d) from '%s'", key.c_str(), pARGB->w, pARGB->h, g_lastResolvedBackdropPath.c_str());
     }
     return pARGB;
 }
@@ -740,9 +1087,11 @@ bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float scre
     if (!name || !name[0] || screenW <= 0.0f || screenH <= 0.0f)
         return false;
 
+    g_lastResolvedBackdropPath.clear();
     SDL_Surface* srf = GetOrLoadThemedBackdropSurface(name);
     if (!srf || !srf->pixels || srf->w <= 0 || srf->h <= 0)
         return false;
+    const std::string resolvedPath = g_lastResolvedBackdropPath;
 
     // A themed wallpaper means this screen owns its own background; the cached tactical frame
     // is stale here and must never bleed through the 0x0021 sentinel holes.
@@ -756,14 +1105,17 @@ bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float scre
 
     if (g_uiBaseSceneActive &&
         g_activeThemedBackdropName == name &&
+        g_activeThemedBackdropPath == resolvedPath &&
         g_activeThemedScreenW == screenW &&
         g_activeThemedScreenH == screenH)
     {
         return true;
     }
 
-    // Preserve previous backdrop texture for smooth GPU crossfade transition
-    if (g_uiBaseSceneActive && g_uiBaseSceneTex != nullptr && g_activeThemedBackdropName != name)
+    // Preserve previous backdrop texture for smooth GPU crossfade transition.
+    // Also triggers when the logical key stays the same but the slideshow advanced to a new file.
+    if (g_uiBaseSceneActive && g_uiBaseSceneTex != nullptr &&
+        (g_activeThemedBackdropName != name || g_activeThemedBackdropPath != resolvedPath))
     {
         if (g_uiPrevBaseSceneTex && g_dev)
         {
@@ -781,11 +1133,12 @@ bool UIRenderBridgeSetThemedBackdrop(const char* name, float screenW, float scre
         g_uiBaseTransitionStartMs = SDL_GetTicks();
     }
 
-    const bool sameTexture = (g_activeThemedBackdropName == name && g_uiBaseSceneW == srf->w && g_uiBaseSceneH == srf->h && !g_uiBaseSceneCPU.empty());
+    const bool sameTexture = (g_activeThemedBackdropPath == resolvedPath && g_uiBaseSceneW == srf->w && g_uiBaseSceneH == srf->h && !g_uiBaseSceneCPU.empty());
     UIRenderBridgeSetBaseScene(sameTexture ? nullptr : srf->pixels, srf->w, srf->h, srf->pitch,
                                dstX, dstY, dstW, dstH);
     g_uiBaseThemedFullscreen = true;
     g_activeThemedBackdropName = name;
+    g_activeThemedBackdropPath = resolvedPath;
     g_activeThemedScreenW = screenW;
     g_activeThemedScreenH = screenH;
     return true;
@@ -4521,14 +4874,17 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     if (!constWorld.empty() && g_grassPipe && g_terrainGridTex && g_sunGridTex && g_sectorGroundTex) {
         SDL_BindGPUGraphicsPipeline(rp, g_grassPipe);
         float windStr = 0.95f + g_lightConstants.fPadding[1] * 1.15f;
-        float gvsConsts[12] = {
+        float gvsConsts[12 + 64] = {
             g_lightConstants.fCamParams[0], g_lightConstants.fCamParams[1],
             g_lightConstants.fCamParams[2], g_lightConstants.fCamParams[3],
             (float)iW, (float)iH, g_lightConstants.fPadding[0], windStr,
             g_lightConstants.fSunColor[0], g_lightConstants.fSunColor[1],
             g_lightConstants.fSunColor[2], g_lightConstants.fSunColor[3]
         };
+        memcpy(&gvsConsts[12], g_grassTramplers, sizeof(g_grassTramplers));
         SDL_PushGPUVertexUniformData(cmd, 0, gvsConsts, sizeof(gvsConsts));
+        g_grassTramplerCount = 0;
+        memset(g_grassTramplers, 0, sizeof(g_grassTramplers));
         float gpsConsts[8] = {
             g_lightConstants.fSunColor[0], g_lightConstants.fSunColor[1],
             g_lightConstants.fSunColor[2], g_lightConstants.fSunParams[3],
@@ -4594,6 +4950,79 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
     const bool bUseSplitOLED  = (!constGlass.empty()) || bHasCustomBase;
 
     // (a) Optional custom 32-bit BGRA base scene (dynamic themed wallpaper / strategic / menu art)
+    {
+        // Drive main-menu slideshow from the same folder convention as other themed screens:
+        // Themes/<theme>/main_menu/* or Themes/<theme>/bg_main_menu/*
+        std::string desiredThemeBg;
+        if (g_uiThemeId > 0)
+        {
+            bool isSlide = false;
+            desiredThemeBg = ResolveBackdropSlidePath("bg_main_menu", &isSlide);
+            if (!isSlide)
+            {
+                // Legacy single-file fallback.
+                static const char* kMenuBgExtensions[] = { ".png", ".jpg", ".jpeg" };
+                const std::string basePath = std::string("Themes/") + WorldRenderBridgeGetUIThemeName() + "/bg_main_menu";
+                for (const char* ext : kMenuBgExtensions)
+                {
+                    const std::string candidate = basePath + ext;
+                    std::error_code ec;
+                    if (std::filesystem::exists(candidate, ec))
+                    {
+                        desiredThemeBg = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (desiredThemeBg != g_uiThemeBgPath)
+            g_uiThemeBgDirty = true;
+
+        if (g_uiThemeBgDirty && g_dev) {
+            g_uiThemeBgDirty = false;
+            if (g_uiThemeBgTex) {
+                SDL_WaitForGPUIdle(g_dev);
+                SDL_ReleaseGPUTexture(g_dev, g_uiThemeBgTex);
+                g_uiThemeBgTex = nullptr;
+            }
+            g_uiThemeBgPath = desiredThemeBg;
+            if (!g_uiThemeBgPath.empty()) {
+                int tw = 0, th = 0, tc = 0;
+                uint8_t* tpix = stbi_load(g_uiThemeBgPath.c_str(), &tw, &th, &tc, 4);
+                if (tpix && tw > 0 && th > 0) {
+                    SDL_GPUTextureCreateInfo ttci = {};
+                    ttci.type = SDL_GPU_TEXTURETYPE_2D;
+                    ttci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+                    ttci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+                    ttci.width = (Uint32)tw;
+                    ttci.height = (Uint32)th;
+                    ttci.layer_count_or_depth = 1;
+                    ttci.num_levels = 1;
+                    g_uiThemeBgTex = SDL_CreateGPUTexture(g_dev, &ttci);
+                    if (g_uiThemeBgTex) {
+                        Uint32 bsz = (Uint32)tw * (Uint32)th * 4u;
+                        SDL_GPUTransferBufferCreateInfo tbci = { SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bsz, 0 };
+                        SDL_GPUTransferBuffer* tx = SDL_CreateGPUTransferBuffer(g_dev, &tbci);
+                        if (tx) {
+                            void* mp = SDL_MapGPUTransferBuffer(g_dev, tx, false);
+                            if (mp) {
+                                memcpy(mp, tpix, bsz);
+                                SDL_UnmapGPUTransferBuffer(g_dev, tx);
+                                SDL_GPUCopyPass* cp = SDL_BeginGPUCopyPass(cmd);
+                                SDL_GPUTextureTransferInfo src = { tx, 0, (Uint32)tw, (Uint32)th };
+                                SDL_GPUTextureRegion dst = { g_uiThemeBgTex, 0, 0, 0, 0, 0, (Uint32)tw, (Uint32)th, 1 };
+                                SDL_UploadToGPUTexture(cp, &src, &dst, false);
+                                SDL_EndGPUCopyPass(cp);
+                            }
+                            SDL_ReleaseGPUTransferBuffer(g_dev, tx);
+                        }
+                    }
+                }
+                if (tpix) stbi_image_free(tpix);
+            }
+        }
+    }
     if (bHasCustomBase && g_uiBaseDst[2] > 0.0f && g_uiBaseDst[3] > 0.0f && iW > 0 && iH > 0) {
         auto computeBaseNdc = [&](int srcW, int srcH, bool isFullscreen, const float* dstRect, float extraZoom, float outNdc[4]) {
             if (isFullscreen && srcW > 0 && srcH > 0) {
@@ -4639,7 +5068,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
             float curNdc[4];
             computeBaseNdc(g_uiBaseSceneW, g_uiBaseSceneH, g_uiBaseThemedFullscreen, g_uiBaseDst, 0.055f * (1.0f - smoothT), curNdc);
             SDL_BindGPUGraphicsPipeline(rp, g_baseFadePipe);
-            SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex, g_samplerLinear };
+            SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex ? g_uiBaseSceneTex : g_uiThemeBgTex, g_samplerLinear };
             SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
             SDL_PushGPUVertexUniformData(cmd, 0, curNdc, sizeof(curNdc));
             BaseFadeConstants bfc = { smoothT, sinf(smoothT * 3.14159265f) * 0.42f, { 0.0f, 0.0f } };
@@ -4649,7 +5078,7 @@ void GPURendererPresent(const void* pPixels, int iW, int iH, int iSrcPitch,
         } else {
             float baseNdc[4];
             computeBaseNdc(g_uiBaseSceneW, g_uiBaseSceneH, g_uiBaseThemedFullscreen, g_uiBaseDst, 0.0f, baseNdc);
-            SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex, g_samplerLinear };
+            SDL_GPUTextureSamplerBinding bsb = { g_uiBaseSceneTex ? g_uiBaseSceneTex : g_uiThemeBgTex, g_samplerLinear };
             SDL_BindGPUFragmentSamplers(rp, 0, &bsb, 1);
             SDL_PushGPUVertexUniformData(cmd, 0, baseNdc, sizeof(baseNdc));
             SDL_DrawGPUPrimitives(rp, 4, 1, 0, 0);

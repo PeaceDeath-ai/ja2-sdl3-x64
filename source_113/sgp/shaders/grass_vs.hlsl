@@ -12,6 +12,7 @@ cbuffer GrassVSConstants : register(b0, space1) {
     float4 cam_params;     // xy = camGridXY, zw = viewOffXY
     float4 canvas_params;  // xy = canvasSize, z = timeSec, w = windStrength
     float4 sun_color;      // rgb = sunTint, w = gridSize (160.0)
+    float4 trampers[16];   // xy = gridXY, z = radius, w = strength
 };
 
 struct VSOutput {
@@ -78,8 +79,27 @@ VSOutput vs_main(uint vid : SV_VertexID, uint iid : SV_InstanceID) {
                + cos(gp.x * 0.90f - gp.y * 0.65f - t * 2.8f) * 0.4f;
     float sway = (0.22f + 0.78f * streamMask) * (gust * 0.65f + 0.25f) * windStr * hFactor * hFactor * 5.2f;
 
-    px.x += side * width + sway;
-    px.y -= height - abs(sway) * 0.2f;
+    // Interactive trampling / blast radial bend from nearby soldiers & explosions
+    float2 tramplePush = float2(0.0f, 0.0f);
+    float  trampleFlat = 1.0f;
+    [unroll]
+    for (int ti = 0; ti < 16; ++ti) {
+        float rad = trampers[ti].z;
+        if (rad > 0.01f) {
+            float2 diff = gp - trampers[ti].xy;
+            float  d2   = dot(diff, diff);
+            if (d2 < rad * rad && d2 > 1e-5f) {
+                float d = sqrt(d2);
+                float f = (1.0f - d / rad) * trampers[ti].w;
+                float2 dir = diff / d;
+                tramplePush += float2(dir.x - dir.y, (dir.x + dir.y) * 0.5f) * (f * 6.0f);
+                trampleFlat = min(trampleFlat, saturate(1.0f - f * 0.65f));
+            }
+        }
+    }
+
+    px.x += side * width + sway + tramplePush.x * hFactor * hFactor;
+    px.y -= (height * trampleFlat) - abs(sway) * 0.2f - tramplePush.y * hFactor * hFactor;
 
     float2 ndc = float2(
         (px.x / max(1.0f, canvas_params.x)) * 2.0f - 1.0f,

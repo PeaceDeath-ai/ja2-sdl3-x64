@@ -126,13 +126,33 @@ float4 ps_main(PS_INPUT input) : SV_Target {
     float3 amb = max(ambient_light.rgb, float3(0.22f, 0.24f, 0.28f));
     float3 col = albedo * albedoAOVis * (amb * 0.45f + sun_color.rgb * (shadowFactor * 0.85f));
 
+    // Water ripples & sky/sun reflection on water pixels (blue-dominant ground)
+    float isWater = saturate((albedo.b - max(albedo.r, albedo.g) * 1.08f - 0.02f) * 10.0f);
+    if (isWater > 0.05f) {
+        float w1 = sin(gridP.x * 5.5f + timeSec * 2.6f) * cos(gridP.y * 4.8f - timeSec * 1.9f);
+        float w2 = sin((gridP.x - gridP.y) * 7.2f - timeSec * 3.1f);
+        float ripple = (w1 + w2) * 0.5f;
+        float3 skyRefl = lerp(float3(0.18f, 0.30f, 0.48f), sun_color.rgb, 0.35f) * shadowFactor;
+        col = lerp(col, skyRefl * (0.65f + 0.35f * ripple), isWater * 0.42f);
+        col += sun_color.rgb * (pow(saturate(ripple), 4.0f) * isWater * shadowFactor * 0.35f);
+    }
+
     if (ambient_light.a > 0.5f && num_lights > 0u) {
         uint count = min(num_lights, 48u);
         for (uint i = 0u; i < count; ++i) {
             float dist = distance(pixelPos, lights[i].pos);
             if (dist < lights[i].radius && lights[i].radius > 0.0f) {
+                float2 lGrid = ScreenToGrid(lights[i].pos);
+                float vis = 1.0f;
+                [unroll]
+                for (int s = 1; s <= 4; ++s) {
+                    float t = (float)s * 0.22f;
+                    float2 sp = lerp(gridP, lGrid, t) / gSize;
+                    float wh = sun_grid_tex.SampleLevel(sun_grid_smp, saturate(sp), 0).g * 255.0f;
+                    if (wh > 14.0f) { vis = 0.0f; break; }
+                }
                 float atten = pow(saturate(1.0f - dist / lights[i].radius), 2.15f);
-                col += lights[i].color.rgb * (atten * lights[i].intensity) * albedo;
+                col += lights[i].color.rgb * (atten * lights[i].intensity * vis) * albedo;
             }
         }
     }

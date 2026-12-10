@@ -1286,6 +1286,10 @@ static inline BOOLEAN IsWorldLayerGpuAllowed(UINT32 uiRowFlags, BOOLEAN fGpuExit
 
 static bool TryPushSoldier3D(SOLDIERTYPE* pSoldier, INT16 sZLevel)
 {
+	if (gWorldOwnsBlits && pSoldier != NULL)
+	{
+		WorldRenderBridgePushGrassTrampler((float)pSoldier->dXPos / 10.0f, (float)pSoldier->dYPos / 10.0f, 0.85f, 1.0f);
+	}
 	// Disabled: 3D soldier rigs lack full JA2 animation coverage and exact frame timings.
 	return false;
 	if (!gWorldOwnsBlits || pSoldier == NULL)

@@ -579,6 +579,18 @@ static LRESULT CALLBACK SDL3BridgeSubclassProc(HWND hWindow, UINT Message, WPARA
 		gfApplicationActive = TRUE;
 		break;
 	case WM_KEYDOWN:
+		if (wParam == VK_F10 && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
+		{
+			extern void WorldRenderBridgeSetUITheme(int themeId);
+			extern int  WorldRenderBridgeGetUITheme();
+			extern const char* WorldRenderBridgeGetUIThemeName();
+			const int nextTheme = WorldRenderBridgeGetUITheme() + 1;
+			WorldRenderBridgeSetUITheme(nextTheme);
+			wchar_t wname[128];
+			swprintf(wname, 128, L"%S", WorldRenderBridgeGetUIThemeName());
+			ScreenMsg(FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"[UI] Theme: %s", wname);
+			return 0;
+		}
 		if (wParam == VK_F11 && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
 		{
 			int nextPreset = PostProcessFX_CyclePreset();

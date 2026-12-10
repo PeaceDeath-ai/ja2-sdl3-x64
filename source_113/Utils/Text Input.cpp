@@ -970,6 +970,22 @@ BOOLEAN HandleTextInput( InputAtom *Event )
 						AddChar( key );
 						return TRUE;
 					}
+					// Cyrillic support (А-Я, а-я, Ё, ё)
+					if( (key >= 0x0410 && key <= 0x044F) || key == 0x0401 || key == 0x0451 )
+					{
+						if( type & INPUTTYPE_LOWERCASE )
+						{
+							if( key >= 0x0410 && key <= 0x042F ) key += 0x20;
+							else if( key == 0x0401 ) key = 0x0451;
+						}
+						else if( type & INPUTTYPE_UPPERCASE )
+						{
+							if( key >= 0x0430 && key <= 0x044F ) key -= 0x20;
+							else if( key == 0x0451 ) key = 0x0401;
+						}
+						AddChar( key );
+						return TRUE;
+					}
 				}
 				//Handle special characters
 				if( type & INPUTTYPE_SPECIAL )
